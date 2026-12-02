@@ -2,6 +2,7 @@
 # 使い方: python3 tools/make_write_docx.py 出力.docx [write|study|take|give|giveq] [trace]      （要 python-docx）
 #   trace を付けると裏面が「なぞり書き」（うすい字の全文をなぞる。答えの語は下線）。付けなければ裏面は解答。
 # 正本は mogi/print/docx/zenbunpo_write.docx（先生がレイアウトを調整した版・2026-11-24）。
+# give／give の質問文（zenbunpo_give_nazori.docx・zenbunpo_give_q_nazori.docx）も先生の調整版が正本（2026-12-02）。
 # なぞり書き版：zenbunpo_write_nazori.docx / zenbunpo_study_nazori.docx / zenbunpo_take_nazori.docx（なぞり字は「UD デジタル 教科書体 NK-R」＝Windows 標準）。
 # ★レイアウトの決め手：Word（游ゴシック＋Century）は LibreOffice より行が高く出るので、
 #   下余白を 9mm のままだと表の38行目が2ページ目に落ちる。下余白 2.5mm でオモテ1ページに収まる（先生の調整）。
@@ -231,9 +232,9 @@ SETS = {"write": (WRITE, "書く", ["write", "wrote", "written", "writing"]),
         "take": (TAKE, "意味がいろいろ", ["take", "took", "taken", "taking"]),
         "give": (GIVE, "あげる", ["give", "gave", "given", "giving"]),
         "giveq": (GIVEQ, "あげる・質問文", ["give", "gave", "given", "giving"])}
-# 裏面（なぞり書き）の説明。give からは「必要な所だけ」を太字で（先生の指示 2026-12-02）。
-TRACE_NOTE = {"give": ("必要だと思うところのみ、なぞって練習しなさい。", "　下線の語がオモテの答え。"),
-              "giveq": ("必要だと思うところのみ、なぞって練習しなさい。", "　下線の語がオモテの答え。")}
+# 裏面（なぞり書き）の説明は、この太字の1行だけ（先生の調整 2026-12-02。「下線の語が〜」は書かない）。
+# ★今後つくる版は全部これ。write・study・take の正本は前の文面のまま（作り直して上書きしないこと）。
+TRACE_NOTE = "必要だと思うところのみ、なぞって練習しなさい。"
 ROWS, VJA, FORMS = SETS[VERB]
 VNAME = FORMS[0]            # 紙に出す動詞の名前（giveq も give と出す）
 
@@ -381,10 +382,7 @@ def back_trace():
     doc.add_page_break()
     p = doc.add_paragraph(); font(p.add_run(f"なぞり書き　同じ動詞で全文法　{VNAME}（{VJA}）"), 15, True); p.paragraph_format.space_after = Pt(2)
     q = doc.add_paragraph(); q.paragraph_format.space_after = Pt(3)
-    if VERB in TRACE_NOTE:
-        font(q.add_run(TRACE_NOTE[VERB][0]), 10.5, True); font(q.add_run(TRACE_NOTE[VERB][1]), 9.5)
-    else:
-        font(q.add_run("うすい字を、声に出しながらていねいになぞろう。下線の語がオモテの答え。なぞり終わったら、オモテをもう一度。"), 9.5)
+    font(q.add_run(TRACE_NOTE), 10.5, True)
     t0 = doc.add_table(rows=1, cols=4); cell_borders(t0); cell_margins(t0, 20, 20)
     for c, lab, f in zip(t0.rows[0].cells, ["原形", "過去形", "過去分詞", "ing形"], FORMS):
         cp = c.paragraphs[0]; font(cp.add_run(lab + "　"), 10.5); tfont(cp.add_run(f), 12, G); cp.alignment = WD_ALIGN_PARAGRAPH.CENTER; vcenter(c)
