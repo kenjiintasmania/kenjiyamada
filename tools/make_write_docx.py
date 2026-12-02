@@ -162,7 +162,7 @@ GIVE = [
     ("I {} {} {} a speech.",                    "スピーチをしなければならない", "10 have to",         "have to give"),
     ("I {} {} {} {} her a present.",            "あげる予定",           "11 be going to",             "am going to give"),
     ("I enjoy {} presents to my friends.",      "あげること",           "12 動名詞",                  "giving"),
-    ("I {} {} {} food to the cat for a year.",  "ずっとやっている",     "13 現在完了進行形",          "have been giving"),
+    ("I {} {} {} food to the cat for a year.",  "ずっと",               "13 現在完了進行形",          "have been giving"),
     ("This present is {} {} that one.",         "〜より大きい",         "14 比較級",                  "bigger than"),
     ("This is the {} present of all.",          "いちばん大きい",       "14 最上級",                  "biggest"),
     ("It is hard for me {} {} a speech.",       "スピーチをすることは", "15 It … for 〜 to …",        "to give"),
