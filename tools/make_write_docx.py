@@ -1,5 +1,5 @@
 # tools/make_write_docx.py ─ 同じ動詞を全文法で書き分けるプリント（A4 両面1枚：表＝問題、裏＝解答 か なぞり書き）
-# 使い方: python3 tools/make_write_docx.py 出力.docx [write|study|take|give] [trace]      （要 python-docx）
+# 使い方: python3 tools/make_write_docx.py 出力.docx [write|study|take|give|giveq] [trace]      （要 python-docx）
 #   trace を付けると裏面が「なぞり書き」（うすい字の全文をなぞる。答えの語は下線）。付けなければ裏面は解答。
 # 正本は mogi/print/docx/zenbunpo_write.docx（先生がレイアウトを調整した版・2026-11-24）。
 # なぞり書き版：zenbunpo_write_nazori.docx / zenbunpo_study_nazori.docx / zenbunpo_take_nazori.docx（なぞり字は「UD デジタル 教科書体 NK-R」＝Windows 標準）。
@@ -185,13 +185,57 @@ GIVE = [
     ("{} {} you {} her?",                       "何をあげたのですか",   "32 疑問詞の疑問文",          "What did ／ give"),
     ("My mother {} me {} food to the dog.",     "手伝った",             "33 help＋人＋原形",          "helped ／ give"),
 ]
+# give の質問文だけを集めた版（Yes/No の疑問文30＋疑問詞8）。文頭の語（Do / Did / What など）も穴にしてある。
+GIVEQ = [
+    ("{} you {} presents to your friends?",     "あげますか",           "1 一般動詞（現在形）",        "Do ／ give"),
+    ("{} Ken {} flowers to his mother?",        "あげますか",           "1 一般動詞（3人称単数）",     "Does ／ give"),
+    ("{} you {} me some advice?",               "くれますか",           "2 助動詞 can",               "Can ／ give"),
+    ("{} you {} a present to Ken yesterday?",   "あげましたか",         "3 過去形",                   "Did ／ give"),
+    ("{} you {} a speech now?",                 "しているところですか", "4 現在進行形",               "Are ／ giving"),
+    ("{} you {} her this letter tomorrow?",     "わたしてくれますか",   "5 未来 will",                "Will ／ give"),
+    ("{} you {} the letter to her yet?",        "もうわたしましたか",   "6 現在完了",                 "Have ／ given"),
+    ("{} you {} water to the flowers then?",    "水をやっていましたか", "7 過去進行形",               "Were ／ giving"),
+    ("{} this book {} to you by Ken?",          "ケンからもらったのですか", "8 受け身",               "Was ／ given"),
+    ("{} this a present from Ken?",             "〜ですか",             "9 be動詞の文",               "Is"),
+    ("{} I {} this book back today?",           "返さなければなりませんか", "10 助動詞 must",         "Must ／ give"),
+    ("{} I {} this to my friend?",              "あげてもいいですか",   "10 助動詞 may",              "May ／ give"),
+    ("{} I {} my seat to her?",                 "ゆずるべきですか",     "10 助動詞 should",           "Should ／ give"),
+    ("{} I {} {} {} a speech?",                 "必要ですか",           "10 have to",               "Do ／ have to give"),
+    ("{} you {} {} {} her a present?",          "予定ですか",           "11 be going to",             "Are ／ going to give"),
+    ("{} you enjoy {} presents?",               "あげるのは楽しいですか", "12 動名詞",                "Do ／ giving"),
+    ("{} you {} {} food to the cat for a year?", "ずっと",              "13 現在完了進行形",          "Have ／ been giving"),
+    ("{} this present {} {} that one?",         "〜より大きいですか",   "14 比較級",                  "Is ／ bigger than"),
+    ("{} is the {} present of all?",            "どれがいちばん大きいですか", "14 最上級",            "Which ／ biggest"),
+    ("{} it hard for you {} {} a speech?",      "難しいですか", "15 It … for 〜 to …",        "Is ／ to give"),
+    ("{} this the present {} Ken {} you?",      "ケンがくれた物", "16 関係代名詞",      "Is ／ which [that] ／ gave"),
+    ("{} you want {} {} her a present?",        "あげたいですか",       "17 不定詞（名詞）",          "Do ／ to give"),
+    ("{} you have anything {} {} me?",          "私にくれるもの",       "17 不定詞（形容詞）",        "Do ／ to give"),
+    ("{} you visit her {} {} her a present?",   "あげるために",         "17 不定詞（副詞）",          "Did ／ to give"),
+    ("{} Ken {} {} a present?",                 "あなたにくれましたか", "18 SVOO",                    "Did ／ give you"),
+    ("{} the present {} {} happy?",             "うれしくさせた", "19 SVOC",            "Did ／ make you"),
+    ("{} you know {} {} her this present?",     "だれがあげたか",       "21 間接疑問文",              "Do ／ who gave"),
+    ("{} this a watch {} to you by your father?", "父にもらった時計", "22 分詞（過去分詞）",  "Is ／ given"),
+    ("{} there a present on the table?",        "〜がありますか",       "23 There is",                "Is"),
+    ("If you {} money, {} you {} her a present?", "あげますか",   "24 仮定法",                  "had ／ would ／ give"),
+    ("{} {} you {} her?",                       "何をあげたのですか",   "32 疑問詞 What",             "What did ／ give"),
+    ("{} {} you this present?",                 "だれがくれたのですか", "32 疑問詞 Who（主語）",      "Who gave"),
+    ("{} {} you {} her the present?",           "いつあげたのですか",   "32 疑問詞 When",             "When did ／ give"),
+    ("{} {} you {} him the letter?",            "どこでわたしたのですか", "32 疑問詞 Where",          "Where did ／ give"),
+    ("{} {} you {} her flowers?",               "なぜあげたのですか",   "32 疑問詞 Why",              "Why did ／ give"),
+    ("{} {} presents {} you {}?",               "いくつ", "32 疑問詞 How many",         "How many ／ did ／ give"),
+    ("{} present {} this?",                     "だれのプレゼントですか", "32 疑問詞 Whose",          "Whose ／ is"),
+    ("{} {} you {} {} {} her?",                 "何を", "32 疑問詞＋be going to",   "What are ／ going to give"),
+]
 SETS = {"write": (WRITE, "書く", ["write", "wrote", "written", "writing"]),
         "study": (STUDY, "勉強する", ["study", "studied", "studied", "studying"]),
         "take": (TAKE, "意味がいろいろ", ["take", "took", "taken", "taking"]),
-        "give": (GIVE, "あげる", ["give", "gave", "given", "giving"])}
+        "give": (GIVE, "あげる", ["give", "gave", "given", "giving"]),
+        "giveq": (GIVEQ, "あげる・質問文", ["give", "gave", "given", "giving"])}
 # 裏面（なぞり書き）の説明。give からは「必要な所だけ」を太字で（先生の指示 2026-12-02）。
-TRACE_NOTE = {"give": ("必要だと思うところのみ、なぞって練習しなさい。", "　下線の語がオモテの答え。")}
+TRACE_NOTE = {"give": ("必要だと思うところのみ、なぞって練習しなさい。", "　下線の語がオモテの答え。"),
+              "giveq": ("必要だと思うところのみ、なぞって練習しなさい。", "　下線の語がオモテの答え。")}
 ROWS, VJA, FORMS = SETS[VERB]
+VNAME = FORMS[0]            # 紙に出す動詞の名前（giveq も give と出す）
 
 def fill(en, ans):
     """箱に答えを入れた全文を (文字, 答えの語か) の列で返す。答えは「／」が箱のかたまりの区切り、[that] は別解なので外す。"""
@@ -272,14 +316,14 @@ st.paragraph_format.space_after = Pt(0); st.paragraph_format.space_before = Pt(0
 
 # ---------- 表：問題 ----------
 p = doc.paragraphs[0] if doc.paragraphs else doc.add_paragraph()
-font(p.add_run(f"同じ動詞で全文法　{VERB}（{VJA}）"), 15, True)
+font(p.add_run(f"同じ動詞で全文法　{VNAME}（{VJA}）"), 15, True)
 font(p.add_run("　　　　年　　組　　番　名前　　　　　　　　　　　"), 10.5)
 p.paragraph_format.space_after = Pt(2)
 q = doc.add_paragraph(); q.paragraph_format.space_after = Pt(3)
 font(q.add_run("［　　］に1語ずつ入れて、（　）の意味の英文にしよう。右の文法名を見て形を決める。番号は「全文法 到達度テスト」の項目番号。"), 9.5)
 
 t0 = doc.add_table(rows=1, cols=4); cell_borders(t0); cell_margins(t0, 20, 20)
-for c, s in zip(t0.rows[0].cells, [f"原形　{VERB}", "過去形　［　　　　　］", "過去分詞　［　　　　　］", "ing形　［　　　　　］"]):
+for c, s in zip(t0.rows[0].cells, [f"原形　{VNAME}", "過去形　［　　　　　］", "過去分詞　［　　　　　］", "ing形　［　　　　　］"]):
     cp = c.paragraphs[0]; font(cp.add_run(s), 10.5); cp.alignment = WD_ALIGN_PARAGRAPH.CENTER; vcenter(c)
 t0.rows[0].height = Mm(7.5); t0.rows[0].height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
 widths(t0, [47, 47, 47, 47])
@@ -306,7 +350,7 @@ widths(t, W)
 def back_answers():
     # ---------- 裏：解答 ----------
     doc.add_page_break()
-    p = doc.add_paragraph(); font(p.add_run(f"解答　同じ動詞で全文法　{VERB}（{VJA}）"), 14, True); p.paragraph_format.space_after = Pt(4)
+    p = doc.add_paragraph(); font(p.add_run(f"解答　同じ動詞で全文法　{VNAME}（{VJA}）"), 14, True); p.paragraph_format.space_after = Pt(4)
     p = doc.add_paragraph(); font(p.add_run(" ― ".join(FORMS)), 11, True); p.paragraph_format.space_after = Pt(6)
     n = len(ROWS); half = (n + 1) // 2
     ta = doc.add_table(rows=half, cols=4); cell_borders(ta, "C8C8C8", 4); cell_margins(ta, 10, 10, 70, 50)
@@ -335,7 +379,7 @@ def back_trace():
     """裏：なぞり書き。表と同じ行の高さ・列の幅（＝Word でも1ページ）。うすい字の全文をなぞる。答えの語は下線。"""
     G = (0xA6, 0xA6, 0xA6)
     doc.add_page_break()
-    p = doc.add_paragraph(); font(p.add_run(f"なぞり書き　同じ動詞で全文法　{VERB}（{VJA}）"), 15, True); p.paragraph_format.space_after = Pt(2)
+    p = doc.add_paragraph(); font(p.add_run(f"なぞり書き　同じ動詞で全文法　{VNAME}（{VJA}）"), 15, True); p.paragraph_format.space_after = Pt(2)
     q = doc.add_paragraph(); q.paragraph_format.space_after = Pt(3)
     if VERB in TRACE_NOTE:
         font(q.add_run(TRACE_NOTE[VERB][0]), 10.5, True); font(q.add_run(TRACE_NOTE[VERB][1]), 9.5)
