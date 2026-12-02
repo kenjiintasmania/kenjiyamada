@@ -1,5 +1,5 @@
 # tools/make_write_docx.py ─ 同じ動詞を全文法で書き分けるプリント（A4 両面1枚：表＝問題、裏＝解答 か なぞり書き）
-# 使い方: python3 tools/make_write_docx.py 出力.docx [write|study|take] [trace]      （要 python-docx）
+# 使い方: python3 tools/make_write_docx.py 出力.docx [write|study|take|give] [trace]      （要 python-docx）
 #   trace を付けると裏面が「なぞり書き」（うすい字の全文をなぞる。答えの語は下線）。付けなければ裏面は解答。
 # 正本は mogi/print/docx/zenbunpo_write.docx（先生がレイアウトを調整した版・2026-11-24）。
 # なぞり書き版：zenbunpo_write_nazori.docx / zenbunpo_study_nazori.docx / zenbunpo_take_nazori.docx（なぞり字は「UD デジタル 教科書体 NK-R」＝Windows 標準）。
@@ -144,9 +144,53 @@ TAKE = [
     ("{} {} you {} to the party?",              "何を持って行ったのですか", "32 疑問詞の疑問文",      "What did ／ take"),
     ("My father {} me {} the bags home.",       "持って帰るのを手伝った", "33 help＋人＋原形",        "helped ／ take"),
 ]
+# give は SVOO（人に物を）と受け身がそのまま作れる。give a speech／give up／give back などの言い方も入れてある。
+GIVE = [
+    ("I {} a present to my mother every year.", "あげる",               "1 一般動詞（現在形）",        "give"),
+    ("Ken {} flowers to his mother.",           "あげる",               "1 一般動詞（3人称単数）",     "gives"),
+    ("I {} {} you some advice.",                "あげられる",           "2 助動詞 can",               "can give"),
+    ("I {} a present to Ken yesterday.",        "あげた",               "3 過去形",                   "gave"),
+    ("I {} {} a speech now.",                   "スピーチをしているところだ", "4 現在進行形",          "am giving"),
+    ("I {} {} her this letter tomorrow.",       "わたすだろう",         "5 未来 will",                "will give"),
+    ("I have already {} the letter to her.",    "もうわたした",         "6 現在完了",                 "given"),
+    ("I {} {} water to the flowers then.",      "水をやっていた",       "7 過去進行形",               "was giving"),
+    ("This book {} {} to me by Ken.",           "ケンからもらった",     "8 受け身",                   "was given"),
+    ("This {} a present from Ken.",             "〜です",               "9 be動詞の文",               "is"),
+    ("I {} {} this book back to him today.",    "返さなければならない", "10 助動詞 must",             "must give"),
+    ("You {} {} this to your friend.",          "あげてもよい",         "10 助動詞 may",              "may give"),
+    ("You {} {} your seat to old people.",      "席をゆずるべきだ",     "10 助動詞 should",           "should give"),
+    ("I {} {} {} a speech.",                    "スピーチをしなければならない", "10 have to",         "have to give"),
+    ("I {} {} {} {} her a present.",            "あげる予定",           "11 be going to",             "am going to give"),
+    ("I enjoy {} presents to my friends.",      "あげること",           "12 動名詞",                  "giving"),
+    ("I {} {} {} food to the cat for a year.",  "ずっとやっている",     "13 現在完了進行形",          "have been giving"),
+    ("This present is {} {} that one.",         "〜より大きい",         "14 比較級",                  "bigger than"),
+    ("This is the {} present of all.",          "いちばん大きい",       "14 最上級",                  "biggest"),
+    ("It is hard for me {} {} a speech.",       "スピーチをすることは", "15 It … for 〜 to …",        "to give"),
+    ("This is the present {} Ken {} me.",       "ケンがくれたプレゼント", "16 関係代名詞",            "which [that] ／ gave"),
+    ("I want {} {} her a present.",             "あげたい",             "17 不定詞（名詞）",          "to give"),
+    ("I have something {} {} you.",             "あなたにあげるもの",   "17 不定詞（形容詞）",        "to give"),
+    ("I visited her {} {} her a present.",      "あげるために",         "17 不定詞（副詞）",          "to give"),
+    ("Ken {} {} a present.",                    "私にくれた",           "18 SVOO",                    "gave me"),
+    ("The present {} {} happy.",                "私をうれしくさせた",   "19 SVOC",                    "made me"),
+    ("{} I {} her the present, she smiled.",    "あげたとき",           "20 接続詞 when",             "When ／ gave"),
+    ("Do you know {} {} her this present?",     "だれがあげたか",       "21 間接疑問文",              "who gave"),
+    ("This is a watch {} to me by my father.",  "父からもらった時計",   "22 分詞（過去分詞）",        "given"),
+    ("The girl {} a speech is Emi.",            "スピーチをしている少女", "22 分詞（現在分詞）",      "giving"),
+    ("There {} a present on the table.",        "〜がある",             "23 There is",                "is"),
+    ("If I {} money, I {} {} her a present.",   "あればあげる",         "24 仮定法",                  "had ／ would give"),
+    ("{} you {} her the present yesterday?",    "あげましたか",         "26 疑問文",                  "Did ／ give"),
+    ("{} me your hand.",                        "手をかしなさい",       "27 命令文",                  "Give"),
+    ("{} {} up.",                               "あきらめてはいけない", "28 禁止の文",                "Don't give"),
+    ("I {} {} him my number.",                  "教えなかった",         "29 否定文",                  "didn't give"),
+    ("{} {} you {} her?",                       "何をあげたのですか",   "32 疑問詞の疑問文",          "What did ／ give"),
+    ("My mother {} me {} food to the dog.",     "手伝った",             "33 help＋人＋原形",          "helped ／ give"),
+]
 SETS = {"write": (WRITE, "書く", ["write", "wrote", "written", "writing"]),
         "study": (STUDY, "勉強する", ["study", "studied", "studied", "studying"]),
-        "take": (TAKE, "意味がいろいろ", ["take", "took", "taken", "taking"])}
+        "take": (TAKE, "意味がいろいろ", ["take", "took", "taken", "taking"]),
+        "give": (GIVE, "あげる", ["give", "gave", "given", "giving"])}
+# 裏面（なぞり書き）の説明。give からは「必要な所だけ」を太字で（先生の指示 2026-12-02）。
+TRACE_NOTE = {"give": ("必要だと思うところのみ、なぞって練習しなさい。", "　下線の語がオモテの答え。")}
 ROWS, VJA, FORMS = SETS[VERB]
 
 def fill(en, ans):
@@ -293,7 +337,10 @@ def back_trace():
     doc.add_page_break()
     p = doc.add_paragraph(); font(p.add_run(f"なぞり書き　同じ動詞で全文法　{VERB}（{VJA}）"), 15, True); p.paragraph_format.space_after = Pt(2)
     q = doc.add_paragraph(); q.paragraph_format.space_after = Pt(3)
-    font(q.add_run("うすい字を、声に出しながらていねいになぞろう。下線の語がオモテの答え。なぞり終わったら、オモテをもう一度。"), 9.5)
+    if VERB in TRACE_NOTE:
+        font(q.add_run(TRACE_NOTE[VERB][0]), 10.5, True); font(q.add_run(TRACE_NOTE[VERB][1]), 9.5)
+    else:
+        font(q.add_run("うすい字を、声に出しながらていねいになぞろう。下線の語がオモテの答え。なぞり終わったら、オモテをもう一度。"), 9.5)
     t0 = doc.add_table(rows=1, cols=4); cell_borders(t0); cell_margins(t0, 20, 20)
     for c, lab, f in zip(t0.rows[0].cells, ["原形", "過去形", "過去分詞", "ing形"], FORMS):
         cp = c.paragraphs[0]; font(cp.add_run(lab + "　"), 10.5); tfont(cp.add_run(f), 12, G); cp.alignment = WD_ALIGN_PARAGRAPH.CENTER; vcenter(c)
