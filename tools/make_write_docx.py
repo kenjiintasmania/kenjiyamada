@@ -216,7 +216,7 @@ GIVEQ = [
     ("{} you know {} {} her this present?",     "だれが",       "21 間接疑問文",              "Do ／ who gave"),
     ("{} this a watch {} to you by your father?", "父にもらった時計", "22 分詞（過去分詞）",  "Is ／ given"),
     ("{} there a present on the table?",        "〜がありますか",       "23 There is",                "Is"),
-    ("If you {} money, {} you {} her a present?", "あれば",   "24 仮定法",                  "had ／ would ／ give"),
+    ("If you {} it, {} you {} it to me?", "持っていたら",   "24 仮定法",                  "had ／ would ／ give"),
     ("{} {} you {} her?",                       "何をあげたのですか",   "32 疑問詞 What",             "What did ／ give"),
     ("{} {} you this present?",                 "だれがくれたのですか", "32 疑問詞 Who（主語）",      "Who gave"),
     ("{} {} you {} her the present?",           "いつあげたのですか",   "32 疑問詞 When",             "When did ／ give"),
