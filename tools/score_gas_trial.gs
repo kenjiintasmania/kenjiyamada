@@ -517,6 +517,7 @@ function doPost(e){
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
     if (data.kind === "furikaeri") return json(handleFurikaeri(data));
+    if (data.kind === "talk5")    return json(handleTalk5(data));   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
       return json({result:"ok", policy:getPolicy()});   // マイページのコメント用に方針を返す
@@ -1536,4 +1537,36 @@ function buildCorrelationTab(){
   var msg = "相関タブを更新しました（"+body.length+"人"+(aiFound?"":"／AImodeログ未検出＝AI列は空")+"）";
   try{ ss.toast(msg, "成績ツール", 6); }catch(e){}   // Webアプリ実行時はUIが無いので握りつぶす
   return msg;
+}
+
+/* ===== 5分チャレンジ：talk5/ から、ふりかえり1回＝1行で追記 =====
+ * ・タブ「5分チャレンジ」は自動で作られる。ほかのタブには書かない。
+ * ・名前の列は無い（アプリが名前を集めていない）。「学年＋番号」で 成績まとめ・★★★ とつき合わせる。
+ * ・会話の中身は受け取らない。入るのは点と種類だけ。
+ * ・アプリは返事（ok / busy / error）を読んで画面に出す。busy のときはアプリが自分で送りなおす。
+ * ・ping:1 は先生用の確認（talk5/?check）。行を足さずに返すだけ。
+ * ・GAS_VERSION は上げていない（/admin の版チェックにさわらないため）。 */
+var TALK5_SHEET = "5分チャレンジ";
+function handleTalk5(d){
+  var header = ["日時","学年","番号","総合(20)","質問パターン数","質問パターン点(10)","質問した回数",
+                "リアクション数","リアクション点(4)","中身のある文","文の点(6)","単語数","ターン数",
+                "使った質問パターン","使ったリアクション","カタカナで言った語","自分の文ブロック","版"];
+  if (d.ping) return {result:"ok", talk5:"ready"};
+  var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
+  if (!cls || !num) return {result:"error", message:"学年と番号を入れてね"};
+  // ★先頭が = + - @ の文字列は式として動いてしまうので、' を付けて文字のまま入れる。
+  var txt = function(v){ var s = String(v==null?"":v).slice(0, 300); return /^[=+\-@]/.test(s) ? "'" + s : s; };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
+  try{
+    var sh = getSheet(TALK5_SHEET, header);
+    sh.appendRow([
+      new Date(), numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
+      numOrBlank(d.total), numOrBlank(d.qKinds), numOrBlank(d.qPts), numOrBlank(d.qCount),
+      numOrBlank(d.rKinds), numOrBlank(d.rPts), numOrBlank(d.sents), numOrBlank(d.sPts),
+      numOrBlank(d.words), numOrBlank(d.turns),
+      txt(d.pats), txt(d.reacts), txt(d.kana), txt(d.block), txt(d.ver)
+    ]);
+    return {result:"ok"};
+  } finally { lock.releaseLock(); }
 }
