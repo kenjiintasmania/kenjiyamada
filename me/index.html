@@ -136,7 +136,7 @@
 
   <!-- 先生からの一言・今日のミッション -->
   <div class="card comment" id="commentCard">
-    <h2><span class="emoji">📣</span>きょうのミッション<span class="tag" id="c_policy"></span></h2>
+    <h2><span class="emoji">📣</span>自分の記録から<span class="tag">前の自分とくらべて</span></h2>
     <p class="praise" id="c_praise">…</p>
     <p class="guide" id="c_guide">…</p>
   </div>
@@ -454,9 +454,7 @@
     });
   }
 
-  /* ---------- 5) 学習方針コメント（ほめ1行＋指針1行） ---------- */
-  var POLICIES={ "":"（未設定）", kihon:"基本単語を固める", shuku:"習熟度の単語テストを仕上げる",
-    kihon_shuku:"基本単語＋習熟度（単語）", moshi:"模試で得点力", eiken:"英検対策", balance:"バランスよく全部" };
+  /* ---------- 5) コメント（ほめ1行＋自分の記録から分かること1行） ---------- */
   function records(){
     var w=DATA.w,m=DATA.m,s=DATA.s,e=DATA.e;
     var vC2=s.c2?s.c2.pct:0, vC3=s.c3?s.c3.pct:0, vC3_3=s.c3_3?s.c3_3.pct:0;
@@ -478,31 +476,62 @@
     if(R.act>0) return "コツコツ続けてますね！その調子！🌟";
     return "ようこそ！まずは1つやってみよう！😊";
   }
-  function guidance(policy,R){
-    var shukuDone=(R.vC2>=80 && R.vC3>=80 && R.vC3_3>=80), someV=(R.vC2n>0||R.vC3n>0||R.vC3_3n>0);
-    switch(policy){
-      case "shuku":
-        return shukuDone? "習熟度の単語はバッチリ！次は模試や英検に挑戦しよう。"
-          : "今は『習熟度の単語テスト』を優先。中2・中3とも80点以上を目指そう。";
-      case "kihon_shuku":
-        return shukuDone? "習熟度はクリア！次は基本単語アプリをマスターしよう。"
-          : "今は『習熟度の単語テスト』と『基本単語』を優先。まず単語テストで80点以上。";
-      case "kihon":
-        return (R.wBasic>=R.wBasicT&&R.wBasicT>0)? "基本単語は完ぺき！習熟度テストや模試に進もう。"
-          : "今は『基本単語』を優先。毎日コツコツ覚えよう（基本編 "+R.wBasic+"/"+R.wBasicT+" 語）。";
-      case "moshi":
-        return R.mDone? "今は『模試』を優先。いまの最高 "+R.mBest+"点、さらに上を目指そう。"
-          : "今は『模試』を優先。まず1回挑戦してみよう。";
-      case "eiken":
-        return "今は『英検対策』を優先。判定テストを受けて級を上げよう。";
-      case "balance":
-        if(!someV) return "まずは習熟度の単語テストから始めよう。";
-        if(!shukuDone) return "習熟度の単語テストで80点以上を目指そう。";
-        if(R.wBasic<R.wBasicT) return "基本単語アプリを進めよう（基本編 "+R.wBasic+"/"+R.wBasicT+"）。";
-        return "模試や英検にも挑戦して、力を伸ばそう！";
-      default:
-        return "まずは毎日少しずつ。単語アプリと習熟度テストから始めよう。";
+  /* ---------- 助言は「個人内評価」だけ（先生の指示 2026-12-08） ----------
+   * 以前は先生が /admin で選んだ「学習方針」に合わせて「今は『◯◯』を優先」と出していた。
+   * 先生が方針を更新しつづけられないので外した。助言は、その子自身の記録だけを見て出す：
+   *   ・くらべる相手は、いつも「前の自分」（先週の自分・これまでの自分）。ほかの子や、決められた目標とはくらべない。
+   *   ・材料は 日ごとの控え（assets/daylog.js）＝この7日間と、その前の7日間。
+   *   ・言うのは、数字から分かることと、次に試せることを1つ。 */
+  function weekSum(from, to){          // きょうから from〜to 日前まで（両はしをふくむ）の合計
+    var out={q:0, ok:0, nw:0, rv:0, rk:0, days:0, apps:{}};
+    if(!(window.DayLog && window.DayLog.recent)) return out;
+    var z=function(n){ return (n<10?"0":"")+n; };
+    var day=function(n){ var t=new Date(Date.now()-n*86400000); return t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate()); };
+    var lo=day(to), hi=day(from);
+    window.DayLog.recent(60).forEach(function(x){
+      if(x.d<lo || x.d>hi) return;
+      var any=false;
+      Object.keys(x.apps||{}).forEach(function(app){
+        var a=x.apps[app]||{}; if(!(a.q||a.ok||a.nw)) return; any=true;
+        var t=out.apps[app]=out.apps[app]||{q:0, ok:0, nw:0};
+        t.q+=a.q||0; t.ok+=a.ok||0; t.nw+=a.nw||0;
+        out.q+=a.q||0; out.ok+=a.ok||0; out.rv+=a.rv||0; out.rk+=a.rk||0;
+        if(app!=="mogi") out.nw+=a.nw||0;      // 模試の nw は点数なので、語数とは足さない
+      });
+      if(any) out.days++;
+    });
+    return out;
+  }
+  function guidance(R){
+    var now=weekSum(0,6), prev=weekSum(7,13);
+    if(!now.q){
+      if(prev.q) return "この7日間はまだ記録がありません。その前の7日間のきみは "+prev.q+" 問。きょう1つやってみよう。";
+      return R.act>0 ? "きょう1つやると、ここに自分の記録から分かることが出ます。" : "まずは1つやってみよう。やった分だけ、ここに自分の記録が出ます。";
     }
+    var head="この7日間で "+now.q+" 問。";
+    if(prev.q) head+= now.q>prev.q ? "その前の7日間の自分（"+prev.q+" 問）より多くやっています。"
+                   : now.q===prev.q ? "その前の7日間の自分と同じ量です。" : "その前の7日間の自分は "+prev.q+" 問でした。";
+    // 前にできた語をわすれている
+    if(now.rv>=5 && now.rk/now.rv<0.7)
+      return head+"前にできた語を "+now.rv+" 語やって、おぼえていたのは "+now.rk+" 語。新しい語より先に、前の語のやり直しを。";
+    // いちばん多くやったもの（単語・活用）で、量のわりに新しくできた数が少ない
+    var w=now.apps.words||now.apps.katsuyo;
+    if(w && w.q>=20){
+      var acc=w.ok/w.q;
+      if(w.nw===0 && acc>=0.9) return head+"単語は正解が多いけれど、新しくできた語は 0。もうできる所をやっています。次の範囲へ進もう。";
+      if(w.nw===0) return head+"単語を "+w.q+" 問やって、新しくできた語は 0。「苦手単語に挑戦」で、まだできていない語にしぼってみよう。";
+      if(acc<0.5) return head+"単語の正解は半分より少なめ。範囲をせまくして、同じ語をもう一度やると残りやすい。";
+    }
+    if(now.nw>0){
+      if(prev.q && prev.nw>0 && now.q>=20 && prev.q>=20){
+        var a=now.nw/now.q, b=prev.nw/prev.q;
+        if(a<b*0.6) return head+"新しくできた数は "+now.nw+"。その前の7日間（"+prev.nw+"）より、やった量のわりに少なめ。やり方か範囲を変えてみよう。";
+      }
+      return head+"新しくできた数は "+now.nw+"。この調子。";
+    }
+    var mg=now.apps.mogi;
+    if(mg && mg.nw>0) return head+"模試は、自分の最高点から ＋"+mg.nw+"点のびました。";
+    return head+"つづけていることが力になります。";
   }
   var curPraise="";
   function initComment(){
@@ -510,11 +539,9 @@
     curPraise=praise(R,snap);
     lsSet("mado_snap_v1", JSON.stringify({mBest:R.mBest,vBest:R.vBest,act:R.act,day:R.day}));
   }
-  function renderComment(policy){
-    policy=policy||"";
+  function renderComment(){
     $("c_praise").textContent=curPraise||"🌟";
-    $("c_guide").textContent=guidance(policy,records());
-    $("c_policy").textContent=(policy&&POLICIES[policy])?("方針："+POLICIES[policy]):"";
+    $("c_guide").textContent=guidance(records());
   }
 
   /* ---------- 集約データ ---------- */
@@ -559,7 +586,7 @@
   function renderAll(){
     renderDays();
     collect(); renderWords(DATA.w); renderKatsuyo(DATA.k); renderMogi(DATA.m); renderEiken(DATA.e); renderShuku(DATA.s);
-    renderComment(lsGet("mado_policy")||"");
+    renderComment();
   }
 
   /* ---------- 先生へ送信（成績まとめ） ---------- */
@@ -624,7 +651,7 @@
       .then(function(j){
         if(j&&j.result==="ok"){ msg.className="ok";
           msg.textContent="先生に記録をとどけました ✓（"+new Date().toLocaleString("ja-JP")+"）";
-          if(j.policy!=null){ lsSet("mado_policy", j.policy); renderComment(j.policy); } }
+          renderComment(); }
         else{ throw new Error((j&&j.message)||"server"); }
       })
       .catch(function(err){ msg.className="err";
