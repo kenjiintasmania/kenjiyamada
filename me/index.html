@@ -55,6 +55,16 @@
     border-radius:10px;background:#fffdf6;width:110px}
   .idrow input#f_name{width:160px}
   .hint{font-size:12px;color:#9a927e;margin:8px 0 0}
+  .daytbl{border-collapse:collapse;width:100%;font-size:14px}
+  .daytbl th,.daytbl td{border-bottom:1.5px solid var(--line);padding:6px 4px;text-align:right;white-space:nowrap}
+  .daytbl tr.has-keep td{border-bottom:none;padding-bottom:1px}
+  .daytbl td.keep{text-align:right;font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
+  .daytbl td.d small{display:block;font-size:11px;font-weight:normal;color:#9a927e}
+  .daytbl th{font-size:12px;color:#9a927e;font-weight:normal}
+  .daytbl th:nth-child(-n+2),.daytbl td:nth-child(-n+2){text-align:left}
+  .daytbl td.d{font-weight:bold}
+  .daytbl td.nw{font-weight:bold;color:#1d7a45}
+  .daytbl tr.sum td{border-top:2.5px solid var(--line);border-bottom:none;font-weight:bold}
 
   .big-stat{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .big-stat .n{font-size:34px;font-weight:bold;font-family:var(--en);line-height:1}
@@ -142,6 +152,13 @@
       <label>名前<input id="f_name" placeholder="山田 太郎" autocomplete="off"></label>
     </div>
     <p class="hint">学年と番号を入れておくと、記録が先生に届きます（名前は任意）。同じ端末・同じブラウザの記録だけ集計します。</p>
+  </div>
+
+  <!-- この7日間（日ごとの控え：assets/daylog.js。端末にたまっている数をそのまま出す） -->
+  <div class="card" id="dayCard">
+    <h2><span class="emoji">📅</span>この7日間<span class="tag">やった量と、新しくできた数</span></h2>
+    <div id="dayBox"></div>
+    <p class="hint">この端末でやった分だけが出ます。きょうの分もすぐ出ます。「新しくできた」は、初めて正しく答えられた数や、最高点からのびた分です。</p>
   </div>
 
   <!-- 単語 -->
@@ -505,7 +522,42 @@
   function collect(){
     DATA.w=readWords(); DATA.k=readKatsuyo(); DATA.m=readMogi(); DATA.e=readEiken(); DATA.s=readShuku();
   }
+  /* ---------- この7日間（日ごとの控え） ---------- */
+  var DAY_APPS = { words:"単語", katsuyo:"活用編", mogi:"模試", unit:"単元テスト", eiken:"英検",
+    m2000:"到達度 2000語", mgram:"到達度 全文法", mgram2:"到達度 全文法（上級）", midiom:"到達度 熟語", mkatsu:"到達度 活用",
+    jigaku_tango:"自学 単語", jigaku_honbun:"自学 本文", jigaku_bunpo:"自学 文法" };
+  var DAY_UNIT = { mogi:"点" };   // 「新しくできた」の単位（模試は最高点からのびた点数）
+  function renderDays(){
+    function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+    var box=$("dayBox"); if(!box) return;
+    var days=(window.DayLog && window.DayLog.recent) ? window.DayLog.recent(7) : [];
+    var today=(window.DayLog && window.DayLog.today) ? window.DayLog.today() : "";
+    var rows=[], tq=0, tok=0;
+    // 記録のある直近7回ぶんではなく、きょうをふくむ7日間（こよみの上で）だけを出す
+    var c=new Date(Date.now()-6*86400000), z=function(n){ return (n<10?"0":"")+n; };
+    var cut=c.getFullYear()+"-"+z(c.getMonth()+1)+"-"+z(c.getDate());
+    days=days.filter(function(x){ return x.d>=cut; });
+    days.forEach(function(x){
+      Object.keys(x.apps||{}).forEach(function(app){
+        var a=x.apps[app]||{}; if(!(a.q||a.ok||a.nw)) return;
+        rows.push({d:x.d, app:app, q:a.q||0, ok:a.ok||0, nw:a.nw||0, rv:a.rv||0, rk:a.rk||0});
+        tq+=a.q||0; tok+=a.ok||0;
+      });
+    });
+    if(!rows.length){ box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。単語や模試をやると、ここに日ごとの数が出ます。</p>'; return; }
+    var h='<table class="daytbl"><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>', last="";
+    rows.forEach(function(r){
+      var md=Number(r.d.slice(5,7))+"/"+Number(r.d.slice(8,10));
+      var nw = r.nw ? ("＋"+r.nw+(DAY_UNIT[r.app]||"")) : "—";
+      h+='<tr'+(r.rv?' class="has-keep"':'')+'><td class="d">'+(r.d===last?"":esc(md)+(r.d===today?"<small>きょう</small>":""))+'</td><td>'+esc(DAY_APPS[r.app]||r.app)+'</td><td>'+r.q+'</td><td>'+r.ok+'</td><td class="nw">'+nw+'</td></tr>';
+      if(r.rv) h+='<tr><td></td><td class="keep" colspan="4">前にできた語を '+r.rv+' 語やって、'+r.rk+' 語おぼえていた</td></tr>';
+      last=r.d;
+    });
+    h+='<tr class="sum"><td>合計</td><td></td><td>'+tq+'</td><td>'+tok+'</td><td></td></tr></tbody></table>';
+    box.innerHTML=h;
+  }
   function renderAll(){
+    renderDays();
     collect(); renderWords(DATA.w); renderKatsuyo(DATA.k); renderMogi(DATA.m); renderEiken(DATA.e); renderShuku(DATA.s);
     renderComment(lsGet("mado_policy")||"");
   }
