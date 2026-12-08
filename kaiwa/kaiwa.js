@@ -156,7 +156,9 @@
     p.push("4. 10問おわったら、合計（50点満点）と割合（％）を出して終わります。最後はこの形です。");
     p.push("");
     p.push("===== ONDOKU RESULT =====");
+    p.push("テーマ： " + T.en);
     p.push("通じた度の合計： ◯ / 50（◯％）");
+    p.push("各文の通じた度： 1=◯ 2=◯ 3=◯ 4=◯ 5=◯ 6=◯ 7=◯ 8=◯ 9=◯ 10=◯");
     p.push("よく届いた文： （番号）");
     p.push("もう一度やるとよい文： （番号）");
     p.push("===== END =====");
@@ -219,6 +221,7 @@
       "Stop the debate and judge it. Output ONLY the block below (feedback in Japanese, my lines exactly as they arrived).",
       "",
       "===== DEBATE RESULT =====",
+      "Theme: " + (T ? T.en : (free || "school uniforms")),
       "Difficulty: " + level,
       "Result: [ WIN / EVEN / LOSE ]",
       "",
@@ -241,6 +244,164 @@
     ]).join("\n");
   }
 
+  /* ---------- 記録（端末の中だけ。どこにも送らない） ----------
+   * AIが最後に出すまとまり（===== … ===== END =====）を生徒が貼る → 数を読み取って localStorage "kaiwa_v1" にためる。
+   * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[]}
+   * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
+  var KEY = "kaiwa_v1", KEEP = 300;
+  var MODES = { guatemala: { t: "グアテマラ交流", e: "🇬🇹" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
+  var MODE_ORDER = ["guatemala", "ondoku", "debate"];
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function loadRec() {
+    var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
+    o.list = Array.isArray(o.list) ? o.list : [];
+    return o;
+  }
+  function saveRec(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function ofMode(list, m) { return list.filter(function (x) { return x.mode === m; }); }
+  function when(t) { var d = new Date(t), mi = d.getMinutes(); return (d.getMonth() + 1) + "/" + d.getDate() + " " + d.getHours() + ":" + (mi < 10 ? "0" : "") + mi; }
+
+  // 貼られた文から「MY LINES」の行を取り出す（番号と太字の記号は落とす）
+  function myLines(t) {
+    var m = t.search(/MY\s*LINES/i); if (m < 0) return [];
+    var rows = t.slice(m).split("\n").slice(1), out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var s = rows[i].trim();
+      if (/^=*\s*END\s*=*$/i.test(s)) break;
+      if (!s || /^=+$/.test(s)) continue;
+      s = s.replace(/^\d+\s*[.)．、:：]\s*/, "").trim();
+      if (!s || /^\(my (first|second) message\)$/i.test(s)) continue;
+      out.push(s.slice(0, 300));
+    }
+    return out.slice(0, 120);
+  }
+  function countWords(s) { return (s.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length; }
+  function isQuestion(s) { return /[?？]/.test(s) || /^(what|where|when|who|whose|why|how|which|do|does|did|can|could|are|is|was|were|have|has|will|would|should)\b/i.test(s); }
+  function talkStats(e) {
+    var w = 0, qs = 0, why = 0, bec = 0;
+    e.lines.forEach(function (s) { w += countWords(s); if (isQuestion(s)) qs++; if (/\bwhy\b/i.test(s)) why++; if (/\bbecause\b/i.test(s)) bec++; });
+    e.n = e.lines.length; e.w = w; e.qs = qs; e.why = why; e.bec = bec;
+  }
+  function themeKey(s) {
+    s = String(s || "").toLowerCase();
+    for (var k in THEMES) if (s.indexOf(THEMES[k].en.toLowerCase()) >= 0) return k;
+    return "";
+  }
+  /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。 */
+  function parseResult(mode, raw) {
+    var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, ""), e = { mode: mode }, m;
+    if (mode === "ondoku") {
+      m = t.match(/(\d{1,2})\s*[\/／]\s*50/); if (!m) return null;
+      e.score = Math.min(50, Number(m[1]));
+      m = t.match(/テーマ\s*[:：]\s*(.+)/); e.theme = m ? m[1].trim().slice(0, 60) : "";
+      var row = (t.match(/各文[^\n]*/) || [""])[0], re = /(\d{1,2})\s*[=＝]\s*([0-5])(?!\d)/g, per = [];
+      while ((m = re.exec(row))) { var i = Number(m[1]); if (i >= 1 && i <= 10) per[i - 1] = Number(m[2]); }
+      if (per.length) { e.per = []; for (var j = 0; j < 10; j++) e.per.push(per[j] == null ? null : per[j]); }
+      return e;
+    }
+    e.lines = myLines(t);
+    if (mode === "debate") {
+      m = t.match(/Result\s*[:：]\s*\[?\s*(WIN|EVEN|LOSE)\b/i); e.res = m ? m[1].toUpperCase() : "";
+      m = t.match(/Difficulty\s*[:：]\s*(EASY|NORMAL|HARD)/i); e.level = m ? m[1].toUpperCase() : "";
+      m = t.match(/Theme\s*[:：]\s*(.+)/i); e.theme = m ? m[1].trim().slice(0, 60) : "";
+      var a = t.indexOf("【ジャッジの講評】"), b = t.search(/=*\s*MY\s*LINES/i);
+      if (a >= 0) e.note = t.slice(a + 9, b > a ? b : undefined).trim().slice(0, 500);
+      if (!e.res && !e.lines.length) return null;
+    } else if (!e.lines.length) return null;
+    talkStats(e);
+    return e;
+  }
+  function addRec(e) {
+    var o = loadRec(), sig = JSON.stringify([e.mode, e.score, e.res, e.lines]);
+    for (var i = 0; i < o.list.length; i++) if (o.list[i].sig === sig) return "dup";   // 同じものを2回貼っても1回ぶん
+    e.t = Date.now(); e.sig = sig;
+    o.list.push(e);
+    if (o.list.length > KEEP) o.list = o.list.slice(o.list.length - KEEP);
+    return saveRec(o) ? "ok" : "ng";
+  }
+  // 1回ぶんを短い1行に
+  function brief(e) {
+    if (e.mode === "ondoku") return "通じた度 " + e.score + " / 50（" + Math.round(e.score * 2) + "％）";
+    var s = e.n + "発言・" + e.w + "語";
+    if (e.mode === "guatemala") return s + "・質問" + e.qs + "つ";
+    return (e.level ? e.level + "・" : "") + (e.res || "判定なし") + "　" + s + "・why " + e.why + "・because " + e.bec;
+  }
+  function themeJa(e) { var k = themeKey(e.theme); return k ? THEMES[k].ja : (e.theme || ""); }
+
+  // 各モードのページ：結果を貼って記録する
+  function initSave(mode) {
+    if (!$("k_save")) return;
+    $("k_save").addEventListener("click", function () {
+      var box = $("k_saveMsg"), e = parseResult(mode, $("k_paste").value);
+      function show(cls, html) { box.className = "msg show " + cls; box.innerHTML = html; }
+      if (!$("k_paste").value.trim()) return show("ng", "AIが最後に出したまとまりを、上のわくに貼ってからおしてね。");
+      if (!e) return show("ng", mode === "ondoku"
+        ? "合計（◯ / 50）が見つかりませんでした。「===== ONDOKU RESULT =====」から「===== END =====」までをコピーして貼ってね。"
+        : "自分の発言の一覧が見つかりませんでした。「=====」で始まるまとまりを、「===== END =====」までコピーして貼ってね。");
+      var before = ofMode(loadRec().list, mode), prev = before[before.length - 1], r = addRec(e);
+      if (r === "dup") return show("ok", "この結果は、もう記録してあります。");
+      if (r !== "ok") return show("ng", "この端末に保存できませんでした。");
+      $("k_paste").value = "";
+      show("ok", "記録しました：<b>" + esc(brief(e)) + "</b>" + (prev ? "<br>前回の自分：" + esc(brief(prev)) : "") +
+        '<br><a href="kiroku.html">📒 これまでの記録を見る</a>');
+    });
+  }
+
+  // TOP：3つのモードの記録のあらまし
+  function renderTop() {
+    var box = $("k_sum"); if (!box) return;
+    var list = loadRec().list, h = "";
+    if (!list.length) { box.innerHTML = '<span class="d">まだ記録がありません。会話が終わったら結果を貼ると、ここに出ます。</span>'; return; }
+    MODE_ORDER.forEach(function (m) {
+      var a = ofMode(list, m), last = a[a.length - 1], prev = a[a.length - 2];
+      h += '<div class="sum"><b>' + MODES[m].e + " " + MODES[m].t + "</b>　" + a.length + "回";
+      if (last) h += "<br>" + esc(when(last.t).split(" ")[0]) + "：" + esc(brief(last)) + (prev ? '<br><span class="prev">その前：' + esc(brief(prev)) + "</span>" : "");
+      h += "</div>";
+    });
+    box.innerHTML = h;
+  }
+
+  // 記録のページ：モードごとに、1回ずつくわしく
+  function renderKiroku() {
+    var box = $("k_list"); if (!box) return;
+    var list = loadRec().list, h = "";
+    MODE_ORDER.forEach(function (m) {
+      var a = ofMode(list, m);
+      h += '<div class="card"><h2>' + MODES[m].e + " " + MODES[m].t + "　<small>" + a.length + "回</small></h2>";
+      if (!a.length) { h += '<p class="hint">まだ記録がありません。</p></div>'; return; }
+      if (a.length >= 2) h += '<p class="cmp">いちばん新しい記録：<b>' + esc(brief(a[a.length - 1])) + "</b><br>その前の自分：" + esc(brief(a[a.length - 2])) + "</p>";
+      a.slice().reverse().forEach(function (e) {
+        h += '<details class="rec"><summary><span class="dt">' + esc(when(e.t)) + "</span> " + esc(brief(e)) + "</summary><div class=\"body\">";
+        if (themeJa(e)) h += "<p>テーマ：" + esc(themeJa(e)) + "</p>";
+        if (m === "ondoku") {
+          var T = THEMES[themeKey(e.theme)];
+          if (e.per && T) {
+            h += '<table class="per"><tbody>';
+            T.lines.forEach(function (l, i) { h += "<tr><td>" + (i + 1) + "</td><td>" + esc(l[1]) + '</td><td class="sc">' + (e.per[i] == null ? "–" : e.per[i] + " / 5") + "</td></tr>"; });
+            h += "</tbody></table>";
+          } else if (e.per) h += "<p>各文：" + esc(e.per.map(function (v, i) { return (i + 1) + "=" + (v == null ? "–" : v); }).join("　")) + "</p>";
+          h += '<p class="hint">通じた度は、音声入力の字がお手本とどれだけ同じだったか。発音の点ではありません。</p>';
+        } else {
+          h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）／ 質問 " + e.qs + "つ" +
+            (m === "debate" ? " ／ why " + e.why + "回 ／ because " + e.bec + "回" : "") + "</p>";
+          if (e.note) h += '<p class="note2"><b>ジャッジの講評</b><br>' + esc(e.note).replace(/\n/g, "<br>") + "</p>";
+          if (e.lines.length) { h += "<p><b>自分の発言</b></p><ol class=\"lines\">"; e.lines.forEach(function (s) { h += "<li>" + esc(s) + "</li>"; }); h += "</ol>"; }
+        }
+        h += '<button class="btn ghost del" data-t="' + e.t + '">この記録を消す</button></div></details>';
+      });
+      h += "</div>";
+    });
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll("button.del"), function (b) {
+      b.addEventListener("click", function () {
+        if (!confirm("この記録を消しますか？（元にもどせません）")) return;
+        var o = loadRec(), t = Number(b.getAttribute("data-t"));
+        o.list = o.list.filter(function (x) { return x.t !== t; });
+        saveRec(o); renderKiroku();
+      });
+    });
+  }
+
   /* ---------- 画面 ---------- */
   function copyText(t, done) {
     function fb() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
@@ -256,7 +417,9 @@
     return t;
   }
   function init() {
+    renderTop(); renderKiroku();
     if (!window.KAIWA_MODE || !$("k_prompt")) return;
+    initSave(window.KAIWA_MODE);
     ["k_theme", "k_level", "k_free"].forEach(function (id) { if ($(id)) { $(id).addEventListener("change", build); $(id).addEventListener("input", build); } });
     if ($("k_theme") && $("k_freeRow")) {
       var sync = function () { $("k_freeRow").classList.toggle("hide", $("k_theme").value !== "free"); };
@@ -276,6 +439,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS };
+  window.Kaiwa = { guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

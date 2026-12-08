@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記録｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/kiroku.html ─ AI会話の記録（くわしく）。中身は kaiwa.js の renderKiroku が localStorage "kaiwa_v1" から出す。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1208b">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>📒 記録</h1>
+  <p>3つのモードの、これまでの自分。日付をタップすると、その回の中身が見られます。</p>
+</div></div>
+<div class="wrap">
+  <div id="k_list"></div>
+  <p class="hint" style="text-align:center">記録はこの端末の中だけに残ります。くらべる相手は、前の自分です。</p>
+  <footer>AI会話 ／ 記録</footer>
+</div>
+<script src="../assets/site.js"></script>
+<script src="kaiwa.js?v=1208b"></script>
+</body>
+</html>

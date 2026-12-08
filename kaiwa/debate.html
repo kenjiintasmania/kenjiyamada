@@ -6,7 +6,7 @@
 <title>ディベート実践｜AI会話</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
 <!-- kaiwa/debate.html ─ AI会話「ディベート実践」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
-<link rel="stylesheet" href="kaiwa.css?v=1208a">
+<link rel="stylesheet" href="kaiwa.css?v=1208b">
 </head>
 <body>
 <div class="hero"><div class="wrap">
@@ -22,6 +22,7 @@
       <li>AIモードに貼りつけて送信する</li>
       <li>マイクで、自分の意見と理由を英語で言う。相手に Why? とたずねる</li>
       <li>終わるときは「finish」か「おわり」と送る（ジャッジと、自分の発言の一覧が出る）</li>
+      <li>出てきた結果をコピーして、下の「結果を記録する」に貼る</li>
     </ol>
     <label for="k_theme">テーマ</label>
     <select id="k_theme">
@@ -47,6 +48,14 @@
     <div class="note"><b>声で入れると、字がくずれることがあります。</b>送る前に画面の字を見て、ちがっていたら言い直すか、打って直そう。くずれた発言は負けの理由になりません。</div>
   </div>
   <div class="card">
+    <h2>終わったら：結果を記録する</h2>
+    <p class="hint" style="margin:0 0 8px">AIが最後に出した「===== … ===== END =====」のまとまりをコピーして、ここに貼ろう。</p>
+    <textarea id="k_paste" placeholder="ここに貼る"></textarea>
+    <div class="row"><button class="btn" id="k_save">📒 記録する</button></div>
+    <div class="msg" id="k_saveMsg"></div>
+    <p class="hint">記録はこの端末の中だけに残ります。</p>
+  </div>
+  <div class="card">
     <details>
       <summary>AIに送る文（プロンプト）を見る</summary>
       <pre class="prompt" id="k_prompt"></pre>
@@ -57,6 +66,6 @@
 </div>
 <script src="../assets/site.js"></script>
 <script>window.KAIWA_MODE="debate";</script>
-<script src="kaiwa.js?v=1208a"></script>
+<script src="kaiwa.js?v=1208b"></script>
 </body>
 </html>
