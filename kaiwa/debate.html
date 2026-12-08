@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディベート実践｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/debate.html ─ AI会話「ディベート実践」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1208a">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>⚔️ ディベート実践</h1>
+  <p>AIが反対の立場に立って、英語でディベートの相手をします。</p>
+</div></div>
+<div class="wrap">
+  <div class="card">
+    <h2>やり方</h2>
+    <ol class="steps">
+      <li>テーマとむずかしさをえらんで、下のボタンを押す</li>
+      <li>AIモードに貼りつけて送信する</li>
+      <li>マイクで、自分の意見と理由を英語で言う。相手に Why? とたずねる</li>
+      <li>終わるときは「finish」か「おわり」と送る（ジャッジと、自分の発言の一覧が出る）</li>
+    </ol>
+    <label for="k_theme">テーマ</label>
+    <select id="k_theme">
+      <option value="uniform">学校の制服は必要か（School uniforms）</option>
+      <option value="homework">宿題は必要か（Homework）</option>
+      <option value="phone">学校にスマホを持ってきてよいか（Smartphones at school）</option>
+      <option value="free">自分で決める</option>
+    </select>
+    <div id="k_freeRow" class="hide">
+      <label for="k_free">テーマ（英語でも日本語でも）</label>
+      <input type="text" id="k_free" placeholder="例：School lunch / 部活は必要か">
+    </div>
+    <label for="k_level">むずかしさ</label>
+    <select id="k_level">
+      <option value="EASY">EASY（中1レベル）… why か because を使えたら WIN</option>
+      <option value="NORMAL" selected>NORMAL（中2レベル）… why とたずねて、理由を言えたら WIN</option>
+      <option value="HARD">HARD（中3レベル）… 理由や例を2つ以上言って、相手に言い返せたら WIN</option>
+    </select>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="k_go">🤖 コピーしてAIモードをひらく</button>
+    </div>
+    <div class="msg" id="k_msg"></div>
+    <div class="note"><b>声で入れると、字がくずれることがあります。</b>送る前に画面の字を見て、ちがっていたら言い直すか、打って直そう。くずれた発言は負けの理由になりません。</div>
+  </div>
+  <div class="card">
+    <details>
+      <summary>AIに送る文（プロンプト）を見る</summary>
+      <pre class="prompt" id="k_prompt"></pre>
+      <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <footer>AI会話 ／ ディベート実践</footer>
+</div>
+<script src="../assets/site.js"></script>
+<script>window.KAIWA_MODE="debate";</script>
+<script src="kaiwa.js?v=1208a"></script>
+</body>
+</html>

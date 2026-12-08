@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディベート例文音読｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/ondoku.html ─ AI会話「ディベート例文音読」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1208a">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>📣 ディベート例文音読</h1>
+  <p>ディベートで使う10文を、展開の順に1文ずつ声に出して読みます。</p>
+</div></div>
+<div class="wrap">
+  <div class="card">
+    <h2>やり方</h2>
+    <ol class="steps">
+      <li>テーマをえらんで、下のボタンを押す</li>
+      <li>AIモードに貼りつけて送信する</li>
+      <li>出てきた英文を、マイクで声に出して読む（1文ずつ、10文）</li>
+      <li>最後に「通じた度」の合計が出る</li>
+    </ol>
+    <label for="k_theme">テーマ</label>
+    <select id="k_theme">
+      <option value="uniform">学校の制服は必要か（School uniforms）</option>
+      <option value="homework">宿題は必要か（Homework）</option>
+      <option value="phone">学校にスマホを持ってきてよいか（Smartphones at school）</option>
+    </select>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="k_go">🤖 コピーしてAIモードをひらく</button>
+    </div>
+    <div class="msg" id="k_msg"></div>
+    <div class="note"><b>出るのは発音の点ではありません。</b>音声入力の字が、お手本とどれだけ同じだったか（通じた度）です。AIはきみの声を聞いていません。カタカナっぽく言っても届くことがあるので、発音は、お手本の音声を聞いてまねする練習で。</div>
+  </div>
+  <div class="card">
+    <details>
+      <summary>AIに送る文（プロンプト）を見る</summary>
+      <pre class="prompt" id="k_prompt"></pre>
+      <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <footer>AI会話 ／ ディベート例文音読</footer>
+</div>
+<script src="../assets/site.js"></script>
+<script>window.KAIWA_MODE="ondoku";</script>
+<script src="kaiwa.js?v=1208a"></script>
+</body>
+</html>
