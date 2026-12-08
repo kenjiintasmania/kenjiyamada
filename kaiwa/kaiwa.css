@@ -60,4 +60,8 @@ ol.lines li{margin:2px 0;word-break:break-word}
 table.per{border-collapse:collapse;width:100%;font-size:13px}
 table.per td{border-top:1px solid var(--line);padding:4px 5px;vertical-align:top}
 table.per td.sc{white-space:nowrap;text-align:right;font-weight:bold}
+.unsent{font-size:11.5px;color:var(--ng);background:var(--ngbg);border-radius:6px;padding:1px 6px;margin-left:4px}
+.idrow{display:flex;gap:10px;margin:10px 0 0}
+.idrow>div{flex:1;max-width:150px}
+.idrow label{margin-top:0}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}

@@ -244,8 +244,10 @@
     ]).join("\n");
   }
 
-  /* ---------- 記録（端末の中だけ。どこにも送らない） ----------
+  /* ---------- 記録（端末にためて、先生のスプレッドシートにも送る） ----------
    * AIが最後に出すまとまり（===== … ===== END =====）を生徒が貼る → 数を読み取って localStorage "kaiwa_v1" にためる。
+   * 送り先は成績ブックのタブ「AI会話」（score_gas の kind:"kaiwa"・jigaku-29〜）。1回＝1行。名前は送らない。
+   * 送れなかった回（学年・番号が未入力／サーバーが古い／通信の失敗）は sent が付かず、次にページを開いたときにまとめて送る。
    * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[]}
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
@@ -319,6 +321,45 @@
     if (o.list.length > KEEP) o.list = o.list.slice(o.list.length - KEEP);
     return saveRec(o) ? "ok" : "ng";
   }
+  /* 未送信の回をまとめて送る。戻り値は Promise：
+   *   "sent" 送れた ／ "none" 送るものが無い ／ "noid" 学年・番号が無い ／ "old" サーバーが未対応 ／ "fail" 送れなかった ／ "wait" さっき試したばかり */
+  var GAS_URL = "https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec";
+  var RETRY_MIN = 10;
+  function ident(k) { try { return String(localStorage.getItem("mado_" + k) || "").trim(); } catch (e) { return ""; } }
+  function identSet(k, v) { try { localStorage.setItem("mado_" + k, v); } catch (e) {} }
+  function han(x) { return String(x || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ""); }
+  function flushRec(force) {
+    var P = function (v) { return Promise.resolve(v); };
+    try {
+      var o = loadRec(), pend = o.list.filter(function (x) { return !x.sent; }).slice(0, 40);
+      if (!pend.length) return P("none");
+      var cls = ident("year"), num = han(ident("num"));
+      if (!cls || !num) return P("noid");
+      if (!force && o.lastTry && Date.now() - o.lastTry < RETRY_MIN * 60000) return P("wait");
+      var url = GAS_URL; if (window.SITE) url = SITE.gasFor("summary", url);
+      if (!url) return P("fail");
+      o.lastTry = Date.now(); saveRec(o);
+      var payload = { kind: "kaiwa", cls: cls, num: num, rows: pend.map(function (e) {
+        return { t: e.t, mode: e.mode, theme: themeJa(e), level: e.level || "", res: e.res || "", n: e.n, w: e.w, qs: e.qs, why: e.why, bec: e.bec,
+          score: e.score, per: e.per || [], note: e.note || "", lines: e.lines || [] }; }) };
+      if (window.SITE) SITE.tag(payload);
+      return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+          var j = null; try { j = JSON.parse(t); } catch (e) {}
+          if (j && j.result === "ok") {
+            var ids = {}, o2 = loadRec(); pend.forEach(function (e) { ids[e.t] = 1; });
+            o2.list.forEach(function (e) { if (ids[e.t]) e.sent = 1; }); saveRec(o2);
+            return "sent";
+          }
+          return (j && /kind/.test(String(j.message || ""))) ? "old" : "fail";
+        })
+        .catch(function () { return "fail"; });
+    } catch (e) { return P("fail"); }
+  }
+  var SEND_MSG = { sent: "先生にも送りました ✓", noid: "学年と番号を入れると、先生にも送れます。", old: "先生への送信はまだです（サーバーの準備ができたら、自動で送ります）。",
+    fail: "先生への送信はまだです（次にひらいたとき、自動で送ります）。", wait: "先生への送信はまだです（次にひらいたとき、自動で送ります）。", none: "" };
+
   // 1回ぶんを短い1行に
   function brief(e) {
     if (e.mode === "ondoku") return "通じた度 " + e.score + " / 50（" + Math.round(e.score * 2) + "％）";
@@ -331,6 +372,11 @@
   // 各モードのページ：結果を貼って記録する
   function initSave(mode) {
     if (!$("k_save")) return;
+    if ($("k_cls")) {
+      $("k_cls").value = ident("year"); $("k_num").value = han(ident("num"));
+      $("k_cls").addEventListener("change", function () { identSet("year", this.value); });
+      $("k_num").addEventListener("input", function () { this.value = han(this.value); identSet("num", this.value); });
+    }
     $("k_save").addEventListener("click", function () {
       var box = $("k_saveMsg"), e = parseResult(mode, $("k_paste").value);
       function show(cls, html) { box.className = "msg show " + cls; box.innerHTML = html; }
@@ -342,8 +388,10 @@
       if (r === "dup") return show("ok", "この結果は、もう記録してあります。");
       if (r !== "ok") return show("ng", "この端末に保存できませんでした。");
       $("k_paste").value = "";
-      show("ok", "記録しました：<b>" + esc(brief(e)) + "</b>" + (prev ? "<br>前回の自分：" + esc(brief(prev)) : "") +
-        '<br><a href="kiroku.html">📒 これまでの記録を見る</a>');
+      var head = "記録しました：<b>" + esc(brief(e)) + "</b>" + (prev ? "<br>前回の自分：" + esc(brief(prev)) : ""),
+        tail = '<br><a href="kiroku.html">📒 これまでの記録を見る</a>';
+      show("ok", head + "<br>先生に送っています…" + tail);
+      flushRec(true).then(function (r) { show("ok", head + (SEND_MSG[r] ? "<br>" + SEND_MSG[r] : "") + tail); });
     });
   }
 
@@ -371,7 +419,7 @@
       if (!a.length) { h += '<p class="hint">まだ記録がありません。</p></div>'; return; }
       if (a.length >= 2) h += '<p class="cmp">いちばん新しい記録：<b>' + esc(brief(a[a.length - 1])) + "</b><br>その前の自分：" + esc(brief(a[a.length - 2])) + "</p>";
       a.slice().reverse().forEach(function (e) {
-        h += '<details class="rec"><summary><span class="dt">' + esc(when(e.t)) + "</span> " + esc(brief(e)) + "</summary><div class=\"body\">";
+        h += '<details class="rec"><summary><span class="dt">' + esc(when(e.t)) + "</span> " + esc(brief(e)) + (e.sent ? "" : ' <span class="unsent">未送信</span>') + "</summary><div class=\"body\">";
         if (themeJa(e)) h += "<p>テーマ：" + esc(themeJa(e)) + "</p>";
         if (m === "ondoku") {
           var T = THEMES[themeKey(e.theme)];
@@ -418,6 +466,8 @@
   }
   function init() {
     renderTop(); renderKiroku();
+    // 前に送れなかった回があれば、少ししてから送る（記録のページは、送れたら「未送信」の印を消す）
+    try { setTimeout(function () { flushRec(false).then(function (r) { if (r === "sent") renderKiroku(); }); }, 3000); } catch (e) {}
     if (!window.KAIWA_MODE || !$("k_prompt")) return;
     initSave(window.KAIWA_MODE);
     ["k_theme", "k_level", "k_free"].forEach(function (id) { if ($(id)) { $(id).addEventListener("change", build); $(id).addEventListener("input", build); } });
@@ -439,6 +489,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult };
+  window.Kaiwa = { guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

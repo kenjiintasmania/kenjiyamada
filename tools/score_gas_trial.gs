@@ -490,7 +490,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "trial-jigaku-28";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "trial-jigaku-29";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -554,7 +554,8 @@ function doPost(e){
     if (data.kind === "jigaku")   return json(handleJigaku(data));
     if (data.kind === "furikaeri") return json(handleFurikaeri(data));
     if (data.kind === "daylog")   return json(handleDaylog(data));   // 日ごとの控え（assets/daylog.js）
-    if (data.kind === "talk5")    return json(handleTalk5(data));   // 5分チャレンジ（talk5/）
+    if (data.kind === "talk5")    return json(handleTalk5(data));
+    if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
       return json({result:"ok", policy:getPolicy()});   // マイページのコメント用に方針を返す
@@ -1574,6 +1575,59 @@ function buildCorrelationTab(){
   var msg = "相関タブを更新しました（"+body.length+"人"+(aiFound?"":"／AImodeログ未検出＝AI列は空")+"）";
   try{ ss.toast(msg, "成績ツール", 6); }catch(e){}   // Webアプリ実行時はUIが無いので握りつぶす
   return msg;
+}
+
+/* ===== AI会話：kaiwa/ の3つのモード（グアテマラ交流・ディベート例文音読・ディベート実践）・jigaku-29〜 =====
+ * 生徒が、AIが最後に出したまとまりをアプリに貼る → アプリが数を読み取って、1回＝1行でここへ送る。
+ * ・タブ「AI会話」は自動で作られる。ほかのタブには書かない。名前の列は無い（「学年＋番号」でつき合わせる）。
+ * ・アプリは未送信の回をまとめて送る。返事が届かずに同じ回がもう一度来ても、記録IDが同じ行は足さない。
+ * ・通じた度は「音声入力の字がお手本とどれだけ同じだったか」。発音の点ではない。 */
+var KAIWA_SHEET = "AI会話";
+var KAIWA_MODES = { guatemala:"グアテマラ交流", ondoku:"ディベート例文音読", debate:"ディベート実践" };
+function handleKaiwa(d){
+  var header = ["日時","学年","番号","モード","テーマ","むずかしさ","結果","発言数","英語の語数","質問の数","why","because",
+                "通じた度(50)","各文の通じた度","ジャッジの講評","自分の発言","記録ID","受信日時"];
+  var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
+  if (!cls || !num) return {result:"error", message:"学年と番号を入れてね"};
+  var rows = (d.rows && d.rows.length) ? d.rows : [];
+  if (!rows.length) return {result:"ok", rows:0};
+  // ★先頭が = + - @ の文字列は式として動いてしまうので、' を付けて文字のまま入れる。
+  var txt = function(v, n){ var s = String(v==null?"":v).slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
+  var n0 = function(v){ var x = numOrBlank(v); return x === "" ? "" : x; };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
+  try{
+    var sh = getSheet(KAIWA_SHEET, header);
+    sh.getRange(1,1,1,header.length).setValues([header]);
+    // この生徒の、もう入っている記録ID（新しいほうから400行だけ見る）
+    var seen = {}, last = sh.getLastRow(), from = Math.max(2, last - 399);
+    if (last >= 2){
+      var old = sh.getRange(from, 1, last - from + 1, header.length).getValues();
+      for (var i=0; i<old.length; i++){
+        if (String(old[i][1]).trim() === cls && String(old[i][2]).trim() === num) seen[String(old[i][16])] = 1;
+      }
+    }
+    var now = new Date(), out = [];
+    for (var k=0; k<rows.length && out.length<60; k++){
+      var r = rows[k] || {}, mode = KAIWA_MODES[String(r.mode||"")], id = String(r.t||"").replace(/[^0-9]/g,"").slice(0,16);
+      if (!mode || !id || seen[id]) continue;
+      seen[id] = 1;
+      var when = new Date(Number(id)); if (isNaN(when.getTime()) || when.getFullYear() < 2024) when = now;
+      var talk = (r.mode !== "ondoku");
+      var per = (r.per && r.per.length) ? r.per.map(function(v, j){ return (j+1) + "=" + (v==null ? "–" : v); }).join(" ") : "";
+      var lines = (r.lines && r.lines.length) ? r.lines.map(function(x, j){ return (j+1) + ". " + String(x); }).join("\n") : "";
+      out.push([when, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
+        mode, txt(r.theme, 80), txt(r.level, 10), txt(r.res, 10),
+        talk ? n0(r.n) : "", talk ? n0(r.w) : "", talk ? n0(r.qs) : "",
+        r.mode === "debate" ? n0(r.why) : "", r.mode === "debate" ? n0(r.bec) : "",
+        talk ? "" : n0(r.score), txt(per, 80), txt(r.note, 500), txt(lines, 4000), "'" + id, now]);
+    }
+    if (!out.length) return {result:"ok", rows:0};
+    last = sh.getLastRow();
+    if (sh.getMaxRows() < last + out.length) sh.insertRowsAfter(sh.getMaxRows(), last + out.length - sh.getMaxRows());
+    sh.getRange(last+1, 1, out.length, header.length).setValues(out);
+    return {result:"ok", rows:out.length};
+  } finally { lock.releaseLock(); }
 }
 
 /* ===== 5分チャレンジ：talk5/ から、ふりかえり1回＝1行で追記 =====
