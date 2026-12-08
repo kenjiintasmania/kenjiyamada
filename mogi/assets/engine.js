@@ -359,8 +359,17 @@ function showRes(q, ok, msg){
 function gradeAll(where){
   let score=0;
   computeTotal();
-  ITEMS.forEach(o=>{ if(isActive(o)) score += o.grade(); });
+  let _dlQ=0, _dlOk=0;
+  ITEMS.forEach(o=>{ if(isActive(o)){ const g=o.grade(); score += g; _dlQ++; if(g>0) _dlOk++; } });
   const total=EXAM._total;
+  /* 日ごとの控え（assets/daylog.js）。問題数と正解数は、このページで最初に採点したときだけ数える
+     （まちがいを直して採点しなおすたびに足すと、やった量が水増しになる）。
+     nw＝これまでの最高点からの伸び（単元テストは最高点を持たないので 0）。 */
+  try{ if(window.DayLog && EXAM.id){
+    let prevBest=0; if(!EXAM.unit){ try{ prevBest=((JSON.parse(localStorage.getItem("mogi_best_v1")||"{}")[EXAM.id])||{}).best||0; }catch(e){} }
+    const first=!window.__dlGraded; window.__dlGraded=true;
+    window.DayLog.add(EXAM.unit?"unit":"mogi", { q:first?_dlQ:0, ok:first?_dlOk:0, nw:(EXAM.unit?0:Math.max(0,score-prevBest)) });
+  } }catch(e){}
   const pct= total? score/total : 0;
   if(window.MockExam){ window.MockExam.last={score:score, total:total, pct:pct, id:EXAM.id}; }
   try{ if(EXAM.id && !EXAM.unit){ const k="mogi_best_v1", o=JSON.parse(localStorage.getItem(k)||"{}");

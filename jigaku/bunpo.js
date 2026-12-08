@@ -443,6 +443,7 @@ function finish(){
   graded={ts:RUN.ts, name:RUN.name, n:RUN.n, got:got, max:max, pct:pct,
           copyMiss:Cm.n-Cm.ok, C:C, T:T, B:B, O:O, rows:rows, weak:weak,
           skipped:rows.filter(function(x){ return x.skipped; }).length};
+  try{ if(window.DayLog) window.DayLog.add("jigaku_bunpo", {q:max, ok:got}); }catch(e){}   // 日ごとの控え
   $("r_score").textContent=got+" / "+max;
   $("k_pct").textContent=pct+"%";
   $("k_copy").textContent=C.ok+" / "+C.n;

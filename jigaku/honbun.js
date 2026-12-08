@@ -480,6 +480,7 @@ function finish(p, marks, hit, offText){
           got:got, max:max, pct:pct, rows:p.rows, bad:p.bad,
           marks:marks.length, hit:hit.length, hitWords:hit, offText:offText,
           promptV:(current?current.v:null)};
+  try{ if(window.DayLog) window.DayLog.add("jigaku_honbun", {q:max, ok:got}); }catch(e){}   // 日ごとの控え
   $("r_score").textContent=got+" / "+max;
   $("k_pct").textContent=pct+"%";
   $("k_fact").textContent=f.all? (f.n+" / "+f.all) : "—";

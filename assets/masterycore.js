@@ -340,6 +340,14 @@
       var cpm = sec > 0 ? Math.round(correct / (sec / 60) * 10) / 10 : 0;
       var prev = round > 1 ? doneSets[(round - 1) + "-" + set] : null;
       var key = round + "-" + set;
+      // 日ごとの控え（assets/daylog.js）。nw＝このセットのこれまでの最高からの伸び。
+      try {
+        if (window.DayLog) {
+          var _best = 0;
+          Object.keys(doneSets).forEach(function (k) { if (String(k).split("-")[1] === String(set)) _best = Math.max(_best, (doneSets[k] || {}).correct || 0); });
+          window.DayLog.add(EXAM, { q: res.asked || 0, ok: correct, nw: Math.max(0, correct - _best) });
+        }
+      } catch (e) {}
       doneSets[key] = { correct: correct, sec: sec, cpm: cpm };
 
       /* 控えには**この回だけ**を足す（画面が持っている doneSets を丸ごと書かない）。

@@ -18,13 +18,17 @@
   /* ---------- 保存データ ---------- */
   var store = loadStore();
   function loadStore() {
-    var def = { cleared: {}, weak: {}, settings: { retry: "normal", sound: true, order: "shuffle" } };
+    var def = { cleared: {}, weak: {}, first: {}, settings: { retry: "normal", sound: true, order: "shuffle" } };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         var o = JSON.parse(raw);
         o.cleared = o.cleared || {};
         o.weak = o.weak || {};    // 苦手フラグ（基本編/拡張編の既存語のみ対象・背景記録）
+        // first＝その語を初めてクリアした日時（cleared はクリアし直すたびに上書きされるので、別に持つ）。
+        // 入れる前からクリアずみの語は、いま分かっているクリア日時を「初めて」として引きつぐ。
+        o.first = o.first || {};
+        Object.keys(o.cleared).forEach(function (id) { if (!o.first[id]) o.first[id] = o.cleared[id] === true ? 1 : o.cleared[id]; });
         o.settings = Object.assign(def.settings, o.settings || {});
         return o;
       }
@@ -37,7 +41,7 @@
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
   function isCleared(id) { return !!store.cleared[id]; }
   function setCleared(id, v) {
-    if (v) store.cleared[id] = Date.now();
+    if (v) { store.cleared[id] = Date.now(); if (!store.first[id]) store.first[id] = store.cleared[id]; }
     else delete store.cleared[id];
     save();
   }
@@ -356,6 +360,15 @@
 
   // 採点結果を成績・保存に反映
   function recordResult(ok, it) {
+    // 日ごとの控え（assets/daylog.js）：答えた数・正解・新しくできた語・7日以上前にできた語がまだ残っていたか
+    try {
+      if (window.DayLog) {
+        var _id = it.w.id, _prev = store.cleared[_id], _was = !!store.first[_id];
+        var _old = (typeof _prev === "number" && Date.now() - _prev >= 7 * 86400000);
+        window.DayLog.add(it.w.m === "k" ? "katsuyo" : "words",
+          { q: 1, ok: ok ? 1 : 0, nw: (ok && !_was) ? 1 : 0, rv: _old ? 1 : 0, rk: (_old && ok) ? 1 : 0 });
+      }
+    } catch (e) {}
     if (it.w.m !== "k") setWeak(it.w.id, !ok);   // 苦手フラグ：ミスで背景記録・正解で解除（活用編は対象外）
     if (it.retry) {
       session.results.retry++;

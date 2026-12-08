@@ -343,6 +343,7 @@
 </div>
 
 <script src="../assets/site.js"></script>
+<script src="../assets/daylog.js?v=1208a"></script>
 <!-- 増量ぶんの問題（フル判定テスト×3回分）。index.html の BANK に連結する（下の merge 参照） -->
 <script src="data/bank2.js?v=1016a"></script>
 <script>
@@ -1990,6 +1991,8 @@
     var pass=(t.ok/total)>=PASS;
     if(LEVEL_ORDER.indexOf(S.grade)>=0) saveLastTest({grade:S.grade, pct:pct, pass:pass, ts:Date.now()});
     S.lastResult={grade:S.grade, score:t.ok, total:total, pct:pct, pass:pass, mode:t.mode};
+    // 日ごとの控え（assets/daylog.js）。結果画面を出し直しても二重に数えない。
+    try{ if(window.DayLog && !t._dl){ t._dl=true; window.DayLog.add("eiken", {q:total, ok:t.ok}); } }catch(e){}
     S.lastRuns = (t.mode==="full") ? bumpFullRuns(S.grade, pass) : null;   // フルだけ数える
     var L=null; S._newFullBest=false;
     if(LEVEL_ORDER.indexOf(S.grade)>=0){

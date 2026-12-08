@@ -122,6 +122,42 @@ function handleFurikaeri(d){
   return {result:"ok"};
 }
 
+/* ===== (C3) 日々の記録：各アプリの「日ごとの控え」（assets/daylog.js・jigaku-28〜） =====
+ * 1人・1日・1アプリで1行。合計や最高点では分からない「この1週間に何をどれだけやって、何が伸びたか」の元データ。
+ * ・アプリは、終わった日の分（きのうまで）だけを、ページを開いたときにまとめて送る＝ここは書き足すだけ。
+ * ・1人が同じ日に2台の端末を使うと、同じ日・同じアプリの行が2つになる。集計するときに足す。
+ * ・入るのは数だけ（名前も、答えた中身も来ない）。時間は入れていない（先生の判断：量と伸びを見る）。
+ *   新しくできた数＝初めて正解できた語、または これまでの最高点・最高正解数からの伸び。
+ *   再確認の数／残っていた数＝7日以上前にできた語をもう一度答えた数と、そのうち正解した数（単語アプリだけ）。 */
+var DAYLOG_SHEET = "日々の記録";
+function handleDaylog(d){
+  var header = ["日付","学年","番号","アプリ","問題数","正解数","新しくできた数","再確認の数","残っていた数","受信日時"];
+  var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
+  if (!cls || !num) return {result:"error", message:"学年と番号がありません"};
+  var rows = (d.rows && d.rows.length) ? d.rows : [];
+  if (!rows.length) return {result:"ok", rows:0};
+  var now = new Date(), out = [];
+  for (var i=0; i<rows.length && out.length<400; i++){
+    var r = rows[i] || {}, day = String(r.d||"").trim(), app = String(r.app||"").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^[A-Za-z0-9_]{1,24}$/.test(app)) continue;   // 形のおかしい行は入れない
+    out.push([day, cls, num, app, numOrBlank(r.q)||0, numOrBlank(r.ok)||0, numOrBlank(r.nw)||0,
+              numOrBlank(r.rv)||0, numOrBlank(r.rk)||0, now]);
+  }
+  if (!out.length) return {result:"ok", rows:0};
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
+  try{
+    var sh = getSheet(DAYLOG_SHEET, header);
+    sh.getRange(1,1,1,header.length).setValues([header]);
+    var last = sh.getLastRow();
+    if (sh.getMaxRows() < last + out.length) sh.insertRowsAfter(sh.getMaxRows(), last + out.length - sh.getMaxRows());
+    // 日付は文字のまま入れる（シートが日付に変えると、あとで週ごとに数えるときに型がそろわない）
+    sh.getRange(last+1, 1, out.length, 1).setNumberFormat("@");
+    sh.getRange(last+1, 1, out.length, header.length).setValues(out);
+    return {result:"ok", rows:out.length};
+  } finally { lock.releaseLock(); }
+}
+
 /* ===== (A2) 自学ログ ▶ 成績まとめ「ユニット別クリア語数」 ===== *
  * 各生徒について「そのユニットで、これまでに正解できた語が何語あるか」を出す。
  *   ・同じリストを何回やっても、同じ語は1語として数える（延べではなく実数）。
@@ -440,7 +476,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-27";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-28";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -493,6 +529,7 @@ function doPost(e){
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
     if (data.kind === "furikaeri") return json(handleFurikaeri(data));
+    if (data.kind === "daylog")   return json(handleDaylog(data));   // 日ごとの控え（assets/daylog.js）
     if (data.kind === "talk5")    return json(handleTalk5(data));   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
