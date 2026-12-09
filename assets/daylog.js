@@ -103,7 +103,13 @@
     return Object.keys(o.days).sort().reverse().slice(0, n || 7).map(function (d) { return { d: d, apps: o.days[d], sent: !!o.sent[d] }; });
   }
 
-  window.DayLog = { add: add, flush: flush, recent: recent, today: function () { return dayOf(); } };
+  /* 画面に出すときのアプリの名前と、「新しくできた」の単位（模試は最高点からのびた点数）。トップページとマイページが使う。 */
+  var LABELS = { words: "単語", katsuyo: "活用編", mogi: "模試", unit: "単元テスト", eiken: "英検",
+    m2000: "到達度 2000語", mgram: "到達度 全文法", mgram2: "到達度 全文法（上級）", midiom: "到達度 熟語", mkatsu: "到達度 活用",
+    jigaku_tango: "自学 単語", jigaku_honbun: "自学 本文", jigaku_bunpo: "自学 文法" };
+  var UNIT = { mogi: "点" };
+
+  window.DayLog = { add: add, flush: flush, recent: recent, today: function () { return dayOf(); }, LABELS: LABELS, UNIT: UNIT };
 
   // ページを開いて少ししてから、きのうまでの分を送る（画面の表示や、ほかの送信のじゃまをしない）
   try { setTimeout(function () { flush(false); }, 4000); } catch (e) {}

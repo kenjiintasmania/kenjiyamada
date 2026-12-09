@@ -259,7 +259,7 @@
 <script src="../words/data/words.js"></script>
 <script src="../words/data/katsuyo.js"></script>
 <script src="../assets/site.js?v=0929a"></script>
-<script src="../assets/daylog.js?v=1208a"></script>
+<script src="../assets/daylog.js?v=1209a"></script>
 <script src="../assets/masterycore.js?v=1208a"></script>
 <script>
 (function(){
@@ -550,10 +550,8 @@
     DATA.w=readWords(); DATA.k=readKatsuyo(); DATA.m=readMogi(); DATA.e=readEiken(); DATA.s=readShuku();
   }
   /* ---------- この7日間（日ごとの控え） ---------- */
-  var DAY_APPS = { words:"単語", katsuyo:"活用編", mogi:"模試", unit:"単元テスト", eiken:"英検",
-    m2000:"到達度 2000語", mgram:"到達度 全文法", mgram2:"到達度 全文法（上級）", midiom:"到達度 熟語", mkatsu:"到達度 活用",
-    jigaku_tango:"自学 単語", jigaku_honbun:"自学 本文", jigaku_bunpo:"自学 文法" };
-  var DAY_UNIT = { mogi:"点" };   // 「新しくできた」の単位（模試は最高点からのびた点数）
+  var DAY_APPS = (window.DayLog && window.DayLog.LABELS) || {};   // アプリの名前（assets/daylog.js。トップページと共通）
+  var DAY_UNIT = (window.DayLog && window.DayLog.UNIT) || {};     // 「新しくできた」の単位（模試は最高点からのびた点数）
   function renderDays(){
     function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
     var box=$("dayBox"); if(!box) return;

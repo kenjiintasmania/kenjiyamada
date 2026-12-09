@@ -79,6 +79,35 @@
   .challenge.jigaku:active{box-shadow:0 2px 0 #cfe6e2}
   .challenge.dojo:hover{box-shadow:0 9px 0 #cfe6da}
   .challenge.dojo:active{box-shadow:0 2px 0 #cfe6da}
+  /* この7日間 */
+  .week{max-width:640px;margin:14px auto 0;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 14px 10px;text-align:left}
+  .week .wk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:bold}
+  .week .wk-h span{font-size:13px;font-weight:normal;color:#7a7363}
+  .week .wk-h span b{color:var(--ink);font-size:15px}
+  .week .wk-h span b.nw{color:#1d7a45}
+  .week .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:9px 0 4px}
+  .week .day{border:2px solid var(--line);border-radius:11px;padding:5px 2px 4px;text-align:center;background:#fbf8ef;min-width:0}
+  .week .day.on{background:#eaf7f3;border-color:#bfe3da}
+  .week .day.today{border-color:var(--accent)}
+  .week .day .w{font-size:11px;color:#9a927e;line-height:1.2}
+  .week .day .q{font-size:17px;font-weight:bold;line-height:1.3}
+  .week .day .q small{font-size:10px;font-weight:normal;color:#9a927e}
+  .week .day .n{font-size:11.5px;font-weight:bold;color:#1d7a45;line-height:1.2;min-height:14px}
+  .week .day.off .q{color:#cfc7b3}
+  .week .wk-h u{text-decoration:none;white-space:nowrap}
+  .week .day .w i{font-style:normal}
+  @media(max-width:480px){ .week{padding:10px 9px 8px} .week .strip{gap:3px} .week .day .w i,.week .day .q small{display:none} .week .day .q{font-size:15px} }
+  .week .empty{font-size:12.5px;color:#9a927e;margin:4px 0 2px}
+  .week details{margin-top:4px}
+  .week summary{font-size:12.5px;color:#7a7363;cursor:pointer}
+  .week table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+  .week th,.week td{border-bottom:1.5px solid var(--line);padding:5px 4px;text-align:right;white-space:nowrap}
+  .week th{font-size:11.5px;color:#9a927e;font-weight:normal}
+  .week th:nth-child(-n+2),.week td:nth-child(-n+2){text-align:left}
+  .week td.d{font-weight:bold}
+  .week td.nw{font-weight:bold;color:#1d7a45}
+  .week td.keep{font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
+  .week tr.has-keep td{border-bottom:none;padding-bottom:1px}
   footer{text-align:center;color:#b3ab98;font-size:12px;margin-top:30px}
 </style>
 </head>
@@ -86,7 +115,8 @@
   <div class="wrap">
     <div class="hero">
       <h1>英語学習アプリ <span class="en">English</span></h1>
-      <p>使いたいアプリをえらんでください。どちらもブラウザだけで動きます。</p>
+      <!-- この7日間（日ごとの控え：assets/daylog.js。端末にたまっている数をそのまま出す。マイページの「この7日間」と同じ材料） -->
+      <div class="week" id="weekBox"></div>
     </div>
     <div class="menu">
       <a class="card words" href="words/index.html">
@@ -166,5 +196,38 @@
     <footer>英語学習アプリ ／ 単語アプリ ＋ 模擬テスト ＋ 英検</footer>
   </div>
 <script src="assets/site.js"></script>
+<script src="assets/daylog.js?v=1209a"></script>
+<script>
+/* この7日間：きょうをふくむ7日間（こよみの上で）に、何をどれだけやって、何が新しくできたか。
+   材料は assets/daylog.js（端末の中の控え）。時間は出さない（量と伸びを見る）。くらべる相手は前の自分。 */
+(function(){
+  var box=document.getElementById("weekBox"); if(!box) return;
+  var DL=window.DayLog||{}, LAB=DL.LABELS||{}, UNIT=DL.UNIT||{};
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function z(n){ return (n<10?"0":"")+n; }
+  function key(d){ return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); }
+  var by={}; (DL.recent?DL.recent(14):[]).forEach(function(x){ by[x.d]=x.apps||{}; });
+  var WD=["日","月","火","水","木","金","土"], now=new Date(), cells="", rows="", tq=0, tok=0, tnw=0, tpt=0, any=false;
+  for(var i=6;i>=0;i--){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i), k=key(d), apps=by[k]||{}, q=0, nw=0, first=true;
+    Object.keys(apps).forEach(function(app){
+      var a=apps[app]||{}; if(!(a.q||a.ok||a.nw)) return;
+      q+=a.q||0; tq+=a.q||0; tok+=a.ok||0; any=true;
+      if(UNIT[app]) tpt+=a.nw||0; else { nw+=a.nw||0; tnw+=a.nw||0; }      // 模試の「のびた点」は、語数とは足さない
+      rows+='<tr'+(a.rv?' class="has-keep"':'')+'><td class="d">'+(first?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc(LAB[app]||app)+'</td><td>'+(a.q||0)+'</td><td>'+(a.ok||0)+
+        '</td><td class="nw">'+(a.nw?"＋"+a.nw+(UNIT[app]||""):"—")+'</td></tr>';
+      if(a.rv) rows+='<tr><td></td><td class="keep" colspan="4">前にできた語を '+a.rv+' 語やって、'+(a.rk||0)+' 語おぼえていた</td></tr>';
+      first=false;
+    });
+    cells+='<div class="day '+(q?"on":"off")+(i===0?" today":"")+'"><div class="w">'+(i===0?"きょう":(d.getMonth()+1)+"/"+d.getDate()+'<i>('+WD[d.getDay()]+")</i>")+
+      '</div><div class="q">'+(q?q+"<small>問</small>":"—")+'</div><div class="n">'+(nw?"＋"+nw:"")+'</div></div>';
+  }
+  var h='<div class="wk-h">📅 この7日間'+(any?'<span><u><b>'+tq+'</b>問</u> ／ <u>正解 <b>'+tok+'</b></u> ／ <u>新しくできた <b class="nw">＋'+tnw+'</b></u>'+(tpt?' ／ <u>模試 <b class="nw">＋'+tpt+'点</b></u>':'')+'</span>':'')+'</div>'+
+    '<div class="strip">'+cells+'</div>';
+  if(!any) h+='<p class="empty">まだ記録がありません。単語や模試をやると、ここに日ごとの数が出ます。</p>';
+  else h+='<details><summary>日ごと・アプリごとに見る</summary><table><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
+  box.innerHTML=h;
+})();
+</script>
 </body>
 </html>
