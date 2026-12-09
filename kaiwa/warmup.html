@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウォーミングアップ｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/warmup.html ─ AI会話「ウォーミングアップ」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1209b">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>🔥 ウォーミングアップ</h1>
+  <p>会話の前の準備運動。お題ごとに、思いつく限りの英語を言います。言えた数がポイント。</p>
+</div></div>
+<div class="wrap">
+  <div class="card">
+    <h2>やり方</h2>
+    <ol class="steps">
+      <li>お題をえらんで、下のボタンを押す</li>
+      <li>AIモードに貼りつけて送信する</li>
+      <li>お題が出たら、マイクで思いつく限り言う。出つくしたら「次」と言う</li>
+      <li>最後に、お題ごとのポイントが出る</li>
+      <li>出てきた結果をコピーして、下の「結果を記録する」に貼る</li>
+    </ol>
+    <label>お題（やりたいものをえらぶ）</label>
+    <div class="chips" id="k_topics"></div>
+    <p class="hint">1つもえらばないときは「あいさつ」「言葉につまったとき」の2つになります。</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="k_go">🤖 コピーしてAIモードをひらく</button>
+    </div>
+    <div class="msg" id="k_msg"></div>
+    <div class="note"><b>カタカナ英語でもOK。</b>言えたら1ポイントです。同じ表現は1回だけ数えます。お題が終わると、まだ言っていない表現を2つ教えてくれます。</div>
+  </div>
+  <div class="card">
+    <h2>終わったら：結果を記録する</h2>
+    <p class="hint" style="margin:0 0 8px">AIが最後に出した「===== … ===== END =====」のまとまりをコピーして、ここに貼ろう。</p>
+    <textarea id="k_paste" placeholder="ここに貼る"></textarea>
+    <div class="idrow">
+      <div><label for="k_cls">学年</label><select id="k_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="k_num">番号</label><input type="text" id="k_num" inputmode="numeric" placeholder="例：5"></div>
+    </div>
+    <div class="row"><button class="btn" id="k_save">📒 記録する</button></div>
+    <div class="msg" id="k_saveMsg"></div>
+    <p class="hint">記録はこの端末に残り、先生にも送られます（学年・番号・数と、自分の発言。名前は送りません）。</p>
+  </div>
+  <div class="card">
+    <details>
+      <summary>AIに送る文（プロンプト）を見る</summary>
+      <pre class="prompt" id="k_prompt"></pre>
+      <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <footer>AI会話 ／ ウォーミングアップ</footer>
+</div>
+<script src="../assets/site.js"></script>
+<script>window.KAIWA_MODE="warmup";</script>
+<script src="kaiwa.js?v=1209b"></script>
+</body>
+</html>

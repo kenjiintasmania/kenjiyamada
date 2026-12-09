@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI会話</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
-<!-- kaiwa/ ─ AI会話のTOP。出すのは3つのモードだけ。それぞれのページがプロンプトを作って、AIモードにつなぐ（kaiwa.js）。 -->
-<link rel="stylesheet" href="kaiwa.css?v=1208c">
+<!-- kaiwa/ ─ AI会話のTOP。出すのは ウォーミングアップ＋3つのモード＋記録 だけ。それぞれのページがプロンプトを作って、AIモードにつなぐ（kaiwa.js）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1209b">
 </head>
 <body>
 <div class="hero"><div class="wrap">
@@ -16,6 +16,8 @@
 </div></div>
 <div class="wrap">
   <div class="modes">
+    <a class="mode" href="warmup.html"><span class="emoji">🔥</span>
+      <span><span class="t">ウォーミングアップ</span><span class="tag">はじめに</span><br><span class="d">あいさつ、時間かせぎの言葉…お題ごとに、思いつく限り言う。言えた数がポイント。</span></span></a>
     <a class="mode" href="guatemala.html"><span class="emoji">🇬🇹</span>
       <span><span class="t">グアテマラ交流</span><br><span class="d">はじめて会う同い年の子と、英語で会話。質問して、答えて、話をつなぐ。</span></span></a>
     <a class="mode" href="ondoku.html"><span class="emoji">📣</span>
@@ -23,12 +25,12 @@
     <a class="mode" href="debate.html"><span class="emoji">⚔️</span>
       <span><span class="t">ディベート実践</span><br><span class="d">AIが反対の立場で相手になる。Why と Because で意見をたたかわせる。</span></span></a>
     <a class="mode rec" href="kiroku.html"><span class="emoji">📒</span>
-      <span><span class="t">記録</span><br><span class="d">3つのモードの、これまでの自分。タップするとくわしく見られる。</span>
+      <span><span class="t">記録</span><br><span class="d">これまでの自分。タップするとくわしく見られる。</span>
         <span id="k_sum"></span></span></a>
   </div>
   <footer>AI会話</footer>
 </div>
 <script src="../assets/site.js"></script>
-<script src="kaiwa.js?v=1208c"></script>
+<script src="kaiwa.js?v=1209b"></script>
 </body>
 </html>

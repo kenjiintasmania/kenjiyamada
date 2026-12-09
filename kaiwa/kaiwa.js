@@ -28,6 +28,58 @@
     "・Never count a broken message against me."
   ];
 
+  /* ---------- 0) ウォーミングアップ（お題ごとに、思いつく限り言う。言えた数がポイント） ----------
+   * お題と表現は、先生のプリント「自由英会話～フリートークのテクニック～」（mogi/print/docx/jiyu_eikaiwa.xls）から。
+   * 表現のリストは AI が数えるときの目安で、生徒には先に見せない。リストに無くても、お題に合えば数える。 */
+  var WARM = {
+    greet:  { ja: "あいさつ", ask: "会ったときのあいさつを、思いつく限り言おう。", ex: ["Hello!", "Hi!", "Good morning.", "How are you?", "How's it going?", "What's up?", "Nice to see you again.", "Long time no see.", "Fine.", "Good."] },
+    filler: { ja: "言葉につまったとき", ask: "言葉につまったときの「時間かせぎ」の言葉を、思いつく限り言おう。", ex: ["Well...", "Let me see...", "Just a minute.", "I mean...", "You see...", "You know..."] },
+    react:  { ja: "あいづち・おどろき", ask: "相手の話を聞いているときの、あいづちやおどろきの言葉を、思いつく限り言おう。", ex: ["I see.", "Sure.", "I didn't know that.", "Really?", "Is that so?", "Mh, mh?"] },
+    agree:  { ja: "賛成・反対", ask: "相手の意見に賛成するとき・反対するときの言葉を、思いつく限り言おう。", ex: ["I agree.", "I think so too.", "Me too.", "That's right.", "You're right.", "I don't agree.", "I don't think so.", "Oh, dear.", "Why?", "Why not?"] },
+    pardon: { ja: "聞こえなかったとき", ask: "相手の言葉が聞こえなかったときの言葉を、思いつく限り言おう。", ex: ["Pardon?", "Sorry?", "What?", "What did you say?", "I didn't hear that.", "Please say it again.", "Could you repeat that?"] },
+    cut:    { ja: "よびかけ・話題を変える", ask: "相手によびかけるとき・話に割りこむとき・話題を変えるときの言葉を、思いつく限り言おう。", ex: ["Hey!", "Come on!", "Wait!", "Listen to me!", "OK, ...", "Now, ...", "By the way, ...", "Speaking of ..."] },
+    feel:   { ja: "感想のことば", ask: "「楽しい」「すごい」「むずかしい」のような、感想を伝える言葉を、思いつく限り言おう。", ex: ["fun", "funny", "interesting", "exciting", "nice", "good", "not too bad", "so so", "cool", "great", "wonderful", "amazing", "fantastic", "difficult", "hard", "terrible", "delicious"] },
+    bye:    { ja: "終わりのあいさつ", ask: "会話を切り上げるとき・別れるときのあいさつを、思いつく限り言おう。", ex: ["Goodbye.", "See you.", "Have a nice day.", "You too.", "I have to go now.", "Nice meeting you.", "That's all for today.", "Now, let's finish."] }
+  };
+  var WARM_ORDER = ["greet", "filler", "react", "agree", "pardon", "cut", "feel", "bye"];
+  function pWarmup(keys) {
+    keys = (keys || []).filter(function (k) { return WARM[k]; });
+    if (!keys.length) keys = ["greet", "filler"];
+    var p = [];
+    p.push("あなたは、中学生の英会話のウォーミングアップにつきあう、明るい司会者です。");
+    p.push("わたしは音声入力（マイク）で答えます。お題は " + keys.length + "つ。お題ごとに、思いつく限りの英語の表現を言います。言えた数がポイントです。");
+    p.push("");
+    p.push("【数え方】");
+    p.push("・**カタカナ英語・ローマ字・つづりのまちがいも、何を言ったか分かれば1ポイント**（「ハロー」＝Hello、「レットミーシー」＝Let me see）。");
+    p.push("・同じ表現は1回だけ数える（Hello と Hello! は同じ。Hello と Hi は別）。");
+    p.push("・下の「目安」に無くても、そのお題に合う自然な英語なら数える。");
+    p.push("・お題に合わないもの、日本語だけのもの（こんにちは）、読み取れない字は数えない。減点はしない。責めない。");
+    p.push("・あなたに届くのは音声入力の文字だけです。発音の助言はしない。");
+    p.push("・**検索はしないでください。**わたしが送るものは全部、このゲームの答えです。");
+    p.push("・「目安」の表現を、先に見せたり言ったりしない（お題が終わったあとの紹介だけ）。");
+    p.push("");
+    p.push("【進め方】");
+    p.push("1. お題を1つ出す。形は「お題 ◯ / " + keys.length + "：（お題の文）」だけ。");
+    p.push("2. わたしが送るたびに、次の2行だけ返す。");
+    p.push("　＋◯ポイント（このお題 合計◯）： 数えた表現を英語で");
+    p.push("　まだあれば続けて言おう。出つくしたら「次」。");
+    p.push("3. わたしが「次」「つぎ」「next」と言ったら、次の2行を返して、すぐ次のお題を出す。");
+    p.push("　◯◯： ◯ポイント");
+    p.push("　次に使えるよ → （目安の中で、わたしがまだ言っていない表現を2つだけ。全部言えていたら「全部言えた！」）");
+    p.push("4. 最後のお題が終わったら、下のまとまりを出して終わる（わたしが途中で「おわり」「finish」と言ったときも、そこまでの分で出す）。");
+    p.push("");
+    p.push("===== WARMUP RESULT =====");
+    keys.forEach(function (k, i) { p.push((i + 1) + ". " + WARM[k].ja + "： ◯ ｜ 数えた表現を / で区切って"); });
+    p.push("合計： ◯");
+    p.push("===== END =====");
+    p.push("");
+    p.push("【お題と、数えるときの目安】");
+    keys.forEach(function (k, i) { p.push((i + 1) + ". " + WARM[k].ja + "：「" + WARM[k].ask + "」 目安 → " + WARM[k].ex.join(" / ")); });
+    p.push("");
+    p.push("【始め方】あいさつを一言だけ言って、すぐお題1を出してください。");
+    return p.join("\n");
+  }
+
   /* ---------- 1) グアテマラ交流（はじめて会う同い年との会話） ---------- */
   function pGuatemala() {
     return [
@@ -251,8 +303,8 @@
    * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[]}
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
-  var MODES = { guatemala: { t: "グアテマラ交流", e: "🇬🇹" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
-  var MODE_ORDER = ["guatemala", "ondoku", "debate"];
+  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🇬🇹" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
+  var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate"];
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function loadRec() {
     var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
@@ -292,6 +344,19 @@
   /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。 */
   function parseResult(mode, raw) {
     var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, ""), e = { mode: mode }, m;
+    if (mode === "warmup") {
+      // 「1. あいさつ： 5 ｜ Hello / Hi」の行を読む。合計は自分で足す（AIの足し算にたよらない）
+      var a0 = t.search(/WARMUP\s*RESULT/i), body = (a0 >= 0 ? t.slice(a0) : t).split("\n"), rounds = [];
+      for (var q = 0; q < body.length; q++) {
+        if (/^=*\s*END\s*=*$/i.test(body[q].trim())) break;
+        m = body[q].match(/^\s*\d+\s*[.)．]\s*(.+?)\s*[:：]\s*(\d{1,3})\s*(?:ポイント|点|pt)?\s*(?:[|｜]\s*(.*))?$/i);
+        if (m) rounds.push({ name: m[1].trim().slice(0, 30), pt: Math.min(99, Number(m[2])), said: (m[3] || "").trim().slice(0, 300) });
+      }
+      if (!rounds.length) return null;
+      e.rounds = rounds.slice(0, 12); e.score = 0;
+      e.rounds.forEach(function (r) { e.score += r.pt; });
+      return e;
+    }
     if (mode === "ondoku") {
       m = t.match(/(\d{1,2})\s*[\/／]\s*50/); if (!m) return null;
       e.score = Math.min(50, Number(m[1]));
@@ -314,7 +379,7 @@
     return e;
   }
   function addRec(e) {
-    var o = loadRec(), sig = JSON.stringify([e.mode, e.score, e.res, e.lines]);
+    var o = loadRec(), sig = JSON.stringify([e.mode, e.score, e.res, e.lines, e.rounds]);
     for (var i = 0; i < o.list.length; i++) if (o.list[i].sig === sig) return "dup";   // 同じものを2回貼っても1回ぶん
     e.t = Date.now(); e.sig = sig;
     o.list.push(e);
@@ -340,6 +405,8 @@
       if (!url) return P("fail");
       o.lastTry = Date.now(); saveRec(o);
       var payload = { kind: "kaiwa", cls: cls, num: num, rows: pend.map(function (e) {
+        if (e.mode === "warmup") return { t: e.t, mode: e.mode, pt: e.score, theme: e.rounds.map(function (r) { return r.name; }).join("・"),
+          lines: e.rounds.map(function (r) { return r.name + "（" + r.pt + "）" + (r.said ? "：" + r.said : ""); }) };
         return { t: e.t, mode: e.mode, theme: themeJa(e), level: e.level || "", res: e.res || "", n: e.n, w: e.w, qs: e.qs, why: e.why, bec: e.bec,
           score: e.score, per: e.per || [], note: e.note || "", lines: e.lines || [] }; }) };
       if (window.SITE) SITE.tag(payload);
@@ -348,9 +415,13 @@
         .then(function (t) {
           var j = null; try { j = JSON.parse(t); } catch (e) {}
           if (j && j.result === "ok") {
-            var ids = {}, o2 = loadRec(); pend.forEach(function (e) { ids[e.t] = 1; });
-            o2.list.forEach(function (e) { if (ids[e.t]) e.sent = 1; }); saveRec(o2);
-            return "sent";
+            // jigaku-30〜 は、入れた回のIDを got で返す。それより前の版はウォーミングアップを知らない（だまって捨てる）ので、送信ずみにしない。
+            var ids = {}, left = 0, o2 = loadRec();
+            if (j.got && j.got.length != null) j.got.forEach(function (id) { ids[String(id)] = 1; });
+            else pend.forEach(function (e) { if (e.mode !== "warmup") ids[String(e.t)] = 1; });
+            pend.forEach(function (e) { if (!ids[String(e.t)]) left++; });
+            o2.list.forEach(function (e) { if (ids[String(e.t)]) e.sent = 1; }); saveRec(o2);
+            return left ? "old" : "sent";
           }
           return (j && /kind/.test(String(j.message || ""))) ? "old" : "fail";
         })
@@ -362,6 +433,7 @@
 
   // 1回ぶんを短い1行に
   function brief(e) {
+    if (e.mode === "warmup") return "合計 " + e.score + "ポイント（" + e.rounds.map(function (r) { return r.name + " " + r.pt; }).join("・") + "）";
     if (e.mode === "ondoku") return "通じた度 " + e.score + " / 50（" + Math.round(e.score * 2) + "％）";
     var s = e.n + "発言・" + e.w + "語";
     if (e.mode === "guatemala") return s + "・質問" + e.qs + "つ";
@@ -381,7 +453,9 @@
       var box = $("k_saveMsg"), e = parseResult(mode, $("k_paste").value);
       function show(cls, html) { box.className = "msg show " + cls; box.innerHTML = html; }
       if (!$("k_paste").value.trim()) return show("ng", "AIが最後に出したまとまりを、上のわくに貼ってからおしてね。");
-      if (!e) return show("ng", mode === "ondoku"
+      if (!e) return show("ng", mode === "warmup"
+        ? "お題ごとのポイントが見つかりませんでした。「===== WARMUP RESULT =====」から「===== END =====」までをコピーして貼ってね。"
+        : mode === "ondoku"
         ? "合計（◯ / 50）が見つかりませんでした。「===== ONDOKU RESULT =====」から「===== END =====」までをコピーして貼ってね。"
         : "自分の発言の一覧が見つかりませんでした。「=====」で始まるまとまりを、「===== END =====」までコピーして貼ってね。");
       var before = ofMode(loadRec().list, mode), prev = before[before.length - 1], r = addRec(e);
@@ -391,7 +465,10 @@
       var head = "記録しました：<b>" + esc(brief(e)) + "</b>" + (prev ? "<br>前回の自分：" + esc(brief(prev)) : ""),
         tail = '<br><a href="kiroku.html">📒 これまでの記録を見る</a>';
       show("ok", head + "<br>先生に送っています…" + tail);
-      flushRec(true).then(function (r) { show("ok", head + (SEND_MSG[r] ? "<br>" + SEND_MSG[r] : "") + tail); });
+      flushRec(true).then(function (r) {
+        // いま記録した回が送れたかどうかで言う（前の回が残っていても、この回が届いていれば「送りました」）
+        if (loadRec().list.some(function (x) { return x.t === e.t && x.sent; })) r = "sent";
+        show("ok", head + (SEND_MSG[r] ? "<br>" + SEND_MSG[r] : "") + tail); });
     });
   }
 
@@ -421,7 +498,12 @@
       a.slice().reverse().forEach(function (e) {
         h += '<details class="rec"><summary><span class="dt">' + esc(when(e.t)) + "</span> " + esc(brief(e)) + (e.sent ? "" : ' <span class="unsent">未送信</span>') + "</summary><div class=\"body\">";
         if (themeJa(e)) h += "<p>テーマ：" + esc(themeJa(e)) + "</p>";
-        if (m === "ondoku") {
+        if (m === "warmup") {
+          h += '<table class="per"><tbody>';
+          e.rounds.forEach(function (r) { h += "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.said) + '</td><td class="sc">' + r.pt + "</td></tr>"; });
+          h += '<tr><td colspan="2"><b>合計</b></td><td class="sc">' + e.score + "</td></tr></tbody></table>";
+          h += '<p class="hint">カタカナ英語でも、言えたら1ポイント。同じ表現は1回だけ数えます。</p>';
+        } else if (m === "ondoku") {
           var T = THEMES[themeKey(e.theme)];
           if (e.per && T) {
             h += '<table class="per"><tbody>';
@@ -458,6 +540,7 @@
   }
   function build() {
     var mode = window.KAIWA_MODE, t = "";
+    if (mode === "warmup") t = pWarmup(Array.prototype.map.call(document.querySelectorAll("#k_topics input:checked"), function (x) { return x.value; }));
     if (mode === "guatemala") t = pGuatemala();
     if (mode === "ondoku") t = pOndoku($("k_theme").value);
     if (mode === "debate") t = pDebate($("k_theme").value, ($("k_free") ? $("k_free").value.trim() : ""), $("k_level").value);
@@ -475,6 +558,11 @@
       var sync = function () { $("k_freeRow").classList.toggle("hide", $("k_theme").value !== "free"); };
       $("k_theme").addEventListener("change", sync); sync();
     }
+    if ($("k_topics")) {
+      $("k_topics").innerHTML = WARM_ORDER.map(function (k, i) {
+        return '<label class="chip"><input type="checkbox" value="' + k + '"' + (i < 2 ? " checked" : "") + "> " + esc(WARM[k].ja) + "</label>"; }).join("");
+      $("k_topics").addEventListener("change", build);
+    }
     build();
     $("k_go").addEventListener("click", function () {
       var btn = this, t = build();
@@ -489,6 +577,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec };
+  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
