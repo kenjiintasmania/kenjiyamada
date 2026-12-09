@@ -490,7 +490,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "trial-jigaku-30";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "trial-jigaku-31";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -549,12 +549,14 @@ function doPost(e){
       return json({result:"ok", message:buildCorrelationTab(), ver:GAS_VERSION});
     }
     if (data.action === "progress") return json(masteryProgress(data));
+    if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
     if (data.kind === "mastery")  return json(handleMastery(data));
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
     if (data.kind === "furikaeri") return json(handleFurikaeri(data));
     if (data.kind === "daylog")   return json(handleDaylog(data));   // 日ごとの控え（assets/daylog.js）
     if (data.kind === "talk5")    return json(handleTalk5(data));
+    if (data.kind === "vote")     return json(handleVote(data));    // ディベート投票（vote/）
     if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
@@ -1632,6 +1634,81 @@ function handleKaiwa(d){
     sh.getRange(last+1, 1, out.length, header.length).setValues(out);
     return {result:"ok", rows:out.length, got:got};
   } finally { lock.releaseLock(); }
+}
+
+/* ===== ディベート投票：vote/（jigaku-31〜） =====
+ * 去年のスプレッドシート「ディベート＆自学シート」の投票（タブ 4️⃣PvsP）をアプリにしたもの。
+ * 聞いている生徒が、10の観点ごとに「賛成派がよかった／反対派がよかった／いい勝負」をえらんで送る。
+ * ・タブ「ディベート投票」は自動で作られる。1人・1試合で1行。同じ日・同じ試合をもう一度送ると、その行を書きかえる（投票しなおし）。
+ * ・名前の列は無い（「学年＋番号」でつき合わせる）。
+ * ・集計（action:"voteresult"）は先生の合言葉が要る。投票のとちゅうで生徒が結果を見て流されないようにするため。
+ * ・勝ち負けは去年と同じ数え方：全員の「賛成が◯」の数 と「反対が◯」の数 をくらべる。「いい勝負」はどちらにも足さない。 */
+var VOTE_SHEET = "ディベート投票";
+var VOTE_ITEMS = ["声が大きい","英語がスムーズ","ジェスチャー","文字が大きい","データが見やすい","理由が多い","理由に納得","前半戦（主張）","後半戦（反論）","言い返せている"];
+var VOTE_MARK = { a:"賛成", b:"反対", t:"いい勝負" };
+function voteHeader_(){ return ["日付","学年","番号","試合"].concat(VOTE_ITEMS, ["賛成合計","反対合計","いい勝負","受信日時"]); }
+function voteToday_(){ return Utilities.formatDate(new Date(), "Asia/Tokyo", "yyyy-MM-dd"); }
+function voteDay_(v){   // シートの日付のセル → "yyyy-MM-dd"（文字で入れているが、日付に変わっていても読めるように）
+  if (v instanceof Date) return Utilities.formatDate(v, "Asia/Tokyo", "yyyy-MM-dd");
+  return String(v==null?"":v).trim();
+}
+function handleVote(d){
+  var header = voteHeader_();
+  var cls = String(d.cls||"").trim(), num = String(d.num||"").trim(), match = Math.floor(Number(d.match));
+  if (!cls || !num) return {result:"error", message:"学年と番号を入れてね"};
+  if (!(match >= 1 && match <= 30)) return {result:"error", message:"試合をえらんでね"};
+  var v = (d.v && d.v.length) ? d.v : [], marks = [], a = 0, b = 0, t = 0;
+  for (var i=0; i<VOTE_ITEMS.length; i++){
+    var k = String(v[i]||""), m = VOTE_MARK[k] || "";
+    marks.push(m);
+    if (k === "a") a++; else if (k === "b") b++; else if (k === "t") t++;
+  }
+  if (a + b + t === 0) return {result:"error", message:"1つはえらんでから送ろう"};
+  var day = voteToday_();
+  var row = [day, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num), match]
+    .concat(marks, [a, b, t, new Date()]);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。もう一度おしてね"};
+  try{
+    var sh = getSheet(VOTE_SHEET, header);
+    sh.getRange(1,1,1,header.length).setValues([header]);
+    // 同じ日・同じ人・同じ試合の行があれば書きかえる（新しいほうから800行だけ見る）
+    var last = sh.getLastRow(), at = 0, from = Math.max(2, last - 799);
+    if (last >= 2){
+      var old = sh.getRange(from, 1, last - from + 1, 4).getValues();
+      for (var r=old.length-1; r>=0; r--){
+        if (voteDay_(old[r][0]) === day && String(old[r][1]).trim() === cls && String(old[r][2]).trim() === num && Number(old[r][3]) === match){ at = from + r; break; }
+      }
+    }
+    var to = at || (last + 1);
+    if (sh.getMaxRows() < to) sh.insertRowsAfter(sh.getMaxRows(), to - sh.getMaxRows());
+    sh.getRange(to, 1, 1, 1).setNumberFormat("@");   // 日付は文字のまま（あとで日ごとに数えるときに型がそろう）
+    sh.getRange(to, 1, 1, header.length).setValues([row]);
+    return {result:"ok", a:a, b:b, t:t, updated: !!at};
+  } finally { lock.releaseLock(); }
+}
+/* 集計：その日・その学年の、試合ごとの票。先生の合言葉が要る。 */
+function voteResult_(d){
+  if (!pinOK_(d)) return {result:"error", message:"合言葉(PIN)が違います"};
+  var cls = String(d.cls||"").trim();
+  if (!cls) return {result:"error", message:"学年をえらんでください"};
+  var day = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date||"")) ? String(d.date) : voteToday_();
+  var out = {result:"ok", date:day, cls:cls, matches:{}};
+  var sh = getSS().getSheetByName(VOTE_SHEET);
+  if (!sh || sh.getLastRow() < 2) return out;
+  var last = sh.getLastRow(), from = Math.max(2, last - 2999), n = VOTE_ITEMS.length;
+  var rows = sh.getRange(from, 1, last - from + 1, 4 + n).getValues();
+  for (var r=0; r<rows.length; r++){
+    if (voteDay_(rows[r][0]) !== day || String(rows[r][1]).trim() !== cls) continue;
+    var key = String(Number(rows[r][3])||0), mt = out.matches[key];
+    if (!mt){ mt = out.matches[key] = {n:0, a:0, b:0, t:0, items:[]}; for (var i=0; i<n; i++) mt.items.push([0,0,0]); }
+    mt.n++;
+    for (var j=0; j<n; j++){
+      var c = String(rows[r][4+j]).trim();
+      if (c === "賛成"){ mt.items[j][0]++; mt.a++; } else if (c === "反対"){ mt.items[j][1]++; mt.b++; } else if (c === "いい勝負"){ mt.items[j][2]++; mt.t++; }
+    }
+  }
+  return out;
 }
 
 /* ===== 5分チャレンジ：talk5/ から、ふりかえり1回＝1行で追記 =====

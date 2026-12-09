@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ディベート投票の結果</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗳️</text></svg>">
+<!-- vote/result.html ─ ディベート投票の集計（先生がスクリーンに映す）。合言葉が要る。中身は vote.js の initResult。 -->
+<link rel="stylesheet" href="vote.css?v=1209a">
+</head>
+<body>
+<div class="hero"><div class="wrap wide">
+  <div class="crumbs"><a href="index.html">← 投票ページ</a></div>
+  <h1>🗳️ ディベート投票の結果</h1>
+  <p>きょうの票を、試合ごとに集計します。</p>
+</div></div>
+<div class="wrap wide">
+  <div class="card">
+    <div class="idrow">
+      <div><label for="r_pin">先生の合言葉</label><input type="password" id="r_pin" autocomplete="off"></div>
+      <div><label for="r_cls">学年</label><select id="r_cls"><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="r_match">試合</label><select id="r_match"></select></div>
+      <div style="flex:0 0 auto"><button class="btn" id="r_go">結果を見る</button></div>
+    </div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="r_auto" checked> 10秒ごとに自動で更新する</label>
+    <div class="msg" id="r_msg"></div>
+  </div>
+  <div class="card"><div id="r_box"><p class="none">合言葉を入れて「結果を見る」を押してください。</p></div></div>
+  <footer>ディベート投票 ／ 結果</footer>
+</div>
+<script src="../assets/site.js"></script>
+<script src="vote.js?v=1209a"></script>
+</body>
+</html>

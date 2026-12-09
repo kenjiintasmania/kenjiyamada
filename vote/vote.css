@@ -1,0 +1,77 @@
+/* vote/vote.css ─ ディベート投票（投票ページと結果ページ共通） */
+:root{
+  --jp:'游ゴシック','Yu Gothic',sans-serif;
+  --ink:#1f2430; --gray:#5a6473; --muted:#8c96a6; --paper:#f6f9fc; --line:#d9e2ec;
+  --a:#2f6fd6; --abg:#e6effc; --b:#d9503e; --bbg:#fdebe8; --t:#7b8494; --tbg:#eef0f3;
+  --ok:#2c7a52; --okbg:#e7f6ee; --ng:#b3402a; --ngbg:#fdeee9;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--jp);line-height:1.6;padding:0 0 60px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.wrap.wide{max-width:900px}
+.hero{background:linear-gradient(100deg,#2f6fd6,#7a3fb8 55%,#d9503e);color:#fff;padding:20px 0 16px;margin-bottom:14px}
+.hero h1{margin:0;font-size:23px}
+.hero p{margin:6px 0 0;font-size:13px;color:#e9eefc}
+.crumbs{font-size:12.5px;margin-bottom:6px}
+.crumbs a{color:#fff;text-decoration:none;font-weight:bold}
+.hide{display:none!important}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 15px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+label{font-size:12.5px;font-weight:bold;display:block;margin:0 0 4px;color:var(--gray)}
+select,input[type=text],input[type=password]{font:inherit;font-size:16px;width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 9px;background:#fff;color:var(--ink)}
+.idrow{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap}
+.idrow>div{flex:1 1 90px;min-width:0}
+.btn{font:inherit;font-size:17px;font-weight:bold;border:none;border-radius:12px;padding:13px 22px;cursor:pointer;color:#fff;background:#2c7a52}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#fff;color:var(--a);border:2px solid var(--a);font-size:15px;padding:10px 16px}
+.msg{font-size:14px;padding:10px 12px;border-radius:10px;margin:10px 0 0;display:none;background:#eef2f7}
+.msg.show{display:block}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.ng{background:var(--ngbg);color:var(--ng)}
+/* 観点 */
+.role{font-size:12.5px;font-weight:bold;color:#fff;background:#566074;display:inline-block;border-radius:999px;padding:2px 12px;margin:14px 0 6px}
+.role:first-child{margin-top:2px}
+.item{border-top:1px solid var(--line);padding:9px 0}
+.item .q{font-size:15px;font-weight:bold;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.pick button{font:inherit;font-size:15px;font-weight:bold;border-radius:10px;padding:10px 4px;cursor:pointer;background:#fff;border:2px solid var(--line);color:var(--gray)}
+.pick button.a{border-color:#b9cff3;color:var(--a)} .pick button.b{border-color:#f3c2ba;color:var(--b)}
+.pick button.a.on{background:var(--a);border-color:var(--a);color:#fff}
+.pick button.b.on{background:var(--b);border-color:var(--b);color:#fff}
+.pick button.t.on{background:var(--t);border-color:var(--t);color:#fff}
+/* 下に固定の「いまの数」と送信 */
+.send{position:sticky;bottom:0;background:rgba(246,249,252,.96);border-top:2px solid var(--line);margin:14px -14px 0;padding:10px 14px 12px}
+.count{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
+.count span{border-radius:999px;padding:2px 11px;background:var(--tbg);color:var(--gray)}
+.count .ca{background:var(--abg);color:var(--a)} .count .cb{background:var(--bbg);color:var(--b)}
+.count .left{background:#fff8e6;color:#8a6a12}
+.send .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+/* 結果 */
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:4px 0 10px}
+.score .side{border-radius:14px;padding:10px 6px;color:#fff}
+.score .side.a{background:var(--a)} .score .side.b{background:var(--b)}
+.score .side small{display:block;font-size:14px;font-weight:bold}
+.score .side b{font-size:54px;line-height:1.05}
+.score .mid small{display:block;font-size:12.5px;color:var(--gray);margin-top:6px}
+.win{display:inline-block;font-size:17px;font-weight:bold;border-radius:999px;padding:4px 14px;color:#fff;background:var(--t)}
+.win.a{background:var(--a)} .win.b{background:var(--b)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.rrow .q{font-size:14px}
+.bar{display:flex;height:24px;border-radius:7px;overflow:hidden;background:var(--tbg)}
+.bar i{font-style:normal;font-size:12.5px;font-weight:bold;color:#fff;text-align:center;line-height:24px;min-width:18px}
+.bar i.a{background:var(--a)} .bar i.b{background:var(--b)} .bar i.t{background:#aab1bd}
+.legend{font-size:12.5px;color:var(--gray);margin:10px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.legend i.a{background:var(--a)} .legend i.b{background:var(--b)} .legend i.t{background:#aab1bd}
+.none{font-size:14px;color:var(--muted);margin:6px 0}
+table.all{border-collapse:collapse;width:100%;font-size:14px}
+table.all th,table.all td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:right}
+table.all th{font-size:12px;color:var(--muted);font-weight:normal}
+table.all th:first-child,table.all td:first-child{text-align:left}
+table.all td.a{color:var(--a);font-weight:bold} table.all td.b{color:var(--b);font-weight:bold}
+table.all tr.cur td{background:#fff8e6}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:normal;margin:0;color:var(--gray)}
+.chk input{width:auto}
+@media(max-width:520px){ .rrow{grid-template-columns:1fr} .score .side b{font-size:42px} }
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}

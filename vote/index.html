@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディベート投票</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗳️</text></svg>">
+<!-- vote/index.html ─ ディベート投票（生徒）。10の観点ごとに 賛成／いい勝負／反対 をえらんで送る。中身は vote.js。結果は result.html（先生用）。 -->
+<link rel="stylesheet" href="vote.css?v=1209a">
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">← トップ（英語学習アプリ）</a></div>
+  <h1>🗳️ ディベート投票</h1>
+  <p>試合を聞いて、観点ごとに「賛成派がよかった／いい勝負／反対派がよかった」をえらぼう。</p>
+</div></div>
+<div class="wrap">
+  <div class="card">
+    <div class="idrow">
+      <div><label for="v_cls">学年</label><select id="v_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="v_num">番号</label><input type="text" id="v_num" inputmode="numeric" placeholder="例：5"></div>
+      <div><label for="v_match">試合</label><select id="v_match"></select></div>
+    </div>
+    <p class="hint" id="v_sent"></p>
+  </div>
+  <div class="card">
+    <div id="v_items"></div>
+    <div class="send">
+      <div class="count" id="v_count"></div>
+      <div class="row">
+        <button class="btn" id="v_send">投票する</button>
+        <button class="btn ghost hide" id="v_next">次の試合へ →</button>
+      </div>
+      <div class="msg" id="v_msg"></div>
+    </div>
+  </div>
+  <p class="hint" style="text-align:center">もう一度おすと取り消せます。送ったあとでも、えらび直して送れば書きかわります。</p>
+  <footer>ディベート投票</footer>
+</div>
+<script src="../assets/site.js"></script>
+<script src="vote.js?v=1209a"></script>
+</body>
+</html>
