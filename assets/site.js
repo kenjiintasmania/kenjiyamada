@@ -14,8 +14,9 @@
  *   ・実証モードにする  … URLに ?site=aso を付けて開く（/trial/ の各リンクが付与済み）
  *   ・通常モードに戻す  … 帯の「通常モードにもどす」／ URLに ?site=school
  *
- * ★先生へ：下の TRIAL_GAS に、試用版GAS（tools/score_gas_trial.gs をデプロイして
- *   得られる /exec のURL）を貼ってください。手順は trial/SETUP.md にあります。
+ * ★送信先のURLは、このファイルではなく assets/school.js（導入先ごとの設定）に書く。
+ *   試用版GAS（tools/score_gas_trial.gs をデプロイして得られる /exec のURL）は、school.js の trial.gas に貼る。
+ *   手順は trial/SETUP.md。
  * ------------------------------------------------------------------ */
 (function(){
   "use strict";
@@ -23,23 +24,18 @@
   var TTL_DAYS = 60;                 // 実証モードの自動失効（日）
   var KEY = "mado_site", KEY_EXP = "mado_site_until";
 
-  /* ★ここに試用版GASのURLを貼る（summary と eiken は同じURLでOK）。
-     空のままだと実証モードでは送信されません（生徒用には絶対に入りません）。 */
-  var TRIAL_GAS = {
-    summary: "https://script.google.com/macros/s/AKfycbyKM0YO4nJJbmql__uBVRXiaKKbDY7-wAK03xZo_Jjez6tCBTgsKnMYPkvtj3BcZd0IAg/exec",     // マイページ・模試（単元テスト）用
-    eiken:   "https://script.google.com/macros/s/AKfycbyKM0YO4nJJbmql__uBVRXiaKKbDY7-wAK03xZo_Jjez6tCBTgsKnMYPkvtj3BcZd0IAg/exec",     // 英検アプリ用
-    /* AIモード（aimode/ の3画面）は log_gas.gs＝別プロジェクト・別URL。
-       実証用の log_gas をデプロイしたらここに貼る。空のままなら実証モードでは送信しない。
-       ★空でも「生徒用に落ちる」ことは起きない（gasFor が "" を返して送信を止める）。 */
-    aimode:  ""
-  };
+  /* 設定は assets/school.js（導入先ごとの設定）から読む。このファイルには導入先ごとの値を書かない。
+     school.js を読んでいないページ（aimode/）では S は空＝通常モードは各ページの既定URLのまま、実証モードは送信しない。 */
+  var S = window.SCHOOL || {};
+  var T = S.trial || {};
+  var TRIAL_GAS = T.gas || {};       // 実証用の受け側。空なら実証モードでは送信しない（生徒用には絶対に入らない）
+  var LIVE_GAS = S.gas || {};        // ふだんの受け側
 
-  /* classes … 生徒が画面で選ぶ「学年」の選択肢＝受付（ロック）と記録の単位。
-     1学年1クラスの学校は学年の数字、複数組の学校は "2-1" のような組の値にする（値は文字列ならなんでもよい）。
+  /* classes … 生徒が画面で選ぶ「学年」の選択肢＝受付（ロック）と記録の単位（school.js で決める）。
      到達度テスト・単元テストの画面と /admin の学年ごとの行は、ここから出る。 */
   var SITES = {
-    school: { label:"", trial:false, classes:["1","2","3"] },
-    aso:    { label:"麻生情報システム 実証", trial:true, classes:["1","2","3"] }
+    school: { label:"", trial:false, classes: S.classes || ["1","2","3"] },
+    aso:    { label: T.label || "麻生情報システム 実証", trial:true, classes: T.classes || S.classes || ["1","2","3"] }
   };
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -71,11 +67,12 @@
     id: id,
     label: conf.label,
     isTrial: !!conf.trial,
+    school: S,                         // 導入先ごとの設定（assets/school.js）
     classes: conf.classes || ["1","2","3"],
 
-    /* 送信先の解決。通常モードでは既定URLをそのまま返す（＝無改変）。 */
+    /* 送信先の解決。通常モードでは school.js の受け側を返す（school.js に無い種類は、ページの既定URLのまま）。 */
     gasFor: function(kind, defaultUrl){
-      if(!this.isTrial) return defaultUrl;
+      if(!this.isTrial) return LIVE_GAS[kind] || defaultUrl || "";
       return TRIAL_GAS[kind] || "";        // 未設定なら "" ＝ 送信しない
     },
 

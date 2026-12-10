@@ -112,8 +112,9 @@ if (!notCounted.length && mCols.length === mocks.length)
 
 /* ---------- ⑤ 送信先URL：生徒用と実証用が取りちがえられていないか ---------- */
 const url = (t) => [...String(t).matchAll(/AKfycb[A-Za-z0-9_-]+/g)].map(m => m[0]);
-const TRIAL = url(r('assets/site.js'));
-const LIVE  = url(r('me/index.html'))[0];
+const LIVE  = url(r('me/index.html'))[0] || url(r('assets/school.js'))[0];
+/* 送信先は assets/school.js（導入先ごとの設定）にまとめた。実証用は、その中で生徒用とちがうURL。 */
+const TRIAL = url(r('assets/school.js')).filter(x => x !== LIVE);
 /* 事業者へお渡しする一式では、稼働中のURLを伏せてある（make_handoff の scrub）。
    その状態でこの節を回すと「URLが無い」で必ず落ちるので、伏せてあるときは飛ばす。 */
 const REDACTED = !LIVE && !TRIAL.length;
