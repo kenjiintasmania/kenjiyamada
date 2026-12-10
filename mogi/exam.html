@@ -88,7 +88,7 @@
 <script>
 (function(){
   // 成績集約GAS（マイページと同じデプロイ）。単元テストのゲート確認・提出に使用。
-  const GAS_LIVE="https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec";
+  const GAS_LIVE="";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
   // 実証（試用版）モードのときだけ実証用GASへ。通常モードでは GAS_LIVE のまま（assets/site.js）。
   const GAS_URL = window.SITE ? SITE.gasFor("summary", GAS_LIVE) : GAS_LIVE;
   const id=(new URLSearchParams(location.search)).get("id")||"chu2";

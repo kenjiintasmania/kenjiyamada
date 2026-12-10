@@ -44,7 +44,7 @@
   var core = window.MasteryCore.create({
     exam: CFG.exam, ver: CFG.ver, sets: SETS, perSet: SET_SIZE,
     unitName: CFG.unitName || "セット", unitWord: CFG.unitWord || "語",
-    gas: "https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec",
+    gas: "",   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
     tipOf: CFG.tipOf,
 
     renderList: function (set, info) {

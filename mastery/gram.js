@@ -31,7 +31,7 @@
   var core = window.MasteryCore.create({
     exam: CFG.exam, ver: CFG.ver, sets: SETS, perSet: PER,
     unitName: "項目", unitWord: "文",
-    gas: "https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec",
+    gas: "",   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
     tipOf: function (i) { return ITEMS[i - 1].emoji + " " + ITEMS[i - 1].title; },
     tileOf: function (i) { return i; },
 

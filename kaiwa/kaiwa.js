@@ -430,7 +430,7 @@
   }
   /* 未送信の回をまとめて送る。戻り値は Promise：
    *   "sent" 送れた ／ "none" 送るものが無い ／ "noid" 学年・番号が無い ／ "old" サーバーが未対応 ／ "fail" 送れなかった ／ "wait" さっき試したばかり */
-  var GAS_URL = "https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec";
+  var GAS_URL = "";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
   var RETRY_MIN = 10;
   function ident(k) { try { return String(localStorage.getItem("mado_" + k) || "").trim(); } catch (e) { return ""; } }
   function identSet(k, v) { try { localStorage.setItem("mado_" + k, v); } catch (e) {} }

@@ -9,7 +9,7 @@
  */
 (function () {
   "use strict";
-  var GAS_URL = "https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec";
+  var GAS_URL = "";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
   var ITEMS = [
     { role: "ディベーター", t: "声が大きい" },
     { role: "ディベーター", t: "英語がスムーズ" },

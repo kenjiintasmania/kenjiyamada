@@ -20,10 +20,9 @@ const die = (m) => { console.error('✗ ' + m); process.exit(1); };
 /* 通信先の本数は数える（英検だけ昔から別デプロイなので「1本だけ」と書くと事実とちがう）。 */
 const N_ENDPOINT = (() => {
   const found = new Set();
-  for (const f of ['me/index.html', 'eiken/index.html', 'mogi/exam.html', 'jigaku/index.html',
-                   'jigaku/bunpo.js', 'jigaku/honbun.js', 'gojun/gojun.js', 'admin/index.html']) {
-    for (const m of r(f).matchAll(/AKfycb[A-Za-z0-9_-]+/g)) found.add(m[0]);
-  }
+  // 送信先は assets/school.js（導入先ごとの設定）にまとめた。生徒用（gas）の本数を数える。
+  { const w = {}; new Function('window', r('assets/school.js'))(w); const g = (w.SCHOOL && w.SCHOOL.gas) || {};
+    for (const k of Object.keys(g)) for (const m of String(g[k]).matchAll(/AKfycb[A-Za-z0-9_-]+/g)) found.add(m[0]); }
   if (!found.size) die('送信先URLを1つも取得できません');
   return found.size;
 })();

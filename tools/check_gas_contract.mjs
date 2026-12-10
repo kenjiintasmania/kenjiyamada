@@ -6,7 +6,7 @@
 //   送信も採点も成功したように見えて、列が空のまま／単元テストが開かないまま になる。
 //   画面にもログにも出ないので、気づくのは何週間もあとの「あれ、点が入ってない」になる。
 //   ここで、両者がそろっていないと落とす。
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -110,30 +110,40 @@ if (mCols.length !== mocks.length)
 if (!notCounted.length && mCols.length === mocks.length)
   pass(`模試 ${mocks.length}本が 画面・マイページ・GAS の3か所そろっている`);
 
-/* ---------- ⑤ 送信先URL：生徒用と実証用が取りちがえられていないか ---------- */
-const url = (t) => [...String(t).matchAll(/AKfycb[A-Za-z0-9_-]+/g)].map(m => m[0]);
-const LIVE  = url(r('me/index.html'))[0] || url(r('assets/school.js'))[0];
-/* 送信先は assets/school.js（導入先ごとの設定）にまとめた。実証用は、その中で生徒用とちがうURL。 */
-const TRIAL = url(r('assets/school.js')).filter(x => x !== LIVE);
+/* ---------- ⑤ 送信先URL：assets/school.js（導入先ごとの設定）の1か所だけにあるか ----------
+   2026-12-10 まで、送信先は15のファイルに直書きだった（同じ1本かどうかをここで見ていた）。
+   いまは school.js だけに書き、各画面は SITE.gasFor で受け取る。直書きがもどっていたら落とす
+   （直書きがあると、別の導入先に出したとき、その画面だけ元の学校のシートへ送ってしまう）。
+   aimode/（探究モード）は別スレッドの持ち物で、まだ直書きのまま＝ここでは見ない。 */
+const idOf = (u) => (String(u || '').match(/AKfycb[A-Za-z0-9_-]+/) || [])[0];
+const school = (() => { const w = {}; new Function('window', r('assets/school.js'))(w); return w.SCHOOL || {}; })();
+const LIVE  = idOf(school.gas && school.gas.summary);
+const tg = (school.trial && school.trial.gas) || {};
+const TRIAL = [tg.summary, tg.eiken, tg.aimode].map(idOf).filter(Boolean);
 /* 事業者へお渡しする一式では、稼働中のURLを伏せてある（make_handoff の scrub）。
-   その状態でこの節を回すと「URLが無い」で必ず落ちるので、伏せてあるときは飛ばす。 */
+   その状態では「URLが無い」で必ず落ちるので、伏せてあるときは中身の照合だけ飛ばす（直書きの検査はする）。 */
 const REDACTED = !LIVE && !TRIAL.length;
-if (REDACTED) console.log('  ⓘ gas     送信先URLは伏せられているため、この節は飛ばしました');
-else if (!LIVE) fail('me/index.html に生徒用の送信先がありません');
-if (!REDACTED) ['mogi/exam.html', 'jigaku/index.html', 'jigaku/bunpo.js', 'jigaku/honbun.js',
- 'gojun/gojun.js', 'mastery/mastery.js', 'mastery/gram.js', 'mastery/gram2.html', 'mastery/idiom.html', 'mastery/katsuyo.html',
- 'admin/index.html'].forEach(f => {
-  const u = url(r(f));
-  if (!u.length) return;
-  if (u.some(x => x !== LIVE)) fail(`${f} が マイページと違う送信先を持っています: ${u.join(', ')}`);
-  if (u.some(x => TRIAL.includes(x))) fail(`${f} に実証用URLが混ざっています`);
+const before5 = fails;
+if (REDACTED) console.log('  ⓘ gas     送信先URLは伏せられているため、URLの照合は飛ばしました');
+else {
+  if (!LIVE) fail('assets/school.js に生徒用の送信先（gas.summary）がありません');
+  if (idOf(school.gas && school.gas.eiken) !== LIVE) fail('assets/school.js の gas.eiken が gas.summary と違います（英検も同じ受け側に送る）');
+  if (TRIAL.includes(LIVE)) fail('assets/school.js の実証用（trial.gas）に、生徒用と同じURLが入っています');
+}
+const walk = (d, out = []) => { for (const e of readdirSync(resolve(ROOT, d), { withFileTypes: true })) {
+  if (['node_modules', '.git', 'out', 'aimode', 'tools'].includes(e.name)) continue;
+  const p = d ? d + '/' + e.name : e.name;
+  if (e.isDirectory()) walk(p, out); else if (/\.(html|js)$/.test(e.name)) out.push(p); }
+  return out; };
+walk('').forEach(f => {
+  const t = r(f);
+  if (f !== 'assets/school.js' && /AKfycb[A-Za-z0-9_-]{10}/.test(t)) fail(`${f} に送信先が直書きされています（assets/school.js にまとめる）`);
+  if (/\.html$/.test(f) && /assets\/site\.js/.test(t.replace(/<!--[\s\S]*?-->/g, ''))) {
+    const a5 = t.search(/<script src="[^"]*assets\/school\.js/), b5 = t.search(/<script src="[^"]*assets\/site\.js/);
+    if (b5 >= 0 && !(a5 >= 0 && a5 < b5)) fail(`${f} が assets/school.js を site.js より前に読んでいません（送信先が空になります）`);
+  }
 });
-// 英検も 2026-10-26 からマイページと同じ送信先（それまで別デプロイで、新バージョンの当て忘れが起きた）。
-const eiken = REDACTED ? [] : url(r('eiken/index.html'));
-if (!REDACTED && eiken.length !== 1) fail(`eiken/index.html の送信先が1本ではありません（${eiken.length}本）`);
-if (!REDACTED && eiken[0] !== LIVE) fail(`eiken/index.html の送信先がマイページと違います（…${String(eiken[0]).slice(-6)}）`);
-if (eiken.some(x => TRIAL.includes(x))) fail('eiken/index.html に実証用URLが混ざっています');
-if (!fails && !REDACTED) pass('送信先URL：全画面が同じ1本・実証用と分かれている');
+if (fails === before5) pass('送信先URL：assets/school.js の1か所だけ・生徒用と実証用が分かれている');
 
 console.log(fails ? `\n✗ GASとの食いちがい ${fails} 件` : '\n✓ アプリと GAS の約束ごとは一致しています');
 process.exit(fails ? 1 : 0);

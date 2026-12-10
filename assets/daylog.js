@@ -26,7 +26,7 @@
 (function () {
   "use strict";
   var KEY = "daylog_v1", KEEP_DAYS = 120, RETRY_MIN = 30;
-  var GAS_URL = "https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec";
+  var GAS_URL = "";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
   var FIELDS = ["q", "ok", "nw", "rv", "rk"];
 
   function load() {

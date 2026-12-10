@@ -268,7 +268,7 @@ $("saveRun").addEventListener("click",function(){
 });
 
 /* ---------- 先生に送信（自学ログの「語順」レーン） ---------- */
-var GAS_URL="https://script.google.com/macros/s/AKfycbzJ2HThmRaf6Okkj682KOlxULwv_uQEtrdwbxCFyqOB5w8yKHa5bRpB9VTCEU3R2bCt/exec";
+var GAS_URL="";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
 if(window.SITE) GAS_URL = SITE.gasFor("summary", GAS_URL);
 function idGet(k){ try{ return localStorage.getItem("mado_"+k)||""; }catch(e){ return ""; } }
 function idSet(k,v){ try{ localStorage.setItem("mado_"+k,v); }catch(e){} }
