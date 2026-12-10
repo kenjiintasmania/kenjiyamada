@@ -325,12 +325,21 @@
       if (!s || /^=+$/.test(s)) continue;
       s = s.replace(/^\d+\s*[.)．、:：]\s*/, "").trim();
       if (!s || /^\(my (first|second) message\)$/i.test(s)) continue;
+      if (/^(finish\w*|終わり|おわり)[.!。！]?$/i.test(s)) continue;   // 終わりの合図は発言に数えない
       out.push(s.slice(0, 300));
     }
     return out.slice(0, 120);
   }
   function countWords(s) { return (s.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length; }
-  function isQuestion(s) { return /[?？]/.test(s) || /^(what|where|when|who|whose|why|how|which|do|does|did|can|could|are|is|was|were|have|has|will|would|should)\b/i.test(s); }
+  /* 質問かどうか。音声入力は「?」が付かず、"Oh that nice Do you like soccer" のように文のとちゅうから質問が始まることが多い
+     （2026-12-10 の実際の記録で、行の先頭だけを見ていたら質問が 0 と数えられていた）。行のどこにあっても拾う。 */
+  function isQuestion(s) {
+    return /[?？]/.test(s) ||
+      /\b(do|does|did|can|could|are|is|was|were|have|has|will|would|should)\s+(you|he|she|it|they|we)\b/i.test(s) ||
+      /\b(what|where|when|who|whose|why|which|how)(\s+[A-Za-z']+){0,2}\s+(do|does|did|is|are|was|were|can|will|your)\b/i.test(s) ||
+      /\b(what's|who's|where's|how's|how about|and you$)/i.test(s.trim()) ||
+      /^(what|where|when|who|whose|why|which|how)\b/i.test(s.trim());
+  }
   function talkStats(e) {
     var w = 0, qs = 0, why = 0, bec = 0;
     e.lines.forEach(function (s) { w += countWords(s); if (isQuestion(s)) qs++; if (/\bwhy\b/i.test(s)) why++; if (/\bbecause\b/i.test(s)) bec++; });
