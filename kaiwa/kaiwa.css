@@ -39,8 +39,6 @@ a.mode:hover{border-color:var(--c1)}
 a.mode .emoji{font-size:34px;line-height:1}
 a.mode .t{font-size:18px;font-weight:bold}
 a.mode .d{font-size:13px;color:var(--gray);margin-top:2px}
-a.mode.rec{align-items:flex-start;background:#fbfdff}
-a.mode.rec>span:last-child{flex:1;min-width:0}
 /* 記録 */
 textarea{font:inherit;font-size:14px;width:100%;min-height:110px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);resize:vertical}
 .msg a{color:inherit;font-weight:bold}
@@ -48,6 +46,8 @@ h2 small{font-size:12.5px;color:var(--muted);font-weight:normal}
 .cmp{font-size:13.5px;background:#eef5fc;border-radius:10px;padding:9px 12px;margin:0 0 10px}
 details.rec{border-top:1px solid var(--line);padding:8px 0}
 details.rec summary{font-size:13.5px;color:var(--ink);font-weight:normal}
+details.older{border-top:1px solid var(--line);padding:8px 0 0}
+details.older>summary{margin-bottom:4px}
 details.rec .dt{color:var(--muted);font-size:12.5px;margin-right:4px}
 details.rec .body{font-size:13.5px;padding:4px 0 6px 4px}
 details.rec .body p{margin:8px 0}

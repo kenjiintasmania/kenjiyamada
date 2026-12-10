@@ -505,7 +505,7 @@
       if (r !== "ok") return show("ng", "この端末に保存できませんでした。");
       $("k_paste").value = "";
       var head = "記録しました：<b>" + esc(brief(e)) + "</b>" + (prev ? "<br>前回の自分：" + esc(brief(prev)) : ""),
-        tail = '<br><a href="kiroku.html">📒 これまでの記録を見る</a>';
+        tail = '<br><a href="index.html#k_chart">📊 グラフと、これまでの記録を見る</a>';
       show("ok", head + "<br>先生に送っています…" + tail);
       flushRec(true).then(function (r) {
         // いま記録した回が送れたかどうかで言う（前の回が残っていても、この回が届いていれば「送りました」）
@@ -514,16 +514,20 @@
     });
   }
 
-  // 記録のページ：モードごとに、1回ずつくわしく
+  /* TOP：グラフのすぐ下に、モードごとの1回ずつの中身（2026-12-10 記録のページをやめて、TOP に直に出す）。
+     記録のあるモードだけ出す。回数は出さない。新しい REC_SHOW 回を出し、それより前は「それより前の記録」にたたむ。 */
+  var REC_SHOW = 5;
   function renderKiroku() {
     var box = $("k_list"); if (!box) return;
     var list = loadRec().list, h = "";
+    if (!list.length) { box.innerHTML = '<p class="hint" style="text-align:center">まだ記録がありません。会話が終わって結果を貼ると、ここにグラフと記録が出ます。</p>'; return; }
     MODE_ORDER.forEach(function (m) {
       var a = ofMode(list, m);
-      h += '<div class="card"><h2>' + MODES[m].e + " " + MODES[m].t + "　<small>" + a.length + "回</small></h2>";
-      if (!a.length) { h += '<p class="hint">まだ記録がありません。</p></div>'; return; }
+      if (!a.length) return;
+      h += '<div class="card"><h2>' + MODES[m].e + " " + MODES[m].t + "</h2>";
       if (a.length >= 2) h += '<p class="cmp">いちばん新しい記録：<b>' + esc(brief(a[a.length - 1])) + "</b><br>その前の自分：" + esc(brief(a[a.length - 2])) + "</p>";
-      a.slice().reverse().forEach(function (e) {
+      a.slice().reverse().forEach(function (e, idx) {
+        if (idx === REC_SHOW) h += '<details class="older"><summary>それより前の記録</summary>';
         h += '<details class="rec"><summary><span class="dt">' + esc(when(e.t)) + "</span> " + esc(brief(e)) + (e.sent ? "" : ' <span class="unsent">未送信</span>') + "</summary><div class=\"body\">";
         if (themeJa(e)) h += "<p>テーマ：" + esc(themeJa(e)) + "</p>";
         if (m === "warmup") {
@@ -547,8 +551,10 @@
         }
         h += '<button class="btn ghost del" data-t="' + e.t + '">この記録を消す</button></div></details>';
       });
+      if (a.length > REC_SHOW) h += "</details>";
       h += "</div>";
     });
+    h += '<p class="hint" style="text-align:center">くらべる相手は、前の自分です。記録はこの端末に残り、先生にも送られます。</p>';
     box.innerHTML = h;
     Array.prototype.forEach.call(box.querySelectorAll("button.del"), function (b) {
       b.addEventListener("click", function () {
@@ -734,7 +740,7 @@
   function init() {
     renderKiroku(); renderChart();
     if ($("k_chart")) { var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderChart, 150); }); }
-    // 前に送れなかった回があれば、少ししてから送る（記録のページは、送れたら「未送信」の印を消す）
+    // 前に送れなかった回があれば、少ししてから送る（TOP は、送れたら「未送信」の印を消す）
     try { setTimeout(function () { flushRec(false).then(function (r) { if (r === "sent") renderKiroku(); }); }, 3000); } catch (e) {}
     if (!window.KAIWA_MODE || !$("k_prompt")) return;
     initSave(window.KAIWA_MODE);

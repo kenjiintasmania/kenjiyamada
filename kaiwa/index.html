@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI会話</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
-<!-- kaiwa/ ─ AI会話のTOP。出すのは ウォーミングアップ＋3つのモード、そのすぐ下にグラフ「話した英語の量」、記録への入口 だけ。それぞれのページがプロンプトを作って、AIモードにつなぐ（kaiwa.js）。 -->
-<link rel="stylesheet" href="kaiwa.css?v=1210c">
+<!-- kaiwa/ ─ AI会話のTOP。出すのは ウォーミングアップ＋3つのモード、そのすぐ下にグラフ「話した英語の量」と、1回ずつの記録（別のページには分けない）。それぞれのページがプロンプトを作って、AIモードにつなぐ（kaiwa.js）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1210d">
 </head>
 <body>
 <div class="hero"><div class="wrap">
@@ -26,13 +26,10 @@
       <span><span class="t">ディベート実践</span><br><span class="d">AIが反対の立場で相手になる。Why と Because で意見をたたかわせる。</span></span></a>
   </div>
   <div id="k_chart" class="hide"></div>
-  <div class="modes">
-    <a class="mode rec" href="kiroku.html"><span class="emoji">📒</span>
-      <span><span class="t">記録</span><br><span class="d">1回ずつの中身（自分の発言・ポイント・講評）を見る。</span></span></a>
-  </div>
+  <div id="k_list"></div>
   <footer>AI会話</footer>
 </div>
 <script src="../assets/site.js"></script>
-<script src="kaiwa.js?v=1210c"></script>
+<script src="kaiwa.js?v=1210d"></script>
 </body>
 </html>
