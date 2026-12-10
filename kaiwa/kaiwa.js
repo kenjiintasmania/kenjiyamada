@@ -130,6 +130,7 @@
       "[When I write \"finish\" or \"おわり\"]",
       "Stop and output ONLY the block below. No goodbye, no praise, no comment.",
       "・One line for EVERY message I sent, exactly as it arrived (katakana, mistakes and broken ones included). Do not skip any. Do not fix anything.",
+      "・One exception: where a message has MY OWN name in it, write (name) in place of the name.  Example:  My name is (name).",
       "",
       "===== MY LINES =====",
       "1. (my first message)",
@@ -290,6 +291,7 @@
       "・Judge only what I actually said in messages you could understand. Do NOT invent or complete ideas from a broken message.",
       "・A broken message never lowers my result.",
       "・In MY LINES, list EVERY message I sent after the debate started, broken ones too. Do not skip any. Do not fix anything.",
+      "・One exception: never write MY OWN name anywhere in the block. In MY LINES write (name) in place of it, and do not use my name in the feedback.",
       "",
       "[Start now]",
       "Say hello and ask my opinion about the theme. Nothing else."
@@ -300,7 +302,7 @@
    * AIが最後に出すまとまり（===== … ===== END =====）を生徒が貼る → 数を読み取って localStorage "kaiwa_v1" にためる。
    * 送り先は成績ブックのタブ「AI会話」（score_gas の kind:"kaiwa"・jigaku-29〜）。1回＝1行。名前は送らない。
    * 送れなかった回（学年・番号が未入力／サーバーが古い／通信の失敗）は sent が付かず、次にページを開いたときにまとめて送る。
-   * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[]}
+   * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[], rounds[], lang(端末のことばの設定)}
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
   var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🇬🇹" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
@@ -326,11 +328,38 @@
       s = s.replace(/^\d+\s*[.)．、:：]\s*/, "").trim();
       if (!s || /^\(my (first|second) message\)$/i.test(s)) continue;
       if (/^(finish\w*|終わり|おわり)[.!。！]?$/i.test(s)) continue;   // 終わりの合図は発言に数えない
-      out.push(s.slice(0, 300));
+      out.push(maskNames(s).slice(0, 300));
     }
     return out.slice(0, 120);
   }
-  function countWords(s) { return (s.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length; }
+  /* 名前を残さない（2026-12-10）。自己紹介の名前は英語の語数に数えず、記録にも先生のシートにも入れない。
+     AI にも (name) と書かせている（プロンプト）が、守られないこともあるので、ここでも伏せる。
+     伏せるのは "My name is ◯◯" "Call me ◯◯" "I'm ◯◯（大文字で始まる語）" の ◯◯ だけ。
+     カタカナにくずれた名前（マイネームイズ…）や、友だちの名前までは分からない。 */
+  var NAME_STOP = /^(and|i|i'm|i’m|im|nice|what|what's|how|from|but|so|please|you|your|it|it's|is|are|am|was|do|where|who|thank|thanks|hello|hi|ok|okay|yes|no|oh|the|a|an|my|in|to|me|let|let's|can|will|good|sorry|well|uh|um|too|very|not|like|love|play|have|live|want|go|study|years?|\(name\))$/i;
+  var NOT_NAME = /^(Japanese|American|Guatemalan|English|Japan|OK|Okay|Fine|Good|Great|Happy|Sorry|Hungry|Tired|Sleepy|Sad|Glad|Nervous|Excited|Busy|From|In|At|On|Not|So|Very|Really|A|An|The|Also|Too|Just|Twelve|Thirteen|Fourteen|Fifteen|Sixteen|\w+ing)$/;
+  function maskNames(s) {
+    s = s.replace(/\b(my\s+name\s*(?:is|'s|’s)|my\s+name|(?:please\s+)?call\s+me|i\s*(?:am|'m|’m)\s+called)\s+([^\s,.!?、。！？]+)(\s+[^\s,.!?、。！？]+)?/gi, function (all, lead, w1, w2) {
+      if (NAME_STOP.test(w1)) return all;                       // 続きが名前らしくない（"My name is ..." で止まった など）
+      return lead + " (name)" + (w2 && NAME_STOP.test(w2.trim()) ? w2 : "");   // 2語目は、ふつうの語なら残す（姓かもしれない語は伏せる）
+    });
+    return s.replace(/\b(I\s*(?:'m|’m| am))\s+([A-Z][A-Za-z'’-]+)/g, function (all, lead, w) { return NOT_NAME.test(w) ? all : lead + " (name)"; });
+  }
+  function countWords(s) { return (String(s).replace(/\(name\)/gi, " ").match(/[A-Za-z][A-Za-z'’-]*/g) || []).length; }
+  /* ウォーミングアップ：AI が「/」で区切って書き出した表現を、アプリが数える（同じ表現は1回）。
+     2026-12-10 の実際の記録で、AI の言う数と書き出した数が合わない行があったため、AI の数にはたよらない。 */
+  function warmItems(said, aiPt) {
+    var t = String(said || ""), parts = t.split(/[\/／]/), seen = {}, out = [];
+    if (parts.length < 2 && aiPt >= 2 && /[、,，]/.test(t)) parts = t.split(/[、,，]/);   // 「/」で区切ってくれなかったとき
+    parts.forEach(function (x) {
+      x = x.replace(/[「」"“”]/g, "").trim();
+      if (!x || /^[（(]?\s*(なし|無し|none|[-ー—―…・.]+)\s*[)）]?$/i.test(x)) return;
+      var k = x.toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]/g, "");
+      if (!k || seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+    return out;
+  }
   /* 質問かどうか。音声入力は「?」が付かず、"Oh that nice Do you like soccer" のように文のとちゅうから質問が始まることが多い
      （2026-12-10 の実際の記録で、行の先頭だけを見ていたら質問が 0 と数えられていた）。行のどこにあっても拾う。 */
   function isQuestion(s) {
@@ -354,12 +383,15 @@
   function parseResult(mode, raw) {
     var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, ""), e = { mode: mode }, m;
     if (mode === "warmup") {
-      // 「1. あいさつ： 5 ｜ Hello / Hi」の行を読む。合計は自分で足す（AIの足し算にたよらない）
+      // 「1. あいさつ： 5 ｜ Hello / Hi」の行を読む。ポイントは、書き出された表現をアプリが数える（書き出しが無い行だけ、AIの数を使う）
       var a0 = t.search(/WARMUP\s*RESULT/i), body = (a0 >= 0 ? t.slice(a0) : t).split("\n"), rounds = [];
       for (var q = 0; q < body.length; q++) {
         if (/^=*\s*END\s*=*$/i.test(body[q].trim())) break;
         m = body[q].match(/^\s*\d+\s*[.)．]\s*(.+?)\s*[:：]\s*(\d{1,3})\s*(?:ポイント|点|pt)?\s*(?:[|｜]\s*(.*))?$/i);
-        if (m) rounds.push({ name: m[1].trim().slice(0, 30), pt: Math.min(99, Number(m[2])), said: (m[3] || "").trim().slice(0, 300) });
+        if (m) {
+          var ai = Math.min(99, Number(m[2])), items = warmItems(m[3], ai);
+          rounds.push({ name: m[1].trim().slice(0, 30), pt: items.length ? Math.min(99, items.length) : ai, said: (items.length ? items.join(" / ") : (m[3] || "").trim()).slice(0, 600) });
+        }
       }
       if (!rounds.length) return null;
       e.rounds = rounds.slice(0, 12); e.score = 0;
@@ -391,6 +423,7 @@
     var o = loadRec(), sig = JSON.stringify([e.mode, e.score, e.res, e.lines, e.rounds]);
     for (var i = 0; i < o.list.length; i++) if (o.list[i].sig === sig) return "dup";   // 同じものを2回貼っても1回ぶん
     e.t = Date.now(); e.sig = sig;
+    try { e.lang = String(navigator.language || "").slice(0, 5); } catch (x) {}   // 端末のことばの設定（英語に切りかえた日が分かるように）
     o.list.push(e);
     if (o.list.length > KEEP) o.list = o.list.slice(o.list.length - KEEP);
     return saveRec(o) ? "ok" : "ng";
@@ -486,6 +519,8 @@
     var box = $("k_sum"); if (!box) return;
     var list = loadRec().list, h = "";
     if (!list.length) { box.innerHTML = '<span class="d">まだ記録がありません。会話が終わったら結果を貼ると、ここに出ます。</span>'; return; }
+    var grand = 0; list.forEach(function (e) { if (MODES[e.mode]) grand += recWords(e); });
+    h += '<div class="sum"><b>📊 これまでに話した英語</b>　' + grand + "語（日ごとのグラフは、記録のページに）</div>";
     MODE_ORDER.forEach(function (m) {
       var a = ofMode(list, m), last = a[a.length - 1], prev = a[a.length - 2];
       h += '<div class="sum"><b>' + MODES[m].e + " " + MODES[m].t + "</b>　" + a.length + "回";
@@ -511,7 +546,7 @@
           h += '<table class="per"><tbody>';
           e.rounds.forEach(function (r) { h += "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.said) + '</td><td class="sc">' + r.pt + "</td></tr>"; });
           h += '<tr><td colspan="2"><b>合計</b></td><td class="sc">' + e.score + "</td></tr></tbody></table>";
-          h += '<p class="hint">カタカナ英語でも、言えたら1ポイント。同じ表現は1回だけ数えます。</p>';
+          h += '<p class="hint">カタカナ英語でも、言えたら1ポイント。同じ表現は1回だけ数えます（AIが書き出した表現を、アプリが数えています）。</p>';
         } else if (m === "ondoku") {
           var T = THEMES[themeKey(e.theme)];
           if (e.per && T) {
@@ -536,8 +571,164 @@
         if (!confirm("この記録を消しますか？（元にもどせません）")) return;
         var o = loadRec(), t = Number(b.getAttribute("data-t"));
         o.list = o.list.filter(function (x) { return x.t !== t; });
-        saveRec(o); renderKiroku();
+        saveRec(o); renderKiroku(); renderChart();
       });
+    });
+  }
+
+  /* ---------- グラフ：話した英語の量（記録のページのいちばん上） ----------
+   * 4つのモードを同じ単位「英語として届いた語の数」にそろえて、日ごとに積み上げる。
+   *   ウォーミングアップ＝数えた表現の語数 ／ グアテマラ交流・ディベート実践＝自分の発言の語数（名前はのぞく）
+   *   例文音読＝お手本の語数 × 通じた度（文ごとの点があれば文ごと、無ければ合計の割合）
+   * 下に小さく「会話で、1回の発言に入った語の数」（目盛りがちがうので、同じ図には重ねない）。
+   * くらべる相手は前の自分だけ。時間は使わない。色は tools ではなくここに直書き（4色は色覚の検証ずみの並び）。 */
+  var CH_COL = { warmup: "#257de0", guatemala: "#f47230", ondoku: "#00b894", debate: "#f2a600" }, CH_DAYS = 14;
+  function modelWords(T) { var n = 0; T.lines.forEach(function (l) { n += countWords(l[1]); }); return n; }
+  function recWords(e) {
+    if (e.mode === "warmup") {
+      var n = 0;
+      (e.rounds || []).forEach(function (r) {
+        var it = warmItems(r.said, r.pt);
+        if (!it.length) { n += r.pt || 0; return; }                    // 表現の書き出しが無い回は、1つ＝1語として数える
+        it.forEach(function (x) { n += Math.max(1, countWords(x)); });  // カタカナで書かれた表現も1語
+      });
+      return n;
+    }
+    if (e.mode === "ondoku") {
+      var T = THEMES[themeKey(e.theme)], x = 0, tot = 0, k = 0;
+      if (T && e.per && e.per.every(function (v) { return v != null; })) {
+        T.lines.forEach(function (l, i) { x += countWords(l[1]) * e.per[i] / 5; });
+        return Math.round(x);
+      }
+      if (T) tot = modelWords(T); else { for (var key in THEMES) { tot += modelWords(THEMES[key]); k++; } tot /= k; }
+      return Math.round(tot * (e.score || 0) / 50);
+    }
+    return e.w || 0;
+  }
+  function chartDays(list) {
+    var map = {}, days = [];
+    list.forEach(function (e) {
+      if (!MODES[e.mode]) return;
+      var d0 = new Date(e.t), k = d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate(), d = map[k];
+      if (!d) { d = map[k] = { k: k, label: (d0.getMonth() + 1) + "/" + d0.getDate(), by: { warmup: 0, guatemala: 0, ondoku: 0, debate: 0 }, total: 0, n: 0, w: 0, en: 0, other: 0 }; days.push(d); }
+      var w = recWords(e); d.by[e.mode] += w; d.total += w;
+      if (e.mode === "guatemala" || e.mode === "debate") { d.n += e.n || 0; d.w += e.w || 0; }
+      if (e.lang) { if (/^en/i.test(e.lang)) d.en++; else d.other++; }
+    });
+    days.sort(function (a, b) { return a.k - b.k; });
+    days.forEach(function (d) { d.per = d.n ? Math.round(d.w / d.n * 10) / 10 : null; });
+    return days;
+  }
+  function niceMax(v) {
+    var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000], s = steps[steps.length - 1];
+    for (var i = 0; i < steps.length; i++) if (v / steps[i] <= 4) { s = steps[i]; break; }
+    return { step: s, max: Math.max(s, Math.ceil(v / s) * s) };
+  }
+  function renderChart() {
+    var box = $("k_chart"); if (!box) return;
+    var all = chartDays(loadRec().list);
+    if (!all.length) { box.innerHTML = ""; box.className = "hide"; return; }
+    box.className = "card";
+    var days = all.slice(-CH_DAYS), grand = 0, i;
+    all.forEach(function (d) { grand += d.total; });
+    var last = days[days.length - 1], prev = days[days.length - 2];
+    var h = "<h2>📊 話した英語の量</h2>";
+    h += '<p class="cmp">これまでに <b>' + grand + "語</b>。<br>いちばん新しい日（" + last.label + "）：<b>" + last.total + "語</b>" +
+      (prev ? "　／　その前の日（" + prev.label + "）：" + prev.total + "語" : "") + "</p>";
+    h += '<div class="lg">' + MODE_ORDER.map(function (m) { return '<span><i style="background:' + CH_COL[m] + '"></i>' + MODES[m].t + "</span>"; }).join("") + "</div>";
+
+    // 大きさ：はばは画面に合わせる。棒は左からつめる（記録が少ないうちは、右があく）
+    var W = Math.max(260, Math.floor(box.clientWidth - 34) || 320), ML = 34, MR = 8, MT = 20, MB = 34, PH = 170, H = MT + PH + MB;
+    var slot = Math.min(56, (W - ML - MR) / days.length), bw = Math.max(6, Math.min(24, slot - 8));
+    var top = 0; days.forEach(function (d) { if (d.total > top) top = d.total; });
+    var Y = niceMax(top || 1), best = 0;
+    days.forEach(function (d, j) { if (d.total > days[best].total) best = j; });
+    function cx(j) { return ML + slot * j + slot / 2; }
+    function yy(v) { return MT + PH - v / Y.max * PH; }
+    // 日付は、重ならない間かくで（いちばん新しい日は必ず出す）
+    var every = Math.max(1, Math.ceil(34 / slot)), showX = {};
+    for (i = days.length - 1; i >= 0; i -= every) showX[i] = 1;
+    // 端末が英語の設定に変わった最初の日（それより前に、英語でない設定の記録がある日だけ印を付ける）
+    var enFrom = -1, seenOther = false;
+    all.forEach(function (d) { if (enFrom < 0 && seenOther && d.en && !d.other) enFrom = d.k; if (d.other) seenOther = true; });
+
+    var s = '<svg class="ch" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="日ごとの、話した英語の語数（4つのモードの積み上げ）">';
+    for (var v = 0; v <= Y.max + 0.001; v += Y.step) {
+      s += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + yy(v) + '" y2="' + yy(v) + '" class="' + (v === 0 ? "base" : "grid") + '"/>' +
+        '<text x="' + (ML - 6) + '" y="' + (yy(v) + 3.5) + '" class="tick" text-anchor="end">' + v + "</text>";
+    }
+    days.forEach(function (d, j) {
+      var x = cx(j) - bw / 2, y0 = yy(0), acc = 0, segs = MODE_ORDER.filter(function (m) { return d.by[m] > 0; });
+      segs.forEach(function (m, si) {
+        var ya = yy(acc), yb = yy(acc + d.by[m]); acc += d.by[m];
+        var bottom = si === 0 ? ya : ya - 2, hh = Math.max(1, bottom - yb), yt = bottom - hh;   // 積み重ねの間は 2px あける
+        if (si === segs.length - 1) {
+          var r = Math.min(4, hh, bw / 2);
+          s += '<path d="M' + x + "," + (yt + hh) + "V" + (yt + r) + "Q" + x + "," + yt + " " + (x + r) + "," + yt + "H" + (x + bw - r) + "Q" + (x + bw) + "," + yt + " " + (x + bw) + "," + (yt + r) + "V" + (yt + hh) + 'Z" fill="' + CH_COL[m] + '"/>';
+        } else s += '<rect x="' + x + '" y="' + yt + '" width="' + bw + '" height="' + hh + '" fill="' + CH_COL[m] + '"/>';
+      });
+      if (j === days.length - 1 || j === best) s += '<text x="' + cx(j) + '" y="' + (yy(d.total) - 5) + '" class="val" text-anchor="middle">' + d.total + "</text>";
+      if (showX[j]) s += '<text x="' + cx(j) + '" y="' + (y0 + 14) + '" class="tick" text-anchor="middle">' + d.label + "</text>";
+      if (d.k === enFrom) s += '<text x="' + cx(j) + '" y="' + (y0 + 27) + '" class="tick" text-anchor="middle">▲</text>';
+      s += '<rect class="hit" data-j="' + j + '" x="' + (cx(j) - slot / 2) + '" y="' + MT + '" width="' + slot + '" height="' + (PH + MB) + '" tabindex="0" aria-label="' +
+        esc(d.label + " 合計" + d.total + "語") + '"/>';
+    });
+    s += "</svg>";
+    h += '<div class="chbox">' + s + '<div class="tip" id="k_tip"></div></div>';
+    h += '<p class="hint">単位は「英語として届いた語の数」。棒をさわると、その日の中身が出ます。' + (all.length > days.length ? "（新しい " + days.length + "日ぶん）" : "") + "</p>";
+    if (enFrom >= 0) h += '<p class="hint">▲ の日から、端末が英語の設定です。音声入力の聞き取られ方が変わるので、その前の日とは分けて見よう。</p>';
+
+    // 会話で、1回の発言に入った語の数（グアテマラ交流とディベート実践）
+    var pts = []; days.forEach(function (d, j) { if (d.per != null) pts.push({ j: j, v: d.per }); });
+    if (pts.length) {
+      var H2 = 118, T2 = 16, P2 = 70, top2 = 0; pts.forEach(function (p) { if (p.v > top2) top2 = p.v; });
+      var Y2 = niceMax(top2 || 1), y2 = function (v) { return T2 + P2 - v / Y2.max * P2; };
+      var g = '<svg class="ch" width="' + W + '" height="' + H2 + '" viewBox="0 0 ' + W + " " + H2 + '" role="img" aria-label="会話で、1回の発言に入った語の数">';
+      [0, Y2.max].forEach(function (v) {
+        g += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + y2(v) + '" y2="' + y2(v) + '" class="' + (v === 0 ? "base" : "grid") + '"/>' +
+          '<text x="' + (ML - 6) + '" y="' + (y2(v) + 3.5) + '" class="tick" text-anchor="end">' + v + "</text>";
+      });
+      if (pts.length > 1) g += '<polyline class="ln" points="' + pts.map(function (p) { return cx(p.j) + "," + y2(p.v); }).join(" ") + '"/>';
+      pts.forEach(function (p, pi) {
+        g += '<circle class="dot" cx="' + cx(p.j) + '" cy="' + y2(p.v) + '" r="4"/>';
+        if (pi === pts.length - 1) g += '<text x="' + cx(p.j) + '" y="' + (y2(p.v) - 9) + '" class="val" text-anchor="middle">' + p.v + "</text>";
+        if (showX[p.j] || pts.length === 1) g += '<text x="' + cx(p.j) + '" y="' + (T2 + P2 + 14) + '" class="tick" text-anchor="middle">' + days[p.j].label + "</text>";
+        g += '<rect class="hit" data-j="' + p.j + '" x="' + (cx(p.j) - slot / 2) + '" y="0" width="' + slot + '" height="' + H2 + '" tabindex="0" aria-label="' +
+          esc(days[p.j].label + " 1回の発言 " + p.v + "語") + '"/>';
+      });
+      g += "</svg>";
+      h += '<h3 class="sub">会話で、1回の発言に入った語の数</h3><div class="chbox">' + g + "</div>" +
+        '<p class="hint">グアテマラ交流とディベート実践の日だけ。長く言えるようになると、上がります。</p>';
+    }
+    // 数字で見る（グラフと同じ中身）
+    h += '<details class="tbl"><summary>数字で見る</summary><div class="scroll"><table class="per num"><thead><tr><th>日</th>' +
+      MODE_ORDER.map(function (m) { return "<th>" + MODES[m].e + "</th>"; }).join("") + "<th>合計</th><th>1回の発言</th></tr></thead><tbody>";
+    days.slice().reverse().forEach(function (d) {
+      h += "<tr><td>" + d.label + (d.k === enFrom ? " ▲" : "") + "</td>" + MODE_ORDER.map(function (m) { return "<td>" + (d.by[m] || "–") + "</td>"; }).join("") +
+        "<td><b>" + d.total + "</b></td><td>" + (d.per == null ? "–" : d.per) + "</td></tr>";
+    });
+    h += "</tbody></table></div><p class=\"hint\">" + MODE_ORDER.map(function (m) { return MODES[m].e + " " + MODES[m].t; }).join("　") + "</p></details>";
+    box.innerHTML = h;
+
+    // さわった日（マウス・タップ・キーボード）の中身を出す
+    var tip = $("k_tip");
+    function show(el) {
+      var d = days[Number(el.getAttribute("data-j"))], t = '<div class="th">' + d.label + "　<b>" + d.total + "語</b></div>";
+      MODE_ORDER.forEach(function (m) { if (d.by[m]) t += '<div class="tr"><i style="background:' + CH_COL[m] + '"></i><b>' + d.by[m] + "</b> " + MODES[m].t + "</div>"; });
+      if (d.per != null) t += '<div class="tr2">1回の発言：<b>' + d.per + "語</b></div>";
+      tip.innerHTML = t; tip.className = "tip show";
+      var x = cx(Number(el.getAttribute("data-j"))), tw = tip.offsetWidth;
+      var right = x + slot / 2 + 6;                                        // 棒にかぶらないよう、横に出す（右に入らなければ左）
+      tip.style.left = Math.max(0, right + tw <= W ? right : x - slot / 2 - 6 - tw) + "px";
+      Array.prototype.forEach.call(box.querySelectorAll("rect.hit"), function (r) { r.classList.toggle("on", r.getAttribute("data-j") === el.getAttribute("data-j")); });
+    }
+    function hide() { tip.className = "tip"; Array.prototype.forEach.call(box.querySelectorAll("rect.hit.on"), function (r) { r.classList.remove("on"); }); }
+    Array.prototype.forEach.call(box.querySelectorAll("rect.hit"), function (r) {
+      r.addEventListener("pointerenter", function () { show(r); });
+      r.addEventListener("focus", function () { show(r); });
+      r.addEventListener("click", function () { show(r); });
+      r.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") hide(); });
+      r.addEventListener("blur", hide);
     });
   }
 
@@ -557,7 +748,8 @@
     return t;
   }
   function init() {
-    renderTop(); renderKiroku();
+    renderTop(); renderKiroku(); renderChart();
+    if ($("k_chart")) { var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderChart, 150); }); }
     // 前に送れなかった回があれば、少ししてから送る（記録のページは、送れたら「未送信」の印を消す）
     try { setTimeout(function () { flushRec(false).then(function (r) { if (r === "sent") renderKiroku(); }); }, 3000); } catch (e) {}
     if (!window.KAIWA_MODE || !$("k_prompt")) return;
@@ -586,6 +778,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec };
+  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
