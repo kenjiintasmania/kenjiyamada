@@ -17,7 +17,7 @@ const OUT  = path.join(process.argv[2] || path.join(ROOT, "out"), NAME);
 /* ---- 同梱するもの / しないもの ---- */
 const INCLUDE = [
   "index.html", "assets", "words", "mogi", "eiken", "me",
-  "challenge", "dojo", "jigaku", "gojun", "mastery", "listening", "admin", "trial"
+  "challenge", "dojo", "jigaku", "gojun", "mastery", "listening", "kaiwa", "vote", "admin", "trial"
 ];
 /* index.html から張られているのに INCLUDE に無いディレクトリは、入れ忘れかどうかを
    ここで宣言する。宣言も INCLUDE も無ければ最後の検算で落ちる（gojun がそれで抜けていた）。 */
@@ -735,6 +735,6 @@ function doc3(){
 - データモデル（7タブ・1人1行の upsert・記録は下げない）
 - **採点はすべてアプリ側で行い、AIには一切させない**という原則
 - \`1_インターフェース仕様.md\` §6 の**移行時の不変条件8つ**
-- 実証モードの分離（\`?site=aso\` と \`assets/site.js\` の1か所で完結）
+- 実証モードの分離（\`?site=aso\`。送信先は \`assets/school.js\`＝導入先ごとの設定の1か所）
 `;
 }

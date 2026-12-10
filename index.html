@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff7a59">
-<title>英語学習アプリ｜山田先生</title>
+<title>英語学習アプリ</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>💻</text></svg>">
 <style>
   :root{
@@ -25,8 +25,22 @@
   .hero h1{font-size:30px;margin:0}
   .hero h1 .en{font-family:var(--en);color:var(--accent)}
   .hero p{color:#7a7363;font-size:15px;margin:10px 0 0}
-  .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:30px 0 10px}
-  @media(max-width:760px){.menu{grid-template-columns:1fr}}
+  /* メニュー：分類（.card）→ 中身（.kids）。.cat は display:contents で、ひらいた中身だけが横いっぱいに出る */
+  .tree{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0 10px;grid-auto-flow:row dense}
+  @media(max-width:760px){.tree{grid-template-columns:1fr;gap:12px}
+    .tree .card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;text-align:left;padding:14px 16px}
+    .tree .card .emoji{grid-row:1/3;align-self:center;font-size:34px}
+    .tree .card .ttl{margin:0 0 2px;font-size:19px}
+    .kids{padding:10px;gap:10px}}
+  .cat{display:contents}
+  button.card{font:inherit;width:100%;cursor:pointer}
+  .cat.open>.card{border-color:var(--accent);box-shadow:0 7px 0 #ffd9cc}
+  .cat>.card .ttl::after{content:" ▸";color:#b3ab98;font-size:16px}
+  .cat.open>.card .ttl::after{content:" ▾";color:var(--accent)}
+  .kids{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;background:#fffaf0;border:3px solid #ffd9cc;border-radius:20px;padding:14px}
+  .kids[hidden]{display:none}
+  .kids .challenge{margin:0;flex:1 1 280px;max-width:none;justify-content:flex-start;text-align:left}
+  .challenge.words{background:linear-gradient(90deg,#39b3a6,#2a8a80);box-shadow:0 6px 0 #cfe6e1}
   .card{display:block;text-decoration:none;color:var(--ink);background:#fff;
     border:3px solid var(--line);border-radius:20px;padding:26px 20px;text-align:center;
     box-shadow:0 7px 0 #efe7d4;transition:transform .08s, box-shadow .12s}
@@ -36,11 +50,6 @@
   .card .ttl{font-size:22px;font-weight:bold;margin:12px 0 6px}
   .card .ttl .en{font-family:var(--en);font-size:18px;color:var(--accent3)}
   .card .desc{font-size:13.5px;color:#7a7363}
-  .card.words{border-color:#cfe6e1}
-  .card.words .emoji{filter:hue-rotate(10deg)}
-  .card.mogi{border-color:#ffd9cc}
-  .card.eiken{border-color:#cdd9ff}
-  .card .ext{font-size:11px;color:#9a927e}
   .mypage{display:flex;align-items:center;justify-content:center;gap:10px;
     max-width:460px;margin:22px auto 0;text-decoration:none;color:#fff;
     background:linear-gradient(90deg,#5b7cff,#39b3a6);border-radius:16px;
@@ -59,8 +68,6 @@
   .challenge:active{transform:translateY(2px);box-shadow:0 2px 0 #f3c9d8}
   .challenge .emoji{font-size:24px}
   .challenge small{display:block;font-weight:normal;font-size:12px;opacity:.92}
-  .duo{display:flex;gap:14px;max-width:760px;margin:22px auto 0;flex-wrap:wrap}
-  .duo .challenge{margin:0;flex:1 1 240px;max-width:none}
   .challenge.exam{background:linear-gradient(90deg,#5b7cff,#16399c);box-shadow:0 6px 0 #cdd9ff}
   .challenge.exam:hover{box-shadow:0 9px 0 #cdd9ff}
   .challenge.exam:active{box-shadow:0 2px 0 #cdd9ff}
@@ -114,95 +121,107 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <h1>英語学習アプリ <span class="en">English</span></h1>
+      <h1><span id="topTitle">英語学習アプリ</span> <span class="en">English</span></h1>
       <!-- この7日間（日ごとの控え：assets/daylog.js。端末にたまっている数をそのまま出す。マイページの「この7日間」と同じ材料） -->
       <div class="week" id="weekBox"></div>
     </div>
-    <div class="menu">
-      <a class="card words" href="words/index.html">
-        <span class="emoji">📕</span>
-        <div class="ttl">単語アプリ<br><span class="en">Words 2000</span></div>
-        <div class="desc">品詞ごとに練習（基本編＋拡張編・合計2000語）。<br>クリア状況は端末に保存。</div>
-      </a>
-      <a class="card mogi" href="mogi/index.html">
-        <span class="emoji">📝</span>
-        <div class="ttl">模擬テスト<br><span class="en">Mock Test</span></div>
-        <div class="desc">正進社 過去問ベース。中2・中3の習熟度テスト対策。<br>リスニングは文字で再現・自動採点。</div>
-      </a>
-      <a class="card eiken" href="eiken/index.html">
-        <span class="emoji">🎯</span>
-        <div class="ttl">英検アプリ<br><span class="en">Eiken</span></div>
-        <div class="desc">英検対策のドリル（7〜2級）。級判定・4技能・長文。<br>ジャンル訓練 → 判定テストをループ。</div>
-      </a>
+    <!-- メニューは木の形：分類（6つ）→ その中のアプリ。分類をおすと、すぐ下に中身がひらく。
+         中身が1つだけの分類（英検・自学）は、そのままアプリへ。行き先のURLは今までと同じ。
+         data-id は、導入先ごとに出さないものを決めるしるし（assets/school.js の hide）。 -->
+    <div class="tree" id="tree">
+      <section class="cat" data-id="c-words">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-words">
+          <span class="emoji">📕</span><div class="ttl">単語・文法</div>
+          <div class="desc">単語アプリ・挑戦モード・語順文法テスト</div></button>
+        <div class="kids" id="k-words" hidden>
+          <a class="challenge words" data-id="words" href="words/index.html"><span class="emoji">📕</span>
+            <span>単語アプリ<small>品詞ごとに練習（基本編＋拡張編・合計2000語）。クリア状況は端末に保存</small></span></a>
+          <a class="challenge" data-id="challenge" href="challenge/index.html"><span class="emoji">⚡</span>
+            <span>挑戦モード<small>単語50問・並べ替え英作文・英検二次プロンプト（練習専用）</small></span></a>
+          <a class="challenge gojun" data-id="gojun" href="gojun/index.html"><span class="emoji">🧱</span>
+            <span>語順文法テスト<small>主語｜助動詞｜動詞｜目的語｜その他｜場所｜時間 の箱にうめる。えらぶ／じぶんで打つ</small></span></a>
+        </div>
+      </section>
+      <section class="cat" data-id="c-test">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-test">
+          <span class="emoji">📝</span><div class="ttl">模試・読解</div>
+          <div class="desc">模擬テスト・入試模試・読解道場</div></button>
+        <div class="kids" id="k-test" hidden>
+          <a class="challenge exam" data-id="mogi" href="mogi/index.html"><span class="emoji">📝</span>
+            <span>模擬テスト<small>正進社 過去問ベース。中2・中3の習熟度テスト対策。リスニングは文字で再現・自動採点</small></span></a>
+          <a class="challenge exam" data-id="okayama" href="mogi/okayama.html"><span class="emoji">🏫</span>
+            <span>入試模試<small>県立入試スタイル・各100点</small></span></a>
+          <a class="challenge dojo" data-id="dojo" href="dojo/index.html"><span class="emoji">🥋</span>
+            <span>読解道場<small>テクを学ぶ→スキルを鍛える→県模試で実践</small></span></a>
+        </div>
+      </section>
+      <a class="card" data-id="eiken" href="eiken/index.html">
+        <span class="emoji">🎯</span><div class="ttl">英検</div>
+        <div class="desc">英検対策のドリル（7〜2級）。級判定・4技能・長文</div></a>
+      <section class="cat" data-id="c-talk">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-talk">
+          <span class="emoji">🗣️</span><div class="ttl">話す・聞く</div>
+          <div class="desc">AI会話・ディベート投票・AI練習メニュー・音の道場</div></button>
+        <div class="kids" id="k-talk" hidden>
+          <a class="challenge aimode" data-id="kaiwa" href="kaiwa/index.html"><span class="emoji">🗣️</span>
+            <span>AI会話<small>ウォーミングアップ・グアテマラ交流・ディベート例文音読・ディベート実践。AIを相手に声で話す</small></span></a>
+          <a class="challenge aimode" data-id="vote" href="vote/index.html"><span class="emoji">🗳️</span>
+            <span>ディベート投票<small>試合を聞いて、10の観点で「賛成／反対／いい勝負」をえらんで投票</small></span></a>
+          <a class="challenge aimode" data-id="aimode" href="aimode/index.html"><span class="emoji">🧭</span>
+            <span>AI練習メニュー<small>討論・探求・プレゼン練習。探究カルテと発表カルテもここから</small></span></a>
+          <a class="challenge sound" data-id="listening" href="listening/index.html"><span class="emoji">🎧</span>
+            <span>音の道場<small>疑似リスニング・スピーキング（音声ファイル不要）</small></span></a>
+        </div>
+      </section>
+      <section class="cat" data-id="c-mastery">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-mastery">
+          <span class="emoji">⏱️</span><div class="ttl">到達度テスト</div>
+          <div class="desc">先生が受付を開けている間だけ。単語・熟語・活用・文法</div></button>
+        <div class="kids" id="k-mastery" hidden>
+          <a class="challenge" data-id="m-words" href="mastery/index.html"><span class="emoji">⏱️</span>
+            <span>2000語 到達度テスト<small>100語×20セット。時間制限なし・続きから何度でも</small></span></a>
+          <a class="challenge" data-id="m-idiom" href="mastery/idiom.html"><span class="emoji">🧩</span>
+            <span>熟語200語 到達度テスト<small>20連語×10セット。look系→take系→get系…と軸の動詞ごと</small></span></a>
+          <a class="challenge" data-id="m-katsuyo" href="mastery/katsuyo.html"><span class="emoji">🔄</span>
+            <span>活用編 到達度テスト<small>動詞150語×3形＋形容詞50語×3形＝600語形・8セット</small></span></a>
+          <a class="challenge" data-id="m-gram" href="mastery/gram.html"><span class="emoji">🧱</span>
+            <span>全文法 到達度テスト<small>33項目×5文。7つの箱にえらんで入れる。続きから何度でも</small></span></a>
+          <a class="challenge" data-id="m-gram2" href="mastery/gram2.html"><span class="emoji">⌨️</span>
+            <span>全文法 到達度テスト 上級編<small>同じ33項目×5文を、7つの箱に自分で打つ。続きから何度でも</small></span></a>
+        </div>
+      </section>
+      <a class="card" data-id="jigaku" href="jigaku/index.html">
+        <span class="emoji">📔</span><div class="ttl">自学マイページ</div>
+        <div class="desc">自分でまとめた単語リストからAIに出題させて、自分で採点する</div></a>
     </div>
-    <div class="duo">
-      <a class="challenge" href="challenge/index.html">
-        <span class="emoji">⚡</span>
-        <span>挑戦モード<small>単語50問・並べ替え英作文・英検二次プロンプト（練習専用）</small></span>
-      </a>
-      <a class="challenge exam" href="mogi/okayama.html">
-        <span class="emoji">📝</span>
-        <span>入試模試<small>県立入試スタイル・各100点</small></span>
-      </a>
-      <a class="challenge mastery" href="mastery/index.html">
-        <span class="emoji">⏱️</span>
-        <span>2000語 到達度テスト<small>100語×20セット。先生が受付を開けている間だけ。時間制限なし・続きから何度でも</small></span>
-      </a>
-      <a class="challenge mastery" href="mastery/gram.html">
-        <span class="emoji">🧱</span>
-        <span>全文法 到達度テスト<small>33項目×5文。7つの箱にえらんで入れる。先生が受付を開けている間だけ・続きから何度でも</small></span>
-      </a>
-      <a class="challenge mastery" href="mastery/gram2.html">
-        <span class="emoji">⌨️</span>
-        <span>全文法 到達度テスト 上級編<small>同じ33項目×5文を、7つの箱に自分で打つ。先生が受付を開けている間だけ・続きから何度でも</small></span>
-      </a>
-      <a class="challenge mastery" href="mastery/idiom.html">
-        <span class="emoji">🧩</span>
-        <span>熟語200語 到達度テスト<small>20連語×10セット。look系→take系→get系…と軸の動詞ごと。先生が受付を開けている間だけ</small></span>
-      </a>
-      <a class="challenge mastery" href="mastery/katsuyo.html">
-        <span class="emoji">🔄</span>
-        <span>活用編 到達度テスト<small>動詞150語×3形＋形容詞50語×3形＝600語形・8セット。先生が受付を開けている間だけ</small></span>
-      </a>
-      <a class="challenge gojun" href="gojun/index.html">
-        <span class="emoji">🧱</span>
-        <span>語順文法テスト<small>主語｜助動詞｜動詞｜目的語｜その他｜場所｜時間 の箱にうめる。えらぶ／じぶんで打つ</small></span>
-      </a>
-      <a class="challenge dojo" href="dojo/index.html">
-        <span class="emoji">🥋</span>
-        <span>読解道場<small>テクを学ぶ→スキルを鍛える→県模試で実践</small></span>
-      </a>
-      <a class="challenge jigaku" href="jigaku/index.html">
-        <span class="emoji">📔</span>
-        <span>自学マイページ<small>自分でまとめた単語リストからAIに出題させて、自分で採点する</small></span>
-      </a>
-      <a class="challenge aimode" href="kaiwa/index.html">
-        <span class="emoji">🗣️</span>
-        <span>AI会話<small>グアテマラ交流・ディベート例文音読・ディベート実践。AIを相手に声で話す</small></span>
-      </a>
-      <a class="challenge aimode" href="vote/index.html">
-        <span class="emoji">🗳️</span>
-        <span>ディベート投票<small>試合を聞いて、10の観点で「賛成／反対／いい勝負」をえらんで投票</small></span>
-      </a>
-      <a class="challenge aimode" href="aimode/index.html">
-        <span class="emoji">🧭</span>
-        <span>AI練習メニュー<small>討論・探求・プレゼン練習。探究カルテと発表カルテもここから</small></span>
-      </a>
-      <a class="challenge sound" href="listening/index.html">
-        <span class="emoji">🎧</span>
-        <span>音の道場<small>疑似リスニング・スピーキング（音声ファイル不要）</small></span>
-      </a>
-    </div>
-    <a class="mypage" href="me/index.html">
+    <a class="mypage" data-id="me" href="me/index.html">
       <span class="emoji">📊</span>
-      <span>マイページ（成績まとめ）<small>3アプリの最新記録をまとめて確認・先生に送信</small></span>
+      <span>マイページ（成績まとめ）<small>これまでの記録をまとめて確認・先生に送信</small></span>
     </a>
-    <footer>英語学習アプリ ／ 単語アプリ ＋ 模擬テスト ＋ 英検</footer>
+    <footer>英語学習アプリ</footer>
   </div>
 <script src="assets/school.js?v=1210s"></script>
 <script src="assets/site.js?v=1210s"></script>
 <script src="assets/daylog.js?v=1209a"></script>
 <script>
+/* メニューの木：分類をおすと中身がひらく（ひらくのは1つだけ）。最後にひらいた分類は端末がおぼえる。
+   導入先ごとの設定（assets/school.js）：見出し・タブの題・出さないメニュー（hide）。 */
+(function(){
+  var S=window.SCHOOL||{}, KEY="top_cat", tree=document.getElementById("tree");
+  if(S.title) document.getElementById("topTitle").textContent=S.title;
+  document.title=(S.title||"英語学習アプリ")+(S.owner?"｜"+S.owner:"");
+  (S.hide||[]).forEach(function(id){ var el=document.querySelector('[data-id="'+String(id).replace(/[^\w-]/g,"")+'"]'); if(el&&el.parentNode) el.parentNode.removeChild(el); });
+  var cats=Array.prototype.slice.call(tree.querySelectorAll("section.cat"));
+  cats=cats.filter(function(c){ if(c.querySelector(".kids a")) return true; c.parentNode.removeChild(c); return false; });   // 中身が全部かくれた分類は出さない
+  function show(id){
+    cats.forEach(function(c){ var on=c.getAttribute("data-id")===id;
+      c.classList.toggle("open",on); c.querySelector(".kids").hidden=!on; c.querySelector("button").setAttribute("aria-expanded",on?"true":"false"); });
+    try{ if(id) localStorage.setItem(KEY,id); else localStorage.removeItem(KEY); }catch(e){}
+  }
+  cats.forEach(function(c){ c.querySelector("button").addEventListener("click",function(){ show(c.classList.contains("open")?"":c.getAttribute("data-id")); }); });
+  var first=(location.hash||"").slice(1); if(!first){ try{ first=localStorage.getItem(KEY)||""; }catch(e){} }
+  if(first && cats.some(function(c){ return c.getAttribute("data-id")===first; })) show(first);
+})();
 /* この7日間：きょうをふくむ7日間（こよみの上で）に、何をどれだけやって、何が新しくできたか。
    材料は assets/daylog.js（端末の中の控え）。時間は出さない（量と伸びを見る）。くらべる相手は前の自分。 */
 (function(){

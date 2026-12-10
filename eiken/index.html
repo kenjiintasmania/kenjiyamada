@@ -1967,7 +1967,7 @@
     var cls=$("scls").value.trim(), num=han($("sid").value), name=$("snm").value.trim();
     if(!cls||!num){msg.textContent="学年と番号を入れてね";return;}
     if(!GAS_URL){msg.textContent=(window.SITE&&SITE.isTrial)
-      ?"実証用の送信先が未設定です（assets/site.js の TRIAL_GAS）。"
+      ?"実証用の送信先が未設定です（assets/school.js の trial.gas）。"
       :"（先生へ：HTML内の GAS_URL が未設定です）";return;}
     idStore("year",cls); idStore("num",num); idStore("name",name);
     var btn=$("send"); btn.disabled=true; btn.textContent="送信中…";

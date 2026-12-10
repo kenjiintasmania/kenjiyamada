@@ -15,7 +15,7 @@
 [生徒の端末]   （素のURL）  --> 同じアプリ --> 生徒用GAS --> 生徒用スプレッドシート（無改変）
 ```
 
-切り替えは `assets/site.js` の1か所だけで完結します。実証モードで送信先が未設定のときは
+切り替えのしくみは `assets/site.js`、送信先のURLは `assets/school.js`（導入先ごとの設定）の1か所だけです。実証モードで送信先が未設定のときは
 **送信そのものを止める**ので、実証データが生徒用ブックへ落ちることは構造的に起こりません。
 
 ---
@@ -63,14 +63,16 @@ var TRIAL_SPREADSHEET_ID = "【手順1でコピーしたシートID】";
 
 ### 4. アプリ側に送信先を貼る
 
-`assets/site.js` の `TRIAL_GAS` に、手順3のURLを**2か所とも**貼ります（同じURLでOK）。
+`assets/school.js` の `trial.gas` に、手順3のURLを**2か所とも**貼ります（同じURLでOK）。
 
 ```js
-var TRIAL_GAS = {
+trial: {
+  gas: {
   summary: "https://script.google.com/macros/s/…/exec",   // マイページ・模試・自学マイページ
   eiken:   "https://script.google.com/macros/s/…/exec",   // 英検アプリ
   aimode:  ""                                            // AI練習メニュー（別GAS・下記）
-};
+  }
+}
 ```
 
 > **`aimode` は別のGASです。** `aimode/` の3画面（AI練習メニュー・探究カルテ・発表カルテ）は
@@ -178,7 +180,8 @@ var TRIAL_GAS = {
 |---|---|
 | `trial/index.html` | 実証用の入口・状態確認・接続テスト |
 | `trial/SETUP.md` | この手順書 |
-| `assets/site.js` | 送信先の切り替え（★URLを貼るのはここ。`summary`／`eiken`／`aimode` の3枠） |
+| `assets/school.js` | 導入先ごとの設定（★URLを貼るのはここ。`trial.gas` の `summary`／`eiken`／`aimode` の3枠） |
+| `assets/site.js` | 送信先の切り替えのしくみ（値は持たない） |
 | `aimode/` | AI練習メニュー・探究カルテ・発表カルテ（別GAS `log_gas.gs`。プロンプト設計スレッドが所有） |
 | `tools/score_gas_trial.gs` | 試用版GAS（自動生成。`node tools/make_trial_gas.mjs` で作り直す） |
 | `tools/make_trial_gas.mjs` | 上の生成スクリプト（本体 `score_gas.gs` から機械生成） |

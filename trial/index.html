@@ -12,7 +12,7 @@
    ・ここから開いた各アプリは ?site=aso が付き、記録は「実証用スプレッドシート」に届く。
    ・生徒用スプレッドシートには構造的に入らない（未設定なら送信そのものを止める）。
    ・アプリ本体は生徒用と同一のものを使う＝検証結果がそのまま本番の評価になる。
-   設定手順は trial/SETUP.md、送信先の切り替えは assets/site.js を参照。
+   設定手順は trial/SETUP.md、送信先の切り替えは assets/site.js、送信先のURLは assets/school.js を参照。
 -->
 <style>
   :root{ --ink:#1f2430; --gray:#5a6473; --muted:#9aa3b2; --line:#e6e0d4;
@@ -111,7 +111,7 @@
       <li>実証用の<b>空のスプレッドシート</b>を新規作成する</li>
       <li>［拡張機能］→［Apps Script］に <code>tools/score_gas_trial.gs</code> を全文貼り付け</li>
       <li><code>TRIAL_SPREADSHEET_ID</code> に①のシートIDを貼る（生徒用IDだと安全弁で停止します）</li>
-      <li>ウェブアプリとしてデプロイし、<code>/exec</code> のURLを <code>assets/site.js</code> の <code>TRIAL_GAS</code> に貼る</li>
+      <li>ウェブアプリとしてデプロイし、<code>/exec</code> のURLを <code>assets/school.js</code> の <code>trial.gas</code> に貼る</li>
       <li>このページの「接続テスト」で ✓ になれば準備完了</li>
     </ol>
     <div class="note">詳細な手順は <code>trial/SETUP.md</code>。生徒用のGAS・スプレッドシートは一切変更しません。</div>
@@ -138,7 +138,7 @@
     note.textContent="送信先：" + url.slice(0,60) + (url.length>60?"…":"");
   } else {
     gasPill.className="pill warn"; gasPill.textContent="未設定";
-    note.textContent="assets/site.js の TRIAL_GAS が空です。設定するまで、実証モードでは記録は送信されません（生徒用シートには入りません）。";
+    note.textContent="assets/school.js の trial.gas が空です。設定するまで、実証モードでは記録は送信されません（生徒用シートには入りません）。";
   }
   /* AIモード（aimode/）は log_gas.gs＝別プロジェクト・別URL。summary/eiken とは別に設定が要る。
      ここを出しておかないと「他は送れているのにAIモードだけ送れない」理由が分からない。 */
@@ -185,7 +185,7 @@
     var btn=this;
     var target = SITE.trialUrl("summary") || SITE.trialUrl("eiken");
     if(!target){
-      show("ng","✗ 実証用の送信先が未設定です。先に assets/site.js の TRIAL_GAS を設定してください。");
+      show("ng","✗ 実証用の送信先が未設定です。先に assets/school.js の trial.gas を設定してください。");
       return;
     }
     // 送信前に、URLそのものの誤りを先に潰す（403の典型的な原因）

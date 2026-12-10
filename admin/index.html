@@ -146,7 +146,7 @@
     // 実証モードで送信先が未設定のとき、空URLへ fetch すると自ページにPOSTして
     // 意味の分からないエラーになる。ここで止めて原因を文言化する。
     if(!GAS_URL) return Promise.resolve({result:"error",
-      message:"実証用の送信先が未設定です（assets/site.js の TRIAL_GAS を設定してください）。"});
+      message:"実証用の送信先が未設定です（assets/school.js の trial.gas を設定してください）。"});
     if(window.SITE) SITE.tag(obj);
     return fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(obj)}).then(function(r){

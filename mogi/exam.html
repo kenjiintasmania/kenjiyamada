@@ -222,7 +222,7 @@
     }
     if(!GAS_URL){   // 実証モードで送信先が未設定：黙って永久ロックに見えないよう明示する
       badge.textContent="⚙ 未設定"; badge.className="unit-badge lock"; btn.disabled=true;
-      msg.textContent="実証用の送信先が未設定です（assets/site.js の TRIAL_GAS を設定してください）。";
+      msg.textContent="実証用の送信先が未設定です（assets/school.js の trial.gas を設定してください）。";
       return;
     }
     poll(); setInterval(poll, 5000);

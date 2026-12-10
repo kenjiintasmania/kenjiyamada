@@ -23,7 +23,7 @@ const r = (p) => readFileSync(resolve(ROOT, p), 'utf8');
 const sh = (c) => execSync(c, { cwd: ROOT, encoding: 'utf8' });
 
 /* ---------- 一式に入れるもの ---------- */
-const APP_DIRS = ['words', 'mogi', 'eiken', 'me', 'jigaku', 'gojun', 'dojo', 'listening', 'challenge', 'admin', 'trial', 'mastery', 'assets'];
+const APP_DIRS = ['words', 'mogi', 'eiken', 'me', 'jigaku', 'gojun', 'dojo', 'listening', 'challenge', 'kaiwa', 'vote', 'admin', 'trial', 'mastery', 'assets'];
 const APP_FILES = ['index.html', 'package.json', 'package-lock.json'];
 const TOOLS = ['check_exams.mjs', 'check_gas_contract.mjs', 'make_trial_gas.mjs', 'make_data_spec.mjs', 'make_check_page.mjs',
                'make_paper.py', 'score_gas.gs', 'score_gas_trial.gs'];
