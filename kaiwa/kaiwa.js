@@ -305,7 +305,7 @@
    * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[], rounds[], lang(端末のことばの設定)}
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
-  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🇬🇹" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
+  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
   var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate"];
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function loadRec() {
@@ -514,22 +514,6 @@
     });
   }
 
-  // TOP：3つのモードの記録のあらまし
-  function renderTop() {
-    var box = $("k_sum"); if (!box) return;
-    var list = loadRec().list, h = "";
-    if (!list.length) { box.innerHTML = '<span class="d">まだ記録がありません。会話が終わったら結果を貼ると、ここに出ます。</span>'; return; }
-    var grand = 0; list.forEach(function (e) { if (MODES[e.mode]) grand += recWords(e); });
-    h += '<div class="sum"><b>📊 これまでに話した英語</b>　' + grand + "語（日ごとのグラフは、記録のページに）</div>";
-    MODE_ORDER.forEach(function (m) {
-      var a = ofMode(list, m), last = a[a.length - 1], prev = a[a.length - 2];
-      h += '<div class="sum"><b>' + MODES[m].e + " " + MODES[m].t + "</b>　" + a.length + "回";
-      if (last) h += "<br>" + esc(when(last.t).split(" ")[0]) + "：" + esc(brief(last)) + (prev ? '<br><span class="prev">その前：' + esc(brief(prev)) + "</span>" : "");
-      h += "</div>";
-    });
-    box.innerHTML = h;
-  }
-
   // 記録のページ：モードごとに、1回ずつくわしく
   function renderKiroku() {
     var box = $("k_list"); if (!box) return;
@@ -576,7 +560,7 @@
     });
   }
 
-  /* ---------- グラフ：話した英語の量（記録のページのいちばん上） ----------
+  /* ---------- グラフ：話した英語の量（AI会話のTOP、4つのモードのすぐ下） ----------
    * 4つのモードを同じ単位「英語として届いた語の数」にそろえて、日ごとに積み上げる。
    *   ウォーミングアップ＝数えた表現の語数 ／ グアテマラ交流・ディベート実践＝自分の発言の語数（名前はのぞく）
    *   例文音読＝お手本の語数 × 通じた度（文ごとの点があれば文ごと、無ければ合計の割合）
@@ -748,7 +732,7 @@
     return t;
   }
   function init() {
-    renderTop(); renderKiroku(); renderChart();
+    renderKiroku(); renderChart();
     if ($("k_chart")) { var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderChart, 150); }); }
     // 前に送れなかった回があれば、少ししてから送る（記録のページは、送れたら「未送信」の印を消す）
     try { setTimeout(function () { flushRec(false).then(function (r) { if (r === "sent") renderKiroku(); }); }, 3000); } catch (e) {}
