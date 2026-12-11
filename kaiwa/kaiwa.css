@@ -121,6 +121,12 @@ ol.flow .ft{font-size:14.5px}
 ol.flow .ft span{font-size:12.5px;color:var(--gray);margin-left:4px}
 ol.flow .fd{font-size:13px;color:var(--gray);margin:1px 0 2px}
 h4.ts{font-size:13.5px;margin:14px 0 4px;color:var(--c1d)}
+ol.flow.steps>li{margin:0 0 6px}
+ul.tips{list-style:none;margin:0 0 4px;padding:0 0 0 2px}
+ul.tips>li{border-top:1px dashed #e7ecf2;padding:7px 0}
+ul.tips>li:first-child{border-top:none}
+ul.tips .ft{font-size:14.5px}
+ul.tips .fd{font-size:13px;color:var(--gray);margin:1px 0 2px}
 ul.th{list-style:none;margin:0;padding:0}
 ul.th>li{border-top:1px dashed #e7ecf2;padding:8px 0}
 ul.th>li:first-child{border-top:none}

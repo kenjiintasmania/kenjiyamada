@@ -3,7 +3,7 @@
  *   ウォーミングアップ   … お題ごとの表現（kaiwa.js の WARM と同じ表現に、日本語の意味を付ける）
  *   グアテマラ交流       … はじめて会う相手との会話で使える表現
  *   ディベート例文音読   … ディベートの用語と、場面ごとの言い方
- *   ディベート実践       … ディベートの流れ・テクニック・よくあるテーマ
+ *   ディベート実践       … ミニディベートの流れ（教科書の順）・その流れにそった助言・よくあるテーマ
  *
  * 各ページの <div id="k_ref"> に描く。送信も記録もしない（読むだけ・聞くだけ）。
  * 🔊 はブラウザ内蔵の読み上げ（音の道場と同じ仕組み）。使えない端末ではボタンを出さない。
@@ -121,29 +121,47 @@
       ["That's all.", "以上です"], ["Thank you for listening.", "聞いてくれてありがとうございました"]] }
   ];
 
-  /* ---------- ディベート実践：流れ・テクニック・テーマ ---------- */
+  /* ---------- ディベート実践：ミニディベートの流れ・助言・テーマ ---------- */
+  // 流れは、教科書（NEW HORIZON）のミニディベートの順（2026-12-11 先生の指定）。助言もこの順にならべる。
   var FLOW = [
-    { n: "立論", en: "Opening", d: "自分の立場を言い、理由を2つ、例を1つ言う。", ex: [
-      ["I think we need school uniforms.", "制服は必要だと思います"], ["I have two reasons. First, ... Second, ...", "理由は2つあります。1つ目に… 2つ目に…"], ["For example, ...", "たとえば…"]] },
-    { n: "質問", en: "Questions", d: "相手の理由について質問する。聞かれたら、短く答える。", ex: [
-      ["Why do you think so?", "なぜそう思うのですか"], ["Can you give me an example?", "例をあげてくれますか"]] },
-    { n: "反論", en: "Rebuttal", d: "相手の意見をいったん受けとめてから、ちがう考えを言う。", ex: [
-      ["I see your point, but ...", "言いたいことは分かりますが…"], ["You said ..., but ...", "あなたは…と言いましたが…"]] },
-    { n: "まとめ", en: "Summary", d: "理由をもう一度短く言って、自分の立場でしめる。", ex: [
-      ["For these reasons, I think we need school uniforms.", "これらの理由から、制服は必要だと思います"], ["Thank you for listening.", "聞いてくれてありがとうございました"]] }
+    { n: "賛成側の主張", d: "賛成側が、立場と理由を言う。" },
+    { n: "反対側の主張", d: "反対側が、立場と理由を言う。" },
+    { n: "作戦タイム", d: "相手への質問と、聞かれそうなことへの答えを用意する。" },
+    { n: "反対側から質疑 → 賛成側が応答", d: "反対側が質問して、賛成側が答える。" },
+    { n: "賛成側から質疑 → 反対側が応答", d: "賛成側が質問して、反対側が答える。" },
+    { n: "ジャッジ", d: "聞いていた人が、どちらに納得できたかを決める。" }
   ];
-  var TIPS = [
-    { t: "立場を先に、理由はあとに", d: "まず「どちらの立場か」を言う。理由はそのあと。", ex: [["I think the countryside is better, because the air is clean.", "田舎のほうがいいと思います。空気がきれいだからです"]] },
-    { t: "理由の数を先に言う", d: "聞く人が数えながら聞けるので、伝わりやすい。", ex: [["I have two reasons. First, ... Second, ...", "理由は2つあります。1つ目に… 2つ目に…"]] },
-    { t: "例は、自分のことでいい", d: "調べたことがなくても、自分の体験が例になる。", ex: [["For example, I ask AI when I don't understand a word.", "たとえば、わたしは単語が分からないときにAIにたずねます"]] },
-    { t: "受けとめてから言い返す", d: "いきなり No と言わない。「分かる。でも」の順で言う。", ex: [["That may be true, but uniforms are hot in summer.", "それは本当かもしれませんが、制服は夏に暑いです"]] },
-    { t: "相手の言葉をくり返す", d: "相手の言ったことを先に言うと、何に言い返しているかが伝わる。", ex: [["You said \"uniforms are cheap\", but they are not cheap for my family.", "「制服は安い」と言いましたが、わたしの家族には安くありません"]] },
-    { t: "Why? で聞き返す", d: "相手に理由を言わせる。そのあいだに、自分の次の文を考えられる。", ex: [["Why do you think so?", "なぜそう思うのですか"], ["Is that true for everyone?", "それは、みんなに当てはまりますか"]] },
-    { t: "「いつもそうとは限らない」をさがす", d: "相手の理由に当てはまらない人や場合を1つ出す。", ex: [["Not always.", "いつもそうとは限りません"], ["But some students don't have a computer at home.", "でも、家にコンピュータがない生徒もいます"]] },
-    { t: "くらべて言う", d: "2つをくらべると、理由がはっきりする。", ex: [["The city is more convenient than the countryside.", "都会は田舎より便利です"]] },
-    { t: "短い文でいい", d: "1つの文で言うことは1つ。長い文を作ろうとして止まるより、短い文を2つ。", ex: [["Uniforms are easy. I don't choose clothes.", "制服は楽です。服をえらびません"]] },
-    { t: "つまったら、時間かせぎ", d: "だまらない。ひとこと言ってから考える。", ex: [["Well...", "ええと…"], ["Let me see...", "ええと、そうだなあ…"]] },
-    { t: "聞き取れなかったら、聞き返す", d: "分からないまま答えない。聞き返しても負けにはならない。", ex: [["Sorry, one more time?", "ごめん、もう一度？"], ["What do you mean?", "どういう意味ですか"]] }
+  // 助言：FLOW と同じ順・同じ数。tips＝その場面でやること（t：ひとこと、d：説明、ex：使う英語）
+  var ADVICE = [
+    { tips: [
+      { t: "立場を先に、理由はあとに", d: "まず「賛成です」をはっきり言う。理由はそのあと。", ex: [["I think we need school uniforms.", "制服は必要だと思います"]] },
+      { t: "理由の数を先に言う", d: "聞く人が数えながら聞けるので、伝わりやすい。", ex: [["I have two reasons. First, ... Second, ...", "理由は2つあります。1つ目に… 2つ目に…"]] },
+      { t: "例は、自分のことでいい", d: "調べたことがなくても、自分の体験が例になる。", ex: [["For example, I can get ready in five minutes.", "たとえば、わたしは5分でしたくができます"]] },
+      { t: "短い文でいい", d: "1つの文で言うことは1つ。長い文を作ろうとして止まるより、短い文を2つ。", ex: [["Uniforms are easy. I don't choose clothes.", "制服は楽です。服をえらびません"]] },
+      { t: "最後に、もう一度立場を言う", d: "しめの一文があると、主張が終わったことが伝わる。", ex: [["For these reasons, I think we need school uniforms.", "これらの理由から、制服は必要だと思います"]] }] },
+    { tips: [
+      { t: "型は賛成側と同じ", d: "立場 → 理由の数 → 理由 → 例 → まとめ。立場の文だけが反対になる。", ex: [["I don't think we need school uniforms.", "制服が必要だとは思いません"], ["I have two reasons.", "理由は2つあります"]] },
+      { t: "ここでは自分たちの理由を言う", d: "相手の主張への質問は、あとの質疑の時間にとっておく。", ex: [["First, we can't wear what we like.", "1つ目に、好きな服を着られません"], ["Second, uniforms are hot in summer.", "2つ目に、制服は夏に暑いです"]] },
+      { t: "相手の主張は、メモしながら聞く", d: "賛成側も反対側も同じ。相手の理由を、単語だけでいいので書いておく（例：money / every morning）。作戦タイムと質疑で使う。", ex: [] }] },
+    { tips: [
+      { t: "質問するところを1つえらぶ", d: "メモした相手の理由の中から、「本当にそうかな」と思うものを1つ。", ex: [] },
+      { t: "質問を英語にしておく", d: "相手の言葉をくり返してから聞く形にすると、作りやすい。", ex: [["You said \"we can save money\". Why do you think so?", "「お金を節約できる」と言いました。なぜそう思うのですか"], ["Is that true for everyone?", "それは、みんなに当てはまりますか"], ["Can you give me an example?", "例をあげてくれますか"]] },
+      { t: "聞かれそうな質問に、答えを用意する", d: "自分たちの理由の弱いところを考えて、言い返す文を1つ作っておく。", ex: [["That may be true, but ...", "それは本当かもしれませんが…"]] },
+      { t: "だれが何を言うかを決める", d: "チームのときは、質問する人と答える人を先に決めておく。", ex: [] }] },
+    { tips: [
+      { t: "【質問する側】相手の言葉をくり返してから聞く", d: "何について聞いているのかが、相手にもジャッジにも伝わる。", ex: [["You said \"uniforms are cheap\". Why do you think so?", "「制服は安い」と言いました。なぜそう思うのですか"]] },
+      { t: "【質問する側】「いつもそうとは限らない」をさがす", d: "相手の理由に当てはまらない人や場合を1つ出して、聞く。", ex: [["Is that true for everyone?", "それは、みんなに当てはまりますか"], ["How about students with big families?", "家族が多い生徒はどうですか"]] },
+      { t: "【質問する側】1回に聞くことは1つ", d: "短い質問のほうが、相手は答えにくい。", ex: [["Why?", "なぜですか"], ["For example?", "たとえば？"]] },
+      { t: "【答える側】まず短く答えて、それから理由", d: "だまらない。Yes か No、または Because から始める。", ex: [["Because we wear them for three years.", "3年間着るからです"]] },
+      { t: "【答える側】受けとめてから答える", d: "いきなり No と言わない。「分かる。でも」の順で言う。", ex: [["That may be true, but uniforms are still cheaper.", "それは本当かもしれませんが、それでも制服のほうが安いです"], ["I see your point, but I think differently.", "言いたいことは分かりますが、わたしの考えはちがいます"]] },
+      { t: "【答える側】つまったら、時間かせぎ", d: "ひとこと言ってから考える。", ex: [["Well...", "ええと…"], ["Let me see...", "ええと、そうだなあ…"]] },
+      { t: "【答える側】聞き取れなかったら、聞き返す", d: "分からないまま答えない。聞き返しても負けにはならない。", ex: [["Sorry, one more time?", "ごめん、もう一度？"], ["What do you mean?", "どういう意味ですか"]] }] },
+    { tips: [
+      { t: "やることは、1つ前と同じ", d: "質問する側と答える側が入れかわるだけ。上の【質問する側】【答える側】の助言を、そのまま使う。", ex: [] },
+      { t: "くらべて答える", d: "2つをくらべると、答えの理由がはっきりする。", ex: [["The city is more convenient than the countryside.", "都会は田舎より便利です"]] }] },
+    { tips: [
+      { t: "ジャッジが見るところ", d: "声が大きいか。英語がスムーズか。理由が多いか、納得できるか。質問がいいところをついているか。質問に言い返せているか。", ex: [] },
+      { t: "ジャッジをする側のとき", d: "自分の意見がどちらかではなく、「言えていたか」で決める。両方の理由をメモしながら聞くと、決めやすい。", ex: [] }] }
   ];
   // key があるものは「テーマ」のえらぶ欄にあるテーマ。無いものは「自分で決める」に入れる。
   var THEME_SETS = [
@@ -186,7 +204,7 @@
     warmup: { h: "📖 表現集：お題ごとの言い方", lead: "予習に使えます。まず読んで、🔊で音を聞いて、声に出してみよう。ウォーミングアップ本番は、ここをとじて、何も見ずに言えるかをためします。", groups: warmGroups },
     guatemala: { h: "📖 表現集：はじめて会う相手との会話", lead: "予習に使えます。場面ごとに、そのまま使える言い方をならべました。🔊で音を聞いて、声に出してみよう。", groups: function () { return G_GUATEMALA; } },
     ondoku: { h: "📖 ディベートの用語", lead: "ディベートで出てくることばと、場面ごとの言い方です。音読する10文は、この言い方でできています。", groups: function () { return G_ONDOKU; } },
-    debate: { h: "📖 ディベートの流れ・テクニック・テーマ", lead: "予習に使えます。流れを知って、使うテクニックを1つ決めてから始めると、言うことが出てきやすくなります。", groups: null }
+    debate: { h: "📖 ミニディベートの流れ・助言・テーマ", lead: "予習に使えます。授業のミニディベートの流れと、場面ごとの助言です。自分の番でやることを1つ決めてから始めると、言うことが出てきやすくなります。", groups: null }
   };
 
   /* ---------- 読み上げ ---------- */
@@ -225,15 +243,19 @@
       (g.note ? '<p class="rn">' + esc(g.note) + "</p>" : "") + body + "</details>";
   }
   function flowHtml() {
-    return '<details class="rg"><summary>ディベートの流れ <span class="cnt">' + FLOW.length + '</span></summary>' +
-      '<p class="rn">AIとの練習では、AIがきみの意見をたずね、きみと反対の立場に立ちます。下の4つを順番に、何回か行き来します。</p><ol class="flow">' +
-      FLOW.map(function (f) {
-        return '<li><div class="ft"><b>' + esc(f.n) + '</b> <span lang="en">' + esc(f.en) + "</span></div><div class=\"fd\">" + esc(f.d) + "</div>" + rows(f.ex) + "</li>";
-      }).join("") + "</ol></details>";
+    return '<details class="rg"><summary>ミニディベートの流れ <span class="cnt">' + FLOW.length + '</span></summary>' +
+      '<p class="rn">授業のミニディベートは、この順で進みます。AIとの練習は、この中の「主張」と「質疑・応答」を、1対1でくり返す形です。</p><ol class="flow steps">' +
+      FLOW.map(function (f) { return '<li><div class="ft"><b>' + esc(f.n) + '</b></div><div class="fd">' + esc(f.d) + "</div></li>"; }).join("") + "</ol></details>";
   }
   function tipsHtml() {
-    return '<details class="rg"><summary>テクニック <span class="cnt">' + TIPS.length + '</span></summary><ol class="flow tips">' +
-      TIPS.map(function (f) { return '<li><div class="ft"><b>' + esc(f.t) + '</b></div><div class="fd">' + esc(f.d) + "</div>" + rows(f.ex) + "</li>"; }).join("") + "</ol></details>";
+    var n = 0, h = "";
+    ADVICE.forEach(function (a, i) {
+      h += '<h4 class="ts">' + (i + 1) + ". " + esc(FLOW[i].n) + '</h4><ul class="tips">';
+      a.tips.forEach(function (f) { n++; h += '<li><div class="ft"><b>' + esc(f.t) + '</b></div><div class="fd">' + esc(f.d) + "</div>" + (f.ex.length ? rows(f.ex) : "") + "</li>"; });
+      h += "</ul>";
+    });
+    return '<details class="rg"><summary>流れにそった助言 <span class="cnt">' + n + "</span></summary>" +
+      '<p class="rn">上の流れの順に、その場面でやることと、使える英語をならべました。</p>' + h + "</details>";
   }
   function side(label, list) {
     return '<div class="sd"><div class="sl">' + esc(label) + "の理由の例</div>" + rows(list) + "</div>";
@@ -308,5 +330,5 @@
   function openFirst() { if (location.hash === "#k_ref") { var g = box.querySelector("details.rg"); if (g && !box.querySelector("details.rg[open]")) g.open = true; syncAll(); } }
   window.addEventListener("hashchange", openFirst); openFirst();
 
-  window.KaiwaRef = { WARM_JA: WARM_JA, guatemala: G_GUATEMALA, ondoku: G_ONDOKU, flow: FLOW, tips: TIPS, themes: THEME_SETS };
+  window.KaiwaRef = { WARM_JA: WARM_JA, guatemala: G_GUATEMALA, ondoku: G_ONDOKU, flow: FLOW, advice: ADVICE, themes: THEME_SETS };
 })();
