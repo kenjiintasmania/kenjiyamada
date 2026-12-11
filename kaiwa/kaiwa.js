@@ -30,7 +30,8 @@
 
   /* ---------- 0) ウォーミングアップ（お題ごとに、思いつく限り言う。言えた数がポイント） ----------
    * お題と表現は、先生のプリント「自由英会話～フリートークのテクニック～」（mogi/print/docx/jiyu_eikaiwa.xls）から。
-   * 表現のリストは AI が数えるときの目安で、生徒には先に見せない。リストに無くても、お題に合えば数える。 */
+   * 表現のリストは AI が数えるときの目安。AI はゲームの中で先に見せない。リストに無くても、お題に合えば数える。
+   * 同じリストを、ページの下の「表現集」（hyogen.js・予習用）が日本語の意味つきで出す（2026-12-11）。 */
   var WARM = {
     greet:  { ja: "あいさつ", ask: "会ったときのあいさつを、思いつく限り言おう。", ex: ["Hello!", "Hi!", "Good morning.", "How are you?", "How's it going?", "What's up?", "Nice to see you again.", "Long time no see.", "Fine.", "Good."] },
     filler: { ja: "言葉につまったとき", ask: "言葉につまったときの「時間かせぎ」の言葉を、思いつく限り言おう。", ex: ["Well...", "Let me see...", "Just a minute.", "I mean...", "You see...", "You know..."] },
@@ -154,6 +155,28 @@
       ["相手を受けとめる", "I see your point, but I think differently.", "言いたいことは分かりますが、私の考えはちがいます。"],
       ["たずねる", "Why do you think so?", "なぜそう思うのですか。"],
       ["まとめ", "For these reasons, I think we need school uniforms.", "これらの理由から、学校の制服は必要だと思います。"],
+      ["しめのあいさつ", "Thank you for listening.", "聞いてくれてありがとうございました。"]] },
+    city: { ja: "都会と田舎、どちらがいいか", en: "the city or the countryside", lines: [
+      ["トピックを言う", "Today's topic is the city or the countryside.", "今日のトピックは、都会か田舎かです。"],
+      ["立場を言う", "I think the countryside is better.", "私は、田舎のほうがいいと思います。"],
+      ["理由の数を言う", "I have two reasons.", "理由は2つあります。"],
+      ["理由1", "First, the air is clean and it is quiet.", "1つ目に、空気がきれいで静かです。"],
+      ["理由2", "Second, we can enjoy nature every day.", "2つ目に、毎日自然を楽しめます。"],
+      ["例を出す", "For example, I can see many stars at night.", "たとえば、夜にたくさんの星が見えます。"],
+      ["相手を受けとめる", "I see your point, but I think differently.", "言いたいことは分かりますが、私の考えはちがいます。"],
+      ["たずねる", "Why do you think so?", "なぜそう思うのですか。"],
+      ["まとめ", "For these reasons, I think the countryside is better.", "これらの理由から、田舎のほうがいいと思います。"],
+      ["しめのあいさつ", "Thank you for listening.", "聞いてくれてありがとうございました。"]] },
+    aihw: { ja: "AIで宿題をするのは、ありか、なしか", en: "using AI for homework", lines: [
+      ["トピックを言う", "Today's topic is using AI for homework.", "今日のトピックは、宿題にAIを使うことです。"],
+      ["立場を言う", "I think using AI for homework is OK.", "私は、宿題にAIを使ってもよいと思います。"],
+      ["理由の数を言う", "I have two reasons.", "理由は2つあります。"],
+      ["理由1", "First, AI can explain things again and again.", "1つ目に、AIは何度でも説明してくれます。"],
+      ["理由2", "Second, we can check our answers quickly.", "2つ目に、答えをすぐに確かめられます。"],
+      ["例を出す", "For example, I ask AI when I don't understand a word.", "たとえば、私は単語が分からないときにAIにたずねます。"],
+      ["相手を受けとめる", "I see your point, but I think differently.", "言いたいことは分かりますが、私の考えはちがいます。"],
+      ["たずねる", "Why do you think so?", "なぜそう思うのですか。"],
+      ["まとめ", "For these reasons, I think using AI for homework is OK.", "これらの理由から、宿題にAIを使ってもよいと思います。"],
       ["しめのあいさつ", "Thank you for listening.", "聞いてくれてありがとうございました。"]] },
     homework: { ja: "宿題は必要か", en: "homework", lines: [
       ["トピックを言う", "Today's topic is homework.", "今日のトピックは宿題です。"],
@@ -376,8 +399,10 @@
   }
   function themeKey(s) {
     s = String(s || "").toLowerCase();
-    for (var k in THEMES) if (s.indexOf(THEMES[k].en.toLowerCase()) >= 0) return k;
-    return "";
+    // いちばん長く合うものをえらぶ（"using AI for homework" を "homework" と取りちがえない）
+    var best = "", len = 0;
+    for (var k in THEMES) { var en = THEMES[k].en.toLowerCase(); if (s.indexOf(en) >= 0 && en.length > len) { best = k; len = en.length; } }
+    return best;
   }
   /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。 */
   function parseResult(mode, raw) {

@@ -6,7 +6,7 @@
 <title>ウォーミングアップ｜AI会話</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
 <!-- kaiwa/warmup.html ─ AI会話「ウォーミングアップ」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
-<link rel="stylesheet" href="kaiwa.css?v=1210d">
+<link rel="stylesheet" href="kaiwa.css?v=1211a">
 </head>
 <body>
 <div class="hero"><div class="wrap">
@@ -15,6 +15,7 @@
   <p>会話の前の準備運動。お題ごとに、思いつく限りの英語を言います。言えた数がポイント。</p>
 </div></div>
 <div class="wrap">
+  <p class="jump"><a href="#k_ref">📖 お題ごとの表現集 ↓</a></p>
   <div class="card">
     <h2>やり方</h2>
     <ol class="steps">
@@ -45,6 +46,7 @@
     <div class="msg" id="k_saveMsg"></div>
     <p class="hint">記録はこの端末に残り、先生にも送られます（学年・番号・数と、自分の発言。名前は送りません）。</p>
   </div>
+  <div id="k_ref"></div>
   <div class="card">
     <details>
       <summary>AIに送る文（プロンプト）を見る</summary>
@@ -57,6 +59,7 @@
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script>window.KAIWA_MODE="warmup";</script>
-<script src="kaiwa.js?v=1210d"></script>
+<script src="kaiwa.js?v=1211a"></script>
+<script src="hyogen.js?v=1211a"></script>
 </body>
 </html>

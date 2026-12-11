@@ -92,4 +92,52 @@ table.per.num{margin-top:6px}
 table.per.num th{font-size:12px;color:var(--gray);font-weight:normal;text-align:right;padding:3px 5px}
 table.per.num td{text-align:right;font-variant-numeric:tabular-nums}
 table.per.num th:first-child,table.per.num td:first-child{text-align:left;white-space:nowrap}
+/* ページの下の表現集（hyogen.js）。自学・予習用 */
+.jump{margin:0 0 -4px;font-size:13.5px}
+.jump a{color:var(--c1);font-weight:bold;text-decoration:none}
+.jump a:hover{text-decoration:underline}
+.ref{scroll-margin-top:10px}
+.ref .lead{font-size:13.5px;color:var(--gray);margin:0 0 4px}
+.ref .rt{margin:10px 0 8px}
+details.rg{border-top:1px solid var(--line);padding:9px 0}
+details.rg>summary{font-size:15px;color:var(--ink);padding:2px 0}
+details.rg .cnt{font-size:11.5px;font-weight:normal;color:var(--gray);background:#eef2f6;border-radius:999px;padding:1px 8px;margin-left:4px}
+.rn{font-size:12.5px;color:var(--gray);margin:6px 0 2px}
+ul.hl{list-style:none;margin:6px 0 2px;padding:0}
+li.hr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:2px 10px;align-items:center;padding:5px 0;border-top:1px dashed #e7ecf2}
+li.hr:first-child{border-top:none}
+li.hr .en{font-size:15px;font-weight:bold;word-break:break-word}
+li.hr .ja{font-size:13px;color:var(--gray)}
+button.say{font:inherit;font-size:15px;line-height:1;width:34px;height:34px;border:2px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;padding:0}
+button.say:hover,button.say:focus-visible{border-color:var(--c1)}
+span.say.none{display:block;width:34px}
+.ref.quiz li.hr{cursor:pointer}
+.ref.quiz li.hr .en{color:transparent;background:#e7ecf2;border-radius:6px;user-select:none}
+.ref.quiz li.hr.shown .en{color:var(--ink);background:none;user-select:auto}
+ul.memo{margin:6px 0 2px;padding-left:22px;font-size:14px}
+ol.flow{margin:8px 0 2px;padding-left:24px}
+ol.flow>li{margin:0 0 12px}
+ol.flow .ft{font-size:14.5px}
+ol.flow .ft span{font-size:12.5px;color:var(--gray);margin-left:4px}
+ol.flow .fd{font-size:13px;color:var(--gray);margin:1px 0 2px}
+h4.ts{font-size:13.5px;margin:14px 0 4px;color:var(--c1d)}
+ul.th{list-style:none;margin:0;padding:0}
+ul.th>li{border-top:1px dashed #e7ecf2;padding:8px 0}
+ul.th>li:first-child{border-top:none}
+.tt{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.tt .te{font-size:15px;font-weight:bold;flex:1 1 260px}
+.tt .tj{font-size:13px;color:var(--gray);flex:1 1 200px}
+button.pick{font:inherit;font-size:12.5px;font-weight:bold;color:var(--c1);background:#fff;border:2px solid var(--c1);border-radius:9px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+button.pick:hover{background:#eef5fc}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:6px 0 0;background:#f6f9fc;border-radius:10px;padding:6px 10px}
+.sides .sl{font-size:12px;font-weight:bold;color:var(--gray)}
+.sides li.hr .en{font-size:13.5px;font-weight:normal}
+.sides li.hr .ja{font-size:12px}
+.sides li.hr{grid-template-columns:34px minmax(0,1fr);}
+.sides li.hr .ja{grid-column:2}
+@media (max-width:560px){
+  li.hr{grid-template-columns:34px minmax(0,1fr)}
+  li.hr .ja{grid-column:2}
+  .sides{grid-template-columns:1fr}
+}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
