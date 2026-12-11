@@ -86,35 +86,63 @@
   .challenge.jigaku:active{box-shadow:0 2px 0 #cfe6e2}
   .challenge.dojo:hover{box-shadow:0 9px 0 #cfe6da}
   .challenge.dojo:active{box-shadow:0 2px 0 #cfe6da}
-  /* この7日間 */
+  /* この7日間：上に2つのまとめ（問題／AI会話）、下に日ごとの2段の表。色は 問題＝緑、会話＝青 */
   .week{max-width:640px;margin:14px auto 0;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 14px 10px;text-align:left}
   .week .wk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:bold}
-  .week .wk-h span{font-size:13px;font-weight:normal;color:#7a7363}
+  .week .wk-h span{font-size:12.5px;font-weight:normal;color:#7a7363}
   .week .wk-h span b{color:var(--ink);font-size:15px}
-  .week .wk-h span b.nw{color:#1d7a45}
-  .week .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:9px 0 4px}
-  .week .day{border:2px solid var(--line);border-radius:11px;padding:5px 2px 4px;text-align:center;background:#fbf8ef;min-width:0}
-  .week .day.on{background:#eaf7f3;border-color:#bfe3da}
-  .week .day.today{border-color:var(--accent)}
-  .week .day .w{font-size:11px;color:#9a927e;line-height:1.2}
-  .week .day .q{font-size:17px;font-weight:bold;line-height:1.3}
-  .week .day .q small{font-size:10px;font-weight:normal;color:#9a927e}
-  .week .day .n{font-size:11.5px;font-weight:bold;color:#1d7a45;line-height:1.2;min-height:14px}
-  .week .day.off .q{color:#cfc7b3}
-  .week .wk-h u{text-decoration:none;white-space:nowrap}
-  .week .day .w i{font-style:normal}
-  @media(max-width:480px){ .week{padding:10px 9px 8px} .week .strip{gap:3px} .week .day .w i,.week .day .q small{display:none} .week .day .q{font-size:15px} }
+  .week .sum2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
+  .week .sum2.one{grid-template-columns:1fr}
+  .week .sm{border-radius:13px;padding:7px 11px 6px;text-decoration:none;color:var(--ink);display:block;min-width:0}
+  .week .sm.st{background:#eaf7f3;border:2px solid #bfe3da}
+  .week .sm.tk{background:#e9f2fc;border:2px solid #bcd6f1}
+  .week a.sm:hover{filter:brightness(.97)}
+  .week .sm .lb{font-size:12px;font-weight:bold;color:#5d5747}
+  .week .sm .big{font-size:25px;font-weight:bold;line-height:1.15}
+  .week .sm .big small{font-size:12.5px;font-weight:bold;margin-left:1px}
+  .week .sm.st .big{color:#17663a}
+  .week .sm.tk .big{color:#1b5596}
+  .week .sm .sub{font-size:12px;color:#5d5747;line-height:1.35}
+  .week .sm .sub b{font-weight:bold}
+  .week .sm .up{display:inline-block;font-size:11.5px;font-weight:bold;border-radius:999px;padding:0 8px;margin-top:3px;background:#fff}
+  .week .sm.st .up{color:#17663a}
+  .week .sm.tk .up{color:#1b5596}
+  .week .sm .was{display:block;font-size:11.5px;color:#7a7363;margin-top:3px}
+  .week table.wk2{border-collapse:separate;border-spacing:4px 4px;width:100%;table-layout:fixed;margin:2px 0 0}
+  .week table.wk2 th,.week table.wk2 td{padding:0;border:none;text-align:center;white-space:nowrap}
+  .week table.wk2 col.l{width:54px}
+  .week table.wk2 thead th{font-size:11px;font-weight:normal;color:#9a927e;line-height:1.2;padding-bottom:1px}
+  .week table.wk2 thead th.today{color:var(--accent);font-weight:bold}
+  .week table.wk2 thead th i{font-style:normal}
+  .week table.wk2 tbody th{font-size:11.5px;font-weight:bold;color:#5d5747;text-align:left}
+  .week table.wk2 td{border:2px solid var(--line);border-radius:10px;background:#fbf8ef;height:44px;vertical-align:middle;position:relative}
+  .week table.wk2 td .v{display:block;font-size:16px;font-weight:bold;line-height:1.2;color:#cfc7b3}
+  .week table.wk2 td .v small{font-size:10px;font-weight:normal}
+  .week table.wk2 td .s{display:block;font-size:10.5px;font-weight:bold;line-height:1.2;min-height:12px}
+  .week table.wk2 tr.st td.on{background:#eaf7f3;border-color:#bfe3da}
+  .week table.wk2 tr.st td.on .v,.week table.wk2 tr.st td.on .s{color:#17663a}
+  .week table.wk2 tr.tk td.on{background:#e9f2fc;border-color:#bcd6f1}
+  .week table.wk2 tr.tk td.on .v,.week table.wk2 tr.tk td.on .s{color:#1b5596}
+  .week table.wk2 td.on .v small{color:#7a7363}
+  .week table.wk2 td.today{border-color:var(--accent)}
+  .week table.wk2 td.best::after{content:"★";position:absolute;top:-8px;right:-5px;font-size:13px;line-height:1;color:#e8a100;text-shadow:0 0 2px #fff,0 0 2px #fff}
+  .week .wk-msg{font-size:13px;margin:6px 0 2px;color:var(--ink)}
+  .week .wk-msg .star{color:#e8a100}
+  @media(max-width:480px){ .week{padding:10px 8px 8px} .week table.wk2{border-spacing:3px 3px} .week table.wk2 col.l{width:24px}
+    .week table.wk2 tbody th span,.week table.wk2 thead th i,.week table.wk2 td .v small{display:none}
+    .week table.wk2 td .v{font-size:14px} .week .sm .big{font-size:22px} .week .sm{padding:6px 8px 5px} }
   .week .empty{font-size:12.5px;color:#9a927e;margin:4px 0 2px}
   .week details{margin-top:4px}
   .week summary{font-size:12.5px;color:#7a7363;cursor:pointer}
-  .week table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
-  .week th,.week td{border-bottom:1.5px solid var(--line);padding:5px 4px;text-align:right;white-space:nowrap}
-  .week th{font-size:11.5px;color:#9a927e;font-weight:normal}
-  .week th:nth-child(-n+2),.week td:nth-child(-n+2){text-align:left}
-  .week td.d{font-weight:bold}
-  .week td.nw{font-weight:bold;color:#1d7a45}
-  .week td.keep{font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
-  .week tr.has-keep td{border-bottom:none;padding-bottom:1px}
+  .week details h4{font-size:12.5px;margin:10px 0 0;color:#5d5747}
+  .week details table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+  .week details th,.week details td{border-bottom:1.5px solid var(--line);padding:5px 4px;text-align:right;white-space:nowrap}
+  .week details th{font-size:11.5px;color:#9a927e;font-weight:normal}
+  .week details th:nth-child(-n+2),.week details td:nth-child(-n+2){text-align:left}
+  .week details td.d{font-weight:bold}
+  .week details td.nw{font-weight:bold;color:#1d7a45}
+  .week details td.keep{font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
+  .week details tr.has-keep td{border-bottom:none;padding-bottom:1px}
   footer{text-align:center;color:#b3ab98;font-size:12px;margin-top:30px}
 </style>
 </head>
@@ -122,7 +150,7 @@
   <div class="wrap">
     <div class="hero">
       <h1><span id="topTitle">英語学習アプリ</span> <span class="en">English</span></h1>
-      <!-- この7日間（日ごとの控え：assets/daylog.js。端末にたまっている数をそのまま出す。マイページの「この7日間」と同じ材料） -->
+      <!-- この7日間：問題（日ごとの控え assets/daylog.js）と AI会話（kaiwa/kaiwa.js の記録）を、同じ7日間で2段にならべる。端末にたまっている数をそのまま出す -->
       <div class="week" id="weekBox"></div>
     </div>
     <!-- メニューは木の形：分類（6つ）→ その中のアプリ。分類をおすと、すぐ下に中身がひらく。
@@ -203,6 +231,7 @@
 <script src="assets/school.js?v=1210s"></script>
 <script src="assets/site.js?v=1210s"></script>
 <script src="assets/daylog.js?v=1209a"></script>
+<script src="kaiwa/kaiwa.js?v=1211c"></script>
 <script>
 /* メニューの木：分類をおすと中身がひらく（ひらくのは1つだけ）。最後にひらいた分類は端末がおぼえる。
    導入先ごとの設定（assets/school.js）：見出し・タブの題・出さないメニュー（hide）。 */
@@ -222,34 +251,86 @@
   var first=(location.hash||"").slice(1); if(!first){ try{ first=localStorage.getItem(KEY)||""; }catch(e){} }
   if(first && cats.some(function(c){ return c.getAttribute("data-id")===first; })) show(first);
 })();
-/* この7日間：きょうをふくむ7日間（こよみの上で）に、何をどれだけやって、何が新しくできたか。
-   材料は assets/daylog.js（端末の中の控え）。時間は出さない（量と伸びを見る）。くらべる相手は前の自分。 */
+/* この7日間：きょうをふくむ7日間（こよみの上で）を、2段でならべる。
+     上の段＝問題（単語・模試・到達度テストなど）：答えた数と、新しくできた数。材料は assets/daylog.js。
+     下の段＝AI会話：英語として届いた語の数と、やった回数。材料は kaiwa/kaiwa.js の記録（Kaiwa.days）。
+   問題を解かなかった日も、AI会話をやっていればその日に色がつく（2026-12-11 先生の依頼）。
+   時間は出さない（量と伸びを見る）。くらべる相手は前の自分＝その前の7日間。ふえたときだけ「＋」で出し、へったときは数だけ出す。
+   AI会話をメニューに出さない導入先（school.js の hide）で、会話の記録も無いときは、問題の段だけにする。 */
 (function(){
   var box=document.getElementById("weekBox"); if(!box) return;
-  var DL=window.DayLog||{}, LAB=DL.LABELS||{}, UNIT=DL.UNIT||{};
+  var DL=window.DayLog||{}, LAB=DL.LABELS||{}, UNIT=DL.UNIT||{}, KW=window.Kaiwa||{}, S=window.SCHOOL||{};
   function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function z(n){ return (n<10?"0":"")+n; }
   function key(d){ return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); }
-  var by={}; (DL.recent?DL.recent(14):[]).forEach(function(x){ by[x.d]=x.apps||{}; });
-  var WD=["日","月","火","水","木","金","土"], now=new Date(), cells="", rows="", tq=0, tok=0, tnw=0, tpt=0, any=false;
-  for(var i=6;i>=0;i--){
-    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i), k=key(d), apps=by[k]||{}, q=0, nw=0, first=true;
+  var by={}; (DL.recent?DL.recent(21):[]).forEach(function(x){ by[x.d]=x.apps||{}; });
+  var tby={}, talkAll=[]; try{ talkAll=KW.days?KW.days():[]; }catch(e){ talkAll=[]; }
+  talkAll.forEach(function(x){ tby[x.d]=x; });
+  var hid=(S.hide||[]).map(String), showTalk=!!KW.days && ((hid.indexOf("kaiwa")<0 && hid.indexOf("c-talk")<0) || talkAll.length>0);
+  var WD=["日","月","火","水","木","金","土"], now=new Date(), days=[], rows="", trows="";
+  var T={q:0,ok:0,nw:0,pt:0,w:0,c:0}, P={q:0,w:0}, active=0, bestQ=-1, bestW=-1;
+  for(var i=13;i>=0;i--){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i), k=key(d), apps=by[k]||{}, tk=tby[k]||null, q=0, nw=0, first=true;
     Object.keys(apps).forEach(function(app){
       var a=apps[app]||{}; if(!(a.q||a.ok||a.nw)) return;
-      q+=a.q||0; tq+=a.q||0; tok+=a.ok||0; any=true;
-      if(UNIT[app]) tpt+=a.nw||0; else { nw+=a.nw||0; tnw+=a.nw||0; }      // 模試の「のびた点」は、語数とは足さない
+      q+=a.q||0;
+      if(i>6) return;                                     // その前の7日間は、合計だけ使う
+      T.q+=a.q||0; T.ok+=a.ok||0;
+      if(UNIT[app]) T.pt+=a.nw||0; else { nw+=a.nw||0; T.nw+=a.nw||0; }      // 模試の「のびた点」は、語数とは足さない
       rows+='<tr'+(a.rv?' class="has-keep"':'')+'><td class="d">'+(first?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc(LAB[app]||app)+'</td><td>'+(a.q||0)+'</td><td>'+(a.ok||0)+
         '</td><td class="nw">'+(a.nw?"＋"+a.nw+(UNIT[app]||""):"—")+'</td></tr>';
       if(a.rv) rows+='<tr><td></td><td class="keep" colspan="4">前にできた語を '+a.rv+' 語やって、'+(a.rk||0)+' 語おぼえていた</td></tr>';
       first=false;
     });
-    cells+='<div class="day '+(q?"on":"off")+(i===0?" today":"")+'"><div class="w">'+(i===0?"きょう":(d.getMonth()+1)+"/"+d.getDate()+'<i>('+WD[d.getDay()]+")</i>")+
-      '</div><div class="q">'+(q?q+"<small>問</small>":"—")+'</div><div class="n">'+(nw?"＋"+nw:"")+'</div></div>';
+    var w=(showTalk&&tk)?tk.w:0, c=(showTalk&&tk)?tk.c:0;
+    if(i>6){ P.q+=q; P.w+=w; continue; }
+    T.w+=w; T.c+=c;
+    if(q||c) active++;
+    if(showTalk&&tk){ var f2=true; (KW.MODE_ORDER||[]).forEach(function(m){ var x=tk.modes[m]; if(!x) return;
+      trows+='<tr><td class="d">'+(f2?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc((KW.MODES[m]||{}).t||m)+'</td><td>'+x.c+'</td><td>'+x.w+'</td></tr>'; f2=false; }); }
+    days.push({d:d, i:i, q:q, nw:nw, w:w, c:c});
   }
-  var h='<div class="wk-h">📅 この7日間'+(any?'<span><u><b>'+tq+'</b>問</u> ／ <u>正解 <b>'+tok+'</b></u> ／ <u>新しくできた <b class="nw">＋'+tnw+'</b></u>'+(tpt?' ／ <u>模試 <b class="nw">＋'+tpt+'点</b></u>':'')+'</span>':'')+'</div>'+
-    '<div class="strip">'+cells+'</div>';
-  if(!any) h+='<p class="empty">まだ記録がありません。単語や模試をやると、ここに日ごとの数が出ます。</p>';
-  else h+='<details><summary>日ごと・アプリごとに見る</summary><table><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
+  days.forEach(function(x,j){ if(x.q>0 && (bestQ<0||x.q>days[bestQ].q)) bestQ=j; if(x.w>0 && (bestW<0||x.w>days[bestW].w)) bestW=j; });
+  var nQ=days.filter(function(x){ return x.q>0; }).length, nW=days.filter(function(x){ return x.c>0; }).length;
+  if(nQ<2) bestQ=-1; if(nW<2) bestW=-1;                    // ★は、くらべる日が2日以上あるときだけ
+  var any=T.q>0||T.ok>0||T.c>0;
+  // その前の7日間の自分とくらべる。ふえたときだけ「＋」、同じなら「同じ」、へったときは前の数だけ
+  function cmp(nowV, prevV, unit){
+    if(!prevV) return "";
+    if(nowV>prevV) return '<span class="up">その前の7日間より ＋'+(nowV-prevV)+unit+'</span>';
+    if(nowV===prevV) return '<span class="was">その前の7日間と同じ</span>';
+    return '<span class="was">その前の7日間は '+prevV+unit+'</span>';
+  }
+  var h='<div class="wk-h">📅 この7日間'+(any?'<span>7日のうち <b>'+active+'</b>日 やった</span>':'')+'</div>';
+  h+='<div class="sum2'+(showTalk?'':' one')+'">'+
+    '<a class="sm st" href="me/index.html"><div class="lb">📝 問題</div><div class="big">'+T.q+'<small>問</small></div>'+
+      '<div class="sub">正解 <b>'+T.ok+'</b>　新しくできた <b>＋'+T.nw+'</b>'+(T.pt?'　模試 <b>＋'+T.pt+'点</b>':'')+'</div>'+cmp(T.q,P.q,"問")+'</a>'+
+    (showTalk?'<a class="sm tk" href="kaiwa/index.html"><div class="lb">🗣️ AI会話</div><div class="big">'+T.w+'<small>語</small></div>'+
+      '<div class="sub">話した英語の量　<b>'+T.c+'</b>回</div>'+cmp(T.w,P.w,"語")+'</a>':'')+'</div>';
+  function cell(x, kind, j){
+    var on = kind==="st" ? x.q>0 : x.c>0, v = kind==="st" ? x.q : x.w, unit = kind==="st" ? "問" : "語";
+    var sub = kind==="st" ? (x.nw?"＋"+x.nw:"") : (x.c?x.c+"回":"");
+    var lab = (x.i===0?"きょう":(x.d.getMonth()+1)+"月"+x.d.getDate()+"日")+"、"+(kind==="st"?"問題":"AI会話")+"、"+(on?v+unit+(sub?"、"+(kind==="st"?"新しくできた "+sub:sub):""):"記録なし")+((kind==="st"?bestQ:bestW)===j?"、この7日間でいちばん多い日":"");
+    return '<td class="'+(on?"on":"off")+(x.i===0?" today":"")+((kind==="st"?bestQ:bestW)===j?" best":"")+'" aria-label="'+esc(lab)+'"><span class="v">'+(on?v+"<small>"+unit+"</small>":"—")+'</span><span class="s">'+sub+"</span></td>";
+  }
+  h+='<table class="wk2"><colgroup><col class="l"><col span="7"></colgroup><thead><tr><th></th>'+days.map(function(x){
+      return '<th scope="col"'+(x.i===0?' class="today"':'')+'>'+(x.i===0?"きょう":(x.d.getMonth()+1)+"/"+x.d.getDate()+'<i>('+WD[x.d.getDay()]+")</i>")+"</th>"; }).join("")+'</tr></thead><tbody>'+
+    '<tr class="st"><th scope="row">📝<span> 問題</span></th>'+days.map(function(x,j){ return cell(x,"st",j); }).join("")+'</tr>'+
+    (showTalk?'<tr class="tk"><th scope="row">🗣️<span> 会話</span></th>'+days.map(function(x,j){ return cell(x,"tk",j); }).join("")+'</tr>':'')+
+    '</tbody></table>';
+  // ひとこと：きょうの自分のこと（数字から分かることだけ）
+  var td=days[days.length-1], msg="";
+  if(!any) msg='';
+  else if(td.q>0 && td.c>0) msg="きょうは、問題も会話もやった。"+(showTalk?"2段とも色がついたよ。":"");
+  else if(td.q>0) msg="きょうは 問題を <b>"+td.q+"</b>問。"+(td.nw?"新しく <b>"+td.nw+"</b>こ できるようになった。":"");
+  else if(td.c>0) msg="きょうは AI会話で <b>"+td.w+"</b>語、英語を話した。";
+  else msg="きょうはまだ。1つやると、右はしのマスに色がつくよ。";
+  if(any && (bestQ===days.length-1 || bestW===days.length-1)) msg+=' <span class="star">★</span> この7日間でいちばん多い日！';
+  if(msg) h+='<p class="wk-msg">'+msg+'</p>';
+  if(!any) h+='<p class="empty">まだ記録がありません。単語や模試'+(showTalk?"、AI会話":"")+'をやると、ここに日ごとの数が出ます。</p>';
+  else h+='<details><summary>日ごとにくわしく見る</summary>'+
+    (rows?'<h4>📝 問題</h4><table><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
+    (trows?'<h4>🗣️ AI会話</h4><table><thead><tr><th>日</th><th>やったこと</th><th>回数</th><th>話した<br>語の数</th></tr></thead><tbody>'+trows+'</tbody></table>':'')+'</details>';
   box.innerHTML=h;
 })();
 </script>

@@ -634,6 +634,20 @@
     days.forEach(function (d) { d.per = d.n ? Math.round(d.w / d.n * 10) / 10 : null; });
     return days;
   }
+  /* ほかのページ（トップ画面・マイページの「この7日間」）用：日ごとの、話した英語の語数と回数。
+   * 数え方はグラフと同じ（recWords）。新しい日が先。[{d:"2026-12-11", w:語数, c:回数, modes:{モード:{w, c}}}] */
+  function dayList() {
+    var map = {}, out = [], p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    loadRec().list.forEach(function (e) {
+      if (!MODES[e.mode]) return;
+      var t = new Date(e.t), k = t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate()), d = map[k];
+      if (!d) { d = map[k] = { d: k, w: 0, c: 0, modes: {} }; out.push(d); }
+      var w = recWords(e), m = d.modes[e.mode] = d.modes[e.mode] || { w: 0, c: 0 };
+      d.w += w; d.c++; m.w += w; m.c++;
+    });
+    out.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    return out;
+  }
   function niceMax(v) {
     var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000], s = steps[steps.length - 1];
     for (var i = 0; i < steps.length; i++) if (v / steps[i] <= 4) { s = steps[i]; break; }
@@ -793,6 +807,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames };
+  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

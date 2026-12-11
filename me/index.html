@@ -63,6 +63,8 @@
   .daytbl th{font-size:12px;color:#9a927e;font-weight:normal}
   .daytbl th:nth-child(-n+2),.daytbl td:nth-child(-n+2){text-align:left}
   .daytbl td.d{font-weight:bold}
+  h3.dayh{font-size:14px;margin:12px 0 2px}
+  h3.dayh:first-child{margin-top:0}
   .daytbl td.nw{font-weight:bold;color:#1d7a45}
   .daytbl tr.sum td{border-top:2.5px solid var(--line);border-bottom:none;font-weight:bold}
 
@@ -156,9 +158,9 @@
 
   <!-- この7日間（日ごとの控え：assets/daylog.js。端末にたまっている数をそのまま出す） -->
   <div class="card" id="dayCard">
-    <h2><span class="emoji">📅</span>この7日間<span class="tag">やった量と、新しくできた数</span></h2>
+    <h2><span class="emoji">📅</span>この7日間<span class="tag">問題と、AI会話</span></h2>
     <div id="dayBox"></div>
-    <p class="hint">この端末でやった分だけが出ます。きょうの分もすぐ出ます。「新しくできた」は、初めて正しく答えられた数や、最高点からのびた分です。</p>
+    <p class="hint">この端末でやった分だけが出ます。きょうの分もすぐ出ます。「新しくできた」は、初めて正しく答えられた数や、最高点からのびた分です。AI会話の「話した語の数」は、英語として届いた語の数です。</p>
   </div>
 
   <!-- 単語 -->
@@ -261,6 +263,7 @@
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script src="../assets/daylog.js?v=1209a"></script>
+<script src="../kaiwa/kaiwa.js?v=1211c"></script>
 <script src="../assets/masterycore.js?v=1208a"></script>
 <script>
 (function(){
@@ -570,8 +573,23 @@
         tq+=a.q||0; tok+=a.ok||0;
       });
     });
-    if(!rows.length){ box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。単語や模試をやると、ここに日ごとの数が出ます。</p>'; return; }
-    var h='<table class="daytbl"><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>', last="";
+    // AI会話（kaiwa/kaiwa.js の記録）。問題を解かなかった日も、ここに出る
+    var KW=window.Kaiwa||{}, talk=[], tw=0, tc=0;
+    try{ talk=(KW.days?KW.days():[]).filter(function(x){ return x.d>=cut; }); }catch(e){ talk=[]; }
+    var th="";
+    if(talk.length){
+      th='<h3 class="dayh">🗣️ AI会話</h3><table class="daytbl talk"><thead><tr><th>日</th><th>やったこと</th><th>回数</th><th>話した<br>語の数</th></tr></thead><tbody>';
+      talk.forEach(function(x){
+        var md=Number(x.d.slice(5,7))+"/"+Number(x.d.slice(8,10)), f=true;
+        (KW.MODE_ORDER||[]).forEach(function(m){ var a=x.modes[m]; if(!a) return;
+          th+='<tr><td class="d">'+(f?esc(md)+(x.d===today?"<small>きょう</small>":""):"")+'</td><td>'+esc((KW.MODES[m]||{}).t||m)+'</td><td>'+a.c+'</td><td>'+a.w+'</td></tr>'; f=false; });
+        tw+=x.w; tc+=x.c;
+      });
+      th+='<tr class="sum"><td>合計</td><td></td><td>'+tc+'</td><td>'+tw+'</td></tr></tbody></table>';
+    }
+    if(!rows.length && !talk.length){ box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。単語や模試、AI会話をやると、ここに日ごとの数が出ます。</p>'; return; }
+    if(!rows.length){ box.innerHTML=th; return; }
+    var h=(talk.length?'<h3 class="dayh">📝 問題</h3>':'')+'<table class="daytbl"><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>', last="";
     rows.forEach(function(r){
       var md=Number(r.d.slice(5,7))+"/"+Number(r.d.slice(8,10));
       var nw = r.nw ? ("＋"+r.nw+(DAY_UNIT[r.app]||"")) : "—";
@@ -580,7 +598,7 @@
       last=r.d;
     });
     h+='<tr class="sum"><td>合計</td><td></td><td>'+tq+'</td><td>'+tok+'</td><td></td></tr></tbody></table>';
-    box.innerHTML=h;
+    box.innerHTML=h+th;
   }
   function renderAll(){
     renderDays();
