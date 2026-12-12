@@ -13,8 +13,8 @@
   var site=location.href.split(/[?#]/)[0].replace(/[^\/]*$/,"").replace(/[^\/]+\/$/,"");
   var url=site+p, dir=url.replace(/[^\/]*$/,"");
   fetch(url,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(html){
-    var head='<base href="'+dir+'"><script>window.__THEME_FORCE="'+t+'";window.__THEME_PAGE="'+p.replace(/\.html$/,"")+'";<\/script>';
-    var tail='<script src="'+site+'tameshi/theme.js"><\/script>';
+    var head='<base href="'+dir+'"><script>window.__THEME_FORCE="'+t+'";window.__THEME_PAGE="'+p.replace(/\.html$/,"")+'";window.__THEME_V="'+Date.now()+'";<\/script>';
+    var tail='<script src="'+site+'tameshi/theme.js?v='+Date.now()+'"><\/script>';
     // <head> を書いていないページ（mogi/ など）もあるので、無ければ <html> の直後、それも無ければ先頭に足す
     var done=false, ins=function(x){ done=true; return x+head+tail; };
     html=html.replace(/<head[^>]*>/i,ins); if(!done) html=html.replace(/<html[^>]*>/i,ins); if(!done) html=head+tail+html;

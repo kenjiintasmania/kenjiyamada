@@ -10,7 +10,7 @@
   "use strict";
   var KEY="ui_theme_v1", root=document.documentElement;
   var me=document.currentScript&&document.currentScript.src||"";
-  var base=me.replace(/[^\/]*$/,"");                 // このファイルのある場所（…/tameshi/）
+  var base=me.split(/[?#]/)[0].replace(/[^\/]*$/,"");                 // このファイルのある場所（…/tameshi/）
   var site=base.replace(/[^\/]+\/$/,"");             // サイトの根（…/kenjiyamada/）
   function saved(){ try{ return localStorage.getItem(KEY)==="dark"?"dark":"light"; }catch(e){ return "light"; } }
   var theme=window.__THEME_FORCE||saved();            // __THEME_FORCE は試し版の確認用（保存はしない）
@@ -19,5 +19,5 @@
     if(!p||/\/$/.test(p)) p+="index.html"; id=p.replace(/\.html$/,""); }
   if(theme==="dark") root.setAttribute("data-theme","dark");
   if(id!=="index"&&/^[a-z0-9_]+\/[a-z0-9_]+$/.test(id))               // そのページ用の見た目（明るい版・暗い版の両方が入っている）
-    document.write('<link rel="stylesheet" href="'+base+'skin/'+id.replace("/","__")+'.css">');
+    document.write('<link rel="stylesheet" href="'+base+'skin/'+id.replace("/","__")+'.css'+(window.__THEME_V?'?v='+window.__THEME_V:'')+'">');
 })();
