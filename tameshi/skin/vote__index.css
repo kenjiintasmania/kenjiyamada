@@ -58,3 +58,4 @@ html table.all tr.cur td{background:var(--k-amber-bg)}
 html .chk{color:var(--gray)}
 html footer{color:var(--muted)}
 html .send{background:var(--k-paper);border-top:1px solid var(--k-line)}
+html .pick button.b{border-color:var(--k-red)}

@@ -174,7 +174,7 @@ function inlineRules(texts){ const seen=new Map();
 /* 機械的には作れない所の、ページごとの手書きの追加（処理が実行時に色を入れる所など） */
 const EXTRA = {
   // 下に固定される帯が半透明で、後ろのボタンが透けて重なって見えるので、不透明にする
-  'vote/index': 'html .send{background:var(--k-paper);border-top:1px solid var(--k-line)}',
+  'vote/index': 'html .send{background:var(--k-paper);border-top:1px solid var(--k-line)}\nhtml .pick button.b{border-color:var(--k-red)}',
   // 学年の欄だけ元のスタイルが無く、隣の番号・名前の欄と不ぞろいになるので合わせる
   'me/index': 'html .idrow select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--k-line);border-radius:4px;background:var(--k-panel);color:var(--k-ink)}',
   // 級ごとの色は処理がデータから入れている。スタイル側で墨1色にそろえ、選択中だけ青で示す
