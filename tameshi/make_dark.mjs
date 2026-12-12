@@ -51,7 +51,7 @@ function darkSurface(L){ return L>=0.95 ? 0.19+(L-0.95) : 0.21+0.20*(0.95-L)/(0.
 export function darkRgb(rgb,role){ const [L,a,b]=toLab(rgb); const C=Math.hypot(a,b); let L2=L, a2=a, b2=b, keep=false;
   const chroma = C>=0.05;
   if(role==='text'){ if(L>=T) keep=true; else L2=lift(L,0.55); }
-  else if(role==='bg'){ if(L<T) keep=true; else L2=darkSurface(L); }
+  else if(role==='bg'){ if(L<T||(C>=0.09&&L<0.85)) keep=true; else L2=darkSurface(L); }
   else if(role==='var'){ if(chroma&&L<0.8) L2=Math.min(0.66,Math.max(0.58,L)); else if(L>=0.8) L2=darkSurface(L)+(L<0.93?0.06:0); else if(L<T) L2=lift(L,0.55); else keep=true; }
   else { if(L>=0.8) L2=darkSurface(L)+0.10;                           // 枠線・影など：薄い線は、暗い面の上で見える濃さに
          else if(chroma) L2=Math.min(0.68,Math.max(0.50,L)); else if(L<0.5) L2=lift(L,0.55); else keep=true; }
@@ -131,6 +131,10 @@ function inlineRules(texts){ const seen=new Map();
   return rules.join(''); }
 
 /* ---------- ページごとに集めて出力 ---------- */
+/* 機械的には作れない所の、ページごとの手書きの追加（処理が実行時に色を入れる所など） */
+const EXTRA = {
+  'eiken/index': 'html[data-theme="dark"] .gchip.on{background:color-mix(in srgb,var(--gc) 24%,#1c2025)}',
+};
 function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file); const html=fs.readFileSync(file,'utf8');
   let css=''; const texts=[html.replace(/<style[\s\S]*?<\/style>/gi,'')];
   for(const m of html.matchAll(/<link[^>]*rel=["']?stylesheet["']?[^>]*>/gi)){ const h=(m[0].match(/href=["']([^"']+)["']/)||[])[1]; if(!h||/^https?:/.test(h)) continue;
@@ -142,7 +146,7 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
     `html[data-theme="dark"]{color-scheme:dark;scrollbar-color:#4c5157 #14171c;background:#14171c;color:#e9ebef}\n`+
     // 色の指定が無い入力欄・選択欄のための下敷き（:where で優先度0。ページ側の指定があればそちらが勝つ）
     `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}\n`;
-  return head+convertCss(css)+inlineRules(texts); }
+  return head+convertCss(css)+inlineRules(texts)+(EXTRA[id]?EXTRA[id]+'\n':''); }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   let bad=0; if(!CHECK) fs.mkdirSync(OUT,{recursive:true});
