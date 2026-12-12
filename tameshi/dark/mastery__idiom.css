@@ -1,0 +1,17 @@
+/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: mastery/idiom.html */
+html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
+html[data-theme="dark"]{--ink:#bcc9d7;--gray:#8e9ea9;--muted:#68757e;--paper:#1e1912;--line:#503a1e;--c1:#bc5a17;--c1d:#c98056;--c2:#3e988f;--ok:#47936a;--okbg:#061b12;--ng:#ca553e;--ngbg:#22110b}
+html[data-theme="dark"] .hero{background:linear-gradient(100deg,#bc5a17,#cd825e);color:#1c2025}
+html[data-theme="dark"] .hero p{color:#3d2903}
+html[data-theme="dark"] .crumbs a{color:#3d2903}
+html[data-theme="dark"] .card{background:#1c2025}
+html[data-theme="dark"] .btn{color:#1c2025}
+html[data-theme="dark"] .btn.sub{background:#1c2025}
+html[data-theme="dark"] .badge.lock{background:#3f251d;color:#b23c18}
+html[data-theme="dark"] .badge.open{background:#011b0b;color:#1c8143}
+html[data-theme="dark"] .learned{background:#201303}
+html[data-theme="dark"] .sets button{background:#382c1d}
+html[data-theme="dark"] .sets button.done{background:#4c3203;border-color:#5d3d04;color:#c98056}
+html[data-theme="dark"] .sets button.now{color:#1c2025}
+html[data-theme="dark"] .list div{border-bottom:1px dashed #12161b}
+html[data-theme="dark"] th{background:#1c1206}

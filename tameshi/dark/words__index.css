@@ -1,0 +1,55 @@
+/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: words/index.html */
+html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
+html[data-theme="dark"]{--blue:#355ddd;--blue-d:#4974e9;--green:#097245;--green-d:#108451;--red:#a80e24;--amber:#5d3e05;--ink:#bcc4d7;--ink-soft:#909aae;--line:#2d303b;--bg:#171920;--card:#1c2025;--basic:#803c09;--ext:#176a5f;--katsuyo:#624ee0}
+html[data-theme="dark"] #topbar{background:rgba(23,25,32,0.9)}
+html[data-theme="dark"] .icon-btn:active{background:#262a38}
+html[data-theme="dark"] .totop{color:#355ddd;background:#121620}
+html[data-theme="dark"] .totop:active{background:#2b334e}
+html[data-theme="dark"] .mode-card.basic .mode-emoji{background:#231306}
+html[data-theme="dark"] .mode-card.ext   .mode-emoji{background:#011b18}
+html[data-theme="dark"] .mode-card.katsuyo .mode-emoji{background:#151125}
+html[data-theme="dark"] .bar{background:#12151d}
+html[data-theme="dark"] .special-tile.shuffle{background:linear-gradient(135deg,#2f5ac8,#624ee0);color:#1c2025}
+html[data-theme="dark"] .special-tile.retry{background:linear-gradient(135deg,#5d3e05,#982908);color:#1c2025}
+html[data-theme="dark"] .special-tile.weak{background:linear-gradient(135deg,#a80e24,#b02073);color:#1c2025}
+html[data-theme="dark"] .cat-chip{color:#1c2025}
+html[data-theme="dark"] .pos-名詞{--c:#355ddd}
+html[data-theme="dark"] .pos-動詞{--c:#097245}
+html[data-theme="dark"] .pos-形容詞{--c:#803c09}
+html[data-theme="dark"] .pos-副詞{--c:#b02073}
+html[data-theme="dark"] .pos-代名詞{--c:#624ee0}
+html[data-theme="dark"] .pos-疑問詞{--c:#a91839}
+html[data-theme="dark"] .pos-前置詞{--c:#116876}
+html[data-theme="dark"] .pos-接続詞{--c:#786a14}
+html[data-theme="dark"] .pos-助動詞{--c:#0c735d}
+html[data-theme="dark"] .pos-冠詞{--c:#727b8e}
+html[data-theme="dark"] .pos-間投詞{--c:#884f0b}
+html[data-theme="dark"] .pos-短縮形{--c:#7b89a2}
+html[data-theme="dark"] .pos-連語{--c:#8743ab}
+html[data-theme="dark"] .pos-動詞の活用{--c:#097245}
+html[data-theme="dark"] .pos-形容詞の比較{--c:#803c09}
+html[data-theme="dark"] .cat-tile .cat-chip{background:var(--c,#355ddd)}
+html[data-theme="dark"] .cat-tile .bar i{background:var(--c,#097245)}
+html[data-theme="dark"] .study-title .tag{color:#1c2025;background:var(--c,#355ddd)}
+html[data-theme="dark"] .card-pos{color:#1c2025;background:var(--c,#355ddd)}
+html[data-theme="dark"] .retry-badge{background:linear-gradient(135deg,#5d3e05,#982908);color:#1c2025}
+html[data-theme="dark"] .speak-btn{background:#131720}
+html[data-theme="dark"] .speak-btn:active{background:#2b3244}
+html[data-theme="dark"] .answer-input::placeholder{color:#5e6576}
+html[data-theme="dark"] .answer-input:focus{box-shadow:0 0 0 3px rgba(53,93,221,0.18)}
+html[data-theme="dark"] .answer-input.correct{background:#101e17}
+html[data-theme="dark"] .answer-input.wrong{background:#221515;color:#c63531}
+html[data-theme="dark"] .btn.show{color:#1c2025}
+html[data-theme="dark"] .btn.clear{color:#1c2025}
+html[data-theme="dark"] .btn.again{background:#1c2025}
+html[data-theme="dark"] .seg{background:#12151d}
+html[data-theme="dark"] .seg button.on{background:#1c2025}
+html[data-theme="dark"] .switch{background:#3e475e}
+html[data-theme="dark"] .switch::after{background:#1c2025}
+html[data-theme="dark"] .danger-btn{background:#231213;border:2px solid #562528}
+html[data-theme="dark"] .danger-btn:active{background:#472426}
+html[data-theme="dark"] .toast{color:#1c2025}
+html[data-theme="dark"] [style*="background:#fff"],html[data-theme="dark"] [style*="background: #fff"],html[data-theme="dark"] [style*="background:rgb(255, 255, 255)"],html[data-theme="dark"] [style*="background: rgb(255, 255, 255)"]{background:#1c2025!important}
+html[data-theme="dark"] [style*="color:#7a8094"]:not([style*="-color:#7a8094"]),html[data-theme="dark"] [style*="color: #7a8094"]:not([style*="-color: #7a8094"]),html[data-theme="dark"] [style*="color:rgb(122, 128, 148)"]:not([style*="-color:rgb(122, 128, 148)"]),html[data-theme="dark"] [style*="color: rgb(122, 128, 148)"]:not([style*="-color: rgb(122, 128, 148)"]){color:#80869a!important}
+html[data-theme="dark"] [style*="border-bottom:1px dashed #eee"],html[data-theme="dark"] [style*="border-bottom: 1px dashed #eee"]{border-bottom:1px dashed #24292e!important}
+html[data-theme="dark"] [style*="color:#4f7cff"]:not([style*="-color:#4f7cff"]),html[data-theme="dark"] [style*="color: #4f7cff"]:not([style*="-color: #4f7cff"]),html[data-theme="dark"] [style*="color:rgb(79, 124, 255)"]:not([style*="-color:rgb(79, 124, 255)"]),html[data-theme="dark"] [style*="color: rgb(79, 124, 255)"]:not([style*="-color: rgb(79, 124, 255)"]){color:#355ddd!important}

@@ -1,0 +1,16 @@
+/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: jigaku/furikaeri.html */
+html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
+html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#68717f;--paper:#181c21;--line:#323d39;--c1:#3e988f;--c1d:#68aca4;--ok:#47936a;--okbg:#061b12;--ng:#ca553e;--ngbg:#22110b}
+html[data-theme="dark"] .hero{background:linear-gradient(100deg,#3e988f,#7cb4ae);color:#1c2025}
+html[data-theme="dark"] .hero p{color:#174842}
+html[data-theme="dark"] .crumbs a{color:#024d47}
+html[data-theme="dark"] .card{background:#1c2025}
+html[data-theme="dark"] .btn{color:#1c2025}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1c2025}
+html[data-theme="dark"] .chip{background:#1c2025}
+html[data-theme="dark"] .chip.on{color:#1c2025}
+html[data-theme="dark"] .msg.show{background:#14171c}
+html[data-theme="dark"] .ai{background:#161a1f;border:2px solid #2d3f51}
+html[data-theme="dark"] pre.prompt{background:#1c2025}
+html[data-theme="dark"] .btn.ghost{background:#1c2025}
+html[data-theme="dark"] code{background:#14171c}

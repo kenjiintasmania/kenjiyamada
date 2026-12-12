@@ -1,0 +1,29 @@
+/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: listening/index.html */
+html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
+html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#68717f;--paper:#1c1a22;--line:#3e364f;--c1:#9063fc;--c1d:#9a77fb;--c2:#bc5a17;--ok:#47936a;--okbg:#061b12;--ng:#ca553e;--ngbg:#22110b}
+html[data-theme="dark"] .hero{background:linear-gradient(100deg,#9063fc,#a588f7);color:#1c2025}
+html[data-theme="dark"] .hero p{color:#483268}
+html[data-theme="dark"] .crumbs a{color:#4d3b70}
+html[data-theme="dark"] .card{background:#1c2025}
+html[data-theme="dark"] .btn{color:#1c2025}
+html[data-theme="dark"] .btn.ghost{background:#1c2025}
+html[data-theme="dark"] .btn.rec{background:#ca553e}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1c2025}
+html[data-theme="dark"] pre.prompt{background:#c5c3e1;color:#3b334e}
+html[data-theme="dark"] .mode{background:#1c2025}
+html[data-theme="dark"] .steps span{background:#2c2539}
+html[data-theme="dark"] .steps span.now{color:#1c2025}
+html[data-theme="dark"] .player{background:#c5c3e1;color:#1c2025}
+html[data-theme="dark"] .player .title{color:#4d3b70}
+html[data-theme="dark"] .player .cnt{color:#483268}
+html[data-theme="dark"] .player .btns .btn{background:#1c2025;color:#a588f7}
+html[data-theme="dark"] .player .btns .btn.ghost{color:#1c2025;border-color:#7f5ed3}
+html[data-theme="dark"] .speaking{color:#023d25}
+html[data-theme="dark"] .script{background:#1a1621}
+html[data-theme="dark"] .q{background:#1c2025}
+html[data-theme="dark"] .choice{background:#1c2025}
+html[data-theme="dark"] .choice.sel{background:#190f24}
+html[data-theme="dark"] .kpi div{background:#191321}
+html[data-theme="dark"] .msg.info{background:#2c2539}
+html[data-theme="dark"] th{background:#191321}
+html[data-theme="dark"] code{background:#2c2539}

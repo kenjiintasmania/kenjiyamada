@@ -1,0 +1,45 @@
+/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: mogi/chu3.html */
+html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
+html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--accent:#982908;--accent2:#146b62;--accent3:#3f5ada;--ok:#1b8147;--okbg:#071b11;--ng:#c52a22;--ngbg:#220e0d;--warn:#7e5815;--warnbg:#211800}
+html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#3e2305 0,transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,#053531 0,transparent 55%),
+    var(--paper)}
+html[data-theme="dark"] .sub{color:#8d8573}
+html[data-theme="dark"] .namebox input{border-bottom:2px dotted #6b6454}
+html[data-theme="dark"] .crumbs{color:#8d8573}
+html[data-theme="dark"] .hero p{color:#978f7f}
+html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #3e3318}
+html[data-theme="dark"] .card:hover{box-shadow:0 9px 0 #4d3f1d}
+html[data-theme="dark"] .card:active{box-shadow:0 3px 0 #4d3f1d}
+html[data-theme="dark"] .card .desc{color:#978f7f}
+html[data-theme="dark"] .scorebar{color:#1c2025}
+html[data-theme="dark"] .grade{color:#1c2025;box-shadow:0 4px 0 #b73d1f}
+html[data-theme="dark"] .grade:active{box-shadow:0 1px 0 #b73d1f}
+html[data-theme="dark"] .reset{background:#1c2025}
+html[data-theme="dark"] .ghost{color:#8d8573;border:2px dashed #595344}
+html[data-theme="dark"] .oimon{background:#1c2025;box-shadow:0 3px 0 #3e3318}
+html[data-theme="dark"] .oimon .no{color:#1c2025}
+html[data-theme="dark"] .oimon .pts{color:#827b67}
+html[data-theme="dark"] .lead{color:#aba394}
+html[data-theme="dark"] .passage{background:#1e190b;border:1px dashed #594a22}
+html[data-theme="dark"] .scene{color:#9e9784;background:#101a18}
+html[data-theme="dark"] .flyer{background:#1c2025}
+html[data-theme="dark"] .flyer td,html[data-theme="dark"] .flyer th{border:1px solid #4b4125}
+html[data-theme="dark"] .note{color:#827b67}
+html[data-theme="dark"] .note b{color:#9e9784}
+html[data-theme="dark"] .q{border-top:1px dotted #4b4125}
+html[data-theme="dark"] .choice{background:#1c2025}
+html[data-theme="dark"] input.ans,html[data-theme="dark"] textarea.ans{border-bottom:2px solid #5e5848;background:#1c2025}
+html[data-theme="dark"] textarea.ans{border:2px solid #5e5848}
+html[data-theme="dark"] .inline-ans{border-bottom:2px solid #5e5848}
+html[data-theme="dark"] .wordbank .w{background:#101a18;border:1px solid #21453f}
+html[data-theme="dark"] .wo-build{background:#1e190b;border:2px dashed #594a22}
+html[data-theme="dark"] .wo-empty{color:#706958}
+html[data-theme="dark"] .wo-chip{background:#1c2025;box-shadow:0 2px 0 #21453f}
+html[data-theme="dark"] .wo-chip.in{color:#1c2025;box-shadow:0 2px 0 #148377}
+html[data-theme="dark"] .course-pick label{background:#1c2025}
+html[data-theme="dark"] .model{border:1px solid #07492b}
+html[data-theme="dark"] .model .lab{color:#9e9784}
+html[data-theme="dark"] .selfcheck{color:#9e9784}
+html[data-theme="dark"] .hintword{color:#827b67}
+html[data-theme="dark"] footer{color:#706958}

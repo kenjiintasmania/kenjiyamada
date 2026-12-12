@@ -1,0 +1,39 @@
+/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: aimode/mypage.html */
+html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
+html[data-theme="dark"]{--pp:#875ddf;--amber:#bc5a17;--gold:#825f16;--ink:#bec5d5;--sub:#919cac;--line:#443c2b;--m4:#8233d8}
+html[data-theme="dark"] body{background:#1d1911}
+html[data-theme="dark"] .crumbs{color:#827b67}
+html[data-theme="dark"] .toolbar .chip{background:#1c2025}
+html[data-theme="dark"] button{background:#1c2025}
+html[data-theme="dark"] button.primary{color:#1c2025}
+html[data-theme="dark"] button.primary:disabled{background:#524968;border-color:#524968}
+html[data-theme="dark"] .card{background:#1c2025}
+html[data-theme="dark"] textarea.prompt{background:#181c21}
+html[data-theme="dark"] .ok{color:#47936a}
+html[data-theme="dark"] .ng{color:#cf4838}
+html[data-theme="dark"] .tile{background:#181c21}
+html[data-theme="dark"] .tile.voice{background:#181122;border-color:#4e346e}
+html[data-theme="dark"] .badge.gold{background:#211901;color:#957818}
+html[data-theme="dark"] .badge.find{background:#221303}
+html[data-theme="dark"] .badge.good{background:#0f1c12;color:#47936a;border:1.5px solid #197348}
+html[data-theme="dark"] .badge.note{background:#14181d;border:1.5px solid #434a57}
+html[data-theme="dark"] .formula{background:#181c21}
+html[data-theme="dark"] .meigen{background:#c5bad4;color:#1c2025}
+html[data-theme="dark"] .meigen .c{color:#503f6c}
+html[data-theme="dark"] .cloud .w{color:#9a90d0}
+html[data-theme="dark"] .cloud .w .n{color:#655d7a}
+html[data-theme="dark"] .move{background:#181c21}
+html[data-theme="dark"] .themes .t{background:#181122;border:1px solid #43345a}
+html[data-theme="dark"] table.hist td{border-bottom:1px solid #322d1f}
+html[data-theme="dark"] .dots span{color:#585364}
+html[data-theme="dark"] .bar.ai{background:#53410c}
+html[data-theme="dark"] .bar.self{background:#3e577a}
+html[data-theme="dark"] .idrow select,html[data-theme="dark"] .idrow input{background:#1c2025}
+html[data-theme="dark"] .panel{background:#1b1721}
+html[data-theme="dark"] .rest{background:#211506}
+html[data-theme="dark"] .foot{color:#827b67}
+html[data-theme="dark"] details.gasres summary{color:#827b67}
+html[data-theme="dark"] details.gasres iframe{background:#1c2025}
+html[data-theme="dark"] [style*="background:#e0c98f"],html[data-theme="dark"] [style*="background: #e0c98f"],html[data-theme="dark"] [style*="background:rgb(224, 201, 143)"],html[data-theme="dark"] [style*="background: rgb(224, 201, 143)"]{background:#53410c!important}
+html[data-theme="dark"] [style*="background:#9bb8e0"],html[data-theme="dark"] [style*="background: #9bb8e0"],html[data-theme="dark"] [style*="background:rgb(155, 184, 224)"],html[data-theme="dark"] [style*="background: rgb(155, 184, 224)"]{background:#3e577a!important}
+html[data-theme="dark"] [style*="background:#7a4fd0"],html[data-theme="dark"] [style*="background: #7a4fd0"],html[data-theme="dark"] [style*="background:rgb(122, 79, 208)"],html[data-theme="dark"] [style*="background: rgb(122, 79, 208)"]{background:#875ddf!important}
