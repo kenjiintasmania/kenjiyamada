@@ -1,0 +1,71 @@
+/* 自動生成（tameshi/make_skin.mjs）。手で直さず、作り直すこと。元: me/index.html */
+html{--k-font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;--k-ink:#16181d;--k-paper:#f5f4f0;--k-panel:#ffffff;--k-cell:#faf9f6;--k-line:#d6d3ca;--k-mute:#5a5e66;--k-off:#c4c1b8;--k-fill:#16181d;--k-onfill:#f5f4f0;--k-red:#c23b22;--k-red-fill:#c23b22;--k-red-var:#c23b22;--k-red-bg:#fbeeeb;--k-amber:#8a6100;--k-amber-fill:#8a6100;--k-amber-var:#8a6100;--k-amber-bg:#faf3df;--k-green:#17663a;--k-green-fill:#17663a;--k-green-var:#17663a;--k-green-bg:#eef6f1;--k-blue:#1b5596;--k-blue-fill:#1b5596;--k-blue-var:#1b5596;--k-blue-bg:#edf3fa;color-scheme:light;background:var(--k-paper);color:var(--k-ink)}
+html[data-theme="dark"]{--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-cell:#12161d;--k-line:#2c3340;--k-mute:#a3abb9;--k-off:#4a5262;--k-fill:#2c3340;--k-onfill:#e9ebef;--k-red:#f08a72;--k-red-fill:#a8402c;--k-red-var:#e06a50;--k-red-bg:#33201c;--k-amber:#f0b545;--k-amber-fill:#8a6100;--k-amber-var:#d99a2b;--k-amber-bg:#2e2613;--k-green:#74d6a0;--k-green-fill:#1f7a48;--k-green-var:#3fa56e;--k-green-bg:#13281d;--k-blue:#86bdf5;--k-blue-fill:#2f67ad;--k-blue-var:#5b93d6;--k-blue-bg:#13243a;color-scheme:dark;scrollbar-color:#4a5262 #0f1217}
+html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
+:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}
+html:root{--ink:var(--k-ink);--paper:var(--k-paper);--line:var(--k-line);--accent:var(--k-red-var);--accent2:var(--k-green-var);--accent3:var(--k-blue-var);--words:var(--k-green-var);--mogi:var(--k-red-var);--eiken:var(--k-blue-var)}
+html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
+html .crumbs a{color:var(--accent3)}
+html .hero h1 .en{font-family:var(--k-font);color:var(--accent3)}
+html .hero p{color:var(--k-mute)}
+html .ver{color:var(--k-mute)}
+html .card{background:var(--k-panel);border:3px solid var(--line);border-radius:4px;box-shadow:none}
+html .card.words{border-color:var(--k-line)}
+html .card.mogi{border-color:var(--k-line)}
+html .card.eiken{border-color:var(--k-line)}
+html .card.id{border-color:var(--k-line)}
+html .card.send{border-color:var(--k-line)}
+html .card h2 .tag{color:var(--k-mute)}
+html .idrow label{color:var(--k-mute)}
+html .idrow input{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html .hint{color:var(--k-mute)}
+html .daytbl th,html .daytbl td{border-bottom:1.5px solid var(--line)}
+html .daytbl tr.has-keep td{border-bottom:none}
+html .daytbl td.keep{color:var(--k-mute)}
+html .daytbl td.d small{color:var(--k-mute)}
+html .daytbl th{color:var(--k-mute)}
+html .daytbl td.nw{color:var(--k-green)}
+html .daytbl tr.sum td{border-top:2.5px solid var(--line);border-bottom:none}
+html .big-stat .n{font-family:var(--k-font)}
+html .big-stat .u{color:var(--k-mute)}
+html .words .big-stat .n{color:var(--words)}
+html .mogi  .big-stat .n{color:var(--mogi)}
+html .eiken .big-stat .n{color:var(--eiken)}
+html .bar{border-radius:4px;background:var(--k-amber-bg)}
+html .bar i{border-radius:4px;background:var(--accent3)}
+html .words .bar i{background:var(--words)}
+html .mogi  .bar i{background:var(--mogi)}
+html .eiken .bar i{background:var(--eiken)}
+html .mini{background:var(--k-cell);border:1.5px solid var(--line);border-radius:4px}
+html .mini .k{color:var(--k-mute)}
+html .mini .v small{color:var(--k-mute)}
+html table.exam th,html table.exam td{border-bottom:1px solid var(--k-line)}
+html table.exam th{color:var(--k-mute)}
+html table.exam td.sc{font-family:var(--k-font)}
+html table.exam td.sc .last{color:var(--k-mute)}
+html table.exam tr.none td{color:var(--k-mute)}
+html .pill{border-radius:4px}
+html .pill.pass{background:var(--k-green-bg);color:var(--k-green)}
+html .pill.fail{background:var(--k-red-bg);color:var(--k-red)}
+html .level-label{color:var(--eiken)}
+html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--accent3);box-shadow:none}
+html .btn:active{box-shadow:none}
+html .btn[disabled]{opacity:.6;box-shadow:none}
+html .btn.ghost{background:var(--k-panel);color:var(--accent3);border:2px solid var(--accent3);box-shadow:none}
+html #sendmsg{color:var(--k-mute)}
+html #sendmsg.ok{color:var(--k-green)}
+html #sendmsg.err{color:var(--k-red)}
+html .teacher{color:var(--k-mute);border-top:1px dashed var(--k-line)}
+html .card.comment{border-color:color-mix(in srgb,var(--k-amber) 30%,var(--k-line));background:var(--k-amber-bg)}
+html .card.comment .praise{color:var(--k-amber)}
+html .card.comment .guide{color:var(--ink);background:var(--k-amber-bg);border-radius:4px}
+html .card.shuku{border-color:var(--k-line)}
+html .card.settings{border-color:var(--k-line);background:var(--k-panel)}
+html .card.settings .body{border-top:1px dashed var(--k-line)}
+html .btn.danger{background:var(--k-red-fill);box-shadow:none}
+html .btn.danger:active{box-shadow:none}
+html #resetMsg{color:var(--k-mute)}
+html #resetMsg.ok{color:var(--k-green)}
+html #resetMsg.err{color:var(--k-red)}
+html footer{color:var(--k-mute)}

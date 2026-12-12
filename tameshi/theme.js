@@ -17,9 +17,7 @@
   var id=window.__THEME_PAGE;
   if(!id){ var p=location.href.split(/[?#]/)[0]; if(site&&p.indexOf(site)===0) p=p.slice(site.length);
     if(!p||/\/$/.test(p)) p+="index.html"; id=p.replace(/\.html$/,""); }
-  if(theme==="dark"){
-    root.setAttribute("data-theme","dark");
-    if(id!=="index"&&/^[a-z0-9_]+\/[a-z0-9_]+$/.test(id))
-      document.write('<link rel="stylesheet" href="'+base+'dark/'+id.replace("/","__")+'.css">');
-  }
+  if(theme==="dark") root.setAttribute("data-theme","dark");
+  if(id!=="index"&&/^[a-z0-9_]+\/[a-z0-9_]+$/.test(id))               // そのページ用の見た目（明るい版・暗い版の両方が入っている）
+    document.write('<link rel="stylesheet" href="'+base+'skin/'+id.replace("/","__")+'.css">');
 })();

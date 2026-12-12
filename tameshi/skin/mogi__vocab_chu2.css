@@ -1,0 +1,47 @@
+/* 自動生成（tameshi/make_skin.mjs）。手で直さず、作り直すこと。元: mogi/vocab_chu2.html */
+html{--k-font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;--k-ink:#16181d;--k-paper:#f5f4f0;--k-panel:#ffffff;--k-cell:#faf9f6;--k-line:#d6d3ca;--k-mute:#5a5e66;--k-off:#c4c1b8;--k-fill:#16181d;--k-onfill:#f5f4f0;--k-red:#c23b22;--k-red-fill:#c23b22;--k-red-var:#c23b22;--k-red-bg:#fbeeeb;--k-amber:#8a6100;--k-amber-fill:#8a6100;--k-amber-var:#8a6100;--k-amber-bg:#faf3df;--k-green:#17663a;--k-green-fill:#17663a;--k-green-var:#17663a;--k-green-bg:#eef6f1;--k-blue:#1b5596;--k-blue-fill:#1b5596;--k-blue-var:#1b5596;--k-blue-bg:#edf3fa;color-scheme:light;background:var(--k-paper);color:var(--k-ink)}
+html[data-theme="dark"]{--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-cell:#12161d;--k-line:#2c3340;--k-mute:#a3abb9;--k-off:#4a5262;--k-fill:#2c3340;--k-onfill:#e9ebef;--k-red:#f08a72;--k-red-fill:#a8402c;--k-red-var:#e06a50;--k-red-bg:#33201c;--k-amber:#f0b545;--k-amber-fill:#8a6100;--k-amber-var:#d99a2b;--k-amber-bg:#2e2613;--k-green:#74d6a0;--k-green-fill:#1f7a48;--k-green-var:#3fa56e;--k-green-bg:#13281d;--k-blue:#86bdf5;--k-blue-fill:#2f67ad;--k-blue-var:#5b93d6;--k-blue-bg:#13243a;color-scheme:dark;scrollbar-color:#4a5262 #0f1217}
+html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
+:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}
+html:root{--ink:var(--k-ink);--paper:var(--k-paper);--line:var(--k-line);--accent:var(--k-red-var);--accent2:var(--k-green-var);--ok:var(--k-green-var);--okbg:var(--k-green-bg);--ng:var(--k-red-var);--ngbg:var(--k-red-bg);--warn:var(--k-amber-var);--warnbg:var(--k-amber-bg)}
+html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
+html header{border-bottom:4px solid var(--ink)}
+html h1 .en{font-family:var(--k-font)}
+html .sub{color:var(--k-mute)}
+html .namebox input{font-family:var(--k-font);border:none;border-bottom:2px dotted var(--k-off);background:transparent}
+html .namebox input:focus{outline:none;border-bottom-color:var(--accent)}
+html .scorebar{background:var(--ink);color:var(--k-onfill);border-radius:4px;box-shadow:none}
+html .scorebar .big{font-family:var(--k-font)}
+html .scorebar .msg{opacity:.95}
+html button{font-family:var(--k-font);border:none;border-radius:4px}
+html .grade{background:var(--accent);color:var(--k-onfill);box-shadow:none}
+html .grade:active{box-shadow:none}
+html .reset{background:var(--k-panel);color:var(--ink);border:2px solid var(--line)}
+html .ghost{background:transparent;color:var(--k-mute);border:1px dashed var(--k-line)}
+html .toggle{color:var(--k-mute);background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .cat{color:var(--accent2)}
+html .cat::before{background:var(--accent2)}
+html .q{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .q .jp{color:var(--k-ink)}
+html .q input.ans{font-family:var(--k-font);color:var(--ink);border:none;border-bottom:2px solid var(--k-line);background:transparent}
+html .q input.ans:focus{outline:none;border-bottom-color:var(--accent)}
+html .q.correct{background:var(--okbg);border-color:var(--ok)}
+html .q.warn{background:var(--warnbg);border-color:var(--warn)}
+html .q.wrong{background:var(--ngbg);border-color:var(--ng)}
+html .mark{font-family:var(--k-font)}
+html .mark.ok{color:var(--ok)}
+html .mark.wa{color:var(--warn)}
+html .mark.ng{color:var(--ng)}
+html .correctans .ca-en{font-family:var(--k-font)}
+html .q.wrong .correctans{color:var(--ng)}
+html .q.warn .correctans{color:var(--warn)}
+html .study-overlay{background:rgba(43,43,58,.55)}
+html .study-box{background:var(--k-panel);border-radius:4px;box-shadow:none}
+html .study-box .lead{color:var(--k-mute)}
+html .study-cat{color:var(--accent2)}
+html .study-list>div{border-bottom:1px dashed var(--k-line)}
+html .study-list .en{font-family:var(--k-font);color:var(--accent)}
+html .study-actions{background:var(--k-panel)}
+html footer{color:var(--k-mute)}
+html [style*="color:#5b7cff"]:not([style*="-color:#5b7cff"]),html [style*="color: #5b7cff"]:not([style*="-color: #5b7cff"]),html [style*="color:rgb(91, 124, 255)"]:not([style*="-color:rgb(91, 124, 255)"]),html [style*="color: rgb(91, 124, 255)"]:not([style*="-color: rgb(91, 124, 255)"]){color:var(--k-blue)!important}
