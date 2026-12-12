@@ -39,15 +39,26 @@ function toRgbRaw([L,a,b]){ const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0
 function toRgb(lab){ let [L,a,b]=lab, k=1;               // 表せない色は、色みを弱めて収める
   for(let i=0;i<24;i++){ const c=toRgbRaw([L,a*k,b*k]); if(c.every(v=>v>=-0.0005&&v<=1.0005)) return c.map(unlin); k*=0.9; }
   return toRgbRaw([L,0,0]).map(unlin); }
-export function mapL(L,C,role){                                 // 明るさの対応。白に近い面ほど少し明るい暗色（カード＞地）にする
-  if(L>=0.95) return 0.19+(L-0.95);
-  const k=Math.min(1,Math.max(0,(C-0.03)/0.07));           // 0=灰色、1=色が濃い
-  // 字（role=text）は明るく持ち上げて読みやすく。面（role=bg）は色が濃いほど抑えて、まぶしい帯にしない。
-  const e = role==='text' ? 0.55 : role==='bg' ? 0.65+0.45*k : 0.65+0.15*k;
-  return 0.27+0.68*Math.pow((0.95-L)/0.95,e); }
-export function darkRgb(rgb,role){ const [L,a,b]=toLab(rgb); const C=Math.hypot(a,b); let L2=mapL(L,C,role), a2=a, b2=b;
-  if(C<0.008){ a2=-0.003; b2=-0.011; }                     // 無彩色は、ごくわずかに青みへ（トップ画面の暗い版と合わせる）
-  else if(L>=0.85){ a2*=1.7; b2*=1.7; }                    // 薄い色つきの面（正解の緑・注意の黄など）は、暗くしても見分けられるよう色みを足す
+/* 考え方（明るい版・暗い版で共通の「面」と「字」を分ける）
+   ・暗い面／色の濃い面（明るさ 0.62 未満）は、どちらの版でもそのまま。上に乗る白い字もそのまま。
+     ＝紫の見出し帯や色つきボタンは反転させない（反転するとまぶしい帯になり、字も読みにくくなったため）。
+   ・明るい面（白・生成り・薄い色つき）は暗い面に。白に近いほど少し明るい暗色（カード＞地）。
+   ・暗い字は明るい字に。もともと明るい字（0.62 以上）はそのまま。
+   ・変数や枠線のように使い道が決まらない色は、字にも面にも耐える中間の明るさへ寄せる。 */
+const T=0.62;
+const lift = (L,e) => 0.27+0.68*Math.pow((0.95-L)/0.95,e);          // 暗い色 → 明るい色
+function darkSurface(L){ return L>=0.95 ? 0.19+(L-0.95) : 0.21+0.20*(0.95-L)/(0.95-T); }   // 明るい面 → 暗い面（0.62→0.41, 0.95→0.21/0.19, 1→0.24）
+export function darkRgb(rgb,role){ const [L,a,b]=toLab(rgb); const C=Math.hypot(a,b); let L2=L, a2=a, b2=b, keep=false;
+  const chroma = C>=0.05;
+  if(role==='text'){ if(L>=T) keep=true; else L2=lift(L,0.55); }
+  else if(role==='bg'){ if(L<T) keep=true; else L2=darkSurface(L); }
+  else if(role==='var'){ if(chroma&&L<0.8) L2=Math.min(0.66,Math.max(0.58,L)); else if(L>=0.8) L2=darkSurface(L)+(L<0.93?0.06:0); else if(L<T) L2=lift(L,0.55); else keep=true; }
+  else { if(L>=0.8) L2=darkSurface(L)+0.10;                           // 枠線・影など：薄い線は、暗い面の上で見える濃さに
+         else if(chroma) L2=Math.min(0.68,Math.max(0.50,L)); else if(L<0.5) L2=lift(L,0.55); else keep=true; }
+  if(keep) return null;
+  if(L>=0.8){ if(C<0.012){ a2=-0.003; b2=-0.011; }                     // 白・生成りなどの地は、わずかに青みの暗色へそろえる（トップ画面と合わせる）
+              else { a2*=1.7; b2*=1.7; } }                            // 薄い色つきの面（正解の緑・注意の黄）は、暗くしても見分けられるよう色みを足す
+  else if(C<0.008){ a2=-0.003; b2=-0.011; }
   return toRgb([L2,a2,b2]); }
 const hex2 = n => n.toString(16).padStart(2,'0');
 function parseColor(tok){ let m; const t=tok.toLowerCase();
@@ -63,13 +74,13 @@ const COLOR_RE = new RegExp('#[0-9a-fA-F]{3,8}\\b|rgba?\\([^()]*\\)|\\b(?:'+Obje
 /* 値の中の色をすべて暗い版に置き換える。変わらなければ null。 */
 export function darkValue(value,prop){ let changed=false;
   const pr=(prop||'').toLowerCase();
-  const role = /^(color|fill|stroke|caret-color|-webkit-text-fill-color)$/.test(pr) ? 'text' : /^background/.test(pr) ? 'bg' : 'other';
+  const role = /^(color|fill|stroke|caret-color|-webkit-text-fill-color)$/.test(pr) ? 'text' : /^background/.test(pr) ? 'bg' : /^--[\w-]*(line|border|bd|rule|sep)/.test(pr) ? 'other' : /^--/.test(pr) ? 'var' : 'other';
   const out=value.replace(/url\([^)]*\)|var\(\s*--[\w-]+|[\w-]*-[\w-]*|(#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|\b[a-zA-Z]+\b)/g,(tok,c)=>{
     if(!c) return tok; if(/^[a-zA-Z]+$/.test(c)&&!NAMED[c.toLowerCase()]) return tok;
     const p=parseColor(c); if(!p) return tok;
     if(p.a<1&&toLab(p.rgb)[0]<0.3) return tok;            // 半透明の黒（影・幕）はそのまま
     if(p.a===0) return tok;
-    changed=true; return fmt(darkRgb(p.rgb,role),p.a); });
+    const d=darkRgb(p.rgb,role); if(!d) return tok; changed=true; return fmt(d,p.a); });
   return changed?out:null; }
 
 /* ---------- CSS を読む（素朴な分解。入れ子の @media まで） ---------- */

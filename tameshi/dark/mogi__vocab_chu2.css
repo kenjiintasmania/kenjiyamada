@@ -1,24 +1,20 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: mogi/vocab_chu2.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--accent:#a82800;--accent2:#0a756b;--ok:#0f8c4a;--okbg:#071b11;--ng:#d0352c;--ngbg:#220e0d;--warn:#8a5f0e;--warnbg:#211800}
-html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#3e2205 0,transparent 60%),
-      radial-gradient(900px 500px at -10% 110%,#053531 0,transparent 55%),
+html[data-theme="dark"]{--ink:#c3c3d7;--paper:#1a1e23;--line:#40361d;--accent:#e66444;--accent2:#28a79b;--ok:#2e9e5b;--okbg:#071b11;--ng:#e0463a;--ngbg:#220e0d;--warn:#be8621;--warnbg:#211800}
+html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#281300 0,transparent 60%),
+      radial-gradient(900px 500px at -10% 110%,#001f1c 0,transparent 55%),
       var(--paper)}
 html[data-theme="dark"] .sub{color:#99917e}
-html[data-theme="dark"] .namebox input{border-bottom:2px dotted #6b6454}
-html[data-theme="dark"] .scorebar{color:#1c2025}
-html[data-theme="dark"] .grade{color:#1c2025;box-shadow:0 4px 0 #c14729}
-html[data-theme="dark"] .grade:active{box-shadow:0 1px 0 #c14729}
+html[data-theme="dark"] .grade{box-shadow:0 4px 0 #d65a3c}
+html[data-theme="dark"] .grade:active{box-shadow:0 1px 0 #d65a3c}
 html[data-theme="dark"] .reset{background:#1c2025}
-html[data-theme="dark"] .ghost{color:#99917e;border:2px dashed #595344}
+html[data-theme="dark"] .ghost{color:#99917e;border:2px dashed #4c4127}
 html[data-theme="dark"] .toggle{color:#a9a18e;background:#1c2025}
 html[data-theme="dark"] .q{background:#1c2025}
 html[data-theme="dark"] .q .jp{color:#b5ad9d}
-html[data-theme="dark"] .q input.ans{border-bottom:2px solid #5e5848}
+html[data-theme="dark"] .q input.ans{border-bottom:2px solid #4f4529}
 html[data-theme="dark"] .study-box{background:#1c2025}
 html[data-theme="dark"] .study-box .lead{color:#99917e}
-html[data-theme="dark"] .study-list>div{border-bottom:1px dashed #24292e}
+html[data-theme="dark"] .study-list>div{border-bottom:1px dashed #2d3136}
 html[data-theme="dark"] .study-actions{background:#1c2025}
-html[data-theme="dark"] footer{color:#7d7563}
-html[data-theme="dark"] [style*="color:#5b7cff"]:not([style*="-color:#5b7cff"]),html[data-theme="dark"] [style*="color: #5b7cff"]:not([style*="-color: #5b7cff"]),html[data-theme="dark"] [style*="color:rgb(91, 124, 255)"]:not([style*="-color:rgb(91, 124, 255)"]),html[data-theme="dark"] [style*="color: rgb(91, 124, 255)"]:not([style*="-color: rgb(91, 124, 255)"]){color:#6383f8!important}

@@ -1,40 +1,31 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: aimode/mypage.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--pp:#8f66e9;--amber:#c56323;--gold:#8d670d;--ink:#bec5d5;--sub:#919cac;--line:#443c2b;--m4:#8a3ee2}
-html[data-theme="dark"] body{background:#1d1911}
-html[data-theme="dark"] .crumbs{color:#8e8773}
+html[data-theme="dark"]{--pp:#855bdd;--amber:#bc5b18;--gold:#b8860b;--ink:#c3cadb;--sub:#9ba6b6;--line:#3e3625;--m4:#a35bff}
+html[data-theme="dark"] body{background:#161a1f}
 html[data-theme="dark"] .toolbar .chip{background:#1c2025}
 html[data-theme="dark"] button{background:#1c2025}
-html[data-theme="dark"] button.primary{color:#1c2025}
-html[data-theme="dark"] button.primary:disabled{background:#4d4462;border-color:#554c6a}
+html[data-theme="dark"] button.primary:disabled{background:#301e4f;border-color:#4a386c}
 html[data-theme="dark"] .card{background:#1c2025}
 html[data-theme="dark"] textarea.prompt{background:#181c21}
 html[data-theme="dark"] .ok{color:#68b489}
 html[data-theme="dark"] .ng{color:#f66b59}
 html[data-theme="dark"] .tile{background:#181c21}
-html[data-theme="dark"] .tile.voice{background:#181122;border-color:#513772}
+html[data-theme="dark"] .tile.voice{background:#181122;border-color:#492e68}
 html[data-theme="dark"] .badge.gold{background:#211901;color:#b79942}
 html[data-theme="dark"] .badge.find{background:#221303}
-html[data-theme="dark"] .badge.good{background:#0f1c12;color:#68b489;border:1.5px solid #127e4d}
-html[data-theme="dark"] .badge.note{background:#14181d;border:1.5px solid #434a57}
+html[data-theme="dark"] .badge.good{background:#0f1c12;color:#68b489;border:1.5px solid #3fae74}
+html[data-theme="dark"] .badge.note{background:#14181d;border:1.5px solid #363d49}
 html[data-theme="dark"] .formula{background:#181c21}
-html[data-theme="dark"] .meigen{background:#c4b9d3;color:#1c2025}
-html[data-theme="dark"] .meigen .c{color:#6a5988}
 html[data-theme="dark"] .cloud .w{color:#b3aaec}
-html[data-theme="dark"] .cloud .w .n{color:#776f8d}
 html[data-theme="dark"] .move{background:#181c21}
-html[data-theme="dark"] .themes .t{background:#181122;border:1px solid #44355b}
-html[data-theme="dark"] table.hist td{border-bottom:1px solid #322d1f}
-html[data-theme="dark"] .dots span{color:#635e6f}
-html[data-theme="dark"] .bar.ai{background:#4a3901}
-html[data-theme="dark"] .bar.self{background:#364f72}
+html[data-theme="dark"] .themes .t{background:#181122;border:1px solid #3e2f54}
+html[data-theme="dark"] table.hist td{border-bottom:1px solid #363123}
+html[data-theme="dark"] .bar.ai{background:#332600}
+html[data-theme="dark"] .bar.self{background:#1a3253}
 html[data-theme="dark"] .idrow select,html[data-theme="dark"] .idrow input{background:#1c2025}
-html[data-theme="dark"] .panel{background:#1b1721}
+html[data-theme="dark"] .panel{background:#161a1f}
 html[data-theme="dark"] .rest{background:#211506}
-html[data-theme="dark"] .foot{color:#8e8773}
-html[data-theme="dark"] details.gasres summary{color:#8e8773}
 html[data-theme="dark"] details.gasres iframe{background:#1c2025}
-html[data-theme="dark"] [style*="background:#e0c98f"],html[data-theme="dark"] [style*="background: #e0c98f"],html[data-theme="dark"] [style*="background:rgb(224, 201, 143)"],html[data-theme="dark"] [style*="background: rgb(224, 201, 143)"]{background:#4a3901!important}
-html[data-theme="dark"] [style*="background:#9bb8e0"],html[data-theme="dark"] [style*="background: #9bb8e0"],html[data-theme="dark"] [style*="background:rgb(155, 184, 224)"],html[data-theme="dark"] [style*="background: rgb(155, 184, 224)"]{background:#364f72!important}
-html[data-theme="dark"] [style*="background:#7a4fd0"],html[data-theme="dark"] [style*="background: #7a4fd0"],html[data-theme="dark"] [style*="background:rgb(122, 79, 208)"],html[data-theme="dark"] [style*="background: rgb(122, 79, 208)"]{background:#794dce!important}
+html[data-theme="dark"] [style*="background:#e0c98f"],html[data-theme="dark"] [style*="background: #e0c98f"],html[data-theme="dark"] [style*="background:rgb(224, 201, 143)"],html[data-theme="dark"] [style*="background: rgb(224, 201, 143)"]{background:#332600!important}
+html[data-theme="dark"] [style*="background:#9bb8e0"],html[data-theme="dark"] [style*="background: #9bb8e0"],html[data-theme="dark"] [style*="background:rgb(155, 184, 224)"],html[data-theme="dark"] [style*="background: rgb(155, 184, 224)"]{background:#1a3253!important}

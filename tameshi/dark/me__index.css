@@ -1,53 +1,40 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: me/index.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--accent:#a82800;--accent2:#0a756b;--accent3:#4763e4;--words:#0a756b;--mogi:#a82800;--eiken:#4763e4}
-html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#252a42 0,transparent 60%),
-      radial-gradient(900px 500px at -10% 110%,#053531 0,transparent 55%),
+html[data-theme="dark"]{--ink:#c3c3d7;--paper:#1a1e23;--line:#40361d;--accent:#e66444;--accent2:#28a79b;--accent3:#5b7cff;--words:#28a79b;--mogi:#e66444;--eiken:#5b7cff}
+html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#13172d 0,transparent 60%),
+      radial-gradient(900px 500px at -10% 110%,#001f1c 0,transparent 55%),
       var(--paper)}
 html[data-theme="dark"] .hero p{color:#a29a89}
-html[data-theme="dark"] .ver{color:#7d7563}
-html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #3e3318}
-html[data-theme="dark"] .card.words{border-color:#21453f}
-html[data-theme="dark"] .card.mogi{border-color:#5a2816}
-html[data-theme="dark"] .card.eiken{border-color:#2f3b70}
-html[data-theme="dark"] .card.id{border-color:#4d3f1d}
-html[data-theme="dark"] .card.send{border-color:#373f1e}
-html[data-theme="dark"] .card h2 .tag{color:#8e8773}
+html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #3d3216}
+html[data-theme="dark"] .card.words{border-color:#1a3e38}
+html[data-theme="dark"] .card.mogi{border-color:#572514}
+html[data-theme="dark"] .card.eiken{border-color:#293569}
+html[data-theme="dark"] .card.id{border-color:#453615}
+html[data-theme="dark"] .card.send{border-color:#323a19}
 html[data-theme="dark"] .idrow label{color:#a29a89}
-html[data-theme="dark"] .idrow input{background:#201e15}
-html[data-theme="dark"] .hint{color:#8e8773}
-html[data-theme="dark"] .daytbl td.keep{color:#8e8773}
-html[data-theme="dark"] .daytbl td.d small{color:#8e8773}
-html[data-theme="dark"] .daytbl th{color:#8e8773}
+html[data-theme="dark"] .idrow input{background:#1a1e23}
 html[data-theme="dark"] .daytbl td.nw{color:#62b87f}
 html[data-theme="dark"] .big-stat .u{color:#a29a89}
-html[data-theme="dark"] .bar{background:#39311c}
-html[data-theme="dark"] .mini{background:#1d1b11}
+html[data-theme="dark"] .bar{background:#211905}
+html[data-theme="dark"] .mini{background:#171b20}
 html[data-theme="dark"] .mini .k{color:#a29a89}
-html[data-theme="dark"] .mini .v small{color:#8e8773}
-html[data-theme="dark"] table.exam th,html[data-theme="dark"] table.exam td{border-bottom:1px solid #383018}
+html[data-theme="dark"] table.exam th,html[data-theme="dark"] table.exam td{border-bottom:1px solid #3a321a}
 html[data-theme="dark"] table.exam th{color:#a29a89}
-html[data-theme="dark"] table.exam td.sc .last{color:#8e8773}
-html[data-theme="dark"] table.exam tr.none td{color:#7d7563}
 html[data-theme="dark"] .pill.pass{background:#011b0b;color:#3aa860}
-html[data-theme="dark"] .pill.fail{background:#3f251d;color:#dc6240}
-html[data-theme="dark"] .btn{color:#1c2025;box-shadow:0 4px 0 #587cf6}
-html[data-theme="dark"] .btn:active{box-shadow:0 2px 0 #587cf6}
-html[data-theme="dark"] .btn.ghost{background:#1c2025;box-shadow:0 4px 0 #353851}
+html[data-theme="dark"] .pill.fail{background:#2a110a}
+html[data-theme="dark"] .btn{box-shadow:0 4px 0 #3f5fd6}
+html[data-theme="dark"] .btn:active{box-shadow:0 2px 0 #3f5fd6}
+html[data-theme="dark"] .btn.ghost{background:#1c2025;box-shadow:0 4px 0 #30334c}
 html[data-theme="dark"] #sendmsg{color:#a29a89}
 html[data-theme="dark"] #sendmsg.ok{color:#3aa860}
-html[data-theme="dark"] #sendmsg.err{color:#dc6240}
-html[data-theme="dark"] .teacher{color:#7d7563;border-top:1px dashed #463c24}
-html[data-theme="dark"] .card.comment{border-color:#442e02;background:linear-gradient(180deg,#211b0f,#1c2025)}
-html[data-theme="dark"] .card.comment .praise{color:#b3690f}
+html[data-theme="dark"] .teacher{border-top:1px dashed #40361d}
+html[data-theme="dark"] .card.comment{border-color:#463004;background:linear-gradient(180deg,#211b0f,#1c2025)}
 html[data-theme="dark"] .card.comment .guide{background:#231803}
-html[data-theme="dark"] .card.shuku{border-color:#5a2816}
-html[data-theme="dark"] .card.settings{border-color:#4d3f1d;background:#211d14}
-html[data-theme="dark"] .card.settings .body{border-top:1px dashed #463c24}
-html[data-theme="dark"] .btn.danger{background:#a12c00;box-shadow:0 4px 0 #ce684c}
-html[data-theme="dark"] .btn.danger:active{box-shadow:0 2px 0 #ce684c}
+html[data-theme="dark"] .card.shuku{border-color:#572514}
+html[data-theme="dark"] .card.settings{border-color:#453615;background:#1a1e23}
+html[data-theme="dark"] .card.settings .body{border-top:1px dashed #40361d}
+html[data-theme="dark"] .btn.danger{background:#7f2407;box-shadow:0 4px 0 #a8452a}
+html[data-theme="dark"] .btn.danger:active{box-shadow:0 2px 0 #a8452a}
 html[data-theme="dark"] #resetMsg{color:#a29a89}
 html[data-theme="dark"] #resetMsg.ok{color:#3aa860}
-html[data-theme="dark"] #resetMsg.err{color:#dc6240}
-html[data-theme="dark"] footer{color:#7d7563}

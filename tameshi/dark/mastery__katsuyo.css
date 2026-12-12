@@ -1,18 +1,13 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: mastery/katsuyo.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--ink:#bcc9d7;--gray:#8e9ea9;--muted:#68757e;--paper:#141d16;--line:#25442d;--c1:#3d9e59;--c1d:#78b589;--c2:#469f96;--ok:#509c72;--okbg:#061b12;--ng:#d45e47;--ngbg:#22110b}
-html[data-theme="dark"] .hero{background:linear-gradient(100deg,#208743,#67a378);color:#1c2025}
-html[data-theme="dark"] .hero p{color:#1f4f30}
-html[data-theme="dark"] .crumbs a{color:#1f4f30}
+html[data-theme="dark"]{--ink:#c2cfdd;--gray:#98a8b3;--paper:#171b1f;--line:#203e28;--c1:#2d904c;--c1d:#4e8a60;--c2:#2f8b82;--ok:#408c63;--okbg:#061b12;--ng:#c45039;--ngbg:#22110b}
 html[data-theme="dark"] .card{background:#1c2025}
-html[data-theme="dark"] .btn{color:#1c2025}
 html[data-theme="dark"] .btn.sub{background:#1c2025}
-html[data-theme="dark"] .badge.lock{background:#3f251d;color:#dc6240}
+html[data-theme="dark"] .badge.lock{background:#2a110a}
 html[data-theme="dark"] .badge.open{background:#011b0b;color:#3aa860}
 html[data-theme="dark"] .learned{background:#0a1a0f}
-html[data-theme="dark"] .sets button{background:#253028}
-html[data-theme="dark"] .sets button.done{background:#1a4329;border-color:#2b593b;color:#8ac79b}
-html[data-theme="dark"] .sets button.now{color:#1c2025}
-html[data-theme="dark"] .list div{border-bottom:1px dashed #12161b}
+html[data-theme="dark"] .sets button{background:#111c14}
+html[data-theme="dark"] .sets button.done{background:#012511;border-color:#01522a;color:#8ac79b}
+html[data-theme="dark"] .list div{border-bottom:1px dashed #292e33}
 html[data-theme="dark"] th{background:#0a1a0f}

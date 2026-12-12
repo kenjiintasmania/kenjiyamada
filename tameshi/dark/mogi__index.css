@@ -1,49 +1,40 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: mogi/index.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--accent:#a82800;--accent2:#0a756b;--accent3:#4763e4;--ok:#0f8c4a;--okbg:#071b11;--ng:#d0352c;--ngbg:#220e0d;--warn:#8a5f0e;--warnbg:#211800}
-html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#3e2205 0,transparent 60%),
-    radial-gradient(900px 500px at -10% 110%,#053531 0,transparent 55%),
+html[data-theme="dark"]{--ink:#c3c3d7;--paper:#1a1e23;--line:#40361d;--accent:#e66444;--accent2:#28a79b;--accent3:#5b7cff;--ok:#2e9e5b;--okbg:#071b11;--ng:#e0463a;--ngbg:#220e0d;--warn:#be8621;--warnbg:#211800}
+html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#281300 0,transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,#001f1c 0,transparent 55%),
     var(--paper)}
 html[data-theme="dark"] .sub{color:#99917e}
-html[data-theme="dark"] .namebox input{border-bottom:2px dotted #6b6454}
 html[data-theme="dark"] .crumbs{color:#99917e}
 html[data-theme="dark"] .hero p{color:#a29a89}
-html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #3e3318}
-html[data-theme="dark"] .card:hover{box-shadow:0 9px 0 #4d3f1d}
-html[data-theme="dark"] .card:active{box-shadow:0 3px 0 #4d3f1d}
+html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #3d3216}
+html[data-theme="dark"] .card:hover{box-shadow:0 9px 0 #453615}
+html[data-theme="dark"] .card:active{box-shadow:0 3px 0 #453615}
 html[data-theme="dark"] .card .desc{color:#a29a89}
-html[data-theme="dark"] .scorebar{color:#1c2025}
-html[data-theme="dark"] .grade{color:#1c2025;box-shadow:0 4px 0 #c14729}
-html[data-theme="dark"] .grade:active{box-shadow:0 1px 0 #c14729}
+html[data-theme="dark"] .grade{box-shadow:0 4px 0 #d65a3c}
+html[data-theme="dark"] .grade:active{box-shadow:0 1px 0 #d65a3c}
 html[data-theme="dark"] .reset{background:#1c2025}
-html[data-theme="dark"] .ghost{color:#99917e;border:2px dashed #595344}
-html[data-theme="dark"] .oimon{background:#1c2025;box-shadow:0 3px 0 #3e3318}
-html[data-theme="dark"] .oimon .no{color:#1c2025}
-html[data-theme="dark"] .oimon .pts{color:#8e8773}
+html[data-theme="dark"] .ghost{color:#99917e;border:2px dashed #4c4127}
+html[data-theme="dark"] .oimon{background:#1c2025;box-shadow:0 3px 0 #3d3216}
 html[data-theme="dark"] .lead{color:#b5ad9d}
-html[data-theme="dark"] .passage{background:#1e190b;border:1px dashed #5a4b23}
-html[data-theme="dark"] .scene{color:#a9a18e;background:#101a18}
+html[data-theme="dark"] .passage{background:#1e190b;border:1px dashed #4c3d15}
+html[data-theme="dark"] .scene{color:#a9a18e;background:#14181d}
 html[data-theme="dark"] .flyer{background:#1c2025}
-html[data-theme="dark"] .flyer td,html[data-theme="dark"] .flyer th{border:1px solid #4b4125}
-html[data-theme="dark"] .note{color:#8e8773}
+html[data-theme="dark"] .flyer td,html[data-theme="dark"] .flyer th{border:1px solid #42381c}
 html[data-theme="dark"] .note b{color:#a9a18e}
-html[data-theme="dark"] .q{border-top:1px dotted #4b4125}
+html[data-theme="dark"] .q{border-top:1px dotted #42381c}
 html[data-theme="dark"] .choice{background:#1c2025}
-html[data-theme="dark"] input.ans,html[data-theme="dark"] textarea.ans{border-bottom:2px solid #5e5848;background:#1c2025}
-html[data-theme="dark"] textarea.ans{border:2px solid #5e5848}
-html[data-theme="dark"] .inline-ans{border-bottom:2px solid #5e5848}
-html[data-theme="dark"] .wordbank .w{background:#101a18;border:1px solid #21453f}
-html[data-theme="dark"] .wo-build{background:#1e190b;border:2px dashed #5a4b23}
-html[data-theme="dark"] .wo-empty{color:#7d7563}
-html[data-theme="dark"] .wo-chip{background:#1c2025;box-shadow:0 2px 0 #21453f}
-html[data-theme="dark"] .wo-chip.in{color:#1c2025;box-shadow:0 2px 0 #228b7f}
+html[data-theme="dark"] input.ans,html[data-theme="dark"] textarea.ans{border-bottom:2px solid #4f4529;background:#1c2025}
+html[data-theme="dark"] textarea.ans{border:2px solid #4f4529}
+html[data-theme="dark"] .inline-ans{border-bottom:2px solid #4f4529}
+html[data-theme="dark"] .wordbank .w{background:#14181d;border:1px solid #1a3e38}
+html[data-theme="dark"] .wo-build{background:#1e190b;border:2px dashed #4c3d15}
+html[data-theme="dark"] .wo-chip{background:#1c2025;box-shadow:0 2px 0 #1a3e38}
+html[data-theme="dark"] .wo-chip.in{box-shadow:0 2px 0 #2f9488}
 html[data-theme="dark"] .course-pick label{background:#1c2025}
-html[data-theme="dark"] .model{border:1px solid #0b4c2d}
+html[data-theme="dark"] .model{border:1px solid #024628}
 html[data-theme="dark"] .model .lab{color:#a9a18e}
 html[data-theme="dark"] .selfcheck{color:#a9a18e}
-html[data-theme="dark"] .hintword{color:#8e8773}
-html[data-theme="dark"] footer{color:#7d7563}
-html[data-theme="dark"] [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html[data-theme="dark"] [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html[data-theme="dark"] [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html[data-theme="dark"] [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:#b3690f!important}
 html[data-theme="dark"] [style*="color:#16399c"]:not([style*="-color:#16399c"]),html[data-theme="dark"] [style*="color: #16399c"]:not([style*="-color: #16399c"]),html[data-theme="dark"] [style*="color:rgb(22, 57, 156)"]:not([style*="-color:rgb(22, 57, 156)"]),html[data-theme="dark"] [style*="color: rgb(22, 57, 156)"]:not([style*="-color: rgb(22, 57, 156)"]){color:#94b6fd!important}
-html[data-theme="dark"] [style*="border-color:#ffd9a8"],html[data-theme="dark"] [style*="border-color: #ffd9a8"],html[data-theme="dark"] [style*="border-color:rgb(255, 217, 168)"],html[data-theme="dark"] [style*="border-color: rgb(255, 217, 168)"]{border-color:#4c3104!important}
+html[data-theme="dark"] [style*="border-color:#ffd9a8"],html[data-theme="dark"] [style*="border-color: #ffd9a8"],html[data-theme="dark"] [style*="border-color:rgb(255, 217, 168)"],html[data-theme="dark"] [style*="border-color: rgb(255, 217, 168)"]{border-color:#4c3103!important}

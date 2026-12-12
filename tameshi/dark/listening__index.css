@@ -1,30 +1,19 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: listening/index.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#68717f;--paper:#1c1a22;--line:#3e364f;--c1:#9671fa;--c1d:#a083fa;--c2:#c56323;--ok:#509c72;--okbg:#061b12;--ng:#d45e47;--ngbg:#22110b}
-html[data-theme="dark"] .hero{background:linear-gradient(100deg,#844af7,#9977f2);color:#1c2025}
-html[data-theme="dark"] .hero p{color:#59437b}
-html[data-theme="dark"] .crumbs a{color:#6b5891}
+html[data-theme="dark"]{--ink:#c3cadb;--gray:#9ba6b6;--paper:#181c21;--line:#39314a;--c1:#854bf8;--c1d:#8356e9;--c2:#bc5b18;--ok:#408c63;--okbg:#061b12;--ng:#c45039;--ngbg:#22110b}
 html[data-theme="dark"] .card{background:#1c2025}
-html[data-theme="dark"] .btn{color:#1c2025}
 html[data-theme="dark"] .btn.ghost{background:#1c2025}
-html[data-theme="dark"] .btn.rec{background:#b94630}
 html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1c2025}
-html[data-theme="dark"] pre.prompt{background:#c3c1df;color:#433b56}
 html[data-theme="dark"] .mode{background:#1c2025}
-html[data-theme="dark"] .steps span{background:#2c2539}
-html[data-theme="dark"] .steps span.now{color:#1c2025}
-html[data-theme="dark"] .player{background:#c3c1df;color:#1c2025}
-html[data-theme="dark"] .player .title{color:#6b5891}
-html[data-theme="dark"] .player .cnt{color:#59437b}
+html[data-theme="dark"] .steps span{background:#1b1427}
 html[data-theme="dark"] .player .btns .btn{background:#1c2025;color:#bcaafc}
-html[data-theme="dark"] .player .btns .btn.ghost{color:#1c2025;border-color:#8767dd}
-html[data-theme="dark"] .speaking{color:#085637}
+html[data-theme="dark"] .player .btns .btn.ghost{border-color:#7c5bd0}
 html[data-theme="dark"] .script{background:#1a1621}
 html[data-theme="dark"] .q{background:#1c2025}
 html[data-theme="dark"] .choice{background:#1c2025}
 html[data-theme="dark"] .choice.sel{background:#190f24}
 html[data-theme="dark"] .kpi div{background:#191321}
-html[data-theme="dark"] .msg.info{background:#2c2539}
+html[data-theme="dark"] .msg.info{background:#1b1427}
 html[data-theme="dark"] th{background:#191321}
-html[data-theme="dark"] code{background:#2c2539}
+html[data-theme="dark"] code{background:#1b1427}

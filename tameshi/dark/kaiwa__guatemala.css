@@ -1,34 +1,27 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: kaiwa/guatemala.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
-html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#707a89;--paper:#171b20;--line:#323e4b;--c1:#3d8bd6;--c1d:#629edc;--ok:#509c72;--okbg:#061b12;--ng:#d45e47;--ngbg:#22110b}
-html[data-theme="dark"] .hero{background:linear-gradient(100deg,#2273bc,#6c9aca);color:#1c2025}
-html[data-theme="dark"] .hero p{color:#2c4962}
-html[data-theme="dark"] .crumbs a{color:#164f7c}
+html[data-theme="dark"]{--ink:#c3cadb;--gray:#9ba6b6;--paper:#171b20;--line:#2c3845;--c1:#2f7ec8;--c1d:#427eb9;--ok:#408c63;--okbg:#061b12;--ng:#c45039;--ngbg:#22110b}
 html[data-theme="dark"] .card{background:#1c2025}
-html[data-theme="dark"] .btn{color:#1c2025}
 html[data-theme="dark"] .btn.ghost{background:#1c2025}
 html[data-theme="dark"] select,html[data-theme="dark"] input[type=text]{background:#1c2025}
-html[data-theme="dark"] .note{background:#221902;border:2px solid #463705}
+html[data-theme="dark"] .note{background:#221902;border:2px solid #443503}
 html[data-theme="dark"] pre.prompt{background:#15191e}
 html[data-theme="dark"] a.mode{background:#1c2025}
 html[data-theme="dark"] textarea{background:#1c2025}
-html[data-theme="dark"] .cmp{background:#101821}
+html[data-theme="dark"] .cmp{background:#14181d}
 html[data-theme="dark"] .note2{background:#221902}
 html[data-theme="dark"] label.chip{background:#1c2025}
-html[data-theme="dark"] label.chip:has(input:checked){background:#101821}
-html[data-theme="dark"] a.mode .tag{color:#1c2025;background:#7c4005}
-html[data-theme="dark"] svg.ch .grid{stroke:#2e343c}
-html[data-theme="dark"] svg.ch .base{stroke:#5d6570}
-html[data-theme="dark"] svg.ch .dot{stroke:#1c2025}
+html[data-theme="dark"] label.chip:has(input:checked){background:#14181d}
+html[data-theme="dark"] a.mode .tag{background:#613308}
 html[data-theme="dark"] svg.ch .hit.on,html[data-theme="dark"] svg.ch .hit:focus-visible{fill:rgba(87,164,241,0.08)}
 html[data-theme="dark"] .tip{background:#1c2025}
 html[data-theme="dark"] details.rg .cnt{background:#12161b}
-html[data-theme="dark"] li.hr{border-top:1px dashed #292f37}
+html[data-theme="dark"] li.hr{border-top:1px dashed #2e3238}
 html[data-theme="dark"] button.say{background:#1c2025}
-html[data-theme="dark"] .ref.quiz li.hr .en{background:#292f37}
-html[data-theme="dark"] ul.tips>li{border-top:1px dashed #292f37}
-html[data-theme="dark"] ul.th>li{border-top:1px dashed #292f37}
+html[data-theme="dark"] .ref.quiz li.hr .en{background:#161a1f}
+html[data-theme="dark"] ul.tips>li{border-top:1px dashed #2e3238}
+html[data-theme="dark"] ul.th>li{border-top:1px dashed #2e3238}
 html[data-theme="dark"] button.pick{background:#1c2025}
-html[data-theme="dark"] button.pick:hover{background:#101821}
+html[data-theme="dark"] button.pick:hover{background:#14181d}
 html[data-theme="dark"] .sides{background:#171b20}
