@@ -85,6 +85,7 @@ export function darkValue(value,prop){ let changed=false;
 
 /* ---------- CSS を読む（素朴な分解。入れ子の @media まで） ---------- */
 const SKIP_PROP = /^(content|font|font-family|transition|animation|animation-name|will-change|filter|backdrop-filter|quotes|src)$/i;
+const KEEP_PROP = /^(color|background|background-color|background-image|border|border-(top|right|bottom|left)|border-color|border-(top|right|bottom|left)-color|outline|outline-color|fill|stroke|box-shadow|text-shadow|-webkit-text-fill-color|opacity)$/i;
 function splitTop(s,sep){ const out=[]; let d=0,q=null,cur=''; for(const ch of s){
     if(q){ cur+=ch; if(ch===q) q=null; continue; }
     if(ch==='"'||ch==="'"){ q=ch; cur+=ch; continue; }
@@ -96,7 +97,8 @@ function scopeSel(sel){ return splitTop(sel,',').map(s=>{ s=s.trim(); if(!s) ret
     return 'html[data-theme="dark"] '+s; }).filter(Boolean).join(','); }
 function darkDecls(body){ const out=[]; for(const d of splitTop(body,';')){ const i=d.indexOf(':'); if(i<0) continue;
     const prop=d.slice(0,i).trim(), val=d.slice(i+1).trim(); if(!prop||!val||SKIP_PROP.test(prop)) continue;
-    const nv=darkValue(val,prop); if(nv) out.push(prop+':'+nv); }
+    const nv=darkValue(val,prop); if(nv) out.push(prop+':'+nv);
+    else if(KEEP_PROP.test(prop)&&!/url\(/i.test(val)) out.push(prop+':'+val); }   // 変えない色も書き直す（元の重なり順を保つため）
   return out; }
 function convertCss(css){ css=css.replace(/\/\*[\s\S]*?\*\//g,''); let i=0; const out=[];
   function block(){ const res=[]; while(i<css.length){
@@ -137,7 +139,7 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
   for(const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)){ if(/^https?:/.test(m[1])) continue; const p=path.join(dir,m[1].split('?')[0]); if(fs.existsSync(p)){ const js=fs.readFileSync(p,'utf8'); texts.push(js);
       for(const s of js.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) css+=s[1]+'\n'; } }
   const head=`/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: ${id}.html */\n`+
-    `html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}\n`+
+    `html[data-theme="dark"]{color-scheme:dark;scrollbar-color:#4c5157 #14171c;background:#14171c;color:#e9ebef}\n`+
     // 色の指定が無い入力欄・選択欄のための下敷き（:where で優先度0。ページ側の指定があればそちらが勝つ）
     `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}\n`;
   return head+convertCss(css)+inlineRules(texts); }
