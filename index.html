@@ -24,7 +24,7 @@
   .hero{text-align:center;margin:10px 0 6px}
   .hero h1{font-size:30px;margin:0}
   .hero h1 .en{font-family:var(--en);color:var(--accent)}
-  .hero p{color:#7a7363;font-size:15px;margin:10px 0 0}
+  .hero p{color:#7a7363;font-size:15px;margin:10px 0 0;text-wrap:balance}
   /* メニュー：分類（.card）→ 中身（.kids）。.cat は display:contents で、ひらいた中身だけが横いっぱいに出る */
   .tree{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0 10px;grid-auto-flow:row dense}
   @media(max-width:760px){.tree{grid-template-columns:1fr;gap:12px}
@@ -34,6 +34,7 @@
     .kids{padding:10px;gap:10px}}
   .cat{display:contents}
   button.card{font:inherit;width:100%;cursor:pointer}
+  .card:focus-visible,.mypage:focus-visible,.challenge:focus-visible,.week a.sm:focus-visible{outline:3px solid var(--accent3);outline-offset:3px}
   .cat.open>.card{border-color:var(--accent);box-shadow:0 7px 0 #ffd9cc}
   .cat>.card .ttl::after{content:" ▸";color:#b3ab98;font-size:16px}
   .cat.open>.card .ttl::after{content:" ▾";color:var(--accent)}
@@ -49,7 +50,8 @@
   .card .emoji{font-size:46px;display:block;line-height:1}
   .card .ttl{font-size:22px;font-weight:bold;margin:12px 0 6px}
   .card .ttl .en{font-family:var(--en);font-size:18px;color:var(--accent3)}
-  .card .desc{font-size:13.5px;color:#7a7363}
+  /* 説明文は語の途中で折らず、行の長さをそろえる（対応していないブラウザでは今までどおり） */
+  .card .desc{font-size:13.5px;color:#7a7363;word-break:auto-phrase;text-wrap:balance}
   .mypage{display:flex;align-items:center;justify-content:center;gap:10px;
     max-width:460px;margin:22px auto 0;text-decoration:none;color:#fff;
     background:linear-gradient(90deg,#5b7cff,#39b3a6);border-radius:16px;
@@ -111,7 +113,7 @@
   .week table.wk2{border-collapse:separate;border-spacing:4px 4px;width:100%;table-layout:fixed;margin:2px 0 0}
   .week table.wk2 th,.week table.wk2 td{padding:0;border:none;text-align:center;white-space:nowrap}
   .week table.wk2 col.l{width:54px}
-  .week table.wk2 thead th{font-size:11px;font-weight:normal;color:#9a927e;line-height:1.2;padding-bottom:1px}
+  .week table.wk2 thead th{font-size:11px;font-weight:normal;color:#7a7363;line-height:1.2;padding-bottom:1px}
   .week table.wk2 thead th.today{color:var(--accent);font-weight:bold}
   .week table.wk2 thead th i{font-style:normal}
   .week table.wk2 tbody th{font-size:11.5px;font-weight:bold;color:#5d5747;text-align:left}
@@ -131,17 +133,17 @@
   @media(max-width:480px){ .week{padding:10px 8px 8px} .week table.wk2{border-spacing:3px 3px} .week table.wk2 col.l{width:24px}
     .week table.wk2 tbody th span,.week table.wk2 thead th i,.week table.wk2 td .v small{display:none}
     .week table.wk2 td .v{font-size:14px} .week .sm .big{font-size:22px} .week .sm{padding:6px 8px 5px} }
-  .week .empty{font-size:12.5px;color:#9a927e;margin:4px 0 2px}
+  .week .empty{font-size:12.5px;color:#7a7363;margin:4px 0 2px}
   .week details{margin-top:4px}
   .week summary{font-size:12.5px;color:#7a7363;cursor:pointer}
   .week details h4{font-size:12.5px;margin:10px 0 0;color:#5d5747}
   .week details table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
   .week details th,.week details td{border-bottom:1.5px solid var(--line);padding:5px 4px;text-align:right;white-space:nowrap}
-  .week details th{font-size:11.5px;color:#9a927e;font-weight:normal}
+  .week details th{font-size:11.5px;color:#7a7363;font-weight:normal}
   .week details th:nth-child(-n+2),.week details td:nth-child(-n+2){text-align:left}
   .week details td.d{font-weight:bold}
   .week details td.nw{font-weight:bold;color:#1d7a45}
-  .week details td.keep{font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
+  .week details td.keep{font-size:11.5px;color:#7a7363;white-space:normal;padding-top:0}
   .week details tr.has-keep td{border-bottom:none;padding-bottom:1px}
   footer{text-align:center;color:#b3ab98;font-size:12px;margin-top:30px}
 </style>
