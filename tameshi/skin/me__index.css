@@ -10,7 +10,7 @@ html .crumbs a{color:var(--accent3)}
 html .hero h1 .en{font-family:var(--k-font);color:var(--accent3)}
 html .hero p{color:var(--k-mute)}
 html .ver{color:var(--k-mute)}
-html .card{background:var(--k-panel);border:3px solid var(--line);border-radius:4px;box-shadow:none}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px;box-shadow:none}
 html .card.words{border-color:var(--k-line)}
 html .card.mogi{border-color:var(--k-line)}
 html .card.eiken{border-color:var(--k-line)}
@@ -18,7 +18,7 @@ html .card.id{border-color:var(--k-line)}
 html .card.send{border-color:var(--k-line)}
 html .card h2 .tag{color:var(--k-mute)}
 html .idrow label{color:var(--k-mute)}
-html .idrow input{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html .idrow input{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html .hint{color:var(--k-mute)}
 html .daytbl th,html .daytbl td{border-bottom:1.5px solid var(--line)}
 html .daytbl tr.has-keep td{border-bottom:none}
@@ -52,7 +52,7 @@ html .level-label{color:var(--eiken)}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--accent3);box-shadow:none}
 html .btn:active{box-shadow:none}
 html .btn[disabled]{opacity:.6;box-shadow:none}
-html .btn.ghost{background:var(--k-panel);color:var(--accent3);border:2px solid var(--accent3);box-shadow:none}
+html .btn.ghost{background:var(--k-panel);color:var(--accent3);border:1px solid var(--accent3);box-shadow:none}
 html #sendmsg{color:var(--k-mute)}
 html #sendmsg.ok{color:var(--k-green)}
 html #sendmsg.err{color:var(--k-red)}
@@ -69,3 +69,4 @@ html #resetMsg{color:var(--k-mute)}
 html #resetMsg.ok{color:var(--k-green)}
 html #resetMsg.err{color:var(--k-red)}
 html footer{color:var(--k-mute)}
+html .emoji{filter:grayscale(1);opacity:.78}

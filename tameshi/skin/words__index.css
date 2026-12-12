@@ -4,7 +4,7 @@ html[data-theme="dark"]{--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-
 html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
 :where(html) :where(button,select,input,textarea){font-family:var(--k-font)}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}
-html:root{--blue:var(--k-blue-var);--blue-d:var(--k-blue-var);--green:var(--k-green-var);--green-d:var(--k-green-var);--red:var(--k-red-var);--amber:var(--k-amber-var);--ink:var(--k-ink);--ink-soft:var(--k-mute);--line:var(--k-line);--bg:var(--k-paper);--card:var(--k-panel);--basic:var(--k-amber-var);--ext:var(--k-green-var);--katsuyo:var(--k-blue-var);--shadow:0 6px 20px var(--k-line)}
+html:root{--blue:var(--k-blue-var);--blue-d:var(--k-blue-var);--green:var(--k-green-var);--green-d:var(--k-green-var);--red:var(--k-red-var);--amber:var(--k-amber-var);--ink:var(--k-ink);--ink-soft:var(--k-mute);--line:var(--k-line);--bg:var(--k-paper);--card:var(--k-panel);--basic:var(--k-amber-var);--ext:var(--k-green-var);--katsuyo:var(--k-blue-var);--shadow:0 6px 20px var(--k-line);--radius:4px}
 html body{font-family:var(--k-font);background:var(--k-paper);color:var(--ink)}
 html button{font-family:var(--k-font);border:none;background:none;color:inherit}
 html #topbar{background:color-mix(in srgb,var(--k-panel) 90%,transparent);border-bottom:1px solid var(--line)}
@@ -63,7 +63,7 @@ html .cat-tile .bar i{background:var(--c,var(--k-green-fill))}
 html .study-title .tag{color:var(--k-onfill);background:var(--c,var(--k-blue-fill));border-radius:4px}
 html .count{color:var(--ink-soft)}
 html .count b{color:var(--ink)}
-html .card{background:var(--card);border-radius:4px;box-shadow:none;border:2px solid transparent}
+html .card{background:var(--card);border-radius:4px;box-shadow:none;border:1px solid transparent}
 html .card-pos{color:var(--k-onfill);background:var(--c,var(--k-blue-fill));border-radius:4px}
 html .retry-badge{background:var(--k-amber-fill);color:var(--k-onfill);border-radius:4px}
 html .card-front{color:var(--ink)}
@@ -74,7 +74,7 @@ html .card-back .extra{color:var(--ink-soft)}
 html .tap-hint{color:var(--ink-soft);opacity:.8}
 html .speak-btn{background:var(--k-cell)}
 html .speak-btn:active{background:var(--k-blue-bg)}
-html .answer-input{background:var(--card);border:2px solid var(--line);border-radius:4px;color:var(--ink);box-shadow:none;outline:none}
+html .answer-input{background:var(--card);border:1px solid var(--line);border-radius:4px;color:var(--ink);box-shadow:none;outline:none}
 html .answer-input::placeholder{color:var(--k-off)}
 html .answer-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--k-blue) 18%,transparent)}
 html .answer-input.correct{border-color:var(--green);background:var(--k-green-bg);color:var(--green-d)}
@@ -90,7 +90,7 @@ html .feedback .fb-your{color:var(--ink-soft)}
 html .btn{border-radius:4px;box-shadow:none}
 html .btn.show{background:var(--blue);color:var(--k-onfill)}
 html .btn.clear{background:var(--green);color:var(--k-onfill)}
-html .btn.again{background:var(--k-panel);color:var(--ink);border:2px solid var(--line)}
+html .btn.again{background:var(--k-panel);color:var(--ink);border:1px solid var(--line)}
 html .done-box{background:var(--card);border-radius:4px;box-shadow:none}
 html .done-summary{color:var(--ink-soft)}
 html .done-summary b{color:var(--ink)}
@@ -115,3 +115,4 @@ html [style*="background:#fff"],html [style*="background: #fff"],html [style*="b
 html [style*="color:#7a8094"]:not([style*="-color:#7a8094"]),html [style*="color: #7a8094"]:not([style*="-color: #7a8094"]),html [style*="color:rgb(122, 128, 148)"]:not([style*="-color:rgb(122, 128, 148)"]),html [style*="color: rgb(122, 128, 148)"]:not([style*="-color: rgb(122, 128, 148)"]){color:var(--k-mute)!important}
 html [style*="border-bottom:1px dashed #eee"],html [style*="border-bottom: 1px dashed #eee"]{border-bottom:1px dashed var(--k-line)!important}
 html [style*="color:#4f7cff"]:not([style*="-color:#4f7cff"]),html [style*="color: #4f7cff"]:not([style*="-color: #4f7cff"]),html [style*="color:rgb(79, 124, 255)"]:not([style*="-color:rgb(79, 124, 255)"]),html [style*="color: rgb(79, 124, 255)"]:not([style*="-color: rgb(79, 124, 255)"]){color:var(--k-blue)!important}
+html .done-emoji,html .mode-emoji,html .st-emoji{filter:grayscale(1);opacity:.78}

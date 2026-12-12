@@ -8,23 +8,23 @@ html:root{--ink:var(--k-ink);--gray:var(--k-mute);--muted:var(--k-mute);--paper:
 html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
 html .hero{background:transparent;color:var(--k-ink);border-bottom:1px solid var(--k-line);color:var(--k-ink)}
 html .hero p{color:var(--k-ink)}
-html .crumbs a{color:var(--k-onfill)}
-html .card{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .crumbs a{color:var(--k-ink)}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--c1)}
 html .btn:hover{background:var(--c1d)}
-html .btn.ghost{background:var(--k-panel);color:var(--c1);border:2px solid var(--c1)}
+html .btn.ghost{background:var(--k-panel);color:var(--c1);border:1px solid var(--c1)}
 html .hint{color:var(--muted)}
-html select,html input[type=text]{border:2px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html select,html input[type=text]{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
 html .note{background:var(--k-amber-bg);border:1px solid color-mix(in srgb,var(--k-amber) 30%,var(--k-line));border-radius:4px}
-html pre.prompt{background:var(--k-cell);border:2px solid var(--line);border-radius:4px;font-family:var(--k-font)}
+html pre.prompt{background:var(--k-cell);border:1px solid var(--line);border-radius:4px;font-family:var(--k-font)}
 html details summary{color:var(--gray)}
 html .msg{border-radius:4px}
 html .msg.ok{background:var(--okbg);color:var(--ok)}
 html .msg.ng{background:var(--ngbg);color:var(--ng)}
-html a.mode{color:var(--ink);background:var(--k-panel);border:3px solid var(--line);border-radius:4px}
+html a.mode{color:var(--ink);background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html a.mode:hover{border-color:var(--c1)}
 html a.mode .d{color:var(--gray)}
-html textarea{border:2px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html textarea{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
 html .msg a{color:inherit}
 html h2 small{color:var(--muted)}
 html .cmp{background:var(--k-cell);border-radius:4px}
@@ -35,7 +35,7 @@ html details.rec .dt{color:var(--muted)}
 html .note2{background:var(--k-amber-bg);border-radius:4px}
 html table.per td{border-top:1px solid var(--line)}
 html .unsent{color:var(--ng);background:var(--ngbg);border-radius:4px}
-html label.chip{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html label.chip{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html label.chip:has(input:checked){border-color:var(--c1);background:var(--k-cell)}
 html a.mode .tag{color:var(--k-onfill);background:var(--k-amber-fill);border-radius:4px}
 html .lg{color:var(--gray)}
@@ -62,7 +62,7 @@ html .rn{color:var(--gray)}
 html li.hr{border-top:1px dashed var(--k-line)}
 html li.hr:first-child{border-top:none}
 html li.hr .ja{color:var(--gray)}
-html button.say{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html button.say{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html button.say:hover,html button.say:focus-visible{border-color:var(--c1)}
 html .ref.quiz li.hr .en{color:transparent;background:var(--k-cell);border-radius:4px}
 html .ref.quiz li.hr.shown .en{color:var(--ink);background:none}
@@ -75,8 +75,9 @@ html ul.tips .fd{color:var(--gray)}
 html ul.th>li{border-top:1px dashed var(--k-line)}
 html ul.th>li:first-child{border-top:none}
 html .tt .tj{color:var(--gray)}
-html button.pick{color:var(--c1);background:var(--k-panel);border:2px solid var(--c1);border-radius:4px}
+html button.pick{color:var(--c1);background:var(--k-panel);border:1px solid var(--c1);border-radius:4px}
 html button.pick:hover{background:var(--k-cell)}
 html .sides{background:var(--k-cell);border-radius:4px}
 html .sides .sl{color:var(--gray)}
 html footer{color:var(--muted)}
+html .say{filter:grayscale(1);opacity:.78}

@@ -8,14 +8,14 @@ html:root{--ink:var(--k-ink);--gray:var(--k-mute);--muted:var(--k-mute);--paper:
 html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
 html .hero{background:transparent;color:var(--k-ink);border-bottom:1px solid var(--k-line);color:var(--k-ink)}
 html .hero p{color:var(--k-ink)}
-html .crumbs a{color:var(--k-onfill)}
-html .card{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .crumbs a{color:var(--k-ink)}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html h3{color:var(--gray)}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--c1)}
 html .btn:hover{background:var(--c1d)}
-html .btn.ghost{background:var(--k-panel);color:var(--c1);border:2px solid var(--c1)}
+html .btn.ghost{background:var(--k-panel);color:var(--c1);border:1px solid var(--c1)}
 html .hint{color:var(--muted)}
-html input[type=text],html select,html textarea{border:2px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html input[type=text],html select,html textarea{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
 html pre.prompt{background:var(--k-fill);color:var(--k-onfill);border-radius:4px}
 html .steps span{border-radius:4px;background:var(--k-cell);color:var(--gray)}
 html .steps span.now{background:var(--c1);color:var(--k-onfill)}
@@ -34,13 +34,13 @@ html .kindfix{color:var(--c1d);background:var(--k-cell);border:1px solid var(--k
 html .echo{color:var(--gray)}
 html .echo b{color:var(--c1d)}
 html .bad{border-color:var(--ng)!important;background:var(--k-cell)}
-html .way{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .way{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .way:hover{border-color:var(--c1)}
 html .way.on{border-color:var(--c1);background:var(--k-cell)}
 html .way .d{color:var(--gray)}
-html .edwrap{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html .edwrap{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html .edbar{border-bottom:1px solid var(--line)}
-html .edbar button{border:2px solid var(--line);background:var(--k-panel);border-radius:4px}
+html .edbar button{border:1px solid var(--line);background:var(--k-panel);border-radius:4px}
 html .edbar button:hover{border-color:var(--c1)}
 html .edbar .tip{color:var(--muted)}
 html #f_text{font-family:var(--k-font);outline:none}
@@ -58,3 +58,4 @@ html tr.mid td{background:var(--midbg)}
 html footer{color:var(--muted)}
 html [style*="background:#eef2ff"],html [style*="background: #eef2ff"],html [style*="background:rgb(238, 242, 255)"],html [style*="background: rgb(238, 242, 255)"]{background:var(--k-blue-bg)!important}
 html [style*="border-color:#c7d2fe"],html [style*="border-color: #c7d2fe"],html [style*="border-color:rgb(199, 210, 254)"],html [style*="border-color: rgb(199, 210, 254)"]{border-color:color-mix(in srgb,var(--k-blue) 30%,var(--k-line))!important}
+html .e{filter:grayscale(1);opacity:.78}

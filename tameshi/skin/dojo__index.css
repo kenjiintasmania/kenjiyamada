@@ -9,16 +9,16 @@ html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
 html .crumbs a{color:var(--c3)}
 html .hero h1 .en{font-family:var(--k-font);color:var(--c1)}
 html .hero p{color:var(--k-mute)}
-html .card{background:var(--k-panel);border:3px solid var(--line);border-radius:4px;box-shadow:none}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px;box-shadow:none}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--accent);box-shadow:none}
 html .btn:active{box-shadow:none}
-html .btn.ghost{background:var(--k-panel);color:var(--accent);border:2px solid var(--accent);box-shadow:none}
+html .btn.ghost{background:var(--k-panel);color:var(--accent);border:1px solid var(--accent);box-shadow:none}
 html .hint{color:var(--k-mute)}
-html .stage{background:var(--k-panel);border:3px solid var(--k-line);border-radius:4px;box-shadow:none}
+html .stage{background:var(--k-panel);border:1px solid var(--k-line);border-radius:4px;box-shadow:none}
 html .stage .d{color:var(--k-mute)}
 html .stage .prog{color:var(--c1)}
 html .cat-label{color:var(--k-mute)}
-html .tech-tile{background:var(--k-panel);border:2px solid var(--line);border-radius:4px;box-shadow:none}
+html .tech-tile{background:var(--k-panel);border:1px solid var(--line);border-radius:4px;box-shadow:none}
 html .tech-tile:active{box-shadow:none}
 html .tech-tile .tid{font-family:var(--k-font);color:var(--k-mute)}
 html .tech-tile .twhat{color:var(--k-mute)}
@@ -30,8 +30,8 @@ html .what{background:var(--k-cell);border-left:5px solid var(--c1);border-radiu
 html .prog{color:var(--k-mute)}
 html .bar{border-radius:4px;background:var(--k-amber-bg)}
 html .bar i{background:var(--c1)}
-html .passage{font-family:var(--k-font);background:var(--k-cell);border:2px solid var(--line);border-radius:4px}
-html .choice{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html .passage{font-family:var(--k-font);background:var(--k-cell);border:1px solid var(--line);border-radius:4px}
+html .choice{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html .choice .en{font-family:var(--k-font)}
 html .choice.sel-ok{border-color:var(--ok);background:var(--okbg)}
 html .choice.sel-ng{border-color:var(--ng);background:var(--ngbg)}
@@ -45,7 +45,7 @@ html .fb .trap{color:var(--k-amber)}
 html .chip{border-radius:4px;background:var(--k-blue-bg);color:var(--k-blue)}
 html .score-big{font-family:var(--k-font);color:var(--c1)}
 html .weak-list button{border-radius:4px;border:1px solid color-mix(in srgb,var(--k-blue) 30%,var(--k-line));background:var(--k-cell);color:var(--k-blue)}
-html .sent{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .sent{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .marked{background:var(--k-cell);border:1px solid var(--k-line);border-radius:4px}
 html .marked b{color:var(--k-green)}
 html .flyer{background:var(--k-panel);border:1px dashed var(--k-line);border-radius:4px;font-family:var(--k-font)}
@@ -55,3 +55,4 @@ html .flyer th{background:var(--k-cell)}
 html .flyer .fly-n{color:var(--k-mute);font-family:var(--k-font)}
 html footer{color:var(--k-mute)}
 html [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:var(--k-amber)!important}
+html .emoji{filter:grayscale(1);opacity:.78}

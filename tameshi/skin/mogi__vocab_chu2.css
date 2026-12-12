@@ -17,12 +17,12 @@ html .scorebar .msg{opacity:.95}
 html button{font-family:var(--k-font);border:none;border-radius:4px}
 html .grade{background:var(--accent);color:var(--k-onfill);box-shadow:none}
 html .grade:active{box-shadow:none}
-html .reset{background:var(--k-panel);color:var(--ink);border:2px solid var(--line)}
+html .reset{background:var(--k-panel);color:var(--ink);border:1px solid var(--line)}
 html .ghost{background:transparent;color:var(--k-mute);border:1px dashed var(--k-line)}
-html .toggle{color:var(--k-mute);background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .toggle{color:var(--k-mute);background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .cat{color:var(--accent2)}
 html .cat::before{background:var(--accent2)}
-html .q{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .q{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .q .jp{color:var(--k-ink)}
 html .q input.ans{font-family:var(--k-font);color:var(--ink);border:none;border-bottom:2px solid var(--k-line);background:transparent}
 html .q input.ans:focus{outline:none;border-bottom-color:var(--accent)}

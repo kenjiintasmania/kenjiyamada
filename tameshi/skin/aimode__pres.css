@@ -24,7 +24,7 @@ html .warn{color:var(--amber)}
 html textarea{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html textarea.prompt{background:var(--k-panel)}
 html .idrow select,html .idrow input{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
-html .idrow input.self{border:2px solid var(--tk)}
+html .idrow input.self{border:1px solid var(--tk)}
 html .seg label{border:1.5px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html .seg input:checked + span{color:var(--tk)}
 html .seg label:has(input:checked){border-color:var(--tk);background:var(--k-blue-bg)}

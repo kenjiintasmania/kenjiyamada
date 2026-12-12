@@ -114,9 +114,9 @@ function splitTop(s,sep){ const out=[]; let d=0,q=null,cur=''; for(const ch of s
     if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d--;
     if(ch===sep&&d===0){ out.push(cur); cur=''; } else cur+=ch; }
   out.push(cur); return out; }
-const BAND = /(^|[\s>+~])(\.hero|header)(?![\w-])/;                 // 見出しの帯にあたる選択子
+const BAND = /(^|[\s>+~])(\.hero|header)(?![\w-])/;  const INB = /\.crumbs?(?![\w-])/;                 // 見出しの帯にあたる選択子
 function ctxOf(sel){ const parts=splitTop(sel,',').map(s=>s.trim()).filter(Boolean); if(!parts.length) return '';
-  const k=parts.map(p=>{ const m=p.match(BAND); if(!m) return ''; const rest=p.slice(m.index+m[0].length); return /^[^\s>+~]*$/.test(rest)&&!/:(hover|active)/.test(rest)?'band':'inband'; });
+  const k=parts.map(p=>{ const m=p.match(BAND); if(!m) return INB.test(p)?'inband':''; const rest=p.slice(m.index+m[0].length); return /^[^\s>+~]*$/.test(rest)&&!/:(hover|active)/.test(rest)?'band':'inband'; });
   return k.every(x=>x==='band')?'band':k.every(x=>x)?'inband':''; }
 function scopeSel(sel){ return splitTop(sel,',').map(s=>{ s=s.trim(); if(!s) return null;
     if(/^(:root|html)(?![\w-])/.test(s)) return s.replace(/^(:root|html)/,'html:root');
@@ -128,13 +128,15 @@ function darkDecls(body,sel){ const out=[]; const ctx=ctxOf(sel||''); const isBo
     const prop=d.slice(0,i).trim(), val=d.slice(i+1).trim().replace(/\s*!important$/,''); const imp=/!important\s*$/.test(d)?'!important':''; if(!prop||!val) continue; const pl=prop.toLowerCase();
     if(pl==='font-family'){ if(!/mono|courier|consol/i.test(val)) out.push('font-family:var(--k-font)'+imp); continue; }
     if(RADIUS.test(pl)){ const nv=clampLen(val); if(nv!==val) out.push(prop+':'+nv+imp); continue; }
+    if(/^--[\w-]*(radius|round|pill|rad)[\w-]*$|^--r\d*$/.test(pl)&&/^[\d.\spxrem]+$/.test(val)){ const nv=clampLen(val); if(nv!==val) out.push(prop+':'+nv); continue; }
+    if(pl==='border-width'){ const nv=val.replace(/\b[23]px\b/g,'1px'); if(nv!==val) out.push(prop+':'+nv+imp); continue; }
     if(pl==='text-shadow'){ if(val!=='none') out.push('text-shadow:none'+imp); continue; }
     if(pl==='box-shadow'){ if(val==='none'){ out.push('box-shadow:none'+imp); continue; }
       if(/inset|0 0 0 \d/.test(val)){ const nv=skinValue(val,'border-color',ctx); out.push('box-shadow:'+(nv||val)+imp); } else out.push('box-shadow:none'+imp); continue; }
     if(SKIP_PROP.test(prop)) continue;
     if(isBody&&/^background(-color|-image)?$/.test(pl)){ out.push(pl==='background-image'?'background-image:none':prop+':var(--k-paper)'); continue; }
-    let nv=skinValue(val,prop,ctx); if(nv&&pl==='border') nv=nv.replace(/^2px\b/,'1px'); if(nv) out.push(prop+':'+nv+imp);
-    else if(KEEP_PROP.test(prop)&&!/url\(/i.test(val)) out.push(prop+':'+val+imp); }
+    let nv=skinValue(val,prop,ctx); const thin=v=>pl==='border'?v.replace(/^[23]px\b/,'1px'):v; if(nv) out.push(prop+':'+thin(nv)+imp);
+    else if(KEEP_PROP.test(prop)&&!/url\(/i.test(val)) out.push(prop+':'+thin(val)+imp); }
   if(ctx==='band'&&out.some(x=>/^background/.test(x))) out.push('border-bottom:1px solid var(--k-line)','color:var(--k-ink)');
   return out; }
 function convertCss(css){ css=css.replace(/\/\*[\s\S]*?\*\//g,''); let i=0; const out=[];
@@ -170,7 +172,14 @@ function inlineRules(texts){ const seen=new Map();
 /* ---------- ページごとに集めて出力 ---------- */
 /* 機械的には作れない所の、ページごとの手書きの追加（処理が実行時に色を入れる所など） */
 const EXTRA = {
+  'eiken/index': 'html .gchip.on{background:color-mix(in srgb,var(--gc) 12%,var(--k-panel))}',
 };
+/* 絵文字だけが入る部品（アイコン用のクラス）は、色を抜いて落ち着かせる。文言の中の絵文字はスタイルでは消せない。 */
+const EMO='(?:\\p{Extended_Pictographic}|\\uFE0F|\\u200D|[\\u{1F3FB}-\\u{1F3FF}])';
+function emojiRules(texts){ const all=texts.join('\n'); const yes=new Set(), no=new Set();
+  for(const m of all.matchAll(new RegExp('class=\\\\?["\']([\\w-]+)\\\\?["\'][^<>]*>\\s*([^<]*?)\\s*<','gu'))){ const t=m[2]; if(!t) continue;
+    if(new RegExp('^'+EMO+'+$','u').test(t)) yes.add(m[1]); else if(!/^['"+\s]*$/.test(t)) no.add(m[1]); }
+  const cls=[...yes].filter(c=>!no.has(c)).sort(); return cls.length?cls.map(c=>'html .'+c).join(',')+'{filter:grayscale(1);opacity:.78}\n':''; }
 function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file); const html=fs.readFileSync(file,'utf8');
   let css=''; const texts=[html.replace(/<style[\s\S]*?<\/style>/gi,'')];
   for(const m of html.matchAll(/<link[^>]*rel=["']?stylesheet["']?[^>]*>/gi)){ const h=(m[0].match(/href=["']([^"']+)["']/)||[])[1]; if(!h||/^https?:/.test(h)) continue;
@@ -183,7 +192,7 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
     `html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}\n`+
     `:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}\n`+
     `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}\n`;
-  return head+convertCss(css)+inlineRules(texts)+(EXTRA[id]?EXTRA[id]+'\n':''); }
+  return head+convertCss(css)+inlineRules(texts)+emojiRules(texts)+(EXTRA[id]?EXTRA[id]+'\n':''); }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   let bad=0; if(!CHECK) fs.mkdirSync(OUT,{recursive:true});

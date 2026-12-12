@@ -15,7 +15,7 @@ html .namebox input:focus{outline:none;border-bottom-color:var(--accent)}
 html .crumbs{color:var(--k-mute)}
 html .hero h1{border:none}
 html .hero p{color:var(--k-mute)}
-html .card{color:var(--ink);background:var(--k-panel);border:3px solid var(--line);border-radius:4px;box-shadow:none}
+html .card{color:var(--ink);background:var(--k-panel);border:1px solid var(--line);border-radius:4px;box-shadow:none}
 html .card:hover{box-shadow:none}
 html .card:active{box-shadow:none}
 html .card .big{font-family:var(--k-font);color:var(--accent)}
@@ -31,9 +31,9 @@ html .bd{opacity:.85}
 html button{font-family:var(--k-font);border:none;border-radius:4px}
 html .grade{background:var(--accent);color:var(--k-onfill);box-shadow:none}
 html .grade:active{box-shadow:none}
-html .reset{background:var(--k-panel);color:var(--ink);border:2px solid var(--line)}
+html .reset{background:var(--k-panel);color:var(--ink);border:1px solid var(--line)}
 html .ghost{background:transparent;color:var(--k-mute);border:1px dashed var(--k-line)}
-html .oimon{background:var(--k-panel);border:2px solid var(--line);border-radius:4px;box-shadow:none}
+html .oimon{background:var(--k-panel);border:1px solid var(--line);border-radius:4px;box-shadow:none}
 html .oimon .no{font-family:var(--k-font);color:var(--k-onfill);background:var(--accent2);border-radius:4px}
 html .oimon .pts{color:var(--k-mute)}
 html .lead{color:var(--k-ink)}
@@ -41,7 +41,7 @@ html .passage{background:var(--k-amber-bg);border:1px dashed var(--k-line);borde
 html .passage .who{font-family:var(--k-font);color:var(--accent2)}
 html .passage.en{font-family:var(--k-font)}
 html .scene{color:var(--k-mute);background:var(--k-cell);border-radius:4px}
-html .flyer{border:2px solid var(--accent2);border-radius:4px;background:var(--k-panel)}
+html .flyer{border:1px solid var(--accent2);border-radius:4px;background:var(--k-panel)}
 html .flyer h4{color:var(--accent)}
 html .flyer td,html .flyer th{border:1px solid var(--k-line)}
 html .note{color:var(--k-mute)}
@@ -52,7 +52,7 @@ html .note b{color:var(--k-mute)}
 html .q:first-child{border-top:none}
 html .q .label{color:var(--accent3);font-family:var(--k-font)}
 html .q .stem .en{font-family:var(--k-font)}
-html .choice{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .choice{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .choice:hover{border-color:var(--accent2)}
 html .choice .mk{font-family:var(--k-font);color:var(--accent2)}
 html .choice .tx .en{font-family:var(--k-font)}
@@ -66,12 +66,12 @@ html .inline-ans{font-family:var(--k-font);border:none;border-bottom:2px solid v
 html .wordbank .w{font-family:var(--k-font);background:var(--k-cell);border:1px solid var(--k-line);border-radius:4px}
 html .wo-build{background:var(--k-amber-bg);border:1px dashed var(--k-line);border-radius:4px}
 html .wo-empty{color:var(--k-mute)}
-html .wo-chip{font-family:var(--k-font);background:var(--k-panel);border:2px solid var(--accent2);color:var(--ink);border-radius:4px;box-shadow:none}
+html .wo-chip{font-family:var(--k-font);background:var(--k-panel);border:1px solid var(--accent2);color:var(--ink);border-radius:4px;box-shadow:none}
 html .wo-chip:active{box-shadow:none}
 html .wo-chip.in{background:var(--accent2);color:var(--k-onfill);border-color:var(--accent2);box-shadow:none}
 html .wo-chip.ok{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
 html .wo-chip.ng{background:var(--ngbg);border-color:var(--ng);color:var(--ink)}
-html .course-pick label{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .course-pick label{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .mark{font-family:var(--k-font)}
 html .mark.ok{color:var(--ok)}
 html .mark.ng{color:var(--ng)}

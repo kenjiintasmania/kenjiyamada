@@ -4,7 +4,7 @@ html[data-theme="dark"]{--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-
 html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
 :where(html) :where(button,select,input,textarea){font-family:var(--k-font)}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}
-html:root{--ink:var(--k-ink);--muted:var(--k-mute);--hint:var(--k-mute);--line:var(--k-line);--line2:var(--k-line);--card:var(--k-panel);--bg:var(--k-paper);--brand:var(--k-blue-var);--brand2:var(--k-blue-var);--brand-bg:var(--k-blue-bg);--brand-ink:var(--k-blue-var);--ok:var(--k-green-var);--ok-bg:var(--k-green-bg);--ng:var(--k-red-var);--ng-bg:var(--k-red-bg);--warn:var(--k-amber-var);--warn-bg:var(--k-amber-bg);--gold:var(--k-amber-var);--shadow:0 1px 2px color-mix(in srgb,var(--k-blue) 4%,transparent),0 8px 24px color-mix(in srgb,var(--k-blue) 6%,transparent);--shadow-sm:0 1px 2px color-mix(in srgb,var(--k-blue) 5%,transparent),0 2px 8px color-mix(in srgb,var(--k-blue) 5%,transparent)}
+html:root{--ink:var(--k-ink);--muted:var(--k-mute);--hint:var(--k-mute);--line:var(--k-line);--line2:var(--k-line);--card:var(--k-panel);--bg:var(--k-paper);--brand:var(--k-blue-var);--brand2:var(--k-blue-var);--brand-bg:var(--k-blue-bg);--brand-ink:var(--k-blue-var);--ok:var(--k-green-var);--ok-bg:var(--k-green-bg);--ng:var(--k-red-var);--ng-bg:var(--k-red-bg);--warn:var(--k-amber-var);--warn-bg:var(--k-amber-bg);--gold:var(--k-amber-var);--shadow:0 1px 2px color-mix(in srgb,var(--k-blue) 4%,transparent),0 8px 24px color-mix(in srgb,var(--k-blue) 6%,transparent);--shadow-sm:0 1px 2px color-mix(in srgb,var(--k-blue) 5%,transparent),0 2px 8px color-mix(in srgb,var(--k-blue) 5%,transparent);--r:4px}
 html body{color:var(--ink);font-family:var(--k-font);background:var(--k-paper)}
 html .en{font-family:var(--k-font)}
 html .brand{border-radius:4px}
@@ -135,3 +135,5 @@ html .foot{color:var(--hint)}
 html [style*="color:#324a86"]:not([style*="-color:#324a86"]),html [style*="color: #324a86"]:not([style*="-color: #324a86"]),html [style*="color:rgb(50, 74, 134)"]:not([style*="-color:rgb(50, 74, 134)"]),html [style*="color: rgb(50, 74, 134)"]:not([style*="-color: rgb(50, 74, 134)"]){color:var(--k-blue)!important}
 html [style*="background:#eaf0fb"],html [style*="background: #eaf0fb"],html [style*="background:rgb(234, 240, 251)"],html [style*="background: rgb(234, 240, 251)"]{background:var(--k-blue-bg)!important}
 html [style*="border:1px solid #d6e0f5"],html [style*="border: 1px solid #d6e0f5"]{border:1px solid var(--k-line)!important}
+html .si{filter:grayscale(1);opacity:.78}
+html .gchip.on{background:color-mix(in srgb,var(--gc) 12%,var(--k-panel))}

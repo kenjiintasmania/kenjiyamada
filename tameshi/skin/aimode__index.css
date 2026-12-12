@@ -11,7 +11,7 @@ html .hero p{color:var(--k-mute)}
 html .ver{color:var(--k-mute)}
 html .consent{background:var(--k-amber-bg);border:1px dashed color-mix(in srgb,var(--k-amber) 30%,var(--k-line));border-radius:4px;color:var(--k-amber)}
 html .consent b{color:var(--k-amber)}
-html .card{background:var(--k-panel);border:3px solid var(--line);border-radius:4px;box-shadow:none}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px;box-shadow:none}
 html .card h2 .badge{border-radius:4px}
 html .badge.open{background:var(--k-green-bg);color:var(--k-green)}
 html .badge.gate{background:var(--k-amber-bg);color:var(--k-amber)}
@@ -34,10 +34,10 @@ html .freepass{border:1px dashed var(--k-amber);border-radius:4px;background:var
 html .freepass .fp-t{color:var(--k-amber)}
 html .freepass .fp-n{color:var(--k-mute);border-top:1px dashed var(--k-line)}
 html .mode .desc{color:var(--k-mute)}
-html textarea.pt{border:2px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html textarea.pt{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--accent3);box-shadow:none}
 html .btn:active{box-shadow:none}
-html .btn.ghost{background:var(--k-panel);color:var(--accent3);border:2px solid var(--accent3);box-shadow:none}
+html .btn.ghost{background:var(--k-panel);color:var(--accent3);border:1px solid var(--accent3);box-shadow:none}
 html .copied{color:var(--k-green)}
 html .locked{opacity:.55}
 html .locknote{color:var(--k-amber)}
@@ -45,7 +45,7 @@ html .checklist{color:var(--k-mute)}
 html details summary{color:var(--accent3)}
 html .foot{color:var(--k-mute);border-top:1px dashed var(--line)}
 html .manual{color:var(--k-mute)}
-html .manual select,html .manual input{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html .manual select,html .manual input{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html footer{color:var(--k-mute)}
 html .ailinks{color:var(--k-mute)}
 html .ailinks a{color:var(--accent3)}

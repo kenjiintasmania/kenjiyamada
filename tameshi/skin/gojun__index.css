@@ -9,18 +9,18 @@ html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
 html .hero{background:transparent;color:var(--k-ink);border-bottom:1px solid var(--k-line);color:var(--k-ink)}
 html .hero p{color:var(--k-ink)}
 html .crumbs a{color:var(--k-blue)}
-html .card{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html h3{color:var(--gray)}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--c1)}
 html .btn:hover{background:var(--c1d)}
-html .btn.ghost{background:var(--k-panel);color:var(--c1);border:2px solid var(--c1)}
-html .btn.skip{background:var(--k-panel);color:var(--gray);border:2px solid var(--line)}
+html .btn.ghost{background:var(--k-panel);color:var(--c1);border:1px solid var(--c1)}
+html .btn.skip{background:var(--k-panel);color:var(--gray);border:1px solid var(--line)}
 html .btn.danger{background:var(--k-panel);color:var(--ng);border:1px solid var(--k-line)}
 html .btn.danger:hover{background:var(--k-red-bg)}
 html .btn.danger.armed{background:var(--ng);color:var(--k-onfill);border-color:var(--ng)}
 html .btn:disabled{opacity:.5}
 html .hint{color:var(--muted)}
-html input[type=text],html select{border:2px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html input[type=text],html select{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
 html .en{font-family:var(--k-font)}
 html code{background:var(--k-blue-bg)}
 html .note{background:var(--k-amber-bg);border:1px solid color-mix(in srgb,var(--k-amber) 30%,var(--k-line));border-radius:4px}
@@ -29,7 +29,7 @@ html .msg{border-radius:4px}
 html .msg.ok{background:var(--okbg);color:var(--ok)}
 html .msg.ng{background:var(--ngbg);color:var(--ng)}
 html .msg.warn{background:var(--midbg);color:var(--mid)}
-html .item{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .item{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .item:hover{border-color:var(--c1)}
 html .item .d{color:var(--gray)}
 html .item .s{color:var(--c1d);background:var(--k-blue-bg);border-radius:4px}
@@ -37,10 +37,10 @@ html .item .fr{color:var(--muted);border-top:1px dashed var(--line)}
 html .gname{color:var(--c1d)}
 html .gname.alt{color:var(--c2)}
 html .gname.kata{color:var(--k-green)}
-html .mode{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .mode{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .mode.on{border-color:var(--c1);background:var(--k-blue-bg)}
 html .mode .d{color:var(--gray)}
-html .box{border:2px solid var(--line);border-radius:4px;background:var(--k-panel)}
+html .box{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
 html .box .bh{color:var(--k-onfill);background:var(--c1);border-radius:4px}
 html .box .bq{color:var(--muted)}
 html .box.empty{background:var(--k-cell)}
@@ -48,7 +48,7 @@ html .box.empty .dash{font-family:var(--k-font);color:var(--muted)}
 html .box.ok{border-color:var(--k-green);background:var(--okbg)}
 html .box.ng{border-color:var(--k-red);background:var(--ngbg)}
 html .box .right{font-family:var(--k-font);color:var(--ok)}
-html .built{font-family:var(--k-font);background:var(--k-panel);border:2px dashed var(--line);border-radius:4px}
+html .built{font-family:var(--k-font);background:var(--k-panel);border:1px dashed var(--line);border-radius:4px}
 html .built .ph{color:var(--muted);font-family:var(--k-font)}
 html .jaline{background:var(--k-blue-bg);border-radius:4px}
 html .qtag2{background:var(--c1);color:var(--k-onfill);border-radius:4px}

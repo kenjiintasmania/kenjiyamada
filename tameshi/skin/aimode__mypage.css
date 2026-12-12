@@ -54,7 +54,7 @@ html .bar.self{background:var(--k-blue-fill)}
 html .bar.voice{background:var(--pp)}
 html .legend{color:var(--sub)}
 html .idrow select,html .idrow input{border:1px solid var(--line);border-radius:4px;background:var(--k-panel)}
-html .idrow input.self{border:2px solid var(--pp)}
+html .idrow input.self{border:1px solid var(--pp)}
 html .panel{border:1.5px solid var(--pp);background:var(--k-cell);border-radius:4px}
 html .rest{border:1.5px solid var(--amber);background:var(--k-amber-bg);border-radius:4px}
 html .rest b{color:var(--amber)}

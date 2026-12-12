@@ -8,23 +8,23 @@ html:root{--ink:var(--k-ink);--gray:var(--k-mute);--muted:var(--k-mute);--paper:
 html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
 html .hero{background:transparent;color:var(--k-ink);border-bottom:1px solid var(--k-line);color:var(--k-ink)}
 html .hero p{color:var(--k-ink)}
-html .crumbs a{color:var(--k-onfill)}
-html .card{background:var(--k-panel);border:2px solid var(--line);border-radius:4px}
+html .crumbs a{color:var(--k-ink)}
+html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--c1)}
 html .btn:hover{background:var(--c1d)}
 html .btn:disabled{opacity:.5}
 html .hint{color:var(--muted)}
 html .lab small{color:var(--muted)}
-html input[type=text],html select,html textarea{border:2px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
-html .chip{border:2px solid var(--line);background:var(--k-panel);color:var(--ink);border-radius:4px}
+html input[type=text],html select,html textarea{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html .chip{border:1px solid var(--line);background:var(--k-panel);color:var(--ink);border-radius:4px}
 html .chip.on{background:var(--c1);border-color:var(--c1);color:var(--k-onfill)}
 html .msg{border-radius:4px}
 html .msg.show{background:var(--k-cell);color:var(--gray)}
 html .msg.ok{background:var(--okbg);color:var(--ok)}
 html .msg.ng{background:var(--ngbg);color:var(--ng)}
 html .ai{background:var(--k-cell);border:1px solid var(--k-line);border-radius:4px}
-html pre.prompt{background:var(--k-panel);border:2px solid var(--line);border-radius:4px;font-family:var(--k-font)}
-html .btn.ghost{background:var(--k-panel);color:var(--c1);border:2px solid var(--c1)}
+html pre.prompt{background:var(--k-panel);border:1px solid var(--line);border-radius:4px;font-family:var(--k-font)}
+html .btn.ghost{background:var(--k-panel);color:var(--c1);border:1px solid var(--c1)}
 html .log{border-top:1px solid var(--line)}
 html .log:first-child{border-top:none}
 html .log .d{color:var(--muted)}
