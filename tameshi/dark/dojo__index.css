@@ -1,40 +1,41 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: dojo/index.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
-html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--c1:#2e8b57;--c2:#982908;--c3:#3f5ada;--accent:#2e8b57;--ok:#1c8143;--okbg:#011b0b;--ng:#b23c18;--ngbg:#3f251d}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
+html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--c1:#38945f;--c2:#a82800;--c3:#4763e4;--accent:#38945f;--ok:#108c46;--okbg:#011b0b;--ng:#bd4623;--ngbg:#3f251d}
 html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#143224 0,transparent 60%),
       radial-gradient(900px 500px at -10% 110%,#262941 0,transparent 55%),
       var(--paper)}
-html[data-theme="dark"] .hero p{color:#978f7f}
+html[data-theme="dark"] .hero p{color:#a29a89}
 html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #433b21}
-html[data-theme="dark"] .btn{color:#1c2025;box-shadow:0 4px 0 #559e70}
-html[data-theme="dark"] .btn:active{box-shadow:0 2px 0 #559e70}
+html[data-theme="dark"] .btn{color:#1c2025;box-shadow:0 4px 0 #5da678}
+html[data-theme="dark"] .btn:active{box-shadow:0 2px 0 #5da678}
 html[data-theme="dark"] .btn.ghost{background:#1c2025;box-shadow:0 4px 0 #1d382b}
-html[data-theme="dark"] .hint{color:#827b67}
+html[data-theme="dark"] .hint{color:#8e8773}
 html[data-theme="dark"] .stage{background:#1c2025;border:3px solid #234637;box-shadow:0 6px 0 #433b21}
-html[data-theme="dark"] .stage .d{color:#978f7f}
-html[data-theme="dark"] .cat-label{color:#978f7f}
+html[data-theme="dark"] .stage .d{color:#a29a89}
+html[data-theme="dark"] .cat-label{color:#a29a89}
 html[data-theme="dark"] .tech-tile{background:#1c2025;box-shadow:0 4px 0 #39311c}
 html[data-theme="dark"] .tech-tile:active{box-shadow:0 2px 0 #39311c}
-html[data-theme="dark"] .tech-tile .tid{color:#706958}
-html[data-theme="dark"] .tech-tile .twhat{color:#978f7f}
-html[data-theme="dark"] .tech-tile .from{background:#221500;color:#8d6119}
-html[data-theme="dark"] .tech-tile .from.mine{background:#262941;color:#5a72e5}
+html[data-theme="dark"] .tech-tile .tid{color:#7d7563}
+html[data-theme="dark"] .tech-tile .twhat{color:#a29a89}
+html[data-theme="dark"] .tech-tile .from{background:#221500;color:#b68335}
+html[data-theme="dark"] .tech-tile .from.mine{background:#262941;color:#8098f7}
 html[data-theme="dark"] .tech-tile.done{background:#151d18}
 html[data-theme="dark"] .what{background:#151d18}
-html[data-theme="dark"] .prog{color:#978f7f}
+html[data-theme="dark"] .prog{color:#a29a89}
 html[data-theme="dark"] .bar{background:#39311c}
 html[data-theme="dark"] .passage{background:#1d1b11}
 html[data-theme="dark"] .choice{background:#1c2025}
 html[data-theme="dark"] .fb.show{background:#231803}
-html[data-theme="dark"] .fb .trap{color:#ab5e29}
-html[data-theme="dark"] .chip{background:#262941;color:#5a72e5}
-html[data-theme="dark"] .weak-list button{border:2px solid #2f3875;background:#151923;color:#5a72e5}
+html[data-theme="dark"] .fb .trap{color:#d0804d}
+html[data-theme="dark"] .chip{background:#262941;color:#8098f7}
+html[data-theme="dark"] .weak-list button{border:2px solid #323c78;background:#151923;color:#8098f7}
 html[data-theme="dark"] .sent{background:#1c2025}
-html[data-theme="dark"] .marked{background:#151c18;border:2px solid #084d2e}
-html[data-theme="dark"] .marked b{color:#409760}
-html[data-theme="dark"] .flyer{background:#1c2025;border:2px dashed #3d5649}
+html[data-theme="dark"] .marked{background:#151c18;border:2px solid #0c4f30}
+html[data-theme="dark"] .marked b{color:#62b87f}
+html[data-theme="dark"] .flyer{background:#1c2025;border:2px dashed #3e564a}
 html[data-theme="dark"] .flyer th,html[data-theme="dark"] .flyer td{border:1px solid #2d4135}
 html[data-theme="dark"] .flyer th{background:#121b16}
-html[data-theme="dark"] .flyer .fly-n{color:#978f7f}
-html[data-theme="dark"] footer{color:#706958}
-html[data-theme="dark"] [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html[data-theme="dark"] [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html[data-theme="dark"] [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html[data-theme="dark"] [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:#834a03!important}
+html[data-theme="dark"] .flyer .fly-n{color:#a29a89}
+html[data-theme="dark"] footer{color:#7d7563}
+html[data-theme="dark"] [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html[data-theme="dark"] [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html[data-theme="dark"] [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html[data-theme="dark"] [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:#b3690f!important}

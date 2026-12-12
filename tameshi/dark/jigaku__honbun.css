@@ -1,19 +1,20 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: jigaku/honbun.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
-html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#68717f;--paper:#181c21;--line:#323d39;--c1:#3e988f;--c1d:#68aca4;--c2:#bc5a17;--ok:#47936a;--okbg:#061b12;--ng:#ca553e;--ngbg:#22110b;--mid:#bc5a17;--midbg:#231802}
-html[data-theme="dark"] .hero{background:linear-gradient(100deg,#3e988f,#7cb4ae);color:#1c2025}
-html[data-theme="dark"] .hero p{color:#174842}
-html[data-theme="dark"] .crumbs a{color:#024d47}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
+html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#68717f;--paper:#181c21;--line:#323d39;--c1:#469f96;--c1d:#6cb0a9;--c2:#c56323;--ok:#509c72;--okbg:#061b12;--ng:#d45e47;--ngbg:#22110b;--mid:#c56323;--midbg:#231802}
+html[data-theme="dark"] .hero{background:linear-gradient(100deg,#308b83,#76aea8);color:#1c2025}
+html[data-theme="dark"] .hero p{color:#21514b}
+html[data-theme="dark"] .crumbs a{color:#12625b}
 html[data-theme="dark"] .card{background:#1c2025}
 html[data-theme="dark"] .btn{color:#1c2025}
 html[data-theme="dark"] .btn.ghost{background:#1c2025}
 html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1c2025}
-html[data-theme="dark"] pre.prompt{background:#c0cce7;color:#2e3540}
+html[data-theme="dark"] pre.prompt{background:#becbe5;color:#343c47}
 html[data-theme="dark"] .steps span{background:#12161b}
 html[data-theme="dark"] .steps span.now{color:#1c2025}
 html[data-theme="dark"] .steps span.done{background:#214540}
 html[data-theme="dark"] code{background:#12161b}
-html[data-theme="dark"] .note{background:#211c06;border:2px solid #362c00}
+html[data-theme="dark"] .note{background:#211c06;border:2px solid #392f02}
 html[data-theme="dark"] .req{background:#22110b}
 html[data-theme="dark"] .kindfix{background:#081917;border:2px solid #214540}
 html[data-theme="dark"] .bad{background:#221815}
@@ -26,4 +27,4 @@ html[data-theme="dark"] .marks .w{background:#1c1600}
 html[data-theme="dark"] .kpi div{background:#15191e}
 html[data-theme="dark"] th{background:#12161b}
 html[data-theme="dark"] [style*="background:#eef2ff"],html[data-theme="dark"] [style*="background: #eef2ff"],html[data-theme="dark"] [style*="background:rgb(238, 242, 255)"],html[data-theme="dark"] [style*="background: rgb(238, 242, 255)"]{background:#121524!important}
-html[data-theme="dark"] [style*="border-color:#c7d2fe"],html[data-theme="dark"] [style*="border-color: #c7d2fe"],html[data-theme="dark"] [style*="border-color:rgb(199, 210, 254)"],html[data-theme="dark"] [style*="border-color: rgb(199, 210, 254)"]{border-color:#303977!important}
+html[data-theme="dark"] [style*="border-color:#c7d2fe"],html[data-theme="dark"] [style*="border-color: #c7d2fe"],html[data-theme="dark"] [style*="border-color:rgb(199, 210, 254)"],html[data-theme="dark"] [style*="border-color: rgb(199, 210, 254)"]{border-color:#333d7b!important}

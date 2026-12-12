@@ -1,23 +1,24 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: vote/index.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
-html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#707a89;--paper:#171b20;--line:#323e4b;--a:#3575dd;--abg:#1d2939;--b:#be3627;--bbg:#220e0c;--t:#7d8696;--tbg:#11151a;--ok:#47936a;--okbg:#061b12;--ng:#ca553e;--ngbg:#22110b}
-html[data-theme="dark"] .hero{background:linear-gradient(100deg,#3575dd,#9b62de 55%,#be3627);color:#1c2025}
-html[data-theme="dark"] .hero p{color:#212738}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
+html[data-theme="dark"]{--ink:#bec5d5;--gray:#919cac;--muted:#707a89;--paper:#171b20;--line:#323e4b;--a:#3e7ee6;--abg:#1d2939;--b:#c94130;--bbg:#220e0c;--t:#7d8696;--tbg:#11151a;--ok:#509c72;--okbg:#061b12;--ng:#d45e47;--ngbg:#22110b}
+html[data-theme="dark"] .hero{background:linear-gradient(100deg,#2666cc,#8d53cd 55%,#ad2415);color:#1c2025}
+html[data-theme="dark"] .hero p{color:#23283a}
 html[data-theme="dark"] .crumbs a{color:#1c2025}
 html[data-theme="dark"] .card{background:#1c2025}
 html[data-theme="dark"] select,html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=password]{background:#1c2025}
-html[data-theme="dark"] .btn{color:#1c2025;background:#47936a}
+html[data-theme="dark"] .btn{color:#1c2025;background:#37845c}
 html[data-theme="dark"] .btn.ghost{background:#1c2025}
 html[data-theme="dark"] .msg{background:#12161b}
-html[data-theme="dark"] .role{color:#1c2025;background:#919cb2}
+html[data-theme="dark"] .role{color:#1c2025;background:#909bb0}
 html[data-theme="dark"] .pick button{background:#1c2025}
-html[data-theme="dark"] .pick button.a{border-color:#354765}
-html[data-theme="dark"] .pick button.b{border-color:#712d25}
+html[data-theme="dark"] .pick button.a{border-color:#384a69}
+html[data-theme="dark"] .pick button.b{border-color:#743028}
 html[data-theme="dark"] .pick button.a.on{color:#1c2025}
 html[data-theme="dark"] .pick button.b.on{color:#1c2025}
 html[data-theme="dark"] .pick button.t.on{color:#1c2025}
 html[data-theme="dark"] .send{background:rgba(23,27,32,0.96)}
-html[data-theme="dark"] .count .left{background:#221902;color:#987826}
+html[data-theme="dark"] .count .left{background:#221902;color:#ba994b}
 html[data-theme="dark"] .score .side{color:#1c2025}
 html[data-theme="dark"] .win{color:#1c2025}
 html[data-theme="dark"] .bar i{color:#1c2025}

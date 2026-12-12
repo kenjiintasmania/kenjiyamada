@@ -39,11 +39,13 @@ function toRgbRaw([L,a,b]){ const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0
 function toRgb(lab){ let [L,a,b]=lab, k=1;               // 表せない色は、色みを弱めて収める
   for(let i=0;i<24;i++){ const c=toRgbRaw([L,a*k,b*k]); if(c.every(v=>v>=-0.0005&&v<=1.0005)) return c.map(unlin); k*=0.9; }
   return toRgbRaw([L,0,0]).map(unlin); }
-export function mapL(L,C){                                 // 明るさの対応。白に近い面ほど少し明るい暗色（カード＞地）にする
+export function mapL(L,C,role){                                 // 明るさの対応。白に近い面ほど少し明るい暗色（カード＞地）にする
   if(L>=0.95) return 0.19+(L-0.95);
-  const e=0.65+0.25*Math.min(1,Math.max(0,(C-0.03)/0.07));  // 灰色の字は明るめに持ち上げ、色の濃い面はまぶしくしすぎない
+  const k=Math.min(1,Math.max(0,(C-0.03)/0.07));           // 0=灰色、1=色が濃い
+  // 字（role=text）は明るく持ち上げて読みやすく。面（role=bg）は色が濃いほど抑えて、まぶしい帯にしない。
+  const e = role==='text' ? 0.55 : role==='bg' ? 0.65+0.45*k : 0.65+0.15*k;
   return 0.27+0.68*Math.pow((0.95-L)/0.95,e); }
-export function darkRgb(rgb){ const [L,a,b]=toLab(rgb); const C=Math.hypot(a,b); let L2=mapL(L,C), a2=a, b2=b;
+export function darkRgb(rgb,role){ const [L,a,b]=toLab(rgb); const C=Math.hypot(a,b); let L2=mapL(L,C,role), a2=a, b2=b;
   if(C<0.008){ a2=-0.003; b2=-0.011; }                     // 無彩色は、ごくわずかに青みへ（トップ画面の暗い版と合わせる）
   else if(L>=0.85){ a2*=1.7; b2*=1.7; }                    // 薄い色つきの面（正解の緑・注意の黄など）は、暗くしても見分けられるよう色みを足す
   return toRgb([L2,a2,b2]); }
@@ -59,13 +61,15 @@ function parseColor(tok){ let m; const t=tok.toLowerCase();
 function fmt(rgb,a){ return a>=1 ? '#'+rgb.map(hex2).join('') : `rgba(${rgb.join(',')},${+a.toFixed(3)})`; }
 const COLOR_RE = new RegExp('#[0-9a-fA-F]{3,8}\\b|rgba?\\([^()]*\\)|\\b(?:'+Object.keys(NAMED).join('|')+')\\b','gi');
 /* 値の中の色をすべて暗い版に置き換える。変わらなければ null。 */
-export function darkValue(value){ let changed=false;
+export function darkValue(value,prop){ let changed=false;
+  const pr=(prop||'').toLowerCase();
+  const role = /^(color|fill|stroke|caret-color|-webkit-text-fill-color)$/.test(pr) ? 'text' : /^background/.test(pr) ? 'bg' : 'other';
   const out=value.replace(/url\([^)]*\)|var\(\s*--[\w-]+|[\w-]*-[\w-]*|(#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|\b[a-zA-Z]+\b)/g,(tok,c)=>{
     if(!c) return tok; if(/^[a-zA-Z]+$/.test(c)&&!NAMED[c.toLowerCase()]) return tok;
     const p=parseColor(c); if(!p) return tok;
     if(p.a<1&&toLab(p.rgb)[0]<0.3) return tok;            // 半透明の黒（影・幕）はそのまま
     if(p.a===0) return tok;
-    changed=true; return fmt(darkRgb(p.rgb),p.a); });
+    changed=true; return fmt(darkRgb(p.rgb,role),p.a); });
   return changed?out:null; }
 
 /* ---------- CSS を読む（素朴な分解。入れ子の @media まで） ---------- */
@@ -81,7 +85,7 @@ function scopeSel(sel){ return splitTop(sel,',').map(s=>{ s=s.trim(); if(!s) ret
     return 'html[data-theme="dark"] '+s; }).filter(Boolean).join(','); }
 function darkDecls(body){ const out=[]; for(const d of splitTop(body,';')){ const i=d.indexOf(':'); if(i<0) continue;
     const prop=d.slice(0,i).trim(), val=d.slice(i+1).trim(); if(!prop||!val||SKIP_PROP.test(prop)) continue;
-    const nv=darkValue(val); if(nv) out.push(prop+':'+nv); }
+    const nv=darkValue(val,prop); if(nv) out.push(prop+':'+nv); }
   return out; }
 function convertCss(css){ css=css.replace(/\/\*[\s\S]*?\*\//g,''); let i=0; const out=[];
   function block(){ const res=[]; while(i<css.length){
@@ -102,7 +106,7 @@ function convertCss(css){ css=css.replace(/\/\*[\s\S]*?\*\//g,''); let i=0; cons
 /* ---------- HTML・JS に直接書かれた色（style="..." と el.style.x=...）---------- */
 function inlineRules(texts){ const seen=new Map();
   const add=(prop,val)=>{ prop=prop.trim().toLowerCase(); val=val.trim().replace(/\s*!important$/,''); if(!/^(color|background|background-color|border(-(top|right|bottom|left))?(-color)?|outline|fill|stroke)$/.test(prop)) return;
-    const nv=darkValue(val); if(nv) seen.set(prop+'\u0000'+val,[prop,val,nv]); };
+    const nv=darkValue(val,prop); if(nv) seen.set(prop+'\u0000'+val,[prop,val,nv]); };
   for(const t of texts){
     for(const m of t.matchAll(/style\s*=\s*\\?(["'])([^"'<>]*?)\\?\1/g)) for(const d of splitTop(m[2],';')){ const i=d.indexOf(':'); if(i>0) add(d.slice(0,i),d.slice(i+1)); }
     for(const m of t.matchAll(/\.style\.(color|background|backgroundColor|borderColor)\s*=\s*(["'])([^"']+)\2/g)) add({backgroundColor:'background-color',borderColor:'border-color'}[m[1]]||m[1],m[3]); }
@@ -122,7 +126,9 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
   for(const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)){ if(/^https?:/.test(m[1])) continue; const p=path.join(dir,m[1].split('?')[0]); if(fs.existsSync(p)){ const js=fs.readFileSync(p,'utf8'); texts.push(js);
       for(const s of js.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) css+=s[1]+'\n'; } }
   const head=`/* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: ${id}.html */\n`+
-    `html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}\n`;
+    `html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}\n`+
+    // 色の指定が無い入力欄・選択欄のための下敷き（:where で優先度0。ページ側の指定があればそちらが勝つ）
+    `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}\n`;
   return head+convertCss(css)+inlineRules(texts); }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

@@ -1,43 +1,44 @@
 /* 自動生成（tameshi/make_dark.mjs）。手で直さず、作り直すこと。元: challenge/index.html */
 html[data-theme="dark"]{color-scheme:dark;background:#14171c;color:#e9ebef}
-html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--c1:#146b62;--c2:#982908;--c3:#b02073;--accent:#3f5ada;--ok:#1c8143;--okbg:#011b0b;--ng:#b23c18;--ngbg:#3f251d}
-html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#472037 0,transparent 60%),
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
+html[data-theme="dark"]{--ink:#bcbdd0;--paper:#201e15;--line:#463c24;--c1:#0a756b;--c2:#a82800;--c3:#ba2c7b;--accent:#4763e4;--ok:#108c46;--okbg:#011b0b;--ng:#bd4623;--ngbg:#3f251d}
+html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#461f36 0,transparent 60%),
       radial-gradient(900px 500px at -10% 110%,#053531 0,transparent 55%),
       var(--paper)}
-html[data-theme="dark"] .hero p{color:#978f7f}
+html[data-theme="dark"] .hero p{color:#a29a89}
 html[data-theme="dark"] .mode{background:#1c2025;box-shadow:0 6px 0 #3e3318}
 html[data-theme="dark"] .mode:hover{box-shadow:0 9px 0 #4d3f1d}
 html[data-theme="dark"] .mode:active{box-shadow:0 3px 0 #4d3f1d}
-html[data-theme="dark"] .mode .d{color:#978f7f}
+html[data-theme="dark"] .mode .d{color:#a29a89}
 html[data-theme="dark"] .mode.w{border-color:#21453f}
-html[data-theme="dark"] .mode.c{border-color:#582715}
-html[data-theme="dark"] .mode.e{border-color:#5c2845}
+html[data-theme="dark"] .mode.c{border-color:#5a2816}
+html[data-theme="dark"] .mode.e{border-color:#5e2a47}
 html[data-theme="dark"] .card{background:#1c2025;box-shadow:0 6px 0 #3e3318}
 html[data-theme="dark"] .card.w{border-color:#21453f}
-html[data-theme="dark"] .card.c{border-color:#582715}
-html[data-theme="dark"] .card.e{border-color:#5c2845}
-html[data-theme="dark"] .seg button{background:#1c2025;color:#978f7f}
+html[data-theme="dark"] .card.c{border-color:#5a2816}
+html[data-theme="dark"] .card.e{border-color:#5e2a47}
+html[data-theme="dark"] .seg button{background:#1c2025;color:#a29a89}
 html[data-theme="dark"] .seg button.on{color:#1c2025}
-html[data-theme="dark"] .btn{color:#1c2025;box-shadow:0 4px 0 #5073ec}
-html[data-theme="dark"] .btn:active{box-shadow:0 2px 0 #5073ec}
+html[data-theme="dark"] .btn{color:#1c2025;box-shadow:0 4px 0 #587cf6}
+html[data-theme="dark"] .btn:active{box-shadow:0 2px 0 #587cf6}
 html[data-theme="dark"] .btn.ghost{background:#1c2025;box-shadow:0 4px 0 #353851}
-html[data-theme="dark"] .hint{color:#827b67}
-html[data-theme="dark"] .prog{color:#978f7f}
+html[data-theme="dark"] .hint{color:#8e8773}
+html[data-theme="dark"] .prog{color:#a29a89}
 html[data-theme="dark"] .bar{background:#39311c}
-html[data-theme="dark"] .qp{color:#827b67}
+html[data-theme="dark"] .qp{color:#8e8773}
 html[data-theme="dark"] input.ans{background:#201e15}
 html[data-theme="dark"] .miss li{border-bottom:1px dashed #24292e}
 html[data-theme="dark"] .wo-build{background:#201e15}
-html[data-theme="dark"] .wo-empty{color:#706958}
+html[data-theme="dark"] .wo-empty{color:#7d7563}
 html[data-theme="dark"] .wo-chip{background:#1c2025;box-shadow:0 3px 0 #3e3318}
 html[data-theme="dark"] .wo-chip:active{box-shadow:0 1px 0 #3e3318}
-html[data-theme="dark"] .wo-chip.in{background:#151923;border-color:#2f3875}
-html[data-theme="dark"] .wo-note{color:#827b67}
+html[data-theme="dark"] .wo-chip.in{background:#151923;border-color:#323c78}
+html[data-theme="dark"] .wo-note{color:#8e8773}
 html[data-theme="dark"] .model{background:#231803}
-html[data-theme="dark"] .model .lab{color:#8d6119}
-html[data-theme="dark"] .model .tip{color:#827b67}
+html[data-theme="dark"] .model .lab{color:#b68335}
+html[data-theme="dark"] .model .tip{color:#8e8773}
 html[data-theme="dark"] textarea.prompt{background:#1d1b11}
-html[data-theme="dark"] .howto{color:#978f7f;background:#151923}
-html[data-theme="dark"] footer{color:#706958}
-html[data-theme="dark"] [style*="color:#7a7363"]:not([style*="-color:#7a7363"]),html[data-theme="dark"] [style*="color: #7a7363"]:not([style*="-color: #7a7363"]),html[data-theme="dark"] [style*="color:rgb(122, 115, 99)"]:not([style*="-color:rgb(122, 115, 99)"]),html[data-theme="dark"] [style*="color: rgb(122, 115, 99)"]:not([style*="-color: rgb(122, 115, 99)"]){color:#978f7f!important}
-html[data-theme="dark"] [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html[data-theme="dark"] [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html[data-theme="dark"] [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html[data-theme="dark"] [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:#834a03!important}
+html[data-theme="dark"] .howto{color:#a29a89;background:#151923}
+html[data-theme="dark"] footer{color:#7d7563}
+html[data-theme="dark"] [style*="color:#7a7363"]:not([style*="-color:#7a7363"]),html[data-theme="dark"] [style*="color: #7a7363"]:not([style*="-color: #7a7363"]),html[data-theme="dark"] [style*="color:rgb(122, 115, 99)"]:not([style*="-color:rgb(122, 115, 99)"]),html[data-theme="dark"] [style*="color: rgb(122, 115, 99)"]:not([style*="-color: rgb(122, 115, 99)"]){color:#a29a89!important}
+html[data-theme="dark"] [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html[data-theme="dark"] [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html[data-theme="dark"] [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html[data-theme="dark"] [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:#b3690f!important}
