@@ -144,7 +144,92 @@
   .week details td.keep{font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
   .week details tr.has-keep td{border-bottom:none;padding-bottom:1px}
   footer{text-align:center;color:#b3ab98;font-size:12px;margin-top:30px}
+
+  /* ===== 試し版：ここから下が作り替え（スタイルだけ）。上の元のスタイルはそのまま ===== */
+  .card .desc{word-break:auto-phrase}
+  .card:focus-visible,.mypage:focus-visible,.challenge:focus-visible,.week a.sm:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  body{font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    background:var(--paper);justify-content:flex-start;-webkit-font-smoothing:antialiased}
+  .hero h1{font-size:26px;font-weight:800;letter-spacing:.04em}
+  .hero h1 .en{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);vertical-align:middle;margin-left:6px}
+  .card .ttl .en{font-family:inherit}
+  .card,.card:hover,.card:active,.cat.open>.card,.mypage,.mypage:hover,.mypage:active,.week{box-shadow:none;transform:none}
+  .tree .challenge,.tree .challenge:hover,.tree .challenge:active{box-shadow:none!important;transform:none}
+  .tree .challenge{background:var(--panel)!important;color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--bar,var(--accent));border-radius:var(--r);font-size:16px;padding:12px 16px}
+  .tree .challenge small{opacity:1;color:var(--mute);margin-top:2px;line-height:1.45}
+  .tree .challenge .emoji{font-size:20px;filter:grayscale(1);opacity:.75}
+  .challenge.words{--bar:#2a8a80}.challenge.exam{--bar:#3157c8}.challenge.dojo{--bar:#2e8b57}.challenge.jigaku{--bar:#0f766e}
+  .challenge.sound{--bar:#7a4fd0}.challenge.aimode{--bar:#4a6fe0}.challenge.gojun{--bar:#6a50b8}
+  .kids{background:transparent;border:0;border-left:2px solid var(--accent);border-radius:0;padding:4px 0 4px 14px}
+  .card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);transition:border-color .12s,background .12s}
+  .card:hover{border-color:var(--ink)}
+  .cat.open>.card{border-color:var(--accent)}
+  .card .ttl{letter-spacing:.03em}
+  .card .desc{color:var(--mute);line-height:1.55}
+  .cat>.card .ttl::after{color:var(--mute);font-size:13px;vertical-align:2px}
+  .mypage{background:var(--ink);color:var(--paper);border-radius:var(--r);font-size:16px}
+  .mypage:hover{opacity:.88}
+  .mypage .emoji{filter:grayscale(1)}
+  .week{border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .week .wk-h span,.week .sm .lb,.week .sm .sub,.week .sm .was,.week .empty,.week summary,.week details h4,.week details th,.week details td.keep,.week table.wk2 thead th,.week table.wk2 tbody th{color:var(--mute)}
+  .week .wk-h span b,.week .wk-msg{color:var(--ink)}
+  .week .sm{border-radius:var(--r);color:var(--ink)}
+  .week .sm.st,.week .sm.tk{background:var(--panel);border:1px solid var(--line);border-left-width:4px}
+  .week .sm.st{border-left-color:var(--st)} .week .sm.tk{border-left-color:var(--tk)}
+  .week .sm.st .big,.week .sm.st .up{color:var(--st)} .week .sm.tk .big,.week .sm.tk .up{color:var(--tk)}
+  .week .sm .up{background:transparent;padding:0}
+  .week table.wk2 td{border:1px solid var(--line);border-radius:calc(var(--r) - 2px);background:var(--cell)}
+  .week table.wk2 td .v{color:var(--off)}
+  .week table.wk2 tr.st td.on{background:var(--st-bg);border-color:var(--st)} .week table.wk2 tr.st td.on .v,.week table.wk2 tr.st td.on .s{color:var(--st)}
+  .week table.wk2 tr.tk td.on{background:var(--tk-bg);border-color:var(--tk)} .week table.wk2 tr.tk td.on .v,.week table.wk2 tr.tk td.on .s{color:var(--tk)}
+  .week table.wk2 td.on .v small{color:var(--mute)}
+  .week table.wk2 td.today{border:2px solid var(--accent)}
+  .week table.wk2 thead th.today{color:var(--accent)}
+  .week table.wk2 td.best::after{text-shadow:none}
+  .week details th,.week details td{border-bottom:1px solid var(--line)}
+  .week details td.nw{color:var(--st)}
+  footer{color:var(--mute)}
+  /* 切り替え版：配置は共通（左ぞろえ・カードの絵文字なし）。色だけ明るい版／暗い版で入れ替える */
+  :root{--ink:#16181d;--paper:#f5f4f0;--panel:#ffffff;--line:#d6d3ca;--mute:#5a5e66;--accent:#c23b22;--r:4px;
+    --st:#17663a;--tk:#1b5596;--st-bg:#eef6f1;--tk-bg:#edf3fa;--cell:#faf9f6;--off:#c4c1b8;color-scheme:light}
+  html[data-theme="dark"]{--ink:#e9ebef;--paper:#0f1217;--panel:#171b23;--line:#2c3340;--mute:#a3abb9;--accent:#f0b545;
+    --st:#74d6a0;--tk:#86bdf5;--st-bg:#13281d;--tk-bg:#13243a;--cell:#12161d;--off:#4a5262;color-scheme:dark}
+  html{background:var(--paper)}
+  .hero{text-align:left;max-width:640px;margin-left:auto;margin-right:auto;position:relative}
+  .week{max-width:none}
+  .tree{gap:12px}
+  .tree .card{text-align:left;padding:18px 18px 16px}
+  .tree .card>.emoji{display:none}
+  .card .ttl{font-size:19px;margin:0 0 6px}
+  .week table.wk2 td.best::after,.week .wk-msg .star{color:var(--accent)}
+  .theme-btn{position:absolute;top:0;right:0;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;
+    color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;min-height:36px}
+  .theme-btn:hover{border-color:var(--ink)}
+  .theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:760px){.tree .card{display:block;padding:14px 16px}.tree{gap:8px}}
+  @media(max-width:420px){.hero h1 .en{display:none}}
 </style>
+<script>
+/* 画面の色（明るい／暗い）の切り替え。選んだ方だけをこの端末に覚える。
+   学習の記録や先生への送信には一切さわらない（保存キーは ui_theme_v1 の1つだけ）。 */
+(function(){
+  "use strict";
+  var KEY="ui_theme_v1", root=document.documentElement;
+  function get(){ try{ return localStorage.getItem(KEY)==="dark"?"dark":"light"; }catch(e){ return "light"; } }
+  function apply(t){ if(t==="dark") root.setAttribute("data-theme","dark"); else root.removeAttribute("data-theme"); }
+  apply(get());
+  document.addEventListener("DOMContentLoaded",function(){
+    var hero=document.querySelector(".hero"); if(!hero) return;
+    var b=document.createElement("button"); b.type="button"; b.className="theme-btn";
+    function label(){ var dark=root.getAttribute("data-theme")==="dark";
+      b.textContent=dark?"明るくする":"暗くする"; b.setAttribute("aria-pressed",dark?"true":"false"); }
+    b.addEventListener("click",function(){
+      var next=root.getAttribute("data-theme")==="dark"?"light":"dark";
+      apply(next); try{ localStorage.setItem(KEY,next); }catch(e){} label(); });
+    label(); hero.insertBefore(b,hero.firstChild);
+  });
+})();
+</script>
 </head>
 <body>
   <div class="wrap">

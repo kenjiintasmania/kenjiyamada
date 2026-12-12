@@ -1,0 +1,47 @@
+/* 自動生成（tools/make_dark.mjs）。手で直さず、作り直すこと。元: listening/index.html */
+html[data-theme="dark"]{color-scheme:dark;scrollbar-color:#4c5157 #14171c;background:#14171c;color:#e9ebef}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
+html[data-theme="dark"]{--ink:#c3cadb;--gray:#9ba6b6;--paper:#181c21;--line:#39314a;--c1:#854bf8;--c1d:#8356e9;--c2:#bc5b18;--ok:#408c63;--okbg:#061b12;--ng:#c45039;--ngbg:#22110b}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .hero{background:linear-gradient(100deg,#6d28d9,#4c1d95);color:#fff}
+html[data-theme="dark"] .hero p{color:#ddd0f7}
+html[data-theme="dark"] .crumbs a{color:#c9b6f5}
+html[data-theme="dark"] .card{background:#1c2025;border:2px solid var(--line)}
+html[data-theme="dark"] h3{color:var(--gray)}
+html[data-theme="dark"] .btn{border:none;color:#fff;background:var(--c1)}
+html[data-theme="dark"] .btn:hover{background:var(--c1d)}
+html[data-theme="dark"] .btn.ghost{background:#1c2025;color:var(--c1);border:2px solid var(--c1)}
+html[data-theme="dark"] .btn:disabled{opacity:.5}
+html[data-theme="dark"] .btn.rec{background:#b3402a}
+html[data-theme="dark"] .hint{color:var(--muted)}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] textarea{border:2px solid var(--line);background:#1c2025;color:var(--ink)}
+html[data-theme="dark"] pre.prompt{background:#1e1b31;color:#e6e1f5}
+html[data-theme="dark"] .mode{background:#1c2025;border:2px solid var(--line)}
+html[data-theme="dark"] .mode:hover{border-color:var(--c1)}
+html[data-theme="dark"] .mode .d{color:var(--gray)}
+html[data-theme="dark"] .mode .st{color:var(--c1)}
+html[data-theme="dark"] .steps span{background:#1b1427;color:var(--gray)}
+html[data-theme="dark"] .steps span.now{background:var(--c1);color:#fff}
+html[data-theme="dark"] .player{background:#1e1b31;color:#fff}
+html[data-theme="dark"] .player .title{color:#c9b6f5}
+html[data-theme="dark"] .player .cnt{color:#ddd0f7}
+html[data-theme="dark"] .player .btns .btn{background:#1c2025;color:#bcaafc}
+html[data-theme="dark"] .player .btns .btn.ghost{background:transparent;color:#fff;border-color:#7c5bd0}
+html[data-theme="dark"] .speaking{color:#a5f3c8}
+html[data-theme="dark"] .script{background:#1a1621;border:2px solid var(--line)}
+html[data-theme="dark"] .q{border:2px solid var(--line);background:#1c2025}
+html[data-theme="dark"] .choice{border:2px solid var(--line);background:#1c2025}
+html[data-theme="dark"] .choice.sel{border-color:var(--c1);background:#190f24}
+html[data-theme="dark"] .choice.ok{border-color:var(--ok);background:var(--okbg)}
+html[data-theme="dark"] .choice.ng{border-color:var(--ng);background:var(--ngbg)}
+html[data-theme="dark"] .score{color:var(--c1)}
+html[data-theme="dark"] .kpi div{background:#191321}
+html[data-theme="dark"] .kpi b{color:var(--c1)}
+html[data-theme="dark"] .kpi span{color:var(--gray)}
+html[data-theme="dark"] .msg.ok{background:var(--okbg);color:var(--ok)}
+html[data-theme="dark"] .msg.ng{background:var(--ngbg);color:var(--ng)}
+html[data-theme="dark"] .msg.info{background:#1b1427;color:var(--gray)}
+html[data-theme="dark"] th,html[data-theme="dark"] td{border-bottom:1px solid var(--line)}
+html[data-theme="dark"] th{background:#191321}
+html[data-theme="dark"] code{background:#1b1427}
+html[data-theme="dark"] footer{color:var(--muted)}

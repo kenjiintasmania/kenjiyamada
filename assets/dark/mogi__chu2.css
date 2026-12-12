@@ -1,0 +1,77 @@
+/* 自動生成（tools/make_dark.mjs）。手で直さず、作り直すこと。元: mogi/chu2.html */
+html[data-theme="dark"]{color-scheme:dark;scrollbar-color:#4c5157 #14171c;background:#14171c;color:#e9ebef}
+:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:#1c2025;color:#e9ebef;border-color:#4c5157}
+html[data-theme="dark"]{--ink:#c3c3d7;--paper:#1a1e23;--line:#40361d;--accent:#e66444;--accent2:#28a79b;--accent3:#5b7cff;--ok:#2e9e5b;--okbg:#071b11;--ng:#e0463a;--ngbg:#220e0d;--warn:#be8621;--warnbg:#211800}
+html[data-theme="dark"] body{background:radial-gradient(1200px 500px at 110% -10%,#281300 0,transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,#001f1c 0,transparent 55%),
+    var(--paper);color:var(--ink)}
+html[data-theme="dark"] a{color:var(--accent3)}
+html[data-theme="dark"] header{border-bottom:4px solid var(--ink)}
+html[data-theme="dark"] .sub{color:#99917e}
+html[data-theme="dark"] .namebox input{border:none;border-bottom:2px dotted #b9b2a0;background:transparent}
+html[data-theme="dark"] .namebox input:focus{outline:none;border-bottom-color:var(--accent)}
+html[data-theme="dark"] .crumbs{color:#99917e}
+html[data-theme="dark"] .hero h1{border:none}
+html[data-theme="dark"] .hero p{color:#a29a89}
+html[data-theme="dark"] .card{color:var(--ink);background:#1c2025;border:3px solid var(--line);box-shadow:0 6px 0 #3d3216}
+html[data-theme="dark"] .card:hover{box-shadow:0 9px 0 #453615}
+html[data-theme="dark"] .card:active{box-shadow:0 3px 0 #453615}
+html[data-theme="dark"] .card .big{color:var(--accent)}
+html[data-theme="dark"] .card .desc{color:#a29a89}
+html[data-theme="dark"] .card.c2 .big{color:var(--accent2)}
+html[data-theme="dark"] .card.c3 .big{color:var(--accent3)}
+html[data-theme="dark"] .section-label{color:var(--accent2)}
+html[data-theme="dark"] .section-label::before{background:var(--accent2)}
+html[data-theme="dark"] .scorebar{background:var(--ink);color:#fff;box-shadow:0 6px 18px rgba(43,43,58,.22)}
+html[data-theme="dark"] .scorebar .msg{opacity:.95}
+html[data-theme="dark"] .bd{opacity:.85}
+html[data-theme="dark"] button{border:none}
+html[data-theme="dark"] .grade{background:var(--accent);color:#fff;box-shadow:0 4px 0 #d65a3c}
+html[data-theme="dark"] .grade:active{box-shadow:0 1px 0 #d65a3c}
+html[data-theme="dark"] .reset{background:#1c2025;color:var(--ink);border:2px solid var(--line)}
+html[data-theme="dark"] .ghost{background:transparent;color:#99917e;border:2px dashed #4c4127}
+html[data-theme="dark"] .oimon{background:#1c2025;border:2px solid var(--line);box-shadow:0 3px 0 #3d3216}
+html[data-theme="dark"] .oimon .no{color:#fff;background:var(--accent2)}
+html[data-theme="dark"] .oimon .pts{color:#9a927e}
+html[data-theme="dark"] .lead{color:#b5ad9d}
+html[data-theme="dark"] .passage{background:#1e190b;border:1px dashed #4c3d15}
+html[data-theme="dark"] .passage .who{color:var(--accent2)}
+html[data-theme="dark"] .scene{color:#a9a18e;background:#14181d}
+html[data-theme="dark"] .flyer{border:2px solid var(--accent2);background:#1c2025}
+html[data-theme="dark"] .flyer h4{color:var(--accent)}
+html[data-theme="dark"] .flyer td,html[data-theme="dark"] .flyer th{border:1px solid #42381c}
+html[data-theme="dark"] .note{color:#9a927e}
+html[data-theme="dark"] .note b{color:#a9a18e}
+@media(min-width:820px){html[data-theme="dark"] .q-col .q:first-child{border-top:none}
+}@media(max-width:819px){html[data-theme="dark"] .passage-col .passage-inner{background:var(--paper);box-shadow:0 8px 18px rgba(43,43,58,.16)}
+}html[data-theme="dark"] .q{border-top:1px dotted #42381c}
+html[data-theme="dark"] .q:first-child{border-top:none}
+html[data-theme="dark"] .q .label{color:var(--accent3)}
+html[data-theme="dark"] .choice{background:#1c2025;border:2px solid var(--line)}
+html[data-theme="dark"] .choice:hover{border-color:var(--accent2)}
+html[data-theme="dark"] .choice .mk{color:var(--accent2)}
+html[data-theme="dark"] .choice.correct{background:var(--okbg);border-color:var(--ok)}
+html[data-theme="dark"] .choice.wrong{background:var(--ngbg);border-color:var(--ng)}
+html[data-theme="dark"] .choice.miss{border-color:var(--ok)}
+html[data-theme="dark"] input.ans,html[data-theme="dark"] textarea.ans{color:var(--ink);border:none;border-bottom:2px solid #4f4529;background:#1c2025}
+html[data-theme="dark"] textarea.ans{border:2px solid #4f4529}
+html[data-theme="dark"] input.ans:focus,html[data-theme="dark"] textarea.ans:focus{outline:none;border-color:var(--accent)}
+html[data-theme="dark"] .inline-ans{border:none;border-bottom:2px solid #4f4529;background:transparent}
+html[data-theme="dark"] .wordbank .w{background:#14181d;border:1px solid #1a3e38}
+html[data-theme="dark"] .wo-build{background:#1e190b;border:2px dashed #4c3d15}
+html[data-theme="dark"] .wo-empty{color:#b3ab98}
+html[data-theme="dark"] .wo-chip{background:#1c2025;border:2px solid var(--accent2);color:var(--ink);box-shadow:0 2px 0 #1a3e38}
+html[data-theme="dark"] .wo-chip:active{box-shadow:none}
+html[data-theme="dark"] .wo-chip.in{background:var(--accent2);color:#fff;border-color:var(--accent2);box-shadow:0 2px 0 #2f9488}
+html[data-theme="dark"] .wo-chip.ok{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+html[data-theme="dark"] .wo-chip.ng{background:var(--ngbg);border-color:var(--ng);color:var(--ink)}
+html[data-theme="dark"] .course-pick label{background:#1c2025;border:2px solid var(--line)}
+html[data-theme="dark"] .mark.ok{color:var(--ok)}
+html[data-theme="dark"] .mark.ng{color:var(--ng)}
+html[data-theme="dark"] .mark.self{color:var(--warn)}
+html[data-theme="dark"] .model{background:var(--okbg);border:1px solid #024628}
+html[data-theme="dark"] .model .lab{color:#a9a18e}
+html[data-theme="dark"] .model .en{color:var(--ink)}
+html[data-theme="dark"] .selfcheck{color:#a9a18e}
+html[data-theme="dark"] .hintword{color:#9a927e}
+html[data-theme="dark"] footer{color:#b3ab98}
