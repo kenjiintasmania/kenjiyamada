@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff7a59">
+<title>英語学習アプリ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>💻</text></svg>">
+<style>
+  :root{
+    --en:'Comic Sans MS','Comic Sans',ui-rounded,'Segoe Print',cursive;
+    --jp:'游ゴシック','Yu Gothic',sans-serif;
+    --ink:#2b2b3a; --paper:#fffdf6; --line:#e7e0cf;
+    --accent:#ff7a59; --accent2:#39b3a6; --accent3:#5b7cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:
+      radial-gradient(1200px 500px at 110% -10%,#ffe9d6 0,transparent 60%),
+      radial-gradient(900px 500px at -10% 110%,#d8f3ef 0,transparent 55%),
+      var(--paper);
+    color:var(--ink);font-family:var(--jp);line-height:1.6;padding:24px 16px 70px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .wrap{max-width:1000px;width:100%}
+  .hero{text-align:center;margin:10px 0 6px}
+  .hero h1{font-size:30px;margin:0}
+  .hero h1 .en{font-family:var(--en);color:var(--accent)}
+  .hero p{color:#7a7363;font-size:15px;margin:10px 0 0}
+  /* メニュー：分類（.card）→ 中身（.kids）。.cat は display:contents で、ひらいた中身だけが横いっぱいに出る */
+  .tree{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0 10px;grid-auto-flow:row dense}
+  @media(max-width:760px){.tree{grid-template-columns:1fr;gap:12px}
+    .tree .card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;text-align:left;padding:14px 16px}
+    .tree .card .emoji{grid-row:1/3;align-self:center;font-size:34px}
+    .tree .card .ttl{margin:0 0 2px;font-size:19px}
+    .kids{padding:10px;gap:10px}}
+  .cat{display:contents}
+  button.card{font:inherit;width:100%;cursor:pointer}
+  .cat.open>.card{border-color:var(--accent);box-shadow:0 7px 0 #ffd9cc}
+  .cat>.card .ttl::after{content:" ▸";color:#b3ab98;font-size:16px}
+  .cat.open>.card .ttl::after{content:" ▾";color:var(--accent)}
+  .kids{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;background:#fffaf0;border:3px solid #ffd9cc;border-radius:20px;padding:14px}
+  .kids[hidden]{display:none}
+  .kids .challenge{margin:0;flex:1 1 280px;max-width:none;justify-content:flex-start;text-align:left}
+  .challenge.words{background:linear-gradient(90deg,#39b3a6,#2a8a80);box-shadow:0 6px 0 #cfe6e1}
+  .card{display:block;text-decoration:none;color:var(--ink);background:#fff;
+    border:3px solid var(--line);border-radius:20px;padding:26px 20px;text-align:center;
+    box-shadow:0 7px 0 #efe7d4;transition:transform .08s, box-shadow .12s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 0 #e6dcc6}
+  .card:active{transform:translateY(2px);box-shadow:0 3px 0 #e6dcc6}
+  .card .emoji{font-size:46px;display:block;line-height:1}
+  .card .ttl{font-size:22px;font-weight:bold;margin:12px 0 6px}
+  .card .ttl .en{font-family:var(--en);font-size:18px;color:var(--accent3)}
+  .card .desc{font-size:13.5px;color:#7a7363}
+  .mypage{display:flex;align-items:center;justify-content:center;gap:10px;
+    max-width:460px;margin:22px auto 0;text-decoration:none;color:#fff;
+    background:linear-gradient(90deg,#5b7cff,#39b3a6);border-radius:16px;
+    padding:14px 20px;font-weight:bold;font-size:17px;
+    box-shadow:0 6px 0 #cdd9ff;transition:transform .08s,box-shadow .12s}
+  .mypage:hover{transform:translateY(-2px);box-shadow:0 9px 0 #cdd9ff}
+  .mypage:active{transform:translateY(2px);box-shadow:0 2px 0 #cdd9ff}
+  .mypage .emoji{font-size:24px}
+  .mypage small{display:block;font-weight:normal;font-size:12px;opacity:.92}
+  .challenge{display:flex;align-items:center;justify-content:center;gap:10px;
+    max-width:460px;margin:22px auto 0;text-decoration:none;color:#fff;
+    background:linear-gradient(90deg,#ff7a59,#e0529c);border-radius:16px;
+    padding:14px 20px;font-weight:bold;font-size:17px;
+    box-shadow:0 6px 0 #f3c9d8;transition:transform .08s,box-shadow .12s}
+  .challenge:hover{transform:translateY(-2px);box-shadow:0 9px 0 #f3c9d8}
+  .challenge:active{transform:translateY(2px);box-shadow:0 2px 0 #f3c9d8}
+  .challenge .emoji{font-size:24px}
+  .challenge small{display:block;font-weight:normal;font-size:12px;opacity:.92}
+  .challenge.exam{background:linear-gradient(90deg,#5b7cff,#16399c);box-shadow:0 6px 0 #cdd9ff}
+  .challenge.exam:hover{box-shadow:0 9px 0 #cdd9ff}
+  .challenge.exam:active{box-shadow:0 2px 0 #cdd9ff}
+  .challenge.dojo{background:linear-gradient(90deg,#2e8b57,#1e6b41);box-shadow:0 6px 0 #cfe6da}
+  .challenge.jigaku{background:linear-gradient(90deg,#0f766e,#134e4a);box-shadow:0 6px 0 #cfe6e2}
+  .challenge.sound{background:linear-gradient(90deg,#6d28d9,#4c1d95);box-shadow:0 6px 0 #ddd0f7}
+  .challenge.aimode{background:linear-gradient(90deg,#5b7cff,#3f5fd6);box-shadow:0 6px 0 #cdd9ff}
+  .challenge.gojun{background:linear-gradient(90deg,#5b3fa8,#3b2a6b);box-shadow:0 6px 0 #ded7f2}
+  .challenge.gojun:hover{box-shadow:0 9px 0 #ded7f2}
+  .challenge.gojun:active{box-shadow:0 2px 0 #ded7f2}
+  .challenge.aimode:hover{box-shadow:0 9px 0 #cdd9ff}
+  .challenge.aimode:active{box-shadow:0 2px 0 #cdd9ff}
+  .challenge.sound:hover{box-shadow:0 9px 0 #ddd0f7}
+  .challenge.sound:active{box-shadow:0 2px 0 #ddd0f7}
+  .challenge.jigaku:hover{box-shadow:0 9px 0 #cfe6e2}
+  .challenge.jigaku:active{box-shadow:0 2px 0 #cfe6e2}
+  .challenge.dojo:hover{box-shadow:0 9px 0 #cfe6da}
+  .challenge.dojo:active{box-shadow:0 2px 0 #cfe6da}
+  /* この7日間：上に2つのまとめ（問題／AI会話）、下に日ごとの2段の表。色は 問題＝緑、会話＝青 */
+  .week{max-width:640px;margin:14px auto 0;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 14px 10px;text-align:left}
+  .week .wk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:bold}
+  .week .wk-h span{font-size:12.5px;font-weight:normal;color:#7a7363}
+  .week .wk-h span b{color:var(--ink);font-size:15px}
+  .week .sum2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
+  .week .sum2.one{grid-template-columns:1fr}
+  .week .sm{border-radius:13px;padding:7px 11px 6px;text-decoration:none;color:var(--ink);display:block;min-width:0}
+  .week .sm.st{background:#eaf7f3;border:2px solid #bfe3da}
+  .week .sm.tk{background:#e9f2fc;border:2px solid #bcd6f1}
+  .week a.sm:hover{filter:brightness(.97)}
+  .week .sm .lb{font-size:12px;font-weight:bold;color:#5d5747}
+  .week .sm .big{font-size:25px;font-weight:bold;line-height:1.15}
+  .week .sm .big small{font-size:12.5px;font-weight:bold;margin-left:1px}
+  .week .sm.st .big{color:#17663a}
+  .week .sm.tk .big{color:#1b5596}
+  .week .sm .sub{font-size:12px;color:#5d5747;line-height:1.35}
+  .week .sm .sub b{font-weight:bold}
+  .week .sm .up{display:inline-block;font-size:11.5px;font-weight:bold;border-radius:999px;padding:0 8px;margin-top:3px;background:#fff}
+  .week .sm.st .up{color:#17663a}
+  .week .sm.tk .up{color:#1b5596}
+  .week .sm .was{display:block;font-size:11.5px;color:#7a7363;margin-top:3px}
+  .week table.wk2{border-collapse:separate;border-spacing:4px 4px;width:100%;table-layout:fixed;margin:2px 0 0}
+  .week table.wk2 th,.week table.wk2 td{padding:0;border:none;text-align:center;white-space:nowrap}
+  .week table.wk2 col.l{width:54px}
+  .week table.wk2 thead th{font-size:11px;font-weight:normal;color:#9a927e;line-height:1.2;padding-bottom:1px}
+  .week table.wk2 thead th.today{color:var(--accent);font-weight:bold}
+  .week table.wk2 thead th i{font-style:normal}
+  .week table.wk2 tbody th{font-size:11.5px;font-weight:bold;color:#5d5747;text-align:left}
+  .week table.wk2 td{border:2px solid var(--line);border-radius:10px;background:#fbf8ef;height:44px;vertical-align:middle;position:relative}
+  .week table.wk2 td .v{display:block;font-size:16px;font-weight:bold;line-height:1.2;color:#cfc7b3}
+  .week table.wk2 td .v small{font-size:10px;font-weight:normal}
+  .week table.wk2 td .s{display:block;font-size:10.5px;font-weight:bold;line-height:1.2;min-height:12px}
+  .week table.wk2 tr.st td.on{background:#eaf7f3;border-color:#bfe3da}
+  .week table.wk2 tr.st td.on .v,.week table.wk2 tr.st td.on .s{color:#17663a}
+  .week table.wk2 tr.tk td.on{background:#e9f2fc;border-color:#bcd6f1}
+  .week table.wk2 tr.tk td.on .v,.week table.wk2 tr.tk td.on .s{color:#1b5596}
+  .week table.wk2 td.on .v small{color:#7a7363}
+  .week table.wk2 td.today{border-color:var(--accent)}
+  .week table.wk2 td.best::after{content:"★";position:absolute;top:-8px;right:-5px;font-size:13px;line-height:1;color:#e8a100;text-shadow:0 0 2px #fff,0 0 2px #fff}
+  .week .wk-msg{font-size:13px;margin:6px 0 2px;color:var(--ink)}
+  .week .wk-msg .star{color:#e8a100}
+  @media(max-width:480px){ .week{padding:10px 8px 8px} .week table.wk2{border-spacing:3px 3px} .week table.wk2 col.l{width:24px}
+    .week table.wk2 tbody th span,.week table.wk2 thead th i,.week table.wk2 td .v small{display:none}
+    .week table.wk2 td .v{font-size:14px} .week .sm .big{font-size:22px} .week .sm{padding:6px 8px 5px} }
+  .week .empty{font-size:12.5px;color:#9a927e;margin:4px 0 2px}
+  .week details{margin-top:4px}
+  .week summary{font-size:12.5px;color:#7a7363;cursor:pointer}
+  .week details h4{font-size:12.5px;margin:10px 0 0;color:#5d5747}
+  .week details table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+  .week details th,.week details td{border-bottom:1.5px solid var(--line);padding:5px 4px;text-align:right;white-space:nowrap}
+  .week details th{font-size:11.5px;color:#9a927e;font-weight:normal}
+  .week details th:nth-child(-n+2),.week details td:nth-child(-n+2){text-align:left}
+  .week details td.d{font-weight:bold}
+  .week details td.nw{font-weight:bold;color:#1d7a45}
+  .week details td.keep{font-size:11.5px;color:#9a927e;white-space:normal;padding-top:0}
+  .week details tr.has-keep td{border-bottom:none;padding-bottom:1px}
+  footer{text-align:center;color:#b3ab98;font-size:12px;margin-top:30px}
+
+  /* ===== 試し版：ここから下が作り替え（スタイルだけ）。上の元のスタイルはそのまま ===== */
+  .card .desc{word-break:auto-phrase}
+  .card:focus-visible,.mypage:focus-visible,.challenge:focus-visible,.week a.sm:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  body{font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    background:var(--paper);justify-content:flex-start;-webkit-font-smoothing:antialiased}
+  .hero h1{font-size:26px;font-weight:800;letter-spacing:.04em}
+  .hero h1 .en{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);vertical-align:middle;margin-left:6px}
+  .card .ttl .en{font-family:inherit}
+  .card,.card:hover,.card:active,.cat.open>.card,.mypage,.mypage:hover,.mypage:active,.week{box-shadow:none;transform:none}
+  .tree .challenge,.tree .challenge:hover,.tree .challenge:active{box-shadow:none!important;transform:none}
+  .tree .challenge{background:var(--panel)!important;color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--bar,var(--accent));border-radius:var(--r);font-size:16px;padding:12px 16px}
+  .tree .challenge small{opacity:1;color:var(--mute);margin-top:2px;line-height:1.45}
+  .tree .challenge .emoji{font-size:20px;filter:grayscale(1);opacity:.75}
+  .challenge.words{--bar:#2a8a80}.challenge.exam{--bar:#3157c8}.challenge.dojo{--bar:#2e8b57}.challenge.jigaku{--bar:#0f766e}
+  .challenge.sound{--bar:#7a4fd0}.challenge.aimode{--bar:#4a6fe0}.challenge.gojun{--bar:#6a50b8}
+  .kids{background:transparent;border:0;border-left:2px solid var(--accent);border-radius:0;padding:4px 0 4px 14px}
+  .card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);transition:border-color .12s,background .12s}
+  .card:hover{border-color:var(--ink)}
+  .cat.open>.card{border-color:var(--accent)}
+  .card .ttl{letter-spacing:.03em}
+  .card .desc{color:var(--mute);line-height:1.55}
+  .cat>.card .ttl::after{color:var(--mute);font-size:13px;vertical-align:2px}
+  .mypage{background:var(--ink);color:var(--paper);border-radius:var(--r);font-size:16px}
+  .mypage:hover{opacity:.88}
+  .mypage .emoji{filter:grayscale(1)}
+  .week{border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .week .wk-h span,.week .sm .lb,.week .sm .sub,.week .sm .was,.week .empty,.week summary,.week details h4,.week details th,.week details td.keep,.week table.wk2 thead th,.week table.wk2 tbody th{color:var(--mute)}
+  .week .wk-h span b,.week .wk-msg{color:var(--ink)}
+  .week .sm{border-radius:var(--r);color:var(--ink)}
+  .week .sm.st,.week .sm.tk{background:var(--panel);border:1px solid var(--line);border-left-width:4px}
+  .week .sm.st{border-left-color:var(--st)} .week .sm.tk{border-left-color:var(--tk)}
+  .week .sm.st .big,.week .sm.st .up{color:var(--st)} .week .sm.tk .big,.week .sm.tk .up{color:var(--tk)}
+  .week .sm .up{background:transparent;padding:0}
+  .week table.wk2 td{border:1px solid var(--line);border-radius:calc(var(--r) - 2px);background:var(--cell)}
+  .week table.wk2 td .v{color:var(--off)}
+  .week table.wk2 tr.st td.on{background:var(--st-bg);border-color:var(--st)} .week table.wk2 tr.st td.on .v,.week table.wk2 tr.st td.on .s{color:var(--st)}
+  .week table.wk2 tr.tk td.on{background:var(--tk-bg);border-color:var(--tk)} .week table.wk2 tr.tk td.on .v,.week table.wk2 tr.tk td.on .s{color:var(--tk)}
+  .week table.wk2 td.on .v small{color:var(--mute)}
+  .week table.wk2 td.today{border:2px solid var(--accent)}
+  .week table.wk2 thead th.today{color:var(--accent)}
+  .week table.wk2 td.best::after{text-shadow:none}
+  .week details th,.week details td{border-bottom:1px solid var(--line)}
+  .week details td.nw{color:var(--st)}
+  footer{color:var(--mute)}
+  /* 案B：夜（暗い背景・絵文字は小さく白黒・アクセントは1色） */
+  :root{--ink:#e9ebef;--paper:#0f1217;--panel:#171b23;--line:#2c3340;--mute:#a3abb9;--accent:#f0b545;--r:8px;
+    --st:#74d6a0;--tk:#86bdf5;--st-bg:#13281d;--tk-bg:#13243a;--cell:#12161d;--off:#4a5262}
+  .card .emoji{font-size:30px;filter:grayscale(1);opacity:.85}
+  .card .ttl{font-size:20px;margin:10px 0 6px}
+  .tree .card{padding:22px 18px}
+  .tree{gap:12px}
+  .mypage{background:var(--accent);color:#16181d}
+  .week table.wk2 td.best::after{color:var(--accent)}
+  .week .wk-msg .star{color:var(--accent)}
+  @media(max-width:760px){.tree .card .emoji{font-size:26px}.tree{gap:8px}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1><span id="topTitle">英語学習アプリ</span> <span class="en">English</span></h1>
+      <!-- この7日間：問題（日ごとの控え assets/daylog.js）と AI会話（kaiwa/kaiwa.js の記録）を、同じ7日間で2段にならべる。端末にたまっている数をそのまま出す -->
+      <div class="week" id="weekBox"></div>
+    </div>
+    <!-- メニューは木の形：分類（6つ）→ その中のアプリ。分類をおすと、すぐ下に中身がひらく。
+         中身が1つだけの分類（英検・自学）は、そのままアプリへ。行き先のURLは今までと同じ。
+         data-id は、導入先ごとに出さないものを決めるしるし（assets/school.js の hide）。 -->
+    <div class="tree" id="tree">
+      <section class="cat" data-id="c-words">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-words">
+          <span class="emoji">📕</span><div class="ttl">単語・文法</div>
+          <div class="desc">単語アプリ・挑戦モード・語順文法テスト</div></button>
+        <div class="kids" id="k-words" hidden>
+          <a class="challenge words" data-id="words" href="words/index.html"><span class="emoji">📕</span>
+            <span>単語アプリ<small>品詞ごとに練習（基本編＋拡張編・合計2000語）。クリア状況は端末に保存</small></span></a>
+          <a class="challenge" data-id="challenge" href="challenge/index.html"><span class="emoji">⚡</span>
+            <span>挑戦モード<small>単語50問・並べ替え英作文・英検二次プロンプト（練習専用）</small></span></a>
+          <a class="challenge gojun" data-id="gojun" href="gojun/index.html"><span class="emoji">🧱</span>
+            <span>語順文法テスト<small>主語｜助動詞｜動詞｜目的語｜その他｜場所｜時間 の箱にうめる。えらぶ／じぶんで打つ</small></span></a>
+        </div>
+      </section>
+      <section class="cat" data-id="c-test">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-test">
+          <span class="emoji">📝</span><div class="ttl">模試・読解</div>
+          <div class="desc">模擬テスト・入試模試・読解道場</div></button>
+        <div class="kids" id="k-test" hidden>
+          <a class="challenge exam" data-id="mogi" href="mogi/index.html"><span class="emoji">📝</span>
+            <span>模擬テスト<small>正進社 過去問ベース。中2・中3の習熟度テスト対策。リスニングは文字で再現・自動採点</small></span></a>
+          <a class="challenge exam" data-id="okayama" href="mogi/okayama.html"><span class="emoji">🏫</span>
+            <span>入試模試<small>県立入試スタイル・各100点</small></span></a>
+          <a class="challenge dojo" data-id="dojo" href="dojo/index.html"><span class="emoji">🥋</span>
+            <span>読解道場<small>テクを学ぶ→スキルを鍛える→県模試で実践</small></span></a>
+        </div>
+      </section>
+      <a class="card" data-id="eiken" href="eiken/index.html">
+        <span class="emoji">🎯</span><div class="ttl">英検</div>
+        <div class="desc">英検対策のドリル（7〜2級）。級判定・4技能・長文</div></a>
+      <section class="cat" data-id="c-talk">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-talk">
+          <span class="emoji">🗣️</span><div class="ttl">話す・聞く</div>
+          <div class="desc">AI会話・ディベート投票・AI練習メニュー・音の道場</div></button>
+        <div class="kids" id="k-talk" hidden>
+          <a class="challenge aimode" data-id="kaiwa" href="kaiwa/index.html"><span class="emoji">🗣️</span>
+            <span>AI会話<small>ウォーミングアップ・グアテマラ交流・ディベート例文音読・ディベート実践。AIを相手に声で話す</small></span></a>
+          <a class="challenge aimode" data-id="vote" href="vote/index.html"><span class="emoji">🗳️</span>
+            <span>ディベート投票<small>試合を聞いて、10の観点で「賛成／反対／いい勝負」をえらんで投票</small></span></a>
+          <a class="challenge aimode" data-id="aimode" href="aimode/index.html"><span class="emoji">🧭</span>
+            <span>AI練習メニュー<small>討論・探求・プレゼン練習。探究カルテと発表カルテもここから</small></span></a>
+          <a class="challenge sound" data-id="listening" href="listening/index.html"><span class="emoji">🎧</span>
+            <span>音の道場<small>疑似リスニング・スピーキング（音声ファイル不要）</small></span></a>
+        </div>
+      </section>
+      <section class="cat" data-id="c-mastery">
+        <button class="card" type="button" aria-expanded="false" aria-controls="k-mastery">
+          <span class="emoji">⏱️</span><div class="ttl">到達度テスト</div>
+          <div class="desc">先生が受付を開けている間だけ。単語・熟語・活用・文法</div></button>
+        <div class="kids" id="k-mastery" hidden>
+          <a class="challenge" data-id="m-words" href="mastery/index.html"><span class="emoji">⏱️</span>
+            <span>2000語 到達度テスト<small>100語×20セット。時間制限なし・続きから何度でも</small></span></a>
+          <a class="challenge" data-id="m-idiom" href="mastery/idiom.html"><span class="emoji">🧩</span>
+            <span>熟語200語 到達度テスト<small>20連語×10セット。look系→take系→get系…と軸の動詞ごと</small></span></a>
+          <a class="challenge" data-id="m-katsuyo" href="mastery/katsuyo.html"><span class="emoji">🔄</span>
+            <span>活用編 到達度テスト<small>動詞150語×3形＋形容詞50語×3形＝600語形・8セット</small></span></a>
+          <a class="challenge" data-id="m-gram" href="mastery/gram.html"><span class="emoji">🧱</span>
+            <span>全文法 到達度テスト<small>33項目×5文。7つの箱にえらんで入れる。続きから何度でも</small></span></a>
+          <a class="challenge" data-id="m-gram2" href="mastery/gram2.html"><span class="emoji">⌨️</span>
+            <span>全文法 到達度テスト 上級編<small>同じ33項目×5文を、7つの箱に自分で打つ。続きから何度でも</small></span></a>
+        </div>
+      </section>
+      <a class="card" data-id="jigaku" href="jigaku/index.html">
+        <span class="emoji">📔</span><div class="ttl">自学マイページ</div>
+        <div class="desc">自分でまとめた単語リストからAIに出題させて、自分で採点する</div></a>
+    </div>
+    <a class="mypage" data-id="me" href="me/index.html">
+      <span class="emoji">📊</span>
+      <span>マイページ（成績まとめ）<small>これまでの記録をまとめて確認・先生に送信</small></span>
+    </a>
+    <footer>英語学習アプリ</footer>
+  </div>
+<script src="assets/school.js?v=1210s"></script>
+<script src="assets/site.js?v=1210s"></script>
+<script src="assets/daylog.js?v=1209a"></script>
+<script src="kaiwa/kaiwa.js?v=1211c"></script>
+<script>
+/* メニューの木：分類をおすと中身がひらく（ひらくのは1つだけ）。最後にひらいた分類は端末がおぼえる。
+   導入先ごとの設定（assets/school.js）：見出し・タブの題・出さないメニュー（hide）。 */
+(function(){
+  var S=window.SCHOOL||{}, KEY="top_cat", tree=document.getElementById("tree");
+  if(S.title) document.getElementById("topTitle").textContent=S.title;
+  document.title=(S.title||"英語学習アプリ")+(S.owner?"｜"+S.owner:"");
+  (S.hide||[]).forEach(function(id){ var el=document.querySelector('[data-id="'+String(id).replace(/[^\w-]/g,"")+'"]'); if(el&&el.parentNode) el.parentNode.removeChild(el); });
+  var cats=Array.prototype.slice.call(tree.querySelectorAll("section.cat"));
+  cats=cats.filter(function(c){ if(c.querySelector(".kids a")) return true; c.parentNode.removeChild(c); return false; });   // 中身が全部かくれた分類は出さない
+  function show(id){
+    cats.forEach(function(c){ var on=c.getAttribute("data-id")===id;
+      c.classList.toggle("open",on); c.querySelector(".kids").hidden=!on; c.querySelector("button").setAttribute("aria-expanded",on?"true":"false"); });
+    try{ if(id) localStorage.setItem(KEY,id); else localStorage.removeItem(KEY); }catch(e){}
+  }
+  cats.forEach(function(c){ c.querySelector("button").addEventListener("click",function(){ show(c.classList.contains("open")?"":c.getAttribute("data-id")); }); });
+  var first=(location.hash||"").slice(1); if(!first){ try{ first=localStorage.getItem(KEY)||""; }catch(e){} }
+  if(first && cats.some(function(c){ return c.getAttribute("data-id")===first; })) show(first);
+})();
+/* この7日間：きょうをふくむ7日間（こよみの上で）を、2段でならべる。
+     上の段＝問題（単語・模試・到達度テストなど）：答えた数と、新しくできた数。材料は assets/daylog.js。
+     下の段＝AI会話：英語として届いた語の数と、やった回数。材料は kaiwa/kaiwa.js の記録（Kaiwa.days）。
+   問題を解かなかった日も、AI会話をやっていればその日に色がつく（2026-12-11 先生の依頼）。
+   時間は出さない（量と伸びを見る）。くらべる相手は前の自分＝その前の7日間。ふえたときだけ「＋」で出し、へったときは数だけ出す。
+   AI会話をメニューに出さない導入先（school.js の hide）で、会話の記録も無いときは、問題の段だけにする。 */
+(function(){
+  var box=document.getElementById("weekBox"); if(!box) return;
+  var DL=window.DayLog||{}, LAB=DL.LABELS||{}, UNIT=DL.UNIT||{}, KW=window.Kaiwa||{}, S=window.SCHOOL||{};
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function z(n){ return (n<10?"0":"")+n; }
+  function key(d){ return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); }
+  var by={}; (DL.recent?DL.recent(21):[]).forEach(function(x){ by[x.d]=x.apps||{}; });
+  var tby={}, talkAll=[]; try{ talkAll=KW.days?KW.days():[]; }catch(e){ talkAll=[]; }
+  talkAll.forEach(function(x){ tby[x.d]=x; });
+  var hid=(S.hide||[]).map(String), showTalk=!!KW.days && ((hid.indexOf("kaiwa")<0 && hid.indexOf("c-talk")<0) || talkAll.length>0);
+  var WD=["日","月","火","水","木","金","土"], now=new Date(), days=[], rows="", trows="";
+  var T={q:0,ok:0,nw:0,pt:0,w:0,c:0}, P={q:0,w:0}, active=0, bestQ=-1, bestW=-1;
+  for(var i=13;i>=0;i--){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i), k=key(d), apps=by[k]||{}, tk=tby[k]||null, q=0, nw=0, first=true;
+    Object.keys(apps).forEach(function(app){
+      var a=apps[app]||{}; if(!(a.q||a.ok||a.nw)) return;
+      q+=a.q||0;
+      if(i>6) return;                                     // その前の7日間は、合計だけ使う
+      T.q+=a.q||0; T.ok+=a.ok||0;
+      if(UNIT[app]) T.pt+=a.nw||0; else { nw+=a.nw||0; T.nw+=a.nw||0; }      // 模試の「のびた点」は、語数とは足さない
+      rows+='<tr'+(a.rv?' class="has-keep"':'')+'><td class="d">'+(first?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc(LAB[app]||app)+'</td><td>'+(a.q||0)+'</td><td>'+(a.ok||0)+
+        '</td><td class="nw">'+(a.nw?"＋"+a.nw+(UNIT[app]||""):"—")+'</td></tr>';
+      if(a.rv) rows+='<tr><td></td><td class="keep" colspan="4">前にできた語を '+a.rv+' 語やって、'+(a.rk||0)+' 語おぼえていた</td></tr>';
+      first=false;
+    });
+    var w=(showTalk&&tk)?tk.w:0, c=(showTalk&&tk)?tk.c:0;
+    if(i>6){ P.q+=q; P.w+=w; continue; }
+    T.w+=w; T.c+=c;
+    if(q||c) active++;
+    if(showTalk&&tk){ var f2=true; (KW.MODE_ORDER||[]).forEach(function(m){ var x=tk.modes[m]; if(!x) return;
+      trows+='<tr><td class="d">'+(f2?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc((KW.MODES[m]||{}).t||m)+'</td><td>'+x.c+'</td><td>'+x.w+'</td></tr>'; f2=false; }); }
+    days.push({d:d, i:i, q:q, nw:nw, w:w, c:c});
+  }
+  days.forEach(function(x,j){ if(x.q>0 && (bestQ<0||x.q>days[bestQ].q)) bestQ=j; if(x.w>0 && (bestW<0||x.w>days[bestW].w)) bestW=j; });
+  var nQ=days.filter(function(x){ return x.q>0; }).length, nW=days.filter(function(x){ return x.c>0; }).length;
+  if(nQ<2) bestQ=-1; if(nW<2) bestW=-1;                    // ★は、くらべる日が2日以上あるときだけ
+  var any=T.q>0||T.ok>0||T.c>0;
+  // その前の7日間の自分とくらべる。ふえたときだけ「＋」、同じなら「同じ」、へったときは前の数だけ
+  function cmp(nowV, prevV, unit){
+    if(!prevV) return "";
+    if(nowV>prevV) return '<span class="up">その前の7日間より ＋'+(nowV-prevV)+unit+'</span>';
+    if(nowV===prevV) return '<span class="was">その前の7日間と同じ</span>';
+    return '<span class="was">その前の7日間は '+prevV+unit+'</span>';
+  }
+  var h='<div class="wk-h">📅 この7日間'+(any?'<span>7日のうち <b>'+active+'</b>日 やった</span>':'')+'</div>';
+  h+='<div class="sum2'+(showTalk?'':' one')+'">'+
+    '<a class="sm st" href="me/index.html"><div class="lb">📝 問題</div><div class="big">'+T.q+'<small>問</small></div>'+
+      '<div class="sub">正解 <b>'+T.ok+'</b>　新しくできた <b>＋'+T.nw+'</b>'+(T.pt?'　模試 <b>＋'+T.pt+'点</b>':'')+'</div>'+cmp(T.q,P.q,"問")+'</a>'+
+    (showTalk?'<a class="sm tk" href="kaiwa/index.html"><div class="lb">🗣️ AI会話</div><div class="big">'+T.w+'<small>語</small></div>'+
+      '<div class="sub">話した英語の量　<b>'+T.c+'</b>回</div>'+cmp(T.w,P.w,"語")+'</a>':'')+'</div>';
+  function cell(x, kind, j){
+    var on = kind==="st" ? x.q>0 : x.c>0, v = kind==="st" ? x.q : x.w, unit = kind==="st" ? "問" : "語";
+    var sub = kind==="st" ? (x.nw?"＋"+x.nw:"") : (x.c?x.c+"回":"");
+    var lab = (x.i===0?"きょう":(x.d.getMonth()+1)+"月"+x.d.getDate()+"日")+"、"+(kind==="st"?"問題":"AI会話")+"、"+(on?v+unit+(sub?"、"+(kind==="st"?"新しくできた "+sub:sub):""):"記録なし")+((kind==="st"?bestQ:bestW)===j?"、この7日間でいちばん多い日":"");
+    return '<td class="'+(on?"on":"off")+(x.i===0?" today":"")+((kind==="st"?bestQ:bestW)===j?" best":"")+'" aria-label="'+esc(lab)+'"><span class="v">'+(on?v+"<small>"+unit+"</small>":"—")+'</span><span class="s">'+sub+"</span></td>";
+  }
+  h+='<table class="wk2"><colgroup><col class="l"><col span="7"></colgroup><thead><tr><th></th>'+days.map(function(x){
+      return '<th scope="col"'+(x.i===0?' class="today"':'')+'>'+(x.i===0?"きょう":(x.d.getMonth()+1)+"/"+x.d.getDate()+'<i>('+WD[x.d.getDay()]+")</i>")+"</th>"; }).join("")+'</tr></thead><tbody>'+
+    '<tr class="st"><th scope="row">📝<span> 問題</span></th>'+days.map(function(x,j){ return cell(x,"st",j); }).join("")+'</tr>'+
+    (showTalk?'<tr class="tk"><th scope="row">🗣️<span> 会話</span></th>'+days.map(function(x,j){ return cell(x,"tk",j); }).join("")+'</tr>':'')+
+    '</tbody></table>';
+  // ひとこと：きょうの自分のこと（数字から分かることだけ）
+  var td=days[days.length-1], msg="";
+  if(!any) msg='';
+  else if(td.q>0 && td.c>0) msg="きょうは、問題も会話もやった。"+(showTalk?"2段とも色がついたよ。":"");
+  else if(td.q>0) msg="きょうは 問題を <b>"+td.q+"</b>問。"+(td.nw?"新しく <b>"+td.nw+"</b>こ できるようになった。":"");
+  else if(td.c>0) msg="きょうは AI会話で <b>"+td.w+"</b>語、英語を話した。";
+  else msg="きょうはまだ。1つやると、右はしのマスに色がつくよ。";
+  if(any && (bestQ===days.length-1 || bestW===days.length-1)) msg+=' <span class="star">★</span> この7日間でいちばん多い日！';
+  if(msg) h+='<p class="wk-msg">'+msg+'</p>';
+  if(!any) h+='<p class="empty">まだ記録がありません。単語や模試'+(showTalk?"、AI会話":"")+'をやると、ここに日ごとの数が出ます。</p>';
+  else h+='<details><summary>日ごとにくわしく見る</summary>'+
+    (rows?'<h4>📝 問題</h4><table><thead><tr><th>日</th><th>やったこと</th><th>問題数</th><th>正解</th><th>新しく<br>できた</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
+    (trows?'<h4>🗣️ AI会話</h4><table><thead><tr><th>日</th><th>やったこと</th><th>回数</th><th>話した<br>語の数</th></tr></thead><tbody>'+trows+'</tbody></table>':'')+'</details>';
+  box.innerHTML=h;
+})();
+</script>
+</body>
+</html>
