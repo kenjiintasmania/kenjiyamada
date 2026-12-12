@@ -79,7 +79,7 @@ html .rec .rec-h{color:var(--muted)}
 html .rec .rec-sub{color:var(--muted)}
 html .act{font-family:var(--k-font);border-radius:4px;border:1px solid transparent;color:var(--k-onfill);background:var(--brand2);box-shadow:none}
 html .act:hover{box-shadow:none}
-html .act.sec{background:var(--k-panel);color:var(--brand-ink);border-color:var(--line);box-shadow:none}
+html .act.sec{background:var(--k-panel);color:var(--brand-ink);border-color:var(--line);box-shadow:0 0 0 1px var(--k-line)}
 html .act.sec:hover{border-color:var(--brand2)}
 html .act.ghost{background:transparent;color:var(--muted);border-color:var(--line);box-shadow:none}
 html .act.ghost:hover{background:var(--k-panel);color:var(--ink)}

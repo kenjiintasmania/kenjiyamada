@@ -13,7 +13,7 @@ html .icon-btn:active{background:var(--k-blue-bg)}
 html .totop{color:var(--k-blue);border-radius:4px;background:var(--k-cell)}
 html .totop:active{background:var(--k-blue-bg)}
 html .hero .sub{color:var(--ink-soft)}
-html .mode-card{background:var(--card);box-shadow:none}
+html .mode-card{background:var(--card);box-shadow:0 0 0 1px var(--k-line)}
 html .mode-emoji{border-radius:4px}
 html .mode-card.basic .mode-emoji{background:var(--k-amber-bg)}
 html .mode-card.ext   .mode-emoji{background:var(--k-green-bg)}
@@ -32,13 +32,13 @@ html .text-btn{color:var(--ink-soft)}
 html .text-btn:active{color:var(--blue)}
 html .modeprog{color:var(--ink-soft)}
 html .modeprog b{color:var(--ink)}
-html .special-tile{background:var(--card);border-radius:4px;box-shadow:none}
+html .special-tile{background:var(--card);border-radius:4px;box-shadow:0 0 0 1px var(--k-line)}
 html .special-tile.shuffle{background:var(--k-blue-fill);color:var(--k-onfill)}
 html .special-tile.retry{background:var(--k-amber-fill);color:var(--k-onfill)}
 html .special-tile.weak{background:var(--k-red-fill);color:var(--k-onfill)}
 html .st-sub{opacity:.92}
 html .section-label{color:var(--ink-soft)}
-html .cat-tile{background:var(--card);border-radius:4px;box-shadow:none}
+html .cat-tile{background:var(--card);border-radius:4px;box-shadow:0 0 0 1px var(--k-line)}
 html .cat-tile.done .cat-name::after{color:var(--green)}
 html .cat-chip{color:var(--k-onfill);background:var(--blue);border-radius:4px}
 html .cat-count{color:var(--ink-soft)}
@@ -91,7 +91,7 @@ html .btn{border-radius:4px;box-shadow:none}
 html .btn.show{background:var(--blue);color:var(--k-onfill)}
 html .btn.clear{background:var(--green);color:var(--k-onfill)}
 html .btn.again{background:var(--k-panel);color:var(--ink);border:1px solid var(--line)}
-html .done-box{background:var(--card);border-radius:4px;box-shadow:none}
+html .done-box{background:var(--card);border-radius:4px;box-shadow:0 0 0 1px var(--k-line)}
 html .done-summary{color:var(--ink-soft)}
 html .done-summary b{color:var(--ink)}
 html .modal{background:rgba(20,24,35,.5)}
@@ -101,10 +101,10 @@ html .setting-row{border-bottom:1px solid var(--line)}
 html .setting-row .desc{color:var(--ink-soft)}
 html .seg{background:var(--k-cell);border-radius:4px}
 html .seg button{border-radius:4px;color:var(--ink-soft)}
-html .seg button.on{background:var(--k-panel);color:var(--blue);box-shadow:none}
+html .seg button.on{background:var(--k-panel);color:var(--blue);box-shadow:0 0 0 1px var(--k-line)}
 html .switch{border-radius:4px;background:var(--k-blue-bg)}
 html .switch.on{background:var(--green)}
-html .switch::after{background:var(--k-panel);box-shadow:none}
+html .switch::after{background:var(--k-panel);box-shadow:0 0 0 1px var(--k-line)}
 html .danger-btn{border-radius:4px;background:var(--k-red-bg);color:var(--red);border:1px solid var(--k-line)}
 html .danger-btn:active{background:var(--k-red-bg)}
 html .about p{color:var(--ink-soft)}

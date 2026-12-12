@@ -70,3 +70,4 @@ html #resetMsg.ok{color:var(--k-green)}
 html #resetMsg.err{color:var(--k-red)}
 html footer{color:var(--k-mute)}
 html .emoji{filter:grayscale(1);opacity:.78}
+html .idrow select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--k-line);border-radius:4px;background:var(--k-panel);color:var(--k-ink)}

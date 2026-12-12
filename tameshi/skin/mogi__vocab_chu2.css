@@ -37,7 +37,7 @@ html .correctans .ca-en{font-family:var(--k-font)}
 html .q.wrong .correctans{color:var(--ng)}
 html .q.warn .correctans{color:var(--warn)}
 html .study-overlay{background:rgba(43,43,58,.55)}
-html .study-box{background:var(--k-panel);border-radius:4px;box-shadow:none}
+html .study-box{background:var(--k-panel);border-radius:4px;box-shadow:0 0 0 1px var(--k-line)}
 html .study-box .lead{color:var(--k-mute)}
 html .study-cat{color:var(--accent2)}
 html .study-list>div{border-bottom:1px dashed var(--k-line)}
