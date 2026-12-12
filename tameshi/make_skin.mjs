@@ -50,8 +50,8 @@ export const TOKENS_LIGHT = `--k-font:"Helvetica Neue",Arial,"Hiragino Sans","Hi
   `--k-red:#c23b22;--k-red-fill:#c23b22;--k-red-var:#c23b22;--k-red-bg:#fbeeeb;--k-amber:#8a6100;--k-amber-fill:#8a6100;--k-amber-var:#8a6100;--k-amber-bg:#faf3df;`+
   `--k-green:#17663a;--k-green-fill:#17663a;--k-green-var:#17663a;--k-green-bg:#eef6f1;--k-blue:#1b5596;--k-blue-fill:#1b5596;--k-blue-var:#1b5596;--k-blue-bg:#edf3fa;color-scheme:light`;
 export const TOKENS_DARK = `--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-cell:#12161d;--k-line:#2c3340;--k-mute:#a3abb9;--k-off:#4a5262;--k-fill:#2c3340;--k-onfill:#e9ebef;`+
-  `--k-red:#f08a72;--k-red-fill:#a8402c;--k-red-var:#e06a50;--k-red-bg:#33201c;--k-amber:#f0b545;--k-amber-fill:#8a6100;--k-amber-var:#d99a2b;--k-amber-bg:#2e2613;`+
-  `--k-green:#74d6a0;--k-green-fill:#1f7a48;--k-green-var:#3fa56e;--k-green-bg:#13281d;--k-blue:#86bdf5;--k-blue-fill:#2f67ad;--k-blue-var:#5b93d6;--k-blue-bg:#13243a;color-scheme:dark;scrollbar-color:#4a5262 #0f1217`;
+  `--k-red:#f08a72;--k-red-fill:#a8402c;--k-red-var:#d9573c;--k-red-bg:#33201c;--k-amber:#f0b545;--k-amber-fill:#8a6100;--k-amber-var:#b98016;--k-amber-bg:#2e2613;`+
+  `--k-green:#74d6a0;--k-green-fill:#1f7a48;--k-green-var:#2f9460;--k-green-bg:#13281d;--k-blue:#86bdf5;--k-blue-fill:#2f67ad;--k-blue-var:#4f86cc;--k-blue-bg:#13243a;color-scheme:dark;scrollbar-color:#4a5262 #0f1217`;
 function hueName(a,b){ let h=Math.atan2(b,a)*180/Math.PI; if(h<0) h+=360; return (h>=330||h<40)?'red':h<115?'amber':h<215?'green':'blue'; }
 const mixT=(tok,a)=>`color-mix(in srgb,var(${tok}) ${Math.round(a*100)}%,transparent)`;
 /* 1色を部品の色に。ctx: 'band'（帯そのもの）/'inband'（帯の中）/''。role: text/bg/var/other */
@@ -71,7 +71,7 @@ export function skinColor(rgb,alpha,role,ctx,prop){ const [L,a,b]=toLab(rgb); co
     if(/(gray|grey|mute|sub|soft|dim|light)/.test(n)&&L<0.8) return 'var(--k-mute)';
     return L>0.985?'var(--k-panel)':L>0.9?'var(--k-cell)':L>0.75?'var(--k-line)':L>0.45?'var(--k-mute)':'var(--k-ink)'; }
   if(role==='bg'){ if(ctx==='band') return 'transparent';
-    if(chroma) return L>=0.85?`var(--k-${h}-bg)`:`var(--k-${h}-fill)`;
+    if(chroma) return L>=0.85?`var(--k-${h}-bg)`:(L>=0.72&&C<0.09)?`color-mix(in srgb,var(--k-${h}) 30%,var(--k-off))`:`var(--k-${h}-fill)`;
     return L>0.985?'var(--k-panel)':L>=0.85?'var(--k-cell)':L>=0.6?'var(--k-off)':'var(--k-fill)'; }
   if(role==='text'){ if(ctx&&L>0.85) return 'var(--k-ink)';
     if(chroma) return L>=0.85?'var(--k-onfill)':`var(--k-${h})`;
@@ -137,7 +137,7 @@ function darkDecls(body,sel){ const out=[]; const ctx=ctxOf(sel||''); const isBo
     if(isBody&&/^background(-color|-image)?$/.test(pl)){ out.push(pl==='background-image'?'background-image:none':prop+':var(--k-paper)'); continue; }
     let nv=skinValue(val,prop,ctx); const thin=v=>pl==='border'?v.replace(/^[23]px\b/,'1px'):v; if(nv) out.push(prop+':'+thin(nv)+imp);
     else if(KEEP_PROP.test(prop)&&!/url\(/i.test(val)) out.push(prop+':'+thin(val)+imp); }
-  if(ctx==='band'&&out.some(x=>/^background/.test(x))) out.push('border-bottom:1px solid var(--k-line)','color:var(--k-ink)');
+  if(ctx==='band'&&out.some(x=>/^background/.test(x))) out.push('color:var(--k-ink)');
   return out; }
 function convertCss(css){ css=css.replace(/\/\*[\s\S]*?\*\//g,''); let i=0; const out=[];
   function block(){ const res=[]; while(i<css.length){
@@ -157,7 +157,8 @@ function convertCss(css){ css=css.replace(/\/\*[\s\S]*?\*\//g,''); let i=0; cons
 
 /* ---------- HTML・JS に直接書かれた色（style="..." と el.style.x=...）---------- */
 function inlineRules(texts){ const seen=new Map();
-  const add=(prop,val)=>{ prop=prop.trim().toLowerCase(); val=val.trim().replace(/\s*!important$/,''); if(!/^(color|background|background-color|border(-(top|right|bottom|left))?(-color)?|outline|fill|stroke)$/.test(prop)) return;
+  const add=(prop,val)=>{ prop=prop.trim().toLowerCase(); val=val.trim().replace(/\s*!important$/,''); if(prop==='border-radius'){ const c=clampLen(val); if(c!==val) seen.set(prop+'\u0000'+val,[prop,val,c]); return; }
+    if(!/^(color|background|background-color|border(-(top|right|bottom|left))?(-color)?|outline|fill|stroke)$/.test(prop)) return;
     const nv=darkValue(val,prop); if(nv) seen.set(prop+'\u0000'+val,[prop,val,nv]); };
   for(const t of texts){
     for(const m of t.matchAll(/style\s*=\s*\\?(["'])([^"'<>]*?)\\?\1/g)) for(const d of splitTop(m[2],';')){ const i=d.indexOf(':'); if(i>0) add(d.slice(0,i),d.slice(i+1)); }
@@ -172,14 +173,16 @@ function inlineRules(texts){ const seen=new Map();
 /* ---------- ページごとに集めて出力 ---------- */
 /* 機械的には作れない所の、ページごとの手書きの追加（処理が実行時に色を入れる所など） */
 const EXTRA = {
-  'eiken/index': 'html .gchip.on{background:color-mix(in srgb,var(--gc) 12%,var(--k-panel))}',
+  // 級ごとの色は処理がデータから入れている。スタイル側で墨1色にそろえ、選択中だけ青で示す
+  'eiken/index': 'html .gchip,html .gchip .new{--gc:var(--k-ink)!important;--gcb:var(--k-blue-bg)!important}\nhtml .gchip.on{background:var(--k-blue-bg);border-color:var(--k-blue)}\nhtml .gchip .new{background:var(--k-fill);color:var(--k-onfill)}',
 };
 /* 絵文字だけが入る部品（アイコン用のクラス）は、色を抜いて落ち着かせる。文言の中の絵文字はスタイルでは消せない。 */
 const EMO='(?:\\p{Extended_Pictographic}|\\uFE0F|\\u200D|[\\u{1F3FB}-\\u{1F3FF}])';
-function emojiRules(texts){ const all=texts.join('\n'); const yes=new Set(), no=new Set();
+function emojiRules(texts){ const all=texts.join('\n'); const yes=new Set(), no=new Set(), force=new Set();
   for(const m of all.matchAll(new RegExp('class=\\\\?["\']([\\w-]+)\\\\?["\'][^<>]*>\\s*([^<]*?)\\s*<','gu'))){ const t=m[2]; if(!t) continue;
     if(new RegExp('^'+EMO+'+$','u').test(t)) yes.add(m[1]); else if(!/^['"+\s]*$/.test(t)) no.add(m[1]); }
-  const cls=[...yes].filter(c=>!no.has(c)).sort(); return cls.length?cls.map(c=>'html .'+c).join(',')+'{filter:grayscale(1);opacity:.78}\n':''; }
+  for(const m of all.matchAll(/class=\\?["']([\w-]+)\\?["']>'\s*\+\s*[\w.\[\]]*(?:emoji|icon|ico)\b[\w.\[\]]*\s*\+\s*'</gi)) { yes.add(m[1]); force.add(m[1]); }
+  const cls=[...yes].filter(c=>force.has(c)||!no.has(c)).sort(); return cls.length?cls.map(c=>'html .'+c).join(',')+'{filter:grayscale(1);opacity:.78}\n':''; }
 function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file); const html=fs.readFileSync(file,'utf8');
   let css=''; const texts=[html.replace(/<style[\s\S]*?<\/style>/gi,'')];
   for(const m of html.matchAll(/<link[^>]*rel=["']?stylesheet["']?[^>]*>/gi)){ const h=(m[0].match(/href=["']([^"']+)["']/)||[])[1]; if(!h||/^https?:/.test(h)) continue;
