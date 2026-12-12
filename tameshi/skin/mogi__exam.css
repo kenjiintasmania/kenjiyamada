@@ -7,7 +7,7 @@ html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
 html:root{--ink:var(--k-ink);--paper:var(--k-paper);--line:var(--k-line);--accent:var(--k-red-var);--accent2:var(--k-green-var);--accent3:var(--k-blue-var);--ok:var(--k-green-var);--okbg:var(--k-green-bg);--ng:var(--k-red-var);--ngbg:var(--k-red-bg);--warn:var(--k-amber-var);--warnbg:var(--k-amber-bg)}
 html body{background:var(--k-paper);color:var(--ink);font-family:var(--k-font)}
 html a{color:var(--accent3)}
-html header{border-bottom:4px solid var(--ink)}
+html header{border-bottom:0}
 html h1 .en{font-family:var(--k-font)}
 html .sub{color:var(--k-mute)}
 html .namebox input{font-family:var(--k-font);border:none;border-bottom:2px dotted var(--k-off);background:transparent}

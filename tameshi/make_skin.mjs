@@ -135,7 +135,7 @@ function darkDecls(body,sel){ const out=[]; const ctx=ctxOf(sel||''); const isBo
       if(/inset|0 0 0 \d/.test(val)){ const nv=skinValue(val,'border-color',ctx); out.push('box-shadow:'+(nv||val)+imp); } else { const ring=!/:(hover|focus|active)/.test(sel||'')&&/(^|;)\s*background(-color)?\s*:\s*(#fff(fff)?\b|white\b|var\(--[\w-]*(card|panel|white|surface)[\w-]*\))/i.test(body)&&!/(^|;)\s*border(-(top|right|bottom|left))?\s*:/i.test(body); out.push('box-shadow:'+(ring?'0 0 0 1px var(--k-line)':'none')+imp); } continue; }
     if(SKIP_PROP.test(prop)) continue;
     if(isBody&&/^background(-color|-image)?$/.test(pl)){ out.push(pl==='background-image'?'background-image:none':prop+':var(--k-paper)'); continue; }
-    let nv=skinValue(val,prop,ctx); const thin=v=>pl==='border'?v.replace(/^[23]px\b/,'1px'):v; if(nv) out.push(prop+':'+thin(nv)+imp);
+    let nv=skinValue(val,prop,ctx); const thin=v=>pl==='border'?v.replace(/^[23]px\b/,'1px'):(ctx==='band'&&pl==='border-bottom')?'0':/^border-(top|bottom)$/.test(pl)?v.replace(/^[34]px\b/,'1px'):v; if(nv) out.push(prop+':'+thin(nv)+imp);
     else if(KEEP_PROP.test(prop)&&!/url\(/i.test(val)) out.push(prop+':'+thin(val)+imp); }
   if(ctx==='band'&&out.some(x=>/^background/.test(x))) out.push('color:var(--k-ink)');
   return out; }
@@ -173,6 +173,8 @@ function inlineRules(texts){ const seen=new Map();
 /* ---------- ページごとに集めて出力 ---------- */
 /* 機械的には作れない所の、ページごとの手書きの追加（処理が実行時に色を入れる所など） */
 const EXTRA = {
+  // 下に固定される帯が半透明で、後ろのボタンが透けて重なって見えるので、不透明にする
+  'vote/index': 'html .send{background:var(--k-paper);border-top:1px solid var(--k-line)}',
   // 学年の欄だけ元のスタイルが無く、隣の番号・名前の欄と不ぞろいになるので合わせる
   'me/index': 'html .idrow select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--k-line);border-radius:4px;background:var(--k-panel);color:var(--k-ink)}',
   // 級ごとの色は処理がデータから入れている。スタイル側で墨1色にそろえ、選択中だけ青で示す
