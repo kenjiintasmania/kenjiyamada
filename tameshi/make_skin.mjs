@@ -129,6 +129,7 @@ function darkDecls(body,sel){ const out=[]; const ctx=ctxOf(sel||''); const isBo
     if(pl==='font-family'){ if(!/mono|courier|consol/i.test(val)) out.push('font-family:var(--k-font)'+imp); continue; }
     if(RADIUS.test(pl)){ const nv=clampLen(val); if(nv!==val) out.push(prop+':'+nv+imp); continue; }
     if(/^--[\w-]*(radius|round|pill|rad)[\w-]*$|^--r\d*$/.test(pl)&&/^[\d.\spxrem]+$/.test(val)){ const nv=clampLen(val); if(nv!==val) out.push(prop+':'+nv); continue; }
+    if(/^--[\w-]*shadow[\w-]*$/.test(pl)){ if(!/inset/.test(val)&&val!=='none') out.push(prop+':none'); continue; }
     if(pl==='border-width'){ const nv=val.replace(/\b[23]px\b/g,'1px'); if(nv!==val) out.push(prop+':'+nv+imp); continue; }
     if(pl==='text-shadow'){ if(val!=='none') out.push('text-shadow:none'+imp); continue; }
     if(pl==='box-shadow'){ if(val==='none'){ out.push('box-shadow:none'+imp); continue; }
@@ -178,7 +179,7 @@ const EXTRA = {
   // 学年の欄だけ元のスタイルが無く、隣の番号・名前の欄と不ぞろいになるので合わせる
   'me/index': 'html .idrow select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--k-line);border-radius:4px;background:var(--k-panel);color:var(--k-ink)}',
   // 級ごとの色は処理がデータから入れている。スタイル側で墨1色にそろえ、選択中だけ青で示す
-  'eiken/index': 'html .gchip,html .gchip .new{--gc:var(--k-ink)!important;--gcb:var(--k-blue-bg)!important}\nhtml .gchip.on{background:var(--k-blue-bg);border-color:var(--k-blue)}\nhtml .gchip .new{background:var(--k-fill);color:var(--k-onfill)}',
+  'eiken/index': 'html .gchip,html .gchip .new{--gc:var(--k-ink)!important;--gcb:var(--k-blue-bg)!important}\nhtml .gchip.on{background:var(--k-blue-bg);border-color:var(--k-blue)}\nhtml .gchip .new{background:var(--k-fill);color:var(--k-onfill)}\nhtml .tech,html .gtile{--tc:var(--k-blue)!important;--tcb:var(--k-blue-bg)!important}\nhtml .pill{--pc:var(--k-blue-fill)!important}',
 };
 /* 絵文字だけが入る部品（アイコン用のクラス）は、色を抜いて落ち着かせる。文言の中の絵文字はスタイルでは消せない。 */
 const EMO='(?:\\p{Extended_Pictographic}|\\uFE0F|\\u200D|[\\u{1F3FB}-\\u{1F3FF}])';

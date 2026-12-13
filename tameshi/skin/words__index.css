@@ -4,7 +4,7 @@ html[data-theme="dark"]{--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-
 html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
 :where(html) :where(button,select,input,textarea){font-family:var(--k-font)}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}
-html:root{--blue:var(--k-blue-var);--blue-d:var(--k-blue-var);--green:var(--k-green-var);--green-d:var(--k-green-var);--red:var(--k-red-var);--amber:var(--k-amber-var);--ink:var(--k-ink);--ink-soft:var(--k-mute);--line:var(--k-line);--bg:var(--k-paper);--card:var(--k-panel);--basic:var(--k-amber-var);--ext:var(--k-green-var);--katsuyo:var(--k-blue-var);--shadow:0 6px 20px var(--k-line);--radius:4px}
+html:root{--blue:var(--k-blue-var);--blue-d:var(--k-blue-var);--green:var(--k-green-var);--green-d:var(--k-green-var);--red:var(--k-red-var);--amber:var(--k-amber-var);--ink:var(--k-ink);--ink-soft:var(--k-mute);--line:var(--k-line);--bg:var(--k-paper);--card:var(--k-panel);--basic:var(--k-amber-var);--ext:var(--k-green-var);--katsuyo:var(--k-blue-var);--shadow:none;--radius:4px}
 html body{font-family:var(--k-font);background:var(--k-paper);color:var(--ink)}
 html button{font-family:var(--k-font);border:none;background:none;color:inherit}
 html #topbar{background:color-mix(in srgb,var(--k-panel) 90%,transparent);border-bottom:1px solid var(--line)}
