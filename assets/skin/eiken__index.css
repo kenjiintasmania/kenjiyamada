@@ -4,7 +4,7 @@ html[data-theme="dark"]{--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-
 html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}
 :where(html) :where(button,select,input,textarea){font-family:var(--k-font)}
 :where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}
-html:root{--ink:var(--k-ink);--muted:var(--k-mute);--hint:var(--k-mute);--line:var(--k-line);--line2:var(--k-line);--card:var(--k-panel);--bg:var(--k-paper);--brand:var(--k-blue-var);--brand2:var(--k-blue-var);--brand-bg:var(--k-blue-bg);--brand-ink:var(--k-blue-var);--ok:var(--k-green-var);--ok-bg:var(--k-green-bg);--ng:var(--k-red-var);--ng-bg:var(--k-red-bg);--warn:var(--k-amber-var);--warn-bg:var(--k-amber-bg);--gold:var(--k-amber-var);--shadow:0 1px 2px color-mix(in srgb,var(--k-blue) 4%,transparent),0 8px 24px color-mix(in srgb,var(--k-blue) 6%,transparent);--shadow-sm:0 1px 2px color-mix(in srgb,var(--k-blue) 5%,transparent),0 2px 8px color-mix(in srgb,var(--k-blue) 5%,transparent);--r:4px}
+html:root{--ink:var(--k-ink);--muted:var(--k-mute);--hint:var(--k-mute);--line:var(--k-line);--line2:var(--k-line);--card:var(--k-panel);--bg:var(--k-paper);--brand:var(--k-blue-var);--brand2:var(--k-blue-var);--brand-bg:var(--k-blue-bg);--brand-ink:var(--k-blue-var);--ok:var(--k-green-var);--ok-bg:var(--k-green-bg);--ng:var(--k-red-var);--ng-bg:var(--k-red-bg);--warn:var(--k-amber-var);--warn-bg:var(--k-amber-bg);--gold:var(--k-amber-var);--shadow:none;--shadow-sm:none;--r:4px}
 html body{color:var(--ink);font-family:var(--k-font);background:var(--k-paper)}
 html .en{font-family:var(--k-font)}
 html .brand{border-radius:4px}
@@ -140,3 +140,5 @@ html .gi,html .rec-ico,html .si{filter:grayscale(1);opacity:.78}
 html .gchip,html .gchip .new{--gc:var(--k-ink)!important;--gcb:var(--k-blue-bg)!important}
 html .gchip.on{background:var(--k-blue-bg);border-color:var(--k-blue)}
 html .gchip .new{background:var(--k-fill);color:var(--k-onfill)}
+html .tech,html .gtile{--tc:var(--k-blue)!important;--tcb:var(--k-blue-bg)!important}
+html .pill{--pc:var(--k-blue-fill)!important}
