@@ -67,4 +67,3 @@ html th,html td{border-bottom:1px solid var(--line)}
 html th{background:var(--k-blue-bg)}
 html footer{color:var(--muted)}
 html [style*="color:#c3bfd6"]:not([style*="-color:#c3bfd6"]),html [style*="color: #c3bfd6"]:not([style*="-color: #c3bfd6"]),html [style*="color:rgb(195, 191, 214)"]:not([style*="-color:rgb(195, 191, 214)"]),html [style*="color: rgb(195, 191, 214)"]:not([style*="-color: rgb(195, 191, 214)"]){color:var(--k-off)!important}
-html .e{filter:grayscale(1);opacity:.78}

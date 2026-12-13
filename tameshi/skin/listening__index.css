@@ -50,4 +50,3 @@ html th{background:var(--k-blue-bg)}
 html code{background:var(--k-blue-bg)}
 html .en{font-family:var(--k-font)}
 html footer{color:var(--muted)}
-html .emoji{filter:grayscale(1);opacity:.78}

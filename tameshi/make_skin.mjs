@@ -181,7 +181,7 @@ const EXTRA = {
   // 級ごとの色は処理がデータから入れている。スタイル側で墨1色にそろえ、選択中だけ青で示す
   'eiken/index': 'html .gchip,html .gchip .new{--gc:var(--k-ink)!important;--gcb:var(--k-blue-bg)!important}\nhtml .gchip.on{background:var(--k-blue-bg);border-color:var(--k-blue)}\nhtml .gchip .new{background:var(--k-fill);color:var(--k-onfill)}\nhtml .tech,html .gtile{--tc:var(--k-blue)!important;--tcb:var(--k-blue-bg)!important}\nhtml .pill{--pc:var(--k-blue-fill)!important}',
 };
-/* 絵文字だけが入る部品（アイコン用のクラス）は、色を抜いて落ち着かせる。文言の中の絵文字はスタイルでは消せない。 */
+/* 絵文字はすべて元の色のまま残す（2026-12-13 けんじさんの指示）。下の emojiRules は使っていない。 */
 const EMO='(?:\\p{Extended_Pictographic}|\\uFE0F|\\u200D|[\\u{1F3FB}-\\u{1F3FF}])';
 function emojiRules(texts){ const all=texts.join('\n'); const yes=new Set(), no=new Set(), force=new Set();
   for(const m of all.matchAll(new RegExp('class=\\\\?["\']([\\w-]+)\\\\?["\'][^<>]*>\\s*([^<]*?)\\s*<','gu'))){ const t=m[2]; if(!t) continue;
@@ -201,7 +201,7 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
     `:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}\n`+
     `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}\n`;
   const inlSh=/style=\\?["'][^"'>]*box-shadow\s*:/i.test(texts.join('\n'))?'html [style*="box-shadow"]{box-shadow:0 0 0 1px var(--k-line)!important}\n':'';
-  return head+convertCss(css)+inlineRules(texts)+inlSh+emojiRules(texts)+(EXTRA[id]?EXTRA[id]+'\n':''); }
+  return head+convertCss(css)+inlineRules(texts)+inlSh+(EXTRA[id]?EXTRA[id]+'\n':''); }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   let bad=0; if(!CHECK) fs.mkdirSync(OUT,{recursive:true});
