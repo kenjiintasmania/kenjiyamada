@@ -116,4 +116,5 @@ html [style*="border-radius:18px"],html [style*="border-radius: 18px"]{border-ra
 html [style*="color:#7a8094"]:not([style*="-color:#7a8094"]),html [style*="color: #7a8094"]:not([style*="-color: #7a8094"]),html [style*="color:rgb(122, 128, 148)"]:not([style*="-color:rgb(122, 128, 148)"]),html [style*="color: rgb(122, 128, 148)"]:not([style*="-color: rgb(122, 128, 148)"]){color:var(--k-mute)!important}
 html [style*="border-bottom:1px dashed #eee"],html [style*="border-bottom: 1px dashed #eee"]{border-bottom:1px dashed var(--k-line)!important}
 html [style*="color:#4f7cff"]:not([style*="-color:#4f7cff"]),html [style*="color: #4f7cff"]:not([style*="-color: #4f7cff"]),html [style*="color:rgb(79, 124, 255)"]:not([style*="-color:rgb(79, 124, 255)"]),html [style*="color: rgb(79, 124, 255)"]:not([style*="-color: rgb(79, 124, 255)"]){color:var(--k-blue)!important}
+html [style*="box-shadow"]{box-shadow:0 0 0 1px var(--k-line)!important}
 html .done-emoji,html .mode-emoji,html .st-emoji{filter:grayscale(1);opacity:.78}

@@ -200,7 +200,8 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
     `html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}\n`+
     `:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}\n`+
     `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}\n`;
-  return head+convertCss(css)+inlineRules(texts)+emojiRules(texts)+(EXTRA[id]?EXTRA[id]+'\n':''); }
+  const inlSh=/style=\\?["'][^"'>]*box-shadow\s*:/i.test(texts.join('\n'))?'html [style*="box-shadow"]{box-shadow:0 0 0 1px var(--k-line)!important}\n':'';
+  return head+convertCss(css)+inlineRules(texts)+inlSh+emojiRules(texts)+(EXTRA[id]?EXTRA[id]+'\n':''); }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   let bad=0; if(!CHECK) fs.mkdirSync(OUT,{recursive:true});
