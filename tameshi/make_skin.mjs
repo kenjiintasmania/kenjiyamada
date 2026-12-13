@@ -196,7 +196,8 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
   for(const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)){ if(/^https?:/.test(m[1])) continue; const p=path.join(dir,m[1].split('?')[0]); if(fs.existsSync(p)){ const js=fs.readFileSync(p,'utf8'); texts.push(js);
       for(const s of js.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) css+=s[1]+'\n'; } }
   const head=`/* 自動生成（tameshi/make_skin.mjs）。手で直さず、作り直すこと。元: ${id}.html */\n`+
-    `html{${TOKENS_LIGHT};background:var(--k-paper);color:var(--k-ink)}\nhtml[data-theme="dark"]{${TOKENS_DARK}}\n`+
+    `html{${TOKENS_LIGHT};background:var(--k-paper);color:var(--k-ink)}\nhtml[data-theme="dark"]{${TOKENS_DARK};filter:grayscale(1)}\n`+   // 暗い版は絵文字もふくめて白黒（2026-12-13 けんじさんの指示）。明るい版はカラー
+    
     `html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}\n`+
     `:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}\n`+
     `:where(html[data-theme="dark"]) :where(select,input,textarea){background-color:var(--k-panel);color:var(--k-ink);border-color:var(--k-line)}\n`;
