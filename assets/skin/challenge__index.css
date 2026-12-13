@@ -60,4 +60,3 @@ html .howto b{color:var(--ink)}
 html footer{color:var(--k-mute)}
 html [style*="color:#7a7363"]:not([style*="-color:#7a7363"]),html [style*="color: #7a7363"]:not([style*="-color: #7a7363"]),html [style*="color:rgb(122, 115, 99)"]:not([style*="-color:rgb(122, 115, 99)"]),html [style*="color: rgb(122, 115, 99)"]:not([style*="-color: rgb(122, 115, 99)"]){color:var(--k-mute)!important}
 html [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:var(--k-amber)!important}
-html .emoji{filter:grayscale(1);opacity:.78}

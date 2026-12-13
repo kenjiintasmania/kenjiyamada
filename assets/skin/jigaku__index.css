@@ -55,4 +55,3 @@ html .note b{color:var(--c2)}
 html footer{color:var(--muted)}
 html [style*="background:#eef2ff"],html [style*="background: #eef2ff"],html [style*="background:rgb(238, 242, 255)"],html [style*="background: rgb(238, 242, 255)"]{background:var(--k-blue-bg)!important}
 html [style*="border-color:#c7d2fe"],html [style*="border-color: #c7d2fe"],html [style*="border-color:rgb(199, 210, 254)"],html [style*="border-color: rgb(199, 210, 254)"]{border-color:color-mix(in srgb,var(--k-blue) 30%,var(--k-line))!important}
-html .e,html .emoji{filter:grayscale(1);opacity:.78}

@@ -55,4 +55,3 @@ html .flyer th{background:var(--k-cell)}
 html .flyer .fly-n{color:var(--k-mute);font-family:var(--k-font)}
 html footer{color:var(--k-mute)}
 html [style*="color:#e08a2e"]:not([style*="-color:#e08a2e"]),html [style*="color: #e08a2e"]:not([style*="-color: #e08a2e"]),html [style*="color:rgb(224, 138, 46)"]:not([style*="-color:rgb(224, 138, 46)"]),html [style*="color: rgb(224, 138, 46)"]:not([style*="-color: rgb(224, 138, 46)"]){color:var(--k-amber)!important}
-html .emoji{filter:grayscale(1);opacity:.78}

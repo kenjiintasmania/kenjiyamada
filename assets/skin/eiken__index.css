@@ -136,7 +136,6 @@ html [style*="color:#324a86"]:not([style*="-color:#324a86"]),html [style*="color
 html [style*="background:#eaf0fb"],html [style*="background: #eaf0fb"],html [style*="background:rgb(234, 240, 251)"],html [style*="background: rgb(234, 240, 251)"]{background:var(--k-blue-bg)!important}
 html [style*="border:1px solid #d6e0f5"],html [style*="border: 1px solid #d6e0f5"]{border:1px solid var(--k-line)!important}
 html [style*="border-radius:999px"],html [style*="border-radius: 999px"]{border-radius:4px!important}
-html .gi,html .rec-ico,html .si{filter:grayscale(1);opacity:.78}
 html .gchip,html .gchip .new{--gc:var(--k-ink)!important;--gcb:var(--k-blue-bg)!important}
 html .gchip.on{background:var(--k-blue-bg);border-color:var(--k-blue)}
 html .gchip .new{background:var(--k-fill);color:var(--k-onfill)}
