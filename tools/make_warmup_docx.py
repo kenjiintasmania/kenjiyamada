@@ -13,6 +13,7 @@ from docx.shared import Pt, Mm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ROW_HEIGHT_RULE
 from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
 from make_kaiwa_docx import front_text, fill, font, tfont, cell_borders, shade, cell_margins, widths, vcenter, EN, JP, TRACE_NOTE
 
 TITLE = "ウォーミングアップの表現"
@@ -74,6 +75,21 @@ G = (0xA6, 0xA6, 0xA6)
 ROW = 6.2
 
 
+THICK = 16      # 太線（8分の1ポイント単位＝2pt）。お題ごとの5行を、この線で囲む
+
+
+def edge(cell, sides, size=THICK, color="000000"):
+    """セルの決まった辺だけを太線にする（tcBorders は表の罫線より優先される）"""
+    tcPr = cell._tc.get_or_add_tcPr()
+    b = tcPr.find(qn("w:tcBorders"))
+    if b is None:
+        b = OxmlElement("w:tcBorders"); tcPr.append(b)
+    for side in sides:
+        old = b.find(qn("w:" + side))
+        if old is not None: b.remove(old)
+        e = OxmlElement("w:" + side); e.set(qn("w:val"), "single"); e.set(qn("w:sz"), str(size)); e.set(qn("w:color"), color); b.append(e)
+
+
 def sheet(doc, trace):
     """1ページぶんの表。trace=False はオモテ（箱）、True はウラ（うすい字の全文。答えの語は下線）。右の列はお題（5行ずつ縦につなぐ）"""
     n = sum(len(rows) for _, rows in TOPICS)
@@ -96,7 +112,13 @@ def sheet(doc, trace):
             else:
                 font(p1.add_run(front_text(en)), 11)
             font(p1.add_run("　（" + ja + "）"), 8.5, color=(0x55, 0x55, 0x55))
+        for j in range(top, ri):                          # お題の5行を太線で囲む（左・右・上・下）
+            edge(t.cell(j, 0), ["left"]); edge(t.cell(j, 2), ["right"])
+            for col in range(3):
+                if j == top: edge(t.cell(j, col), ["top"])
+                if j == ri - 1: edge(t.cell(j, col), ["bottom"])
         c = t.cell(top, 2).merge(t.cell(ri - 1, 2))      # お題：5行を縦につなぐ
+        edge(c, ["top", "bottom", "right"])
         if k % 2 == 0: shade(c, "F0F0F0")
         vcenter(c)
         p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
