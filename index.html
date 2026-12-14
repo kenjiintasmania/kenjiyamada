@@ -216,6 +216,16 @@
   @media(max-width:760px){.hero{padding-right:0;min-height:0;padding-top:calc(min(64vw,300px) * .5625 + 14px)}
     .hero-ill{width:min(64vw,300px)}
     .theme-btn{right:auto;left:0;top:0}}
+  /* 今日の一言（イラストの下）。日替わりで1つ。表示だけで、記録や送信には関係しない */
+  .quote{position:absolute;right:0;top:calc(34vw * .5625 + 12px);width:34%;max-width:340px;box-sizing:border-box;
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r);padding:10px 14px;text-align:left}
+  .quote .q-h{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+  .quote .q-en{font-size:15px;font-weight:700;line-height:1.45;margin-top:4px;color:var(--ink)}
+  .quote .q-ja{font-size:12.5px;line-height:1.5;margin-top:4px;color:var(--mute)}
+  .quote .q-by{font-size:11.5px;margin-top:4px;color:var(--mute);text-align:right}
+  @media(min-width:761px){.hero{min-height:calc(34vw * .5625 + 150px)}}
+  @media(min-width:1033px){.quote{top:204px}.hero{min-height:350px}}
+  @media(max-width:760px){.quote{position:static;width:auto;max-width:none;margin-top:12px}}
   @media(max-width:760px){.tree .card{display:block;padding:14px 16px}.tree{gap:8px}}
   @media(max-width:420px){.hero h1 .en{display:none}}
 </style>
@@ -240,6 +250,30 @@
   });
 })();
 </script>
+<script>
+/* 今日の一言：日付で1つ選んで出すだけ。何も保存せず、どこにも送らない。足すときはこの一覧に行を足す。 */
+(function(){
+  "use strict";
+  var Q=[
+    ["Practice makes perfect.","練習を重ねれば、うまくなる。","ことわざ"],
+    ["Rome was not built in a day.","ローマは一日にして成らず。","ことわざ"],
+    ["Where there is a will, there is a way.","意志のあるところに、道は開ける。","ことわざ"],
+    ["Stay hungry. Stay foolish.","ハングリーであれ。愚かであれ。","Steve Jobs"],
+    ["The pen is mightier than the sword.","ペンは剣よりも強し。","Edward Bulwer-Lytton"],
+    ["Knowledge is power.","知は力なり。","Francis Bacon"],
+    ["I have a dream.","私には夢がある。","Martin Luther King Jr."]
+  ];
+  document.addEventListener("DOMContentLoaded",function(){
+    var box=document.getElementById("quoteBox"); if(!box) return;
+    var d=new Date(), day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+    var q=Q[((day%Q.length)+Q.length)%Q.length];
+    box.querySelector(".q-en").textContent=q[0];
+    box.querySelector(".q-ja").textContent=q[1];
+    box.querySelector(".q-by").textContent="— "+q[2];
+    box.hidden=false;
+  });
+})();
+</script>
 </head>
 <body>
   <div class="wrap">
@@ -249,6 +283,7 @@
       <h1><span id="topTitle">英語学習アプリ</span> <span class="en">English</span></h1>
       <!-- この7日間：問題（日ごとの控え assets/daylog.js）と AI会話（kaiwa/kaiwa.js の記録）を、同じ7日間で2段にならべる。端末にたまっている数をそのまま出す -->
       <div class="week" id="weekBox"></div>
+      <div class="quote" id="quoteBox" hidden><div class="q-h">💬 今日の一言</div><div class="q-en" lang="en"></div><div class="q-ja"></div><div class="q-by"></div></div>
     </div>
     <!-- メニューは木の形：分類（6つ）→ その中のアプリ。分類をおすと、すぐ下に中身がひらく。
          中身が1つだけの分類（英検・自学）は、そのままアプリへ。行き先のURLは今までと同じ。
