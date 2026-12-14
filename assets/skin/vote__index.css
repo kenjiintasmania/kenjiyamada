@@ -12,7 +12,7 @@ html .crumbs a{color:var(--k-ink)}
 html .card{background:var(--k-panel);border:1px solid var(--line);border-radius:4px}
 html .hint{color:var(--muted)}
 html label{color:var(--gray)}
-html select,html input[type=text],html input[type=password]{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
+html select,html input[type=text],html input[type=password],html input[type=date]{border:1px solid var(--line);border-radius:4px;background:var(--k-panel);color:var(--ink)}
 html .btn{border:none;border-radius:4px;color:var(--k-onfill);background:var(--k-green-fill)}
 html .btn:disabled{opacity:.55}
 html .btn.ghost{background:var(--k-panel);color:var(--a);border:1px solid var(--a)}

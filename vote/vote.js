@@ -128,6 +128,10 @@
     pin.addEventListener("input", function () { try { localStorage.setItem("admin_pin", pin.value); } catch (e) {} });
     $("r_cls").value = ident("year") || "2";
     matchOptions($("r_match"), 1);
+    // 日付えらび（2026-12-14〜）：はじめは、きょう（この端末の日付）。前の日をえらぶと、その日の票を集計する。
+    function today() { var n = new Date(), p2 = function (x) { return (x < 10 ? "0" : "") + x; }; return n.getFullYear() + "-" + p2(n.getMonth() + 1) + "-" + p2(n.getDate()); }
+    var dateEl = $("r_date"); dateEl.value = today(); dateEl.max = today();
+    function pickedDate() { return /^\d{4}-\d{2}-\d{2}$/.test(dateEl.value) ? dateEl.value : today(); }
     function say(cls, t) { msg.className = "msg" + (t ? " show " + cls : ""); msg.textContent = t || ""; }
     function bar(a, b, t) {
       var n = a + b + t; if (!n) return '<div class="bar empty"></div>';
@@ -153,7 +157,7 @@
         h += '<p class="legend"><i class="a"></i>賛成が◯　<i class="t"></i>いい勝負　<i class="b"></i>反対が◯</p>';
       }
       if (keys.length) {
-        h += '<div class="role">きょうの試合</div><table class="all"><thead><tr><th>試合</th><th>賛成</th><th>反対</th><th>いい勝負</th><th>投票</th></tr></thead><tbody>';
+        h += '<div class="role">' + (d.date && d.date !== today() ? esc(d.date) + " の試合" : "きょうの試合") + '</div><table class="all"><thead><tr><th>試合</th><th>賛成</th><th>反対</th><th>いい勝負</th><th>投票</th></tr></thead><tbody>';
         keys.forEach(function (k) { var x = d.matches[k];
           h += "<tr" + (k === key ? ' class="cur"' : "") + "><td>第" + esc(k) + '試合</td><td class="a">' + x.a + '</td><td class="b">' + x.b + "</td><td>" + x.t + "</td><td>" + x.n + "人</td></tr>"; });
         h += "</tbody></table>";
@@ -163,7 +167,7 @@
     function fetchNow(quiet) {
       if (busy) return;
       busy = true; if (!quiet) say("", "読みこんでいます…");
-      post({ action: "voteresult", kind: "admin", pin: pin.value.trim(), cls: $("r_cls").value })
+      post({ action: "voteresult", kind: "admin", pin: pin.value.trim(), cls: $("r_cls").value, date: pickedDate() })
         .then(function (j) {
           if (j && j.result === "ok" && j.matches) { lastData = j; render(); say("ok", "更新 " + new Date().toLocaleTimeString("ja-JP") + "（" + j.date + "・" + j.cls + "年）"); }
           else if (j && /kind/.test(String(j.message || ""))) { stop(); say("ng", "サーバーがまだ投票に対応していません（tools/score_gas.gs を貼って、新バージョンで再デプロイしてください）。"); }
@@ -176,11 +180,12 @@
         .then(function () { busy = false; });
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }   // 読めないあいだは自動更新を止める（チェックは残す。次に「結果を見る」を押すと再開）
-    function auto() { if (timer) clearInterval(timer); timer = null; if ($("r_auto").checked) timer = setInterval(function () { fetchNow(true); }, 10000); }
+    function auto() { if (timer) clearInterval(timer); timer = null; if ($("r_auto").checked && pickedDate() === today()) timer = setInterval(function () { fetchNow(true); }, 10000); }
     $("r_go").addEventListener("click", function () { fetchNow(false); auto(); });
     $("r_auto").addEventListener("change", auto);
     $("r_match").addEventListener("change", render);
     $("r_cls").addEventListener("change", function () { lastData = null; $("r_box").innerHTML = ""; fetchNow(false); auto(); });
+    dateEl.addEventListener("change", function () { lastData = null; $("r_box").innerHTML = ""; fetchNow(false); auto(); });   // 前の日は自動更新しない（票が増えないので）
   }
 
   window.Vote = { ITEMS: ITEMS };
