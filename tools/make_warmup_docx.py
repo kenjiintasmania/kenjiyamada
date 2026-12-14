@@ -1,5 +1,6 @@
 # tools/make_warmup_docx.py ─ AI会話「ウォーミングアップ」の表現プリント（A4 両面1枚：オモテ＝あなうめ、ウラ＝なぞり書き）
 # 使い方: python3 tools/make_warmup_docx.py 出力.docx      （要 python-docx）
+#   同じ型のグアテマラ交流版は tools/make_guatemala_docx.py（main に題と表現をわたす）。
 #   お題は AI会話のウォーミングアップと同じ1〜8（kaiwa/kaiwa.js の WARM と同じ順・同じ名前）。お題ごとに主な表現を5つ。
 #   表現は WARM の目安の表現（先生のプリント「自由英会話～フリートークのテクニック～」mogi/print/docx/jiyu_eikaiwa.xls が土台）から選んだ。
 #   答えが1つに決まらない箱（1語だけの文・感想のことば）には、頭文字を入れてある。
@@ -90,14 +91,15 @@ def edge(cell, sides, size=THICK, color="000000"):
         e = OxmlElement("w:" + side); e.set(qn("w:val"), "single"); e.set(qn("w:sz"), str(size)); e.set(qn("w:color"), color); b.append(e)
 
 
-def sheet(doc, trace):
+def sheet(doc, trace, topics=None):
+    topics = topics or TOPICS
     """1ページぶんの表。trace=False はオモテ（箱）、True はウラ（うすい字の全文。答えの語は下線）。右の列はお題（5行ずつ縦につなぐ）"""
-    n = sum(len(rows) for _, rows in TOPICS)
+    n = sum(len(rows) for _, rows in topics)
     t = doc.add_table(rows=n, cols=3); cell_borders(t, "A0A0A0", 4); cell_margins(t, 0, 0, 70, 50)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     widths(t, W)
     ri, no = 0, 0
-    for k, (topic, rows) in enumerate(TOPICS):
+    for k, (topic, rows) in enumerate(topics):
         top = ri
         for en, ja, ans in rows:
             no += 1
@@ -129,7 +131,8 @@ def sheet(doc, trace):
     return t
 
 
-def main(out):
+def main(out, title=TITLE, topics=None):
+    topics = topics or TOPICS
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Mm(210), Mm(297)
@@ -142,22 +145,22 @@ def main(out):
 
     # ---------- オモテ：あなうめ ----------
     p = doc.paragraphs[0] if doc.paragraphs else doc.add_paragraph()
-    font(p.add_run(TITLE), 15, True)
+    font(p.add_run(title), 15, True)
     font(p.add_run("　　　　　年　　組　　番　名前　　　　　　　　　　　"), 10.5)
     p.paragraph_format.space_after = Pt(2)
     q = doc.add_paragraph(); q.paragraph_format.space_after = Pt(4)
     font(q.add_run("［　　］に1語ずつ入れて、（　）の意味の英語にしよう。字が入っている［　］は、その字で始まる語。"), 9.5)
-    sheet(doc, False)
+    sheet(doc, False, topics)
 
     # ---------- ウラ：なぞり書き ----------
     doc.add_page_break()
-    p = doc.add_paragraph(); font(p.add_run("なぞり書き　" + TITLE), 15, True); p.paragraph_format.space_after = Pt(2)
+    p = doc.add_paragraph(); font(p.add_run("なぞり書き　" + title), 15, True); p.paragraph_format.space_after = Pt(2)
     q = doc.add_paragraph(); q.paragraph_format.space_after = Pt(4)
     font(q.add_run(TRACE_NOTE), 10.5, True)
-    sheet(doc, True)
+    sheet(doc, True, topics)
 
     doc.save(out)
-    print("saved", out, "rows", sum(len(r) for _, r in TOPICS))
+    print("saved", out, "rows", sum(len(r) for _, r in topics))
 
 
 if __name__ == "__main__":
