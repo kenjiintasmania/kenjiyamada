@@ -161,12 +161,15 @@
       box.innerHTML = h;
     }
     function fetchNow(quiet) {
-      if (busy) return; if (!pin.value.trim()) return say("ng", "先生の合言葉を入れてください。");
+      if (busy) return;
       busy = true; if (!quiet) say("", "読みこんでいます…");
       post({ action: "voteresult", kind: "admin", pin: pin.value.trim(), cls: $("r_cls").value })
         .then(function (j) {
           if (j && j.result === "ok" && j.matches) { lastData = j; render(); say("ok", "更新 " + new Date().toLocaleTimeString("ja-JP") + "（" + j.date + "・" + j.cls + "年）"); }
           else if (j && /kind/.test(String(j.message || ""))) { stop(); say("ng", "サーバーがまだ投票に対応していません（tools/score_gas.gs を貼って、新バージョンで再デプロイしてください）。"); }
+          else if (j && /合言葉|PIN/.test(String(j.message || ""))) {   // 受け側が前の版（合言葉が要る版）のあいだだけ、合言葉の欄を出す
+            stop(); $("r_pinbox").classList.remove("hide");
+            say("ng", pin.value.trim() ? "合言葉が違います。" : "サーバーが前の版なので、今回は先生の合言葉を入れてください（tools/score_gas.gs を貼って再デプロイすると、合言葉なしで見られます）。"); }
           else { stop(); say("ng", (j && j.message) || "読めませんでした。"); }
         })
         .catch(function () { say("ng", "読めませんでした。電波をたしかめてください。"); })
