@@ -71,3 +71,10 @@
 - 反映した内容: `index.html`（切り替えボタン付きトップ）、生徒用35ページに `assets/theme.js` を読む1行、`assets/theme.js`、`assets/skin/*.css`、`tools/make_skin.mjs`、このメモ。試し版ファイル（`tameshi/`、`top_tameshi*.html`）は消しました。
 - 元に戻すとき: 反映直前の master は 13b6545 です。反映のコミットを `git revert -m 1 <反映コミット>` で打ち消せば、既存ページは元に戻ります（試し版ファイルは戻ります）。
 - ページのスタイルを変えたときは `node tools/make_skin.mjs` で作り直してください（`npm run check` にはまだ入れていません）。
+
+## 2026-12-14 追記：イラスト、暗い版のグレー、絵文字の色味を本番に反映
+- トップ（index.html）の右上にイラスト。明るい版は assets/img/top_illust.jpg（カラー）、暗い版は assets/img/top_illust_mono.jpg（モノトーン）。
+- 暗い版の地の色をほんの少しグレー寄りに（tools/make_skin.mjs の TOKENS_DARK と index.html）。
+- 暗い版のページ全体の白黒を grayscale(1) から grayscale(.65) に。絵文字に薄い色味が戻る（強調の線と文字にも薄い色がつく）。
+- 見本ページ top_tameshi_e.html は削除。
+- 元に戻すとき: このコミットを git revert する。

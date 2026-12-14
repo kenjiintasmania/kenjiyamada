@@ -49,9 +49,9 @@ export const TOKENS_LIGHT = `--k-font:"Helvetica Neue",Arial,"Hiragino Sans","Hi
   `--k-ink:#16181d;--k-paper:#f5f4f0;--k-panel:#ffffff;--k-cell:#faf9f6;--k-line:#d6d3ca;--k-mute:#5a5e66;--k-off:#c4c1b8;--k-fill:#16181d;--k-onfill:#f5f4f0;`+
   `--k-red:#c23b22;--k-red-fill:#c23b22;--k-red-var:#c23b22;--k-red-bg:#fbeeeb;--k-amber:#8a6100;--k-amber-fill:#8a6100;--k-amber-var:#8a6100;--k-amber-bg:#faf3df;`+
   `--k-green:#17663a;--k-green-fill:#17663a;--k-green-var:#17663a;--k-green-bg:#eef6f1;--k-blue:#1b5596;--k-blue-fill:#1b5596;--k-blue-var:#1b5596;--k-blue-bg:#edf3fa;color-scheme:light`;
-export const TOKENS_DARK = `--k-ink:#e9ebef;--k-paper:#0f1217;--k-panel:#171b23;--k-cell:#12161d;--k-line:#2c3340;--k-mute:#a3abb9;--k-off:#4a5262;--k-fill:#2c3340;--k-onfill:#e9ebef;`+
-  `--k-red:#f08a72;--k-red-fill:#a8402c;--k-red-var:#d9573c;--k-red-bg:#33201c;--k-amber:#f0b545;--k-amber-fill:#8a6100;--k-amber-var:#b98016;--k-amber-bg:#2e2613;`+
-  `--k-green:#74d6a0;--k-green-fill:#1f7a48;--k-green-var:#2f9460;--k-green-bg:#13281d;--k-blue:#86bdf5;--k-blue-fill:#2f67ad;--k-blue-var:#4f86cc;--k-blue-bg:#13243a;color-scheme:dark;scrollbar-color:#4a5262 #0f1217`;
+export const TOKENS_DARK = `--k-ink:#e9ebef;--k-paper:#1a1d22;--k-panel:#23272e;--k-cell:#1e2228;--k-line:#383e49;--k-mute:#a9b0bd;--k-off:#565d6a;--k-fill:#383e49;--k-onfill:#e9ebef;`+
+  `--k-red:#f08a72;--k-red-fill:#a8402c;--k-red-var:#d9573c;--k-red-bg:#3d2a26;--k-amber:#f0b545;--k-amber-fill:#8a6100;--k-amber-var:#b98016;--k-amber-bg:#38301d;`+
+  `--k-green:#74d6a0;--k-green-fill:#1f7a48;--k-green-var:#2f9460;--k-green-bg:#1e3329;--k-blue:#86bdf5;--k-blue-fill:#2f67ad;--k-blue-var:#4f86cc;--k-blue-bg:#1e2f45;color-scheme:dark;scrollbar-color:#565d6a #1a1d22`;
 function hueName(a,b){ let h=Math.atan2(b,a)*180/Math.PI; if(h<0) h+=360; return (h>=330||h<40)?'red':h<115?'amber':h<215?'green':'blue'; }
 const mixT=(tok,a)=>`color-mix(in srgb,var(${tok}) ${Math.round(a*100)}%,transparent)`;
 /* 1色を部品の色に。ctx: 'band'（帯そのもの）/'inband'（帯の中）/''。role: text/bg/var/other */
@@ -196,7 +196,7 @@ function build(id){ const file=path.join(ROOT,id+'.html'), dir=path.dirname(file
   for(const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)){ if(/^https?:/.test(m[1])) continue; const p=path.join(dir,m[1].split('?')[0]); if(fs.existsSync(p)){ const js=fs.readFileSync(p,'utf8'); texts.push(js);
       for(const s of js.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) css+=s[1]+'\n'; } }
   const head=`/* 自動生成（tools/make_skin.mjs）。手で直さず、作り直すこと。元: ${id}.html */\n`+
-    `html{${TOKENS_LIGHT};background:var(--k-paper);color:var(--k-ink)}\nhtml[data-theme="dark"]{${TOKENS_DARK};filter:grayscale(1)}\n`+   // 暗い版は絵文字もふくめて白黒（2026-12-13 けんじさんの指示）。明るい版はカラー
+    `html{${TOKENS_LIGHT};background:var(--k-paper);color:var(--k-ink)}\nhtml[data-theme="dark"]{${TOKENS_DARK};filter:grayscale(.65)}\n`+   // 暗い版は絵文字もふくめて白黒（2026-12-13 けんじさんの指示）。明るい版はカラー
     
     `html body{font-family:var(--k-font);-webkit-font-smoothing:antialiased}\n`+
     `:where(html) :where(button,select,input,textarea){font-family:var(--k-font)}\n`+
