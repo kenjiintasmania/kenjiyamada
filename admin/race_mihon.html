@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>この7日間レース（見本）</title>
+<!--
+  見本ページ（2026-12-15 先生指示「見本を作って」）。
+  ・数字はすべて作りもの（このファイルの中で乱数から作っている）。先生のシートは読まない。どこにも送らない。
+  ・本番にするときは、受け側（tools/score_gas.gs）に「日々の記録」「AI会話」を番号ごとに7日ぶん足して返す
+    読み取りを1つ足し、下の makeData() をその返事に差しかえる。
+  ・ほかのページからリンクしていない。
+-->
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--sub:#6b6b70;--line:#e3e1da;--bar:#2f6fde;--bar2:#18a37a;--zero:#c9c7c0;--gold:#d9a400}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 18px 28px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  h1{font-size:22px;margin:0;font-weight:800;letter-spacing:.02em}
+  .badge{font-size:12px;font-weight:700;background:#fff3c4;border:1px solid #e6cf6a;color:#6b5300;border-radius:999px;padding:3px 10px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+  select,button{font:inherit;font-size:15px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:0 12px;cursor:pointer}
+  .tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .tabs button{border:0;border-radius:0;height:38px}
+  .tabs button.on{background:var(--ink);color:#fff;font-weight:700}
+  #play{background:var(--ink);color:#fff;font-weight:700;border-color:var(--ink)}
+  .days{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
+  .day{flex:1 1 90px;text-align:center;font-size:14px;padding:6px 4px;border-radius:9px;background:#eceae3;color:var(--sub);transition:background .3s,color .3s}
+  .day.done{background:#d9e5fb;color:#1d3f86}
+  .day.now{background:var(--ink);color:#fff;font-weight:800}
+  #live{min-height:44px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:17px;font-weight:700;margin-bottom:10px}
+  #live .mic{font-size:20px}
+  #board{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .row{position:absolute;left:0;right:0;height:25px;display:flex;align-items:center;gap:8px;padding:0 12px;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .rk{width:34px;text-align:right;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .no{width:48px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .track{flex:1;height:17px;position:relative}
+  .bar{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:var(--bar);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  body.study .bar{background:var(--bar2)}
+  .row.top .bar{box-shadow:inset 0 0 0 2px var(--gold)}
+  .row.zero .no,.row.zero .val{color:var(--zero)}
+  .val{width:64px;text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+  .note{font-size:13px;color:var(--sub);margin-top:10px;line-height:1.7}
+  @media (max-width:640px){h1{font-size:18px}.ctrl{margin-left:0}.val{width:52px}}
+  @media (prefers-reduced-motion:reduce){.row,.bar{transition:none}}
+</style>
+</head>
+<body class="talk">
+<div class="wrap">
+  <header>
+    <h1>🏁 この7日間レース</h1>
+    <span class="badge">見本・数字は作りもの</span>
+    <div class="ctrl">
+      <select id="cls" aria-label="学年"><option value="1">1年</option><option value="2">2年</option><option value="3" selected>3年</option></select>
+      <div class="tabs" role="tablist">
+        <button id="t_talk" class="on" role="tab">🗣 会話（英語の語数）</button>
+        <button id="t_study" role="tab">✏️ 学習（正解した数）</button>
+      </div>
+      <button id="play">▶ もう一度</button>
+    </div>
+  </header>
+  <div class="days" id="days"></div>
+  <div id="live"><span class="mic">🎙</span><span id="say">スタートを待っています。</span></div>
+  <div id="board"></div>
+  <p class="note">全員を番号で出しています。7日間に積んだ量の合計でならべ、1日ずつ足していきます。同じ量の番号は同じ順位です。<br>
+  この見本の数字は、ページの中で作った作りものです。先生のシートは読んでいません。</p>
+</div>
+<script>
+(function(){
+  "use strict";
+  var N = 30, DAYS = 7, ROW = 25, STEP = 1500;
+  var $ = function(id){ return document.getElementById(id); };
+  var mode = "talk", timer = null, rows = [], data = null;
+
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function dayList(){
+    var out = [], w = "日月火水木金土";
+    for (var i = DAYS - 1; i >= 0; i--){ var d = new Date(); d.setDate(d.getDate() - i); out.push({ label:(d.getMonth()+1) + "/" + d.getDate() + "（" + w.charAt(d.getDay()) + "）", wd:d.getDay() }); }
+    return out;
+  }
+  /* 作りものの数字。本番では、ここを受け側の返事に差しかえる。 返す形： [{num, day:[7日ぶんの数]}] */
+  function makeData(cls, mode, days){
+    var r = rng(Number(cls) * 1000 + (mode === "talk" ? 7 : 13)), out = [];
+    for (var n = 1; n <= N; n++){
+      var power = Math.pow(r(), 1.6) * 2.2 + 0.25, lazy = r() < 0.07, day = [];
+      for (var i = 0; i < DAYS; i++){
+        var weekend = (days[i].wd === 0 || days[i].wd === 6);
+        var p = lazy ? 0 : (weekend ? 0.18 : (mode === "talk" ? 0.55 : 0.45));
+        var v = 0;
+        if (r() < p) v = Math.round((mode === "talk" ? 18 + r() * 70 : 8 + r() * 45) * power);
+        day.push(v);
+      }
+      out.push({ num:n, day:day });
+    }
+    return out;
+  }
+
+  function build(){
+    var days = dayList();
+    data = { days:days, list:makeData($("cls").value, mode, days) };
+    $("days").innerHTML = days.map(function(d, i){ return '<div class="day" id="d' + i + '">' + d.label + '</div>'; }).join("");
+    var b = $("board"); b.innerHTML = ""; b.style.height = (N * ROW + 12) + "px"; rows = [];
+    data.list.forEach(function(s, i){
+      var el = document.createElement("div"); el.className = "row zero";
+      el.innerHTML = '<span class="rk"></span><span class="no">' + s.num + '番</span><span class="track"><span class="bar"></span></span><span class="val">0</span>';
+      el.style.transform = "translateY(" + (6 + i * ROW) + "px)";
+      b.appendChild(el);
+      rows.push({ s:s, el:el, rk:el.querySelector(".rk"), bar:el.querySelector(".bar"), val:el.querySelector(".val"), shown:0, rank:i });
+    });
+    data.max = Math.max.apply(null, data.list.map(function(s){ return s.day.reduce(function(a, b){ return a + b; }, 0); })) || 1;
+  }
+  function countTo(r, to){
+    var from = r.shown, t0 = performance.now(); r.shown = to;
+    (function tick(t){ var k = Math.min(1, (t - t0) / 800); r.val.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(tick); })(t0);
+  }
+  function show(step){   // step = 0〜7（何日ぶんまで足したか）
+    var unit = mode === "talk" ? "語" : "問";
+    rows.forEach(function(r){ r.cum = r.s.day.slice(0, step).reduce(function(a, b){ return a + b; }, 0); });
+    var order = rows.slice().sort(function(a, b){ return b.cum - a.cum || a.s.num - b.s.num; });
+    var up = 0, rank = 0;
+    order.forEach(function(r, i){
+      if (i === 0 || r.cum !== order[i-1].cum) rank = i + 1;
+      if (step > 0 && i < r.rank) up++;
+      r.rank = i;
+      r.el.style.transform = "translateY(" + (6 + i * ROW) + "px)";
+      r.bar.style.width = (r.cum / data.max * 100) + "%";
+      r.rk.textContent = r.cum > 0 ? rank + "位" : "";
+      r.el.className = "row" + (r.cum > 0 ? "" : " zero") + (r.cum > 0 && rank <= 3 ? " top" : "");
+      countTo(r, r.cum);
+    });
+    for (var i = 0; i < DAYS; i++) $("d" + i).className = "day" + (i < step - 1 ? " done" : (i === step - 1 ? " now" : ""));
+    var say;
+    if (step === 0) say = "位置について。7日ぶんを、1日ずつ足していきます。";
+    else {
+      var lead = order[0], prev = show.lead; show.lead = lead.s.num;
+      var top3 = order.slice(0, 3).filter(function(r){ return r.cum > 0; }).map(function(r){ return r.s.num + "番"; }).join("、");
+      if (!lead.cum) say = data.days[step-1].label + "：まだ動きはありません。";
+      else if (prev && prev !== lead.s.num) say = data.days[step-1].label + "：先頭が入れかわりました。" + lead.s.num + "番が " + lead.cum + unit + " でトップ。順位を上げたのは" + up + "人。";
+      else say = data.days[step-1].label + "：先頭は" + lead.s.num + "番（" + lead.cum + unit + "）。上位は " + top3 + "。順位を上げたのは" + up + "人。";
+      if (step === DAYS) say = "ゴール！ 7日間のトップは" + lead.s.num + "番（" + lead.cum + unit + "）。上位は " + top3 + "。";
+    }
+    $("say").textContent = say;
+  }
+  function run(){
+    clearInterval(timer); build(); show.lead = null; show(0);
+    var step = 0;
+    timer = setInterval(function(){ step++; show(step); if (step >= DAYS) clearInterval(timer); }, STEP);
+  }
+  function setMode(m){
+    mode = m; document.body.className = m;
+    $("t_talk").className = m === "talk" ? "on" : ""; $("t_study").className = m === "study" ? "on" : "";
+    run();
+  }
+  $("t_talk").onclick = function(){ setMode("talk"); };
+  $("t_study").onclick = function(){ setMode("study"); };
+  $("cls").onchange = run; $("play").onclick = run;
+  run();
+})();
+</script>
+</body>
+</html>
