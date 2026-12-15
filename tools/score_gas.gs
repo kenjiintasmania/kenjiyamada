@@ -526,6 +526,7 @@ function doPost(e){
     }
     if (data.action === "progress") return json(masteryProgress(data));
     if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
+    if (data.action === "race7"){ var rc=race7_(data); rc.ver=GAS_VERSION; return json(rc); }   // この7日間レース（admin/race.html）
     if (data.kind === "mastery")  return json(handleMastery(data));
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
@@ -1685,6 +1686,50 @@ function voteResult_(d){
     }
   }
   return out;
+}
+
+/* ===== この7日間レース：admin/race.html（先生指示 2026-12-15） =====
+ * 先生がスクリーンに映す、学年ごとの「この7日間に積んだ量」。読むだけで、どのタブにも書かない。
+ * ・会話＝タブ「AI会話」の「英語の語数」（グアテマラ交流・ディベート実践に入る数。音読とウォーミングアップには語数が無い＝先生の判断「英語の語数のまま」）。
+ * ・学習＝タブ「日々の記録」の「正解数」（アプリは終わった日の分を次に開いたときに送るので、きょうの分はまだ来ていない）。
+ * ・返すのは番号と数だけ（名前は返さない）。合言葉は要らない（投票の集計と同じ扱い。ページの場所は生徒に教えない）。
+ * ・7日より前にしか記録が無い番号も、0 として返す（全員を番号で出すため。名簿は見ていないので、一度も記録の無い番号は出ない）。 */
+function race7_(d){
+  var cls = String(d.cls||"").trim();
+  if (!cls) return {result:"error", message:"学年をえらんでください"};
+  var tz = "Asia/Tokyo", days = [], idx = {}, now = new Date();
+  for (var i=6; i>=0; i--){
+    var k = Utilities.formatDate(new Date(now.getTime() - i*86400000), tz, "yyyy-MM-dd");
+    idx[k] = days.length; days.push(k);
+  }
+  var who = {};
+  var slot = function(num){
+    num = String(num==null?"":num).trim(); if (!num) return null;
+    if (!who[num]) who[num] = {talk:[0,0,0,0,0,0,0], study:[0,0,0,0,0,0,0]};
+    return who[num];
+  };
+  var dayOf = function(v){
+    if (v instanceof Date) return Utilities.formatDate(v, tz, "yyyy-MM-dd");
+    var m = String(v==null?"":v).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    return m ? m[1] + "-" + ("0"+m[2]).slice(-2) + "-" + ("0"+m[3]).slice(-2) : "";
+  };
+  var read = function(name, cols, valCol, key){
+    var sh = getSS().getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return;
+    var last = sh.getLastRow(), from = Math.max(2, last - 4999);
+    var rows = sh.getRange(from, 1, last - from + 1, cols).getValues();
+    for (var r=0; r<rows.length; r++){
+      if (String(rows[r][1]).trim() !== cls) continue;
+      var s = slot(rows[r][2]); if (!s) continue;
+      var di = idx[dayOf(rows[r][0])]; if (di === undefined) continue;
+      var v = Number(rows[r][valCol]); if (isFinite(v) && v > 0) s[key][di] += Math.round(v);
+    }
+  };
+  read(DAYLOG_SHEET, 6, 5, "study");   // 日付・学年・番号・アプリ・問題数・正解数
+  read(KAIWA_SHEET, 9, 8, "talk");     // 日時・学年・番号・…・英語の語数（9列め）
+  var list = [];
+  for (var n in who) list.push({num:n, talk:who[n].talk, study:who[n].study});
+  return {result:"ok", cls:cls, days:days, list:list};
 }
 
 /* ===== 5分チャレンジ：talk5/ から、ふりかえり1回＝1行で追記 =====
