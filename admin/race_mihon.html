@@ -112,8 +112,13 @@
     data.max = Math.max.apply(null, data.list.map(function(s){ return s.day.reduce(function(a, b){ return a + b; }, 0); })) || 1;
   }
   function countTo(r, to){
-    var from = r.shown, t0 = performance.now(); r.shown = to;
-    (function tick(t){ var k = Math.min(1, (t - t0) / 800); r.val.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(tick); })(t0);
+    var from = r.shown, t0 = performance.now(), my = (r.job = (r.job || 0) + 1); r.shown = to;
+    (function tick(){
+      if (r.job !== my) return;                      // 次の日の分が始まったら、前の数え上げはやめる
+      var k = Math.max(0, Math.min(1, (performance.now() - t0) / 800));
+      r.val.textContent = Math.round(from + (to - from) * k);
+      if (k < 1) requestAnimationFrame(tick);
+    })();
   }
   function show(step){   // step = 0〜7（何日ぶんまで足したか）
     var unit = mode === "talk" ? "語" : "問";
