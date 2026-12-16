@@ -96,6 +96,9 @@ table.per.num th:first-child,table.per.num td:first-child{text-align:left;white-
 .jump{margin:0 0 -4px;font-size:13.5px}
 .jump a{color:var(--c1);font-weight:bold;text-decoration:none}
 .jump a:hover{text-decoration:underline}
+.startbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 2px}
+.startbar .hint{margin:0}
+#k_start{scroll-margin-top:10px}
 .ref{scroll-margin-top:10px}
 .ref .lead{font-size:13.5px;color:var(--gray);margin:0 0 4px}
 .ref .rt{margin:10px 0 8px}

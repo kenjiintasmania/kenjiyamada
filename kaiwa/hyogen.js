@@ -1,4 +1,4 @@
-/* kaiwa/hyogen.js ─ AI会話の4つのページの下に出す「表現集」（自学・予習用。2026-12-11 先生の依頼）
+/* kaiwa/hyogen.js ─ AI会話の4つのページの上のほうに出す「表現集」（自学・予習用。2026-12-11 先生の依頼。2026-12-16 ページの上へ移動）
  *
  *   ウォーミングアップ   … お題ごとの表現（kaiwa.js の WARM と同じ表現に、日本語の意味を付ける）
  *   グアテマラ交流       … はじめて会う相手との会話で使える表現
@@ -280,19 +280,24 @@
   var inner = P.groups ? P.groups().map(group).join("") : flowHtml() + tipsHtml() + themesHtml();
   box.className = "card ref";
   box.innerHTML = "<h2>" + esc(P.h) + '</h2><p class="lead">' + esc(P.lead) + "</p>" +
-    '<div class="row rt"><button type="button" class="btn ghost" id="k_refAll" aria-expanded="false">ぜんぶ ひらく</button>' +
+    '<div class="row rt"><button type="button" class="btn ghost" id="k_refFirst" aria-expanded="false">最初の1つを ひらく</button>' +
+    '<button type="button" class="btn ghost" id="k_refAll" aria-expanded="false">ぜんぶ ひらく</button>' +
     '<button type="button" class="btn ghost" id="k_refQuiz" aria-pressed="false">英語をかくす</button></div>' +
     '<p class="hint quizhint hide" id="k_refQuizHint">日本語を見て、英語で言ってみよう。行をおすと、英語が出ます。</p>' + inner +
     (TTS ? "" : '<p class="hint">この端末では、読み上げ（🔊）は使えません。</p>');
 
   // ぜんぶ ひらく／とじる
-  var allBtn = $("k_refAll");
+  var allBtn = $("k_refAll"), firstBtn = $("k_refFirst");
   function groupsEl() { return box.querySelectorAll("details.rg"); }
   function syncAll() {
     var gs = groupsEl(), open = 0; for (var i = 0; i < gs.length; i++) if (gs[i].open) open++;
     var all = gs.length > 0 && open === gs.length;
     allBtn.textContent = all ? "ぜんぶ とじる" : "ぜんぶ ひらく"; allBtn.setAttribute("aria-expanded", all ? "true" : "false");
+    var f = gs.length > 0 && gs[0].open;
+    firstBtn.textContent = f ? "最初の1つを とじる" : "最初の1つを ひらく"; firstBtn.setAttribute("aria-expanded", f ? "true" : "false");
   }
+  // 最初の1つを ひらく／とじる（2026-12-16 先生の依頼。ボタンを3つならべる）
+  firstBtn.addEventListener("click", function () { var gs = groupsEl(); if (gs.length) gs[0].open = !gs[0].open; syncAll(); });
   allBtn.addEventListener("click", function () {
     var gs = groupsEl(), want = allBtn.getAttribute("aria-expanded") !== "true";
     for (var i = 0; i < gs.length; i++) gs[i].open = want;
@@ -326,7 +331,11 @@
     if (box.classList.contains("quiz")) { li = t.closest ? t.closest("li.hr") : null; if (li) li.classList.toggle("shown"); }
   });
 
-  // 上の「表現集を見る」からとんできたとき、最初のまとまりをひらいておく
+  // 上の「すぐに始める」＝表現集を読まずに、下の「やり方」へとぶ（表現集がページの上に来たので）
+  var jump = $("k_jumpStart"), start = $("k_start");
+  if (jump && start) jump.addEventListener("click", function () { try { start.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) { start.scrollIntoView(); } });
+
+  // #k_ref を付けて開いたとき、最初のまとまりをひらいておく
   function openFirst() { if (location.hash === "#k_ref") { var g = box.querySelector("details.rg"); if (g && !box.querySelector("details.rg[open]")) g.open = true; syncAll(); } }
   window.addEventListener("hashchange", openFirst); openFirst();
 
