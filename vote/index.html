@@ -6,7 +6,7 @@
 <title>ディベート投票</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗳️</text></svg>">
 <!-- vote/index.html ─ ディベート投票（生徒）。10の観点ごとに 賛成／いい勝負／反対 をえらんで送る。中身は vote.js。結果は result.html（先生用）。 -->
-<link rel="stylesheet" href="vote.css?v=1214b">
+<link rel="stylesheet" href="vote.css?v=1216a">
 <script src="../assets/theme.js"></script>
 </head>
 <body>
@@ -16,6 +16,15 @@
   <p>試合を聞いて、観点ごとに「賛成派がよかった／いい勝負／反対派がよかった」をえらぼう。</p>
 </div></div>
 <div class="wrap">
+  <div class="card rules" id="v_rules">
+    <h2>📋 ディベートのルール</h2>
+    <ol>
+      <li><b>調べもの</b>リサーチャーが単語を調べるのだけOK。</li>
+      <li><b>日本語まじり</b>英文の中に日本語が混ざってもOK。</li>
+      <li><b>メモ</b>事前にチャット欄に打ちこんでおいてよい。1行に1語だけ。英語のみで、日本語訳は禁止。</li>
+      <li><b>聞き返し</b>長かったら、Sorry? とか What do you mean? って突っ込んでいいよ。反応が明らかに怪しかったら審判団に悪印象だからね。</li>
+    </ol>
+  </div>
   <div class="card">
     <div class="idrow">
       <div><label for="v_cls">学年</label><select id="v_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>

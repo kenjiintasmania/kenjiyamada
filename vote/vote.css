@@ -29,6 +29,11 @@ select,input[type=text],input[type=password],input[type=date]{font:inherit;font-
 .msg.show{display:block}
 .msg.ok{background:var(--okbg);color:var(--ok)}
 .msg.ng{background:var(--ngbg);color:var(--ng)}
+/* ディベートのルール（投票ページの最初） */
+.rules ol{margin:0;padding-left:22px}
+.rules li{font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.rules li:first-child{border-top:none}
+.rules li b{display:block;font-size:12.5px;color:var(--gray)}
 /* 観点 */
 .role{font-size:12.5px;font-weight:bold;color:#fff;background:#566074;display:inline-block;border-radius:999px;padding:2px 12px;margin:14px 0 6px}
 .role:first-child{margin-top:2px}
