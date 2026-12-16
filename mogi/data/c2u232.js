@@ -105,7 +105,7 @@ sections: [
       { type:"fill", label:"(1)①", pt:3, stem:"①の（　）内にあてはまる最も適切な英語を1語で書きなさい。",
         answers:["Tuesday"], hint:"曜日・英語1語" },
       { type:"fill", label:"(1)②", pt:3, stem:"②の（　）内にあてはまる最も適切な英語を1語で書きなさい。",
-        answers:["full","usual","regular"], hint:"英語1語" },
+        answers:["full","usual","regular","normal","ordinary","standard"], hint:"英語1語" },
       { type:"fill", label:"(2)", pt:3, stem:"ちらしの中の（　ⓐ　）にあてはまる最も適切な日本語を書きなさい。",
         answers:["魚"], hint:"漢字1字" },
       { type:"mcq", label:"(3)", pt:4, stem:"ユイとサムの水族館でのスケジュールとして最も適切なものを、ア〜エから1つ選びなさい。",

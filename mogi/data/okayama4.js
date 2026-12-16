@@ -85,7 +85,7 @@ sections: [
     'Free bus from Midori Station leaves at 8:30 a.m.　→ You can apply here.</div>',
     passage:
     '<span class="sp"><span class="who">Subaru:</span> Look, Koharu. Did you know about this event?</span>'+
-    '<span class="sp"><span class="who">Koharu:</span> Yes. Midori Farm grows the （　あ　） sweet peaches in our town.</span>'+
+    '<span class="sp"><span class="who">Koharu:</span> Yes. Midori Farm grows the （　あ　） delicious peaches in our town.</span>'+
     '<span class="sp"><span class="who">Subaru:</span> Sounds nice. I want to join, but I\'m not （　い　） that I can pick good ones.</span>'+
     '<span class="sp"><span class="who">Koharu:</span> You don\'t need to worry about that. The farm people will help us.</span>'+
     '<span class="sp"><span class="who">Subaru:</span> Good. Then let\'s go together with my little brother. He is seven years old.</span>'+
@@ -96,7 +96,7 @@ sections: [
     '<span class="sp"><span class="who">Koharu:</span> The event is two days from now. I\'m （　い　） we will have a great time.</span>',
     note:'語注：grow 〜を育てる／worry about 〜 〜を気にする／under 〜 〜未満の／apply 申し込む',
     items:[
-    { type:"fill", label:"(1)あ", pt:3, stem:"（あ）に入れるのに最も適当な英語1語を書きなさい。", answers:["most"], hint:"the （　） sweet（最も〜）" },
+    { type:"fill", label:"(1)あ", pt:3, stem:"（あ）に入れるのに最も適当な英語1語を書きなさい。", answers:["most"], hint:"the （　） delicious（最も〜）" },
     { type:"fill", label:"(2)い", pt:3, stem:"2か所の（い）に共通して入る最も適当な英語1語を書きなさい。", answers:["sure"], hint:"I'm not 〜 / I'm 〜" },
     { type:"fill", label:"(3)う", pt:3, stem:"下線部(う) sweet を、最も適当な形に変えて1語で書きなさい。", answers:["sweetest"], hint:"the 〜 I have ever eaten" },
     { type:"mcq", label:"(4)", pt:3, stem:"スバルとコハルの2人が当日に支払う合計金額として最も適当なのは、ア〜エのどれですか。（弟は無料）",
@@ -149,8 +149,8 @@ sections: [
     { type:"mcq", label:"(2)お", pt:3, stem:"（お）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[ E("What does he buy at the supermarket?"), E("Where does he grow peaches?"),
                 E("When does he visit your farm?"), E("How does he make juice?") ], answer:0 },
-    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)の内容を表すように、本文中から連続する英語6語を抜き出して書きなさい。",
-      answers:["i became interested in japanese peaches"], hint:"英語6語" },
+    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)のきっかけは何ですか。次の文の[　　]に入る英語2語を本文中から抜き出して書きなさい。<br>"+E("Asuka became interested in Japanese peaches when she read [　　] about Hikari Town."),
+      answers:["a book"], hint:"英語2語" },
     { type:"mcq", label:"(4)", pt:3, stem:"話し合いの内容と合っているのは、ア〜エのどれですか。",
       choices:[ E("Asuka picks apples with her family in autumn."),
                 E("Itsuki grows peaches in Spain now."),

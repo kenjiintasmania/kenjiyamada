@@ -147,8 +147,8 @@ sections: [
       words:["Whose","pen case","is"], answer:"Whose pen case is this?", display:"Whose pen case is this?" } ] },
   { intro:"(2) 次の語を正しく並べて英文を完成させなさい。",
     items:[
-    { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。",
-      words:["after","do","homework","I","my","dinner"], answer:"I do my homework after dinner." } ] }
+    { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。<br>"+E("I （　　　　　）."),
+      words:["after","do","homework","my","dinner"], answer:"I do my homework after dinner.", display:"I do my homework after dinner." } ] }
 ]},
 
 /* ===== 大問5 長文読解 ===== */
@@ -232,7 +232,7 @@ sections: [
     { type:"fill", label:"①", pt:2, stem:"①（過去形に）", answers:["came"], hint:"come の過去形" },
     { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost"], hint:"almost 〜" },
     { type:"fill", label:"③", pt:2, stem:"③（数をたずねる）", answers:["many"], hint:"How 〜 books" },
-    { type:"fill", label:"④", pt:2, stem:"④（〜のような）", answers:["like"], hint:"〜 her" } ]}
+    { type:"fill", label:"④", pt:2, stem:"④（〜のような）", answers:["like"], hint:"〜 my sister" } ]}
 ]}
 
 ]};

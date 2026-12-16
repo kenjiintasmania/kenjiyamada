@@ -132,7 +132,7 @@ sections: [
     note:'語注：degree 度／beginning 始まり／school trip 修学旅行／temple 寺',
     items:[
     { type:"wordorder", label:"(1)", pt:6, stem:"イラスト：ソラが「オーストラリアではどの月がいちばん暑いのですか」とたずねる場面。次の語を正しく並べて英文を完成させなさい。",
-      words:["Which month","is","the","hottest","in","Australia"], answer:"Which month is the hottest in Australia" },
+      words:["Which month","is","the","hottest in","Australia"], answer:"Which month is the hottest in Australia" },
     { type:"wordorder", label:"(2)", pt:5, stem:"イラスト：ルーシーが「その写真はどこで撮られたのですか」とたずねる場面。次の語を正しく並べて英文を完成させなさい。",
       words:["was","Where","the","photo","taken"], answer:"Where was the photo taken" } ]}
 ]},

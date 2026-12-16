@@ -181,7 +181,7 @@ const DATA = [
   ]},
   {cat:"⑤ 動名詞・to 不定詞", cols:2, items:[
     ["英語を勉強すること","studying English"],["泳ぎ方","how to swim"],
-    ["料理のしかた","the way to cook"],["見せる（ための）もの","something to show"],
+    ["料理する方法（the way を使って）","the way to cook"],["見せる（ための）もの","something to show"],
     ["練習し続ける","keep practicing"],["あきらめる","give up"],
     ["〜になりたい","want to be"]
   ]},
@@ -192,7 +192,7 @@ const DATA = [
     ["〜の世話をする","take care of"]
   ]},
   {cat:"⑦ 第4・第5文型 (SVOO / SVOC)", cols:1, items:[
-    ["私に料理のしかたを教えた","taught me the way to cook"],["家族を幸せにする","make our family happy"],
+    ["私に料理する方法を教えた（the way を使って）","taught me the way to cook"],["家族を幸せにする","make our family happy"],
     ["私たちに話す時間をくれる","give us time to talk"],["それをより良くする","make it better"],
     ["私に多くのことを教えた","taught me many things"],["体を強くする","make your body stronger"]
   ]},
@@ -207,8 +207,8 @@ const DATA = [
     ["（バスなどが）出発する","leave"],["（山に）登る","climb"]
   ]},
   {cat:"⑩ 接続詞・つなぎ言葉", cols:3, items:[
-    ["もし〜ならば","if"],["〜するとき","when"],["〜なので","so"],
-    ["〜だけれど","but"],["〜ということ","that"],["〜する前に","before"]
+    ["もし〜ならば","if"],["〜するとき","when"],["（〜、）だから…","so"],
+    ["（〜、）しかし…","but"],["〜ということ","that"],["〜する前に","before"]
   ]},
   {cat:"⑪ 不規則動詞の変化 (原形 - 過去 - 過去分詞 - ing)", verb:true, items:[
     ["教える",["teach","taught","taught","teaching"]],
@@ -289,7 +289,7 @@ function render(){
     });
   }else{
     const s = document.createElement("section");
-    s.innerHTML = `<div class="cat">ランダム出題（全60問）</div>`;
+    s.innerHTML = `<div class="cat">ランダム出題（全${MAX}問）</div>`;
     const g = document.createElement("div"); g.className="grid";
     blocks.forEach(b=> g.appendChild(makeCard(b.sec, b.it)));
     s.appendChild(g); quiz.appendChild(s);

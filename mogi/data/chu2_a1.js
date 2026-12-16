@@ -150,7 +150,7 @@ sections: [
   { intro:"(2) 次の語を正しく並べて英文を完成させなさい。",
     items:[
     { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。",
-      words:["I","sometimes","cook","breakfast","for","everyone"], answer:"I sometimes cook breakfast for everyone." } ] }
+      words:["I","cook","breakfast","for","my","family"], answer:"I cook breakfast for my family." } ] }
 ]},
 
 /* ===== 大問5 長文読解 ===== */

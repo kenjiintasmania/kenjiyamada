@@ -49,7 +49,7 @@ sections: [
     items:[
     { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["temples"], hint:"英語1語" },
     { type:"fill", label:"い", pt:2, stem:"（い）", answers:["food"], hint:"英語1語" },
-    { type:"fill", label:"う", pt:2, stem:"（う）", answers:["winter"], hint:"英語1語" } ] },
+    { type:"fill", label:"う", pt:2, stem:"（う）", answers:["winter","snow"], hint:"英語1語" } ] },
 
   /* 問題D：説明を聞いて答える */
   { intro:"問題D　あなたとクラスメイトのメイ(Mei)が、職業体験についての説明を聞いて話しています。放送を聞いて(1)(2)に答えなさい。英文は2回読まれます。",

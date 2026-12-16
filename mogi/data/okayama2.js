@@ -31,7 +31,7 @@ sections: [
       '<span class="sp"><span class="who">B:</span> （チャイム）</span>',
     items:[
     { type:"mcq", label:"(1)", pt:3, stem:"チャイムの部分に入る応答は？",
-      choices:[ E("Yes, I made a bag there last summer."), E("No, the river was very clean."), E("It was a beautiful old house."), E("The denim studio opens at nine.") ], answer:0 } ] },
+      choices:[ E("Yes, I made a pair there last summer."), E("No, the river was very clean."), E("It was a beautiful old house."), E("The denim studio opens at nine.") ], answer:0 } ] },
   { script:
       '<span class="sp"><span class="who">A:</span> How long does the river boat tour take?</span>'+
       '<span class="sp"><span class="who">B:</span> （チャイム）</span>',

@@ -160,8 +160,8 @@ sections: [
     'The number went down in April, and it went down again in May. '+
     'At the same time, the temperature went up every month. In May, it was over twenty degrees. '+
     'I also found that the best time to pick strawberries is the middle of March. '+
-    'From this, I understood that <u>④ hot days are not good for strawberries</u>.<br><br>'+
-    '<b>⑤</b> Now I know why we could not pick many strawberries last May. '+
+    'From this, I understood that hot days are not good for strawberries.<br><br>'+
+    '<b>④</b> Now I know why we could not pick many strawberries last May. '+
     'This year, my father put a white sheet over the field to keep it cool, '+
     'and we picked more boxes in May than last year. '+
     '<u>③ ( how / I / important / learned / the temperature is )</u> for our strawberries. '+
@@ -175,9 +175,9 @@ sections: [
     note:'語注：average 平均の／degree 度／field 畑／sheet シート',
     items:[
     { type:"mcq", label:"(1)", pt:2,
-      stem:"次の1文は、①〜⑤のどの段落の直後に入れるのが最も適当ですか。<br>"+
+      stem:"次の1文は、①〜④のどの段落の直後に入れるのが最も適当ですか。<br>"+
            E("In other words, the strawberries were too warm."),
-      choices:["①の直後","②の直後","③の直後","⑤の直後"], answer:2 },
+      choices:["①の直後","②の直後","③の直後","④の直後"], answer:2 },
     { type:"mcq", label:"(2)", pt:2, stem:"グラフと本文から読み取れることとして最も適当なのは、ア〜エのどれですか。",
       choices:["3月は収穫箱数が最も多く、平均気温は12℃だった。","5月は収穫箱数が最も多かった。",
                "4月の平均気温は2月より低かった。","2月の収穫箱数は3月より多かった。"], answer:0 },

@@ -100,7 +100,7 @@ sections: [
 ]},
 
 /* ===== 大問3 日記の英作文 ===== */
-{ no:3, title:"ソラ(Sora)には、リリー(Lily)という友達がいます。次は、ある日曜日のソラの日記の一部と、その日のできごとを表したイラストです。日記とイラストの内容に合うように、(1)に4語以上、(2)に3語以上の英語を書き、日記を完成させなさい。", groups:[
+{ no:3, title:"ソラ(Sora)には、リリー(Lily)という友達がいます。次は、ある日曜日のソラの日記の一部と、その日のできごとを表したイラストです。日記とイラストの内容に合うように、(1)(2)の語を正しく並べかえて、日記を完成させなさい。", groups:[
   { sceneNote:"イラスト：ソラの部屋に大きなCDだながあり、二人でいっしょに音楽を聞いている。",
     passage:
     'November 9<br><br>'+
@@ -141,8 +141,8 @@ sections: [
     { type:"mcq", label:"(2)お", pt:3, stem:"（お）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[ E("Who makes his breakfast?"), E("Where does he buy it?"),
                 E("How does she cook rice?"), E("When does she eat natto?") ], answer:0 },
-    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)の内容を表すように、本文中から連続する英語6語を抜き出して書きなさい。",
-      answers:["i became interested in japanese breakfast"], hint:"英語6語" },
+    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)のきっかけを表すように、次の文の[　　]に入る英語4語を本文中から抜き出して書きなさい。<br>"+E("Emma became interested in Japanese breakfast when she [　　]."),
+      answers:["watched a japanese movie"], hint:"英語4語" },
     { type:"mcq", label:"(4)", pt:3, stem:"話し合いの内容と合っているのは、ア〜エのどれですか。",
       choices:[ E("In America, all students eat a big breakfast."),
                 E("Leo sometimes ate breakfast at a café in France."),

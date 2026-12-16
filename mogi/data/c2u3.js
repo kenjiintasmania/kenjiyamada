@@ -85,7 +85,7 @@ sections: [
           '<div class="note" style="margin-top:6px">＜体験教室＞</div>'+
           '<table><tr><th>内容</th><th>開始時刻</th></tr>'+
           '<tr><td>○ 水中ウォーキング</td><td>13:00〜</td></tr>'+
-          '<tr><td>○ 泳ぎ方教室（12月1日より）</td><td>14:30〜</td></tr>'+
+          '<tr><td>○ 泳ぎ方教室（12月2日より）</td><td>14:30〜</td></tr>'+
           '<tr><td>○ 水球（ウォーターポロ）体験</td><td>11:00〜／16:00〜</td></tr></table>'+
           '<div class="note">開館時間：9:00〜21:00　　休館日：火曜日</div>',
     passage:
@@ -105,7 +105,7 @@ sections: [
       { type:"fill", label:"(1)②", pt:3, stem:"②の（　）内にあてはまる最も適切な英語を1語で書きなさい。",
         answers:["two"], hint:"数・英語1語" },
       { type:"fill", label:"(2)", pt:3, stem:"ちらしの中の（　ⓐ　）にあてはまる最も適切な日本語を書きなさい。",
-        answers:["泳げない人"], hint:"ベンのような人のこと" },
+        answers:["泳げない人","うまく泳げない人","上手に泳げない人","じょうずに泳げない人","泳ぎが苦手な人","泳ぐのが苦手な人","およげない人","泳げないひと"], hint:"ベンのような人のこと" },
       { type:"mcq", label:"(3)", pt:4, stem:"アヤとベンのプールでのスケジュールとして最も適切なものを、ア〜エから1つ選びなさい。",
         choices:["泳ぎ方教室　→　水中ウォーキング　→　水球",
                  "水中ウォーキング　→　水球　→　泳ぎ方教室",
@@ -168,8 +168,8 @@ sections: [
     ] },
   { intro:"(2) 次の語を正しく並べて英文を完成させなさい。",
     items:[
-      { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。",
-        words:["is","hobby","my","letters","writing"],
+      { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。文の最初にくる語は大文字で示しています。",
+        words:["is","hobby","My","letters","writing"],
         answer:"My hobby is writing letters.", display:"My hobby is writing letters." }
     ] }
 ]},
@@ -253,7 +253,7 @@ sections: [
       W("Leo:")+" "+E("Thank you. I want to make it with you.")+"<br>"+
       '<div class="note">[注] Italian イタリアの　delicious おいしい　free ひまな</div>',
     items:[
-      { type:"fill", label:"①", pt:2, stem:"①に入る英語1語", answers:["making"], hint:"enjoy のあとの形" },
+      { type:"fill", label:"①", pt:2, stem:"①に入る英語1語", answers:["making","baking"], hint:"enjoy のあとの形" },
       { type:"fill", label:"②", pt:2, stem:"②に入る英語1語", answers:["in"], hint:"be interested 〜" },
       { type:"fill", label:"③", pt:2, stem:"③に入る英語1語", answers:["going"], hint:"be 〜 to ＝〜する予定だ" },
       { type:"fill", label:"④", pt:2, stem:"④に入る英語1語", answers:["If"], hint:"「もし〜なら」" }

@@ -97,7 +97,7 @@ sections: [
     items:[
     { type:"fill", label:"(1)あ", pt:3, stem:"2か所の（あ）に共通して入れるのに最も適当な英語1語を、案内の中から抜き出して書きなさい。",
       answers:["clear"], hint:"案内の中にある語（The sky is very 〜 / on a 〜 night）" },
-    { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な英語1語を書きなさい。", answers:["felt"], hint:"he 〜 very cold（過去形1語）" },
+    { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な英語1語を書きなさい。", answers:["felt","was","got"], hint:"he 〜 very cold（過去形1語）" },
     { type:"fill", label:"(3)う", pt:3, stem:"下線部(う)の単語を、最も適当な形に変えて1語で書きなさい。", answers:["students"], hint:"We are 〜, so it is cheaper." },
     { type:"mcq", label:"(4)", pt:3, stem:"案内から、望遠鏡の部屋に一度に入れる人数として最も適当なのは、ア〜エのどれですか。",
       choices:[ E("twelve people"), E("twenty people"), E("two hundred people"), E("five hundred people") ], answer:1 },

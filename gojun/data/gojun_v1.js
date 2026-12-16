@@ -279,7 +279,7 @@ items: [
 /* ===== 助動詞 must / may / should / have to ===== */
 { key:"jodoushi", group:"base", title:"助動詞 must / may / should", emoji:"⚖️",
   lead:"can と同じ箱に入ります。うしろの動詞は s も ed もつかない形（原形）。have to もここです。",
-  extra:{ AUX:["can","will","must not","don't have to"], V:["reads","studied","used","gets up","walks"],
+  extra:{ AUX:["will","must not","don't have to"], V:["reads","studied","used","gets up","walks"],
           M:["well","fast","together","quietly"] },
   sents:[
   { ja:"あなたは 今日 この本を 読まなければならない。", en:"You must read this book today.",
@@ -295,18 +295,18 @@ items: [
           O:{ja:"（なし）",en:""}, M:{ja:"早く",en:"early"},
           PL:{ja:"（なし）",en:""}, T:{ja:"明日",en:"tomorrow"}} },
   { ja:"あなたは この部屋を 使ってもよい。", en:"You may use this room.",
-    fill:{S:{ja:"あなたは",en:"You"}, AUX:{ja:"〜してもよい",en:"may"}, V:{ja:"使って",en:"use"},
+    fill:{S:{ja:"あなたは",en:"You"}, AUX:{ja:"〜してもよい（m で始まる）",en:"may"}, V:{ja:"使って",en:"use"},
           O:{ja:"この部屋を",en:"this room"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"（なし）",en:""}} },
   { ja:"彼女は 毎日 犬を 散歩させなければならない。", en:"She has to walk her dog every day.",
-    fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"〜しなければならない",en:"has to"}, V:{ja:"散歩させ",en:"walk"},
+    fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"〜しなければならない（2語）",en:"has to"}, V:{ja:"散歩させ",en:"walk"},
           O:{ja:"犬を",en:"her dog"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"毎日",en:"every day"}} } ] },
 
 /* ===== be going to ===== */
 { key:"be_going", group:"base", title:"be going to", emoji:"🎒",
   lead:"「助動詞／＝」の箱に am / is / are going to。will と同じで、うしろの動詞は原形です。",
-  extra:{ AUX:["will","am","is","are","was going to"], V:["studies","visited","made","bought","played"],
+  extra:{ AUX:["are going","am","is","are","was going to"], V:["studies","visited","made","bought","played"],
           PL:["at home","in the gym","at school"],
           M:["well","hard","quietly","alone"] },
   sents:[
@@ -337,7 +337,7 @@ items: [
        "enjoy / stop / finish のうしろは、to 〜 ではなく必ず 〜ing です。",
   extra:{ O:["to read books","to talk","to watch TV","swimming"],
           V:["enjoys","stop","finish","enjoyed"],
-          S:["Reading books","To play soccer","Soccer"],
+          S:["Reading books","Play soccer","Soccer"],
           AUX:["are","was","am"] },
   sents:[
   { ja:"わたしは 本を読むことを 楽しむ。", en:"I enjoy reading books.",
@@ -405,7 +405,7 @@ items: [
   ],
   extra:{ BE:["am","are","was"], V:["run","sing","runs","sings"],
           C:["more popular","the best","faster","as popular"],
-          X:["than my sister","in the world","in my class"] },
+          X:["than my sister","in the world","of her class"] },
   sents:[
   { ja:"この本は あの本より おもしろい。", en:"This book is more interesting than that one.",
     fill:{S:{ja:"この本は",en:"This book"}, BE:{ja:"〜だ（＝）",en:"is"}, V:{ja:"（なし）",en:""},
@@ -452,14 +452,14 @@ items: [
   { ja:"わたしがこの質問に答えることは 難しい。", en:"It is difficult for me to answer this question.",
     fill:{IT:{ja:"形だけの主語",en:"It"}, BE:{ja:"〜だ（＝）",en:"is"}, C:{ja:"難しい",en:"difficult"},
           FOR:{ja:"わたしが",en:"for me"}, TO:{ja:"答えることは",en:"to answer"}, O:{ja:"この質問に",en:"this question"}} },
-  { ja:"彼女がその重い箱を運ぶことは 大変だった。", en:"It was hard for her to carry the heavy box.",
-    fill:{IT:{ja:"形だけの主語",en:"It"}, BE:{ja:"〜だった（＝）",en:"was"}, C:{ja:"大変",en:"hard"},
+  { ja:"彼女がその重い箱を運ぶことは 不可能だった。", en:"It was impossible for her to carry the heavy box.",
+    fill:{IT:{ja:"形だけの主語",en:"It"}, BE:{ja:"〜だった（＝）",en:"was"}, C:{ja:"不可能",en:"impossible"},
           FOR:{ja:"彼女が",en:"for her"}, TO:{ja:"運ぶことは",en:"to carry"}, O:{ja:"その重い箱を",en:"the heavy box"}} } ] },
 
 /* ===== ⑪ 関係代名詞 ===== */
 { key:"kankei", group:"other", title:"関係代名詞", emoji:"🔗",
   lead:"7つの箱では測れないので専用の枠です。名詞のうしろに who / which / that をつけて、"+
-       "そのあとで「どんな名詞か」を説明します。",
+       "そのあとで「どんな名詞か」を説明します。that は人にもものにも使えますが、このテストでは、人なら who、ものなら which で答えます。",
   slots:[
     {k:"S", label:"主語",   q:"だれが"},
     {k:"V", label:"動詞",   q:"する"},
@@ -480,9 +480,9 @@ items: [
   { ja:"わたしには 大阪に住んでいる 友達が いる。", en:"I have a friend who lives in Osaka.",
     fill:{S:{ja:"わたしには",en:"I"}, V:{ja:"いる",en:"have"}, N:{ja:"友達が",en:"a friend"},
           R:{ja:"（人なので）",en:"who"}, E:{ja:"大阪に住んでいる",en:"lives in Osaka"}} },
-  { ja:"彼女は わたしが彼女にあげた 本を 読んだ。", en:"She read the book that I gave her.",
+  { ja:"彼女は わたしが彼女にあげた 本を 読んだ。", en:"She read the book which I gave her.",
     fill:{S:{ja:"彼女は",en:"She"}, V:{ja:"読んだ",en:"read"}, N:{ja:"本を",en:"the book"},
-          R:{ja:"（that でもよい）",en:"that"}, E:{ja:"わたしが彼女にあげた",en:"I gave her"}} },
+          R:{ja:"（ものなので）",en:"which"}, E:{ja:"わたしが彼女にあげた",en:"I gave her"}} },
   { ja:"わたしたちは 城で有名な 町を 訪れた。", en:"We visited the town which is famous for its castle.",
     fill:{S:{ja:"わたしたちは",en:"We"}, V:{ja:"訪れた",en:"visited"}, N:{ja:"町を",en:"the town"},
           R:{ja:"（ものなので）",en:"which"}, E:{ja:"城で有名な",en:"is famous for its castle"}} } ] },
@@ -576,7 +576,7 @@ items: [
   ],
   extra:{ AUX:["can","is","are"], V:["calls","made","name","makes"],
           O:["her","this dog","my brother","the students"],
-          C:["Yuki","sad","tired","a sunflower"] },
+          C:["Yuki","angry","tired","a sunflower"] },
   sents:[
   { ja:"わたしたちは 彼を ケンと 呼ぶ。", en:"We call him Ken.",
     fill:{S:{ja:"わたしたちは",en:"We"}, AUX:{ja:"（なし）",en:""}, V:{ja:"呼ぶ",en:"call"},
@@ -584,9 +584,9 @@ items: [
   { ja:"そのニュースは わたしたちを うれしく した。", en:"The news made us happy.",
     fill:{S:{ja:"そのニュースは",en:"The news"}, AUX:{ja:"（なし）",en:""}, V:{ja:"した",en:"made"},
           O:{ja:"わたしたちを",en:"us"}, C:{ja:"うれしく",en:"happy"}} },
-  { ja:"彼女の手紙は 彼を よろこばせるだろう。", en:"Her letter will make him glad.",
+  { ja:"彼女の手紙は 彼を 悲しませるだろう。", en:"Her letter will make him sad.",
     fill:{S:{ja:"彼女の手紙は",en:"Her letter"}, AUX:{ja:"〜だろう",en:"will"}, V:{ja:"させる",en:"make"},
-          O:{ja:"彼を",en:"him"}, C:{ja:"よろこんだ状態に",en:"glad"}} },
+          O:{ja:"彼を",en:"him"}, C:{ja:"悲しんだ状態に",en:"sad"}} },
   { ja:"人々は この花を ひまわりと 呼ぶ。", en:"People call this flower a sunflower.",
     fill:{S:{ja:"人々は",en:"People"}, AUX:{ja:"（なし）",en:""}, V:{ja:"呼ぶ",en:"call"},
           O:{ja:"この花を",en:"this flower"}, C:{ja:"ひまわりと",en:"a sunflower"}} },
@@ -667,12 +667,12 @@ items: [
     {k:"E", label:"うしろから説明", q:"〜ing / 過去分詞"}
   ],
   extra:{ AUX:["am","are","was","can"], V:["knows","see","has","want"],
-          N:["a girl","the letter","the bag","a boy"],
+          N:["girl","the letter","bags","a boy"],
           E:["who plays the piano","writing a letter","made in Japan","sold at that shop"] },
   sents:[
-  { ja:"わたしは ピアノをひいている 女の子を 知っている。", en:"I know the girl playing the piano.",
+  { ja:"わたしは ピアノをひいている その女の子を 知っている。", en:"I know the girl playing the piano.",
     fill:{S:{ja:"わたしは",en:"I"}, AUX:{ja:"（なし）",en:""}, V:{ja:"知っている",en:"know"},
-          N:{ja:"女の子を",en:"the girl"}, E:{ja:"ピアノをひいている",en:"playing the piano"}} },
+          N:{ja:"その女の子を",en:"the girl"}, E:{ja:"ピアノをひいている",en:"playing the piano"}} },
   { ja:"これは 英語で書かれた 本です。", en:"This is a book written in English.",
     fill:{S:{ja:"これは",en:"This"}, AUX:{ja:"です（＝）",en:"is"}, V:{ja:"（なし）",en:""},
           N:{ja:"本",en:"a book"}, E:{ja:"英語で書かれた",en:"written in English"}} },
@@ -871,23 +871,23 @@ items: [
           O:["the window","this book","English","tennis"] },
   sents:[
   { ja:"ここで サッカーを してはいけません。", en:"Don't play soccer here.",
-    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない",en:"Don't"}, V:{ja:"する",en:"play"},
+    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない（短縮形で）",en:"Don't"}, V:{ja:"する",en:"play"},
           O:{ja:"サッカーを",en:"soccer"}, M:{ja:"（なし）",en:""},
           PL:{ja:"ここで",en:"here"}, T:{ja:"（なし）",en:""}} },
   { ja:"図書館で 話しては いけません。", en:"Don't talk in the library.",
-    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない",en:"Don't"}, V:{ja:"話す",en:"talk"},
+    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない（短縮形で）",en:"Don't"}, V:{ja:"話す",en:"talk"},
           O:{ja:"（なし）",en:""}, M:{ja:"（なし）",en:""},
           PL:{ja:"図書館で",en:"in the library"}, T:{ja:"（なし）",en:""}} },
   { ja:"今 まどを 開けては いけません。", en:"Don't open the window now.",
-    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない",en:"Don't"}, V:{ja:"開ける",en:"open"},
+    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない（短縮形で）",en:"Don't"}, V:{ja:"開ける",en:"open"},
           O:{ja:"まどを",en:"the window"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"今",en:"now"}} },
   { ja:"教室で 速く 走っては いけません。", en:"Don't run fast in the classroom.",
-    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない",en:"Don't"}, V:{ja:"走る",en:"run"},
+    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない（短縮形で）",en:"Don't"}, V:{ja:"走る",en:"run"},
           O:{ja:"（なし）",en:""}, M:{ja:"速く",en:"fast"},
           PL:{ja:"教室で",en:"in the classroom"}, T:{ja:"（なし）",en:""}} },
   { ja:"夜に この本を 読んでは いけません。", en:"Don't read this book at night.",
-    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない",en:"Don't"}, V:{ja:"読む",en:"read"},
+    fill:{S:{ja:"（言わない）",en:""}, AUX:{ja:"〜してはいけない（短縮形で）",en:"Don't"}, V:{ja:"読む",en:"read"},
           O:{ja:"この本を",en:"this book"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"夜に",en:"at night"}} } ] },
 
@@ -903,23 +903,23 @@ items: [
           O:["the window","this book","English","tennis"] },
   sents:[
   { ja:"あなたは 放課後 サッカーを しない。", en:"You don't play soccer after school.",
-    fill:{S:{ja:"あなたは",en:"You"}, AUX:{ja:"〜しない",en:"don't"}, V:{ja:"する",en:"play"},
+    fill:{S:{ja:"あなたは",en:"You"}, AUX:{ja:"〜しない（短縮形で）",en:"don't"}, V:{ja:"する",en:"play"},
           O:{ja:"サッカーを",en:"soccer"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"放課後",en:"after school"}} },
   { ja:"彼は 速く 泳がない。", en:"He doesn't swim fast.",
-    fill:{S:{ja:"彼は",en:"He"}, AUX:{ja:"〜しない（三人称単数）",en:"doesn't"}, V:{ja:"泳ぐ",en:"swim"},
+    fill:{S:{ja:"彼は",en:"He"}, AUX:{ja:"〜しない（三人称単数）（短縮形で）",en:"doesn't"}, V:{ja:"泳ぐ",en:"swim"},
           O:{ja:"（なし）",en:""}, M:{ja:"速く",en:"fast"},
           PL:{ja:"（なし）",en:""}, T:{ja:"（なし）",en:""}} },
   { ja:"彼女は 今 図書館で 勉強していない。", en:"She isn't studying in the library now.",
-    fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"〜していない（＝）",en:"isn't"}, V:{ja:"勉強して",en:"studying"},
+    fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"〜していない（＝）（短縮形で）",en:"isn't"}, V:{ja:"勉強して",en:"studying"},
           O:{ja:"（なし）",en:""}, M:{ja:"（なし）",en:""},
           PL:{ja:"図書館で",en:"in the library"}, T:{ja:"今",en:"now"}} },
   { ja:"彼らは 昨日 教室を そうじしなかった。", en:"They didn't clean the classroom yesterday.",
-    fill:{S:{ja:"彼らは",en:"They"}, AUX:{ja:"〜しなかった（過去）",en:"didn't"}, V:{ja:"そうじする",en:"clean"},
+    fill:{S:{ja:"彼らは",en:"They"}, AUX:{ja:"〜しなかった（過去）（短縮形で）",en:"didn't"}, V:{ja:"そうじする",en:"clean"},
           O:{ja:"教室を",en:"the classroom"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"昨日",en:"yesterday"}} },
   { ja:"あなたは 京都を 訪れたことが ない。", en:"You haven't visited Kyoto.",
-    fill:{S:{ja:"あなたは",en:"You"}, AUX:{ja:"〜したことがない",en:"haven't"}, V:{ja:"訪れ",en:"visited"},
+    fill:{S:{ja:"あなたは",en:"You"}, AUX:{ja:"〜したことがない（短縮形で）",en:"haven't"}, V:{ja:"訪れ",en:"visited"},
           O:{ja:"京都を",en:"Kyoto"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"（なし）",en:""}} } ] },
 /* ===== ⑥ 実践編：同じ文を5つの形に =====
@@ -932,7 +932,7 @@ items: [
        "動くのは「主語」と「助動詞／＝」の2つの箱だけ。右半分（サッカーを・放課後）は一度も動きません。"+
        "一般動詞の文なので、疑問文・禁止・否定では Do を<b>借りてきます</b>。",
   extra:{ S:["He","She","We","They"],
-          AUX:["Does","Did","doesn't","didn't","Do not","Is"],
+          AUX:["Does","Did","doesn't","didn't","Not","Is"],
           V:["plays","played","playing","to play"],
           O:["tennis","the guitar","baseball","this book"],
           M:["well","hard","fast","together"],
@@ -973,7 +973,7 @@ items: [
 
   { tag:"⑤ 否定文", from:"You play soccer after school.",
     ja:"あなたは 放課後 サッカーを しない。", en:"You don't play soccer after school.",
-    fill:{S:{ja:"★主語がもどる",en:"You"}, AUX:{ja:"〜しない",en:"don't"}, V:{ja:"する",en:"play"},
+    fill:{S:{ja:"★主語がもどる",en:"You"}, AUX:{ja:"〜しない（短縮形で）",en:"don't"}, V:{ja:"する",en:"play"},
           O:{ja:"サッカーを",en:"soccer"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"放課後",en:"after school"}} } ] },
 
@@ -1025,7 +1025,7 @@ items: [
 
   { tag:"⑤ 否定文", from:"You are in the gym at four.",
     ja:"あなたは 4時に 体育館に いない。", en:"You aren't in the gym at four.",
-    fill:{S:{ja:"★主語がもどる",en:"You"}, AUX:{ja:"★are に not がつく",en:"aren't"}, V:{ja:"（なし）",en:""},
+    fill:{S:{ja:"★主語がもどる",en:"You"}, AUX:{ja:"★are に not がつく（短縮形で）",en:"aren't"}, V:{ja:"（なし）",en:""},
           O:{ja:"（なし）",en:""}, M:{ja:"（なし）",en:""},
           PL:{ja:"体育館に",en:"in the gym"}, T:{ja:"4時に",en:"at four"}} } ] }
 ,
@@ -1068,7 +1068,7 @@ items: [
 /* ===== ㉝ help／let／make ＋ 人 ＋ 動詞の原形（先生の分析 2026-10-09：習熟度テストの並べかえ
    want to help them relax が help relax them（6人）・relax help them（4人）＝「人のうしろに原形」が入っていない） ===== */
 { key:"shieki", group:"other", title:"help／let／make ＋人＋動詞の原形", emoji:"🤝",
-  lead:"help（手伝う）・let（させてあげる）・make（させる）は、<b>人のうしろに動詞の原形</b>が来ます。to も -ing もつけません（I want to help them relax.）。「人」の箱と「原形〜」の箱を分けて考えると、語順がくずれません。",
+  lead:"help（手伝う）・let（させてあげる）・make（させる）は、<b>人のうしろに動詞の原形</b>が来ます。let・make は to も -ing もつけません。help も to をつけない形で覚えましょう（I want to help them relax.）。「人」の箱と「原形〜」の箱を分けて考えると、語順がくずれません。",
   slots:[
     {k:"S",  label:"主語",   q:"だれが"},
     {k:"AUX",label:"助動詞／＝", q:"＝ は be動詞"},
@@ -1078,7 +1078,7 @@ items: [
   ],
   extra:{ AUX:["can","is","did"], V:["help","helped","let","lets","makes","made"],
           O:["him","her","them","us","me","the students"],
-          C:["to relax","relaxing","to go to the concert","cleaning the classroom","carried the box","to use his computer"] },
+          C:["relaxes","relaxing","to go to the concert","cleaning the classroom","carried the box","to use his computer"] },
   sents:[
   { ja:"わたしは 彼らが くつろぐのを 手伝いたい。", en:"I want to help them relax.",
     fill:{S:{ja:"わたしは",en:"I"}, AUX:{ja:"（なし）",en:""}, V:{ja:"手伝いたい",en:"want to help"}, O:{ja:"彼らが",en:"them"}, C:{ja:"くつろぐのを（原形）",en:"relax"}} },

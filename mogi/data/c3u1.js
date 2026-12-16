@@ -159,7 +159,7 @@ sections: [
 ]},
 
 /* ===== 大問5 意見文（読解） ===== */
-{ no:5, title:"次の英文は、環境委員のアオイ(Aoi)が文化祭で発表した意見文です。(1)〜(6)に答えなさい。", groups:[
+{ no:5, title:"次の英文は、環境委員のアオイ(Aoi)が全校集会で発表した意見文です。(1)〜(6)に答えなさい。", groups:[
   { passage:
     '<b>①</b> Good morning, everyone. I\'m Aoi from the environment committee. Today I want to talk about our new plan, "Green Festival." '+
     'This plan will start at our school festival next month. We hope students will think about the earth and enjoy recycling together.<br><br>'+

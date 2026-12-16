@@ -166,7 +166,7 @@ sections: [
     'In the group of less than one hour, only two students out of ten said yes. '+
     'In the group of more than three hours, fifteen out of twenty-five said yes. '+
     'Riku was in this group. He said, "I have used my phone in bed for two years. I often check it again and again before I sleep." '+
-    'From these answers, I understood that <u>④ our phones take our sleep time away</u>.<br><br>'+
+    'From these answers, I understood that our phones take our sleep time away.<br><br>'+
     '<b>⑤</b> After the survey, our class started a rule. <u>③ ( the rule / made / by / our class / is )</u> simple: no phones in bed. '+
     'I have followed the rule for three months, and now I sleep more than seven hours. I don\'t feel sleepy in class anymore. '+
     'At first, it was hard for some of us, but now many of my classmates say that they feel better in the morning. '+

@@ -242,7 +242,7 @@ sections: [
   ]},
   { name:"Yコース", items:[
     { type:"wordorder", label:"(1)", pt:3,
-      stem:"A: Do you ［ "+E("know / how / cook / to")+" ］ curry?　B: Oh, yes. Please teach me.",
+      stem:"A: Do you ［ "+E("know / how / cook / to")+" ］ curry?　B: No, I don't. Please teach me.",
       words:["know","how","cook","to"], answer:"Do you know how to cook curry?",
       display:"Do you know how to cook curry?" },
     { type:"wordorder", label:"(2)", pt:3,

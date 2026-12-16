@@ -67,7 +67,7 @@ sections: [
   /* 問題D：説明＋人物発言（内容一致選択＋3語の並べかえ） */
   { intro:"問題D　あなたとクラスメイトのアヤネ(Ayane)が、オンライン交流の活動についての説明を聞いて話しています。放送を聞いて(1)(2)に答えなさい。英文は2回読まれます。",
     script:
-      '<span class="sp">Next month, our school will begin an online exchange program with Fern Lake School in New Zealand. Each of you will choose one of them.</span>'+
+      '<span class="sp">Next month, our school will begin an online exchange program with Fern Lake School in New Zealand. There are three activities, and each of you will choose one of them.</span>'+
       '<span class="sp">Activity A is playing Japanese card games with the students there. Activity B is teaching Japanese origami to them. Activity C is making a short video about our school.</span>'+
       '<span class="sp">Each group will meet the New Zealand students on Wednesday morning. It is Wednesday afternoon there, because New Zealand is three hours ahead of Japan.</span>'+
       '<span class="sp">Please speak clearly and in a loud voice.</span>'+
@@ -135,7 +135,7 @@ sections: [
     note:'語注：degree 度／beginning 始まり／castle 城／paint 〜を（絵の具で）描く',
     items:[
     { type:"wordorder", label:"(1)", pt:6, stem:"イラスト：トモヤが「ニュージーランドではどの月がいちばん寒いのですか」とたずねる場面。次の語を正しく並べて英文を完成させなさい。",
-      words:["Which month","is","the","coldest","in","New Zealand"], answer:"Which month is the coldest in New Zealand" },
+      words:["Which month","is","the","coldest in","New Zealand"], answer:"Which month is the coldest in New Zealand" },
     { type:"wordorder", label:"(2)", pt:5, stem:"イラスト：ゾーイが「その絵はどこで描かれたのですか」とたずねる場面。次の語を正しく並べて英文を完成させなさい。",
       words:["was","Where","that","picture","painted"], answer:"Where was that picture painted" } ]}
 ]},

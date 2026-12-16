@@ -148,8 +148,8 @@ sections: [
       words:["Whose","map","is"], answer:"Whose map is this?", display:"Whose map is this?" } ] },
   { intro:"(2) 英語の授業で、あなたの旅行の思い出について話します。次の語を正しく並べて英文を完成させなさい。",
     items:[
-    { type:"wordorder", label:"", pt:6, stem:"旅行先を表す英文です。次の語を正しく並べて英文を完成させなさい。",
-      words:["Kyoto","to","summer","went","I","last"], answer:"I went to Kyoto last summer." } ] }
+    { type:"wordorder", label:"", pt:6, stem:"旅行先を表す英文です。次の語を正しく並べて英文を完成させなさい。<br>"+E("I （　　　　　）."),
+      words:["Kyoto","to","summer","went","last"], answer:"I went to Kyoto last summer.", display:"I went to Kyoto last summer." } ] }
 ]},
 
 /* ===== 大問5 長文読解 ===== */

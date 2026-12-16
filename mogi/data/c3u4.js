@@ -77,7 +77,7 @@ sections: [
     '<div class="note">Staff … Ms. Sano. (She has worked here for twelve years.)<br>'+
     'Wear … comfortable clothes. You will move a lot.</div>',
     passage:
-    '<span class="sp"><span class="who">Nozomi:</span> Daiki, look. Hidamari House is looking for weekend （　あ　）.</span>'+
+    '<span class="sp"><span class="who">Nozomi:</span> Daiki, look. Hidamari House is looking for a weekend （　あ　）.</span>'+
     '<span class="sp"><span class="who">Daiki:</span> A （　あ　）? That sounds interesting. What do we do there?</span>'+
     '<span class="sp"><span class="who">Nozomi:</span> We talk with the people, sing songs, and sometimes make things together.</span>'+
     '<span class="sp"><span class="who">Daiki:</span> I see. But I （　い　） talked with old people outside my family.</span>'+

@@ -145,8 +145,8 @@ sections: [
       words:["Whose","cheering fan","is"], answer:"Whose cheering fan is this?", display:"Whose cheering fan is this?" } ] },
   { intro:"(2) 運動会に向けてあなたが練習することを表す英文です。次の語を正しく並べて英文を完成させなさい。",
     items:[
-    { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。",
-      words:["the","I","relay","practice","every","day"], answer:"I practice the relay every day." } ] }
+    { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。<br>"+E("I （　　　　　）."),
+      words:["the","relay","practice","every","day"], answer:"I practice the relay every day.", display:"I practice the relay every day." } ] }
 ]},
 
 /* ===== 大問5 長文読解 ===== */
