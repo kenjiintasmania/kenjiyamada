@@ -139,7 +139,7 @@ sections: [
     '<span class="sp"><span class="who">Ken:</span> I think so.</span>'+
     '<span class="sp"><span class="who">Mr. Parker:</span> OK, I\'m going to talk about myself. When I came to this town, I joined a beach cleanup. I picked up a lot of trash, so I learned to love this town.</span>'+
     '<span class="sp"><span class="who">Ken:</span> （　い　）</span>'+
-    '<span class="sp"><span class="who">Mr. Parker:</span> Good question. I came here four years ago to teach English. The beach was beautiful and clean, so I decided to stay.</span>'+
+    '<span class="sp"><span class="who">Mr. Parker:</span> Good question. I came here four years ago to teach English. The people here worked together to keep the beach clean, so I decided to stay.</span>'+
     '<span class="sp"><span class="who">Ken:</span> And now you join the cleanup with us every month.</span>'+
     '<span class="sp"><span class="who">Mr. Parker:</span> Yes, and I love it. I hope you\'ll find a good way to help our town.</span>',
     note:'語注：reduce 減らす／separate / sort 分別する／workshop 工房・体験会／clothes 衣服' },
@@ -147,7 +147,7 @@ sections: [
             'I （　Y　）, too, so I want to make useful things from old clothes.', passageEn:true,
     items:[
     { type:"fill", label:"(1)", pt:4, stem:"下線部の内容になるように、次の文の[　　]に入る最も適当な英語3語を、話し合いの中の Sota の発言から抜き出して書きなさい。<br>"+E("Sota wants to teach people [　　] their trash at home."),
-      answers:["how to sort"], hint:"英語3語" },
+      answers:["how to sort","how to separate"], hint:"英語3語" },
     { type:"mcq", label:"(2)あ", pt:3, stem:"（あ）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[E("bad"),E("easy"),E("difficult"),E("sad")], answer:1 },
     { type:"mcq", label:"(3)い", pt:3, stem:"（い）に入れるのに最も適当なのは、ア〜エのどれですか。",

@@ -71,7 +71,7 @@ sections: [
                "イベントは午前10時に始まり、午後1時に終わる。","手伝うことができるのは小学生だけである。"], answer:2 },
     { type:"wordorder", label:"(2)", pt:3,
       stem:"レンの発言に対して、あなたはどのように答えますか。書き出しに続けて、（　）に入る語を正しい順に並べ、英文を完成させなさい。<br>"+
-           E("That's a good job for you. Let's （　　） together."),
+           E("I want to do Job A. It's a good job for you, too. Let's （　　） together."),
       words:["read","picture","books"], answer:"Let's read picture books together.", display:"Let's read picture books together." } ] }
 ]},
 

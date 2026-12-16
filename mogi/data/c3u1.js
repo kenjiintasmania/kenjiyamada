@@ -101,7 +101,7 @@ sections: [
 ]},
 
 /* ===== 大問3 日記の英作文 ===== */
-{ no:3, title:"留学生のエマ(Emma)を家にむかえているアオイ(Aoi)が、文化祭の日のことを日記に書いています。次は、アオイの日記の一部と、その日のできごとを表したイラストです。日記とイラストの内容に合うように、(1)に4語以上、(2)に3語以上の英語を書き、日記を完成させなさい。", groups:[
+{ no:3, title:"留学生のエマ(Emma)を家にむかえているアオイ(Aoi)が、文化祭の日のことを日記に書いています。次は、アオイの日記の一部と、その日のできごとを表したイラストです。日記とイラストの内容に合うように、(1)(2)の語を正しく並べて、日記を完成させなさい。", groups:[
   { sceneNote:"イラスト：アオイとエマが教室でリサイクルのポスターを作り、午後にはステージで一緒におどっている。",
     passage:
     'October 24<br><br>'+
@@ -114,7 +114,7 @@ sections: [
     { type:"wordorder", label:"(1)", pt:6, stem:"イラスト：アオイがリサイクルのポスターを作っている場面。次の語を正しく並べて英文を完成させなさい。",
       words:["making","I","poster","am","a","recycling"], answer:"I am making a recycling poster" },
     { type:"wordorder", label:"(2)", pt:5, stem:"イラスト：午後にステージでおどっている場面。次の語を正しく並べて英文（I enjoyed のあとの部分）を完成させなさい。",
-      words:["together","dancing","Emma","with"], answer:"dancing together with Emma" } ]}
+      words:["with","Emma","dancing"], answer:"dancing with Emma" } ]}
 ]},
 
 /* ===== 大問4 話し合い＋感想 ===== */

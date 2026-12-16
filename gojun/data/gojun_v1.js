@@ -44,7 +44,7 @@ items: [
   { ja:"わたしたちは 毎日 教室で いっしょに 昼食を 食べる。", en:"We eat lunch together in our classroom every day.",
     fill:{S:{ja:"わたしたちは",en:"We"}, AUX:{ja:"（なし）",en:""}, V:{ja:"食べる",en:"eat"},
           O:{ja:"昼食を",en:"lunch"}, M:{ja:"いっしょに",en:"together"},
-          PL:{ja:"教室で",en:"in our classroom"}, T:{ja:"毎日",en:"every day"}} },
+          PL:{ja:"（わたしたちの）教室で",en:"in our classroom"}, T:{ja:"毎日",en:"every day"}} },
   { ja:"彼女は 放課後に 図書館で 静かに 本を 読む。", en:"She reads books quietly in the library after school.",
     fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"（なし）",en:""}, V:{ja:"読む",en:"reads"},
           O:{ja:"本を",en:"books"}, M:{ja:"静かに",en:"quietly"},
@@ -300,7 +300,7 @@ items: [
           PL:{ja:"（なし）",en:""}, T:{ja:"（なし）",en:""}} },
   { ja:"彼女は 毎日 犬を 散歩させなければならない。", en:"She has to walk her dog every day.",
     fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"〜しなければならない（2語）",en:"has to"}, V:{ja:"散歩させ",en:"walk"},
-          O:{ja:"犬を",en:"her dog"}, M:{ja:"（なし）",en:""},
+          O:{ja:"（彼女の）犬を",en:"her dog"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"毎日",en:"every day"}} } ] },
 
 /* ===== be going to ===== */
@@ -350,7 +350,7 @@ items: [
           PL:{ja:"（なし）",en:""}, T:{ja:"昨日",en:"yesterday"}} },
   { ja:"わたしたちは 20分前に 宿題を するのを 終えた。", en:"We finished doing our homework twenty minutes ago.",
     fill:{S:{ja:"わたしたちは",en:"We"}, AUX:{ja:"（なし）",en:""}, V:{ja:"終えた",en:"finished"},
-          O:{ja:"宿題をするのを",en:"doing our homework"}, M:{ja:"（なし）",en:""},
+          O:{ja:"（わたしたちの）宿題をするのを",en:"doing our homework"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"20分前に",en:"twenty minutes ago"}} },
   { ja:"彼女は 昨夜 テレビを見るのを 楽しんだ。", en:"She enjoyed watching TV last night.",
     fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"（なし）",en:""}, V:{ja:"楽しんだ",en:"enjoyed"},
@@ -553,7 +553,7 @@ items: [
           O1:{ja:"わたしに",en:"me"}, O2:{ja:"本を",en:"a book"}, T:{ja:"昨日",en:"yesterday"}} },
   { ja:"彼女は 先週 わたしたちに 写真を 見せた。", en:"She showed us her pictures last week.",
     fill:{S:{ja:"彼女は",en:"She"}, AUX:{ja:"（なし）",en:""}, V:{ja:"見せた",en:"showed"},
-          O1:{ja:"わたしたちに",en:"us"}, O2:{ja:"写真を",en:"her pictures"}, T:{ja:"先週",en:"last week"}} },
+          O1:{ja:"わたしたちに",en:"us"}, O2:{ja:"（彼女の）写真を",en:"her pictures"}, T:{ja:"先週",en:"last week"}} },
   { ja:"スミス先生は 毎日 わたしたちに 英語を 教える。", en:"Ms. Smith teaches us English every day.",
     fill:{S:{ja:"スミス先生は",en:"Ms. Smith"}, AUX:{ja:"（なし）",en:""}, V:{ja:"教える",en:"teaches"},
           O1:{ja:"わたしたちに",en:"us"}, O2:{ja:"英語を",en:"English"}, T:{ja:"毎日",en:"every day"}} },
@@ -658,7 +658,7 @@ items: [
 /* ===== 分詞の後置修飾 ===== */
 { key:"bunshi", group:"other", title:"分詞の後置修飾", emoji:"🪞",
   lead:"名詞のうしろに 〜ing（している）や 過去分詞（〜された）をつけて説明します。"+
-       "関係代名詞から who / which / that を取った形です。",
+       "関係代名詞の文から who is / which was などを取った形です。",
   slots:[
     {k:"S", label:"主語",   q:"だれが"},
     {k:"AUX",label:"助動詞／＝", q:"＝ は be動詞"},
@@ -668,7 +668,7 @@ items: [
   ],
   extra:{ AUX:["am","are","was","can"], V:["knows","see","has","want"],
           N:["girl","the letter","bags","a boy"],
-          E:["who plays the piano","writing a letter","made in Japan","sold at that shop"] },
+          E:["plays the piano","writing a letter","made in Japan","sold at that shop"] },
   sents:[
   { ja:"わたしは ピアノをひいている その女の子を 知っている。", en:"I know the girl playing the piano.",
     fill:{S:{ja:"わたしは",en:"I"}, AUX:{ja:"（なし）",en:""}, V:{ja:"知っている",en:"know"},
@@ -794,7 +794,7 @@ items: [
   slots:[
     {k:"AUX",label:"助動詞／＝", q:"★前に出た"},
     {k:"S",  label:"主語",   q:"だれが"},
-    {k:"V",  label:"動詞",   q:"する（原形）"},
+    {k:"V",  label:"動詞",   q:"する"},
     {k:"O",  label:"目的語", q:"なにを"},
     {k:"M",  label:"その他", q:"どのように"},
     {k:"PL", label:"場所",   q:"どこで"},
@@ -808,11 +808,11 @@ items: [
           O:["the window","this book","English","tennis"] },
   sents:[
   { ja:"あなたは 放課後 サッカーを しますか。", en:"Do you play soccer after school?",
-    fill:{AUX:{ja:"（助動詞を借りる）",en:"Do"}, S:{ja:"あなたは",en:"you"}, V:{ja:"しますか",en:"play"},
+    fill:{AUX:{ja:"（助動詞を借りる）",en:"Do"}, S:{ja:"あなたは",en:"you"}, V:{ja:"しますか（原形）",en:"play"},
           O:{ja:"サッカーを",en:"soccer"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"放課後",en:"after school"}} },
   { ja:"彼は 速く 泳ぎますか。", en:"Does he swim fast?",
-    fill:{AUX:{ja:"（三人称単数なので）",en:"Does"}, S:{ja:"彼は",en:"he"}, V:{ja:"泳ぎますか",en:"swim"},
+    fill:{AUX:{ja:"（三人称単数なので）",en:"Does"}, S:{ja:"彼は",en:"he"}, V:{ja:"泳ぎますか（原形）",en:"swim"},
           O:{ja:"（なし）",en:""}, M:{ja:"速く",en:"fast"},
           PL:{ja:"（なし）",en:""}, T:{ja:"（なし）",en:""}} },
   { ja:"彼女は 今 図書館で 勉強していますか。", en:"Is she studying in the library now?",
@@ -820,7 +820,7 @@ items: [
           O:{ja:"（なし）",en:""}, M:{ja:"（なし）",en:""},
           PL:{ja:"図書館で",en:"in the library"}, T:{ja:"今",en:"now"}} },
   { ja:"彼らは 昨日 教室を そうじしましたか。", en:"Did they clean the classroom yesterday?",
-    fill:{AUX:{ja:"（過去なので）",en:"Did"}, S:{ja:"彼らは",en:"they"}, V:{ja:"そうじしましたか",en:"clean"},
+    fill:{AUX:{ja:"（過去なので）",en:"Did"}, S:{ja:"彼らは",en:"they"}, V:{ja:"そうじしましたか（原形）",en:"clean"},
           O:{ja:"教室を",en:"the classroom"}, M:{ja:"（なし）",en:""},
           PL:{ja:"（なし）",en:""}, T:{ja:"昨日",en:"yesterday"}} },
   { ja:"あなたは 京都を 訪れたことが ありますか。", en:"Have you visited Kyoto?",
@@ -864,7 +864,7 @@ items: [
 { key:"kata_kinshi", group:"kata", title:"④ 禁止の文（Don't が頭につく）", emoji:"🚫",
   lead:"★主語の箱は空のまま、「助動詞／＝」の箱に Don't が入ります。"+
        "命令文の否定です。（Play soccer. → Don't play soccer.）",
-  extra:{ AUX:["Do","Doesn't","Not","Never"], V:["plays","played","opening","runs"],
+  extra:{ AUX:["Do","Doesn't","Not","No"], V:["plays","played","opening","runs"],
           M:["well","hard","fast","together","quietly"],
           PL:["at home","in the park","at school","here"],
           T:["today","every day","last night","tomorrow"],
@@ -984,8 +984,8 @@ items: [
      （形容詞だと Be quiet. と Don't be quiet. のどちらかが必ず不自然になるため）。 */
 { key:"kata_jissen2", group:"kata", title:"⑦ 実践編②（be動詞の文で）", emoji:"🔂",
   lead:"こんどは be動詞の文で、同じ5つの形をたどります。⑥とくらべてください。"+
-       "一般動詞は Do を借りてきましたが、be動詞は<b>借りてきません</b>。"+
-       "be動詞そのものが主語の前に出て、be動詞そのものに Don't がつきます。",
+       "一般動詞は Do を借りてきましたが、be動詞は疑問文と否定文では Do を<b>借りません</b>（Are you 〜? / You aren't 〜）。"+
+       "ただし禁止だけは例外で、Don't を借りて Don't be 〜 になります。",
   extra:{ S:["He","She","We","They"],
           AUX:["is","Is","isn't","Do","Don't","Does","was","Be not"],
           PL:["in the library","at school","in the park","at home"],

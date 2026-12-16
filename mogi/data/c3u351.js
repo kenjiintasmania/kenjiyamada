@@ -80,7 +80,7 @@ sections: [
 /* ===== 大問2 ちらし（表）＋対話 ===== */
 { no:2, title:"中学生のコウタ(Kota)とマナ(Mana)が、コハク町の公民館で開かれるしし舞教室のちらしを見ながら会話をしています。次は、そのちらしと会話です。(1)〜(5)に答えなさい。", groups:[
   { flyer:
-    '<h4>Kohaku Spring Festival — Lion Dance Lessons for Teenagers (12 – 18 years old)</h4>'+
+    '<h4>Kohaku Spring Festival — Lion Dance Lessons for Teenagers (13 – 18 years old)</h4>'+
     '<div class="note">Learn the festival dance and dance on the stage in April!</div>'+
     '<table><tr><th>Course</th><th>What you will do</th><th>Time</th><th>Fee (one lesson)</th></tr>'+
     '<tr><td>Small Lion</td><td>learn easy steps with a small paper lion head</td><td>9:00 – 9:40</td><td>free</td></tr>'+
@@ -97,7 +97,7 @@ sections: [
     '<span class="sp"><span class="who">Kota:</span> Right. I want to dance with the big festival lion head on the stage. I have <u>(う) see</u> its dance every spring since I was a child.</span>'+
     '<span class="sp"><span class="who">Mana:</span> Then the Big Lion course is the best for you. （　い　） is it from the station?</span>'+
     '<span class="sp"><span class="who">Kota:</span> About ten minutes by bike. I also want to learn the wooden flute, so I\'ll take the Flute course at 9:50, too.</span>'+
-    '<span class="sp"><span class="who">Mana:</span> That sounds hard, but you can do it. I\'ll take the Big Lion course and the Bell course. My brother is in the Bell course, and he says it\'s fun.</span>'+
+    '<span class="sp"><span class="who">Mana:</span> That sounds hard, but you can do it. I\'ll take the Big Lion course and the Bell course. My brother took the Bell course last year, and he says it was fun.</span>'+
     '<span class="sp"><span class="who">Kota:</span> Great. Even （　あ　） like us can dance on the stage in April.</span>'+
     '<span class="sp"><span class="who">Mana:</span> Yes. The lessons start on March 1, so let\'s visit the community center this Sunday.</span>',
     note:'語注：lion dance しし舞／lion head しし頭（ししの頭の形のかぶり物）／step ステップ・足の運び／fee 料金／wooden 木でできた／flute 笛／jacket 上着・はっぴ／teenager 13〜19歳の人／lend 〜を貸す（lent は過去分詞）／glove 手ぶくろ',

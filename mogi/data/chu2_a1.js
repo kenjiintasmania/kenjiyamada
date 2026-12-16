@@ -117,7 +117,7 @@ sections: [
     '<span class="sp"><span class="who">Sora:</span> Your family really likes dogs. （　ⓒ　）</span>'+
     '<span class="sp"><span class="who">Oliver:</span> Yes, she does. She has three dogs at her house. She often walks them in the morning.</span>'+
     '<span class="sp"><span class="who">Sora:</span> I\'m interested in dogs. Can I see them?</span>'+
-    '<span class="sp"><span class="who">Oliver:</span> Sure. Come to my house next Sunday.</span>',
+    '<span class="sp"><span class="who">Oliver:</span> Sure. Let\'s go to her house next Sunday.</span>',
     items:[
     { type:"bankpick", label:"(1)ⓐ", pt:3, stem:"ⓐに入る最も適切な文を、次のア〜カから選びなさい。", answer:0,
       bank:[E("Did you play tennis there?"),E("Did you walk your dog there?"),E("Where did you take these pictures?"),
@@ -227,7 +227,7 @@ sections: [
     '<span class="sp"><span class="who">Rin:</span> Yes. I hope to become a guitarist （　④　） my brother.</span>',
     items:[
     { type:"fill", label:"①", pt:2, stem:"①（過去形に）", answers:["came"], hint:"come の過去形" },
-    { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost"], hint:"almost 〜" },
+    { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost","nearly"], hint:"〜 all the …" },
     { type:"fill", label:"③", pt:2, stem:"③（数をたずねる）", answers:["many"], hint:"How 〜 songs" },
     { type:"fill", label:"④", pt:2, stem:"④（〜のような）", answers:["like"], hint:"〜 my brother" } ]}
 ]}

@@ -43,12 +43,12 @@ sections: [
                 E("At the science room."), E("With my little sister.") ], answer:1 } ] },
 
   /* 問題C：メモの空所補充（英語1語×3・2回読み） */
-  { intro:"問題C　リナ(Rina)が、ホシノ天文台で働くベーカー(Mr. Barker)さんにインタビューし、メモを取っています。（あ）〜（う）に適切な英語1語を入れなさい。英文は2回読まれます。",
+  { intro:"問題C　リナ(Rina)が、ホシノ天文台で働くベーカー(Mr. Baker)さんにインタビューし、メモを取っています。（あ）〜（う）に適切な英語1語を入れなさい。英文は2回読まれます。",
     script:
-      '<span class="sp">Hello, I\'m Mr. Barker. I have worked at this observatory since 2009.</span>'+
+      '<span class="sp">Hello, I\'m Mr. Baker. I have worked at this observatory since 2009.</span>'+
       '<span class="sp">The best season to watch stars here is winter, because the air is very clear.</span>'+
       '<span class="sp">Before you come, please check the weather on our website.</span>',
-    passage:'<b>リナのメモ</b><br>Mr. Barker — has worked at the observatory since （　あ　）<br>'+
+    passage:'<b>リナのメモ</b><br>Mr. Baker — has worked at the observatory since （　あ　）<br>'+
             '— the best season to watch stars here is （　い　）<br>'+
             '— tells visitors to check the （　う　） on the website first',
     items:[

@@ -103,7 +103,7 @@ sections: [
       answers:["beginners"], hint:"ちらしの中にある語" },
     { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な2語の英語を書きなさい。", answers:["How much"], hint:"英語2語（値段をたずねる）" },
     { type:"fill", label:"(3)う", pt:3, stem:"下線部(う)の単語を、最も適当な形に変えて1語で書きなさい。", answers:["heard"], hint:"I have 〜 its sound every autumn since I was a child." },
-    { type:"mcq", label:"(4)", pt:3, stem:"ちらしから、リクが毎週土曜日に2つのコースに参加するとき、払う金額は全部でいくらですか。最も適当なのは、ア〜エのどれですか。",
+    { type:"mcq", label:"(4)", pt:3, stem:"ちらしから、リクが2つのコースに参加するとき、1日（1回）に払う金額はいくらですか。最も適当なのは、ア〜エのどれですか。",
       choices:[ E("200 yen"), E("400 yen"), E("600 yen"), E("800 yen") ], answer:2 },
     { type:"mcq", label:"(5)", pt:4, stem:"ちらしや会話から読み取れる内容として最も適当なのは、ア〜エのどれですか。",
       choices:[ E("The lessons will be held on Sunday mornings."),

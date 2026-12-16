@@ -125,12 +125,12 @@ sections: [
     '<span class="sp"><span class="who">Noah:</span> I\'m from Italy. In Italy, many students eat pasta for lunch. When I was in Italy, I sometimes ate lunch with my classmates in a big dining hall.</span>'+
     '<span class="sp"><span class="who">Yuki:</span> That\'s interesting. In Japan, students eat the same school lunch in their classroom. We often clean the room and serve the food to each other.</span>'+
     '<span class="sp"><span class="who">Mr. Brown:</span> School lunch is a good chance to （　え　） together. But some people say students leave a lot of food now. Is that true?</span>'+
-    '<span class="sp"><span class="who">Yuki:</span> My sister is a high school student, and she sometimes leaves her vegetables.</span>'+
-    '<span class="sp"><span class="who">Noah:</span> Every day? （　お　）</span>'+
-    '<span class="sp"><span class="who">Yuki:</span> Our cook makes a salad every day, but she sometimes doesn\'t like the taste.</span>'+
+    '<span class="sp"><span class="who">Yuki:</span> My sister is a junior high school student, too, and she often leaves her vegetables.</span>'+
+    '<span class="sp"><span class="who">Noah:</span> Really? （　お　）</span>'+
+    '<span class="sp"><span class="who">Yuki:</span> The school cooks make a salad every day, but she sometimes doesn\'t like the taste.</span>'+
     '<span class="sp"><span class="who">Olivia:</span> <u>(か) I became interested in Japanese lunch</u> when I watched a Japanese video. In the video, students carried the food and ate together. So I tried curry rice in America.</span>'+
-    '<span class="sp"><span class="who">Noah:</span> Really? I want to try a Japanese school lunch in Italy, but I can\'t find natto.</span>'+
-    '<span class="sp"><span class="who">Yuki:</span> Then, when you visit Japan, let\'s eat school lunch together.</span>'+
+    '<span class="sp"><span class="who">Noah:</span> Really? I wanted to try Japanese food in Italy, but I couldn\'t find natto there.</span>'+
+    '<span class="sp"><span class="who">Yuki:</span> Then let\'s eat school lunch together tomorrow.</span>'+
     '<span class="sp"><span class="who">Mr. Brown:</span> School lunches in each country are different, but eating with friends is always nice.</span>',
     note:'語注：cafeteria 食堂／serve 〜を配る／leave 〜を残す／natto 納豆' },
   { passage:'<b>Daiki の感想</b><br>School lunches in some countries are different, and all of them are interesting. '+
@@ -139,10 +139,10 @@ sections: [
     { type:"mcq", label:"(1)え", pt:3, stem:"（え）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[ E("run"), E("buy"), E("eat"), E("write") ], answer:2 },
     { type:"mcq", label:"(2)お", pt:3, stem:"（お）に入れるのに最も適当なのは、ア〜エのどれですか。",
-      choices:[ E("Who makes her lunch?"), E("Where does she buy it?"),
+      choices:[ E("Who makes her school lunch?"), E("Where does she buy it?"),
                 E("How does she cook pasta?"), E("When does she try curry?") ], answer:0 },
-    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)の内容を表すように、本文中から連続する英語6語を抜き出して書きなさい。",
-      answers:["i became interested in japanese lunch"], hint:"英語6語" },
+    { type:"mcq", label:"(3)", pt:4, stem:"下線部(か)のきっかけとして最も適当なのは、ア〜エのどれですか。",
+      choices:[ "日本に旅行したこと", "ユキから話を聞いたこと", "カレーライスを食べたこと", "日本のビデオを見たこと" ], answer:3 },
     { type:"mcq", label:"(4)", pt:3, stem:"話し合いの内容と合っているのは、ア〜エのどれですか。",
       choices:[ E("In America, all students bring lunch from home."),
                 E("Noah sometimes ate lunch in a big dining hall in Italy."),

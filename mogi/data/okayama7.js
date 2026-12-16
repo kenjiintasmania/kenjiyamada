@@ -64,8 +64,8 @@ sections: [
     { type:"mcq", label:"(1)", pt:3, stem:"説明の内容と合っているものを、ア〜エから1つ選びなさい。",
       choices:["係の仕事は昼食の前に始まる。","参加者は入口で飲み物を売ることができる。",
                "A班はステージで吹奏楽部を手伝う。","新しい服を着なければならない。"], answer:1 },
-    { type:"fill", label:"(2)", pt:3, stem:"アヤの発言に対するあなたの答えを完成させなさい。<br>"+E("I really like drawing and painting. So I will choose the （　　）.")+"（英語2語）",
-      answers:["welcome posters"], hint:"英語2語" } ] }
+    { type:"fill", label:"(2)", pt:3, stem:"アヤの発言に対するあなたの答えを完成させなさい。<br>"+E("I really like drawing and painting. So I will choose （　　）.")+"（英語2語）",
+      answers:["group a"], hint:"英語2語" } ] }
 ]},
 
 /* ===== 大問2 チラシ＋対話　16点 ===== */
@@ -190,7 +190,7 @@ sections: [
       words:["me","the brass band","many things","taught"], answer:"The brass band taught me many things",
       display:"The brass band taught me many things" },
     { type:"fill", label:"(4)え", pt:4, stem:"次の文の（え）に入れるのに最も適当な英語2語を、第2段落中から抜き出して書きなさい。<br>"+E("After the old man's words, Saki decided to （　え　）."),
-      answers:["try harder"], hint:"第2段落の語・英語2語" },
+      answers:["try harder","keep practicing"], hint:"第2段落の語・英語2語" },
     { type:"mcq", label:"(5)①", pt:4, stem:"下線部④の具体的内容を説明する次の文の①・②に入る日本語を考えます。<br>トランペットを演奏することは、わたしたちの文化祭を（　①　）（　②　）するためのよい方法だ。<br>①に入る最も適切なものを、ア〜エから選びなさい。",
       choices:[ "よりわくわく","より静かに","より大きく","より新しく" ], answer:0 },
     { type:"mcq", label:"(5)②", pt:4, stem:"②に入る最も適切なものを、ア〜エから選びなさい。",

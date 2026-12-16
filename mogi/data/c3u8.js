@@ -188,7 +188,7 @@ sections: [
     'Mr. Oda smiled and said, "Old games are slow, but they wait for you."<br><br>'+
     '<b>④</b> Some people say that children today do not need old games. That may be true. '+
     '<u>④ Children today can find newer and faster games on their phones</u>. '+
-    'But I saw something different that day. <u>③ ( was / the boy / the happiest / who kept trying )</u>. '+
+    'But I saw something different that day. <u>③ ( was the happiest / the boy / kept trying / who )</u>. '+
     'When we play an old game together, we share the time, not just the game. That is something a phone cannot give us. '+
     'Now I practice kendama with my grandfather every evening, and we talk a lot. '+
     'So please pick up an old toy this weekend, and let\'s <u>(か) ___</u> it to someone younger than you!',
@@ -202,7 +202,7 @@ sections: [
       choices:[ "小田さんは60年間けん玉をしている。", "小田さんはコウタの横にすわり、技をゆっくり何度も見せた。",
                 "小田さんはコウタに、たくさんの言葉で説明した。", "コウタは20分後に、玉を皿にのせることができた。" ], answer:2 },
     { type:"wordorder", label:"(3)", pt:5, stem:"下線部③の語をすべて用いて、意味が通るように並べかえなさい。",
-      words:["was","the boy","the happiest","who kept trying"], answer:"The boy who kept trying was the happiest",
+      words:["was the happiest","the boy","kept trying","who"], answer:"The boy who kept trying was the happiest",
       display:"The boy who kept trying was the happiest" },
     { type:"fill", label:"(4)え", pt:4, stem:"次の文の（え）に入れるのに最も適当な英語3語を、第2段落中から抜き出して書きなさい。<br>"+E("Hana showed the children （　え　） the kendama."),
       answers:["how to hold"], hint:"第2段落の語・英語3語" },

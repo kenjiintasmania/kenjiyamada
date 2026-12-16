@@ -32,7 +32,7 @@ sections: [
       '<span class="sp"><span class="who">Mike:</span> I played baseball with my friends in the park.</span>'+
       '<span class="sp"><span class="who">Saki:</span> Sounds fun. Does your sister play baseball, too?</span>'+
       '<span class="sp"><span class="who">Mike:</span> No, she doesn\'t. She likes tennis. She practices it every Saturday.</span>'+
-      '<span class="sp"><span class="who">Saki:</span> I see. Next week my friend Kumi will come to my house, and we will cook lunch together.</span>'+
+      '<span class="sp"><span class="who">Saki:</span> I see. This weekend my friend Kumi will come to my house, and we will cook lunch together.</span>'+
       '<span class="sp"><span class="who">Mike:</span> That\'s nice. Where does Kumi live?</span>'+
       '<span class="sp"><span class="who">Saki:</span> She lives near the station. She is coming over this Sunday afternoon.</span>',
     intro:"(2) マイクとサキの対話を聞き、英語の質問の答えを選びなさい。対話と質問は1回読まれます。",
@@ -91,7 +91,7 @@ sections: [
     '<span class="sp"><span class="who">Tom:</span> Sure. We can make rockets that day. I can\'t wait!</span>',
     note:'語注：flyer チラシ／planetarium プラネタリウム／space 宇宙／night sky 夜空',
     items:[
-    { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["stars"], hint:"1語・星" },
+    { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["stars"], hint:"1語・星（複数形）" },
     { type:"fill", label:"(1)②", pt:3, stem:"②に入る最も適切な英語を1語で書きなさい。", answers:["first"], hint:"1語・第1の" },
     { type:"fill", label:"(2)③", pt:3, stem:"チラシと対話に合うよう、③に入る適切な数字を書きなさい。", answers:["30","thirty"], hint:"数字" },
     { type:"mcq", label:"(3)", pt:4, stem:"ケンタとトムが博物館で参加するイベントの組み合わせとして、最も適切なものを選びなさい。",
@@ -118,13 +118,13 @@ sections: [
     '<span class="sp"><span class="who">Emma:</span> Sure. Come to my house next Sunday.</span>',
     items:[
     { type:"bankpick", label:"(1)ⓐ", pt:3, stem:"ⓐに入る最も適切な文を、次のア〜カから選びなさい。", answer:1,
-      bank:[E("Did you walk your dog there?"),E("Did you play in the game?"),E("Where did you take these pictures?"),
+      bank:[E("Did you go there by bus?"),E("Did you play in the game?"),E("Where did you take these pictures?"),
             E("How do you get there?"),E("Is that your brother in the photos?"),E("Does your grandmother like soccer, too?")] },
     { type:"bankpick", label:"(1)ⓑ", pt:3, stem:"ⓑに入る最も適切な文を、ア〜カから選びなさい。", answer:2,
-      bank:[E("Did you walk your dog there?"),E("Did you play in the game?"),E("Where did you take these pictures?"),
+      bank:[E("Did you go there by bus?"),E("Did you play in the game?"),E("Where did you take these pictures?"),
             E("How do you get there?"),E("Is that your brother in the photos?"),E("Does your grandmother like soccer, too?")] },
     { type:"bankpick", label:"(1)ⓒ", pt:3, stem:"ⓒに入る最も適切な文を、ア〜カから選びなさい。", answer:5,
-      bank:[E("Did you walk your dog there?"),E("Did you play in the game?"),E("Where did you take these pictures?"),
+      bank:[E("Did you go there by bus?"),E("Did you play in the game?"),E("Where did you take these pictures?"),
             E("How do you get there?"),E("Is that your brother in the photos?"),E("Does your grandmother like soccer, too?")] },
     { type:"mcq", label:"(2)", pt:4, stem:"下線部 <span class=\"en\">Me, too.</span> は、どのようなことに対するエマの発言ですか。最も適切なものを、ア〜エから選びなさい。",
       choices:[ "ケンが「試合の写真をよくとる」と言ったこと。",
@@ -189,7 +189,7 @@ sections: [
 { no:6, title:"並べかえ（X・Yコースのどちらかを選んで答えなさい）", lead:"［　］内の語を正しく並べかえ、英文を完成させましょう。文の最初にくる語も小文字で示しています。",
   courses:[
     { name:"Xコース", items:[
-      { type:"wordorder", label:"(1)", pt:3, stem:'A:［ '+E("watch / where / you / will")+' ］ the stars tonight?　B: At the hill.',
+      { type:"wordorder", label:"(1)", pt:3, stem:'A:［ '+E("watch / where / you / will")+' ］ the stars tonight?　B: On the hill.',
         words:["watch","where","you","will"], answer:"Where will you watch the stars tonight?",
         display:"Where will you watch the stars tonight?" },
       { type:"wordorder", label:"(2)", pt:3, stem:'A:［ '+E("you / to / going / are")+' ］ visit your aunt next Sunday?　B: Yes, I am.',

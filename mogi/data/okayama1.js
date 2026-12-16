@@ -143,7 +143,7 @@ sections: [
   { passage:'<b>Mei の感想</b><br>There are many good ways to share our town. Like Aoi, I want to tell people about our food. '+
             'I （　Y　）, too, so I want to cook a local dish for visitors from other countries.', passageEn:true,
     items:[
-    { type:"fill", label:"(1)", pt:4, stem:"下線部の内容になるように、次の文の[　　]に入る最も適当な英語3語を、話し合いの中の Riku の発言から抜き出して書きなさい。<br>"+E("Riku wants to teach visitors [　　] the garden slowly."),
+    { type:"fill", label:"(1)", pt:4, stem:"下線部の内容になるように、次の文の[　　]に入る最も適当な英語3語を、話し合いの中の Riku の発言から抜き出して書きなさい。<br>"+E("Riku wants to teach visitors [　　] around the garden slowly."),
       answers:["how to walk"], hint:"英語3語" },
     { type:"mcq", label:"(2)あ", pt:3, stem:"（あ）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[E("bad"),E("easy"),E("difficult"),E("sad")], answer:1 },

@@ -89,7 +89,7 @@ sections: [
     items:[
     { type:"fill", label:"(1)あ", pt:3, stem:"2か所の（あ）に共通して入れるのに最も適当な英語1語を、案内の中から抜き出して書きなさい。",
       answers:["paper"], hint:"案内の中にある語" },
-    { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な2語の英語を書きなさい。", answers:["have to"], hint:"英語2語（〜しなければならない）" },
+    { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な2語の英語を書きなさい。", answers:["have to","need to"], hint:"英語2語（〜しなければならない）" },
     { type:"fill", label:"(3)う", pt:3, stem:"下線部(う)の単語を、最も適当な形に変えて1語で書きなさい。", answers:["went"], hint:"My sister 〜 to this workshop last year." },
     { type:"mcq", label:"(4)", pt:3, stem:"案内から、1つの団体で参加できる人数として最も適当なのは、ア〜エのどれですか。",
       choices:[ E("up to fourteen students"), E("up to forty students"),
@@ -201,7 +201,7 @@ sections: [
     { type:"mcqMulti", label:"(6)", pt:7, stem:"本文の内容と合っているものを、ア〜オのうちから二つ選びなさい。",
       choices:[ E("Before the trip, Kaito thought English was only a subject for tests."),
                 E("Kaito's friends talked to the woman with the map."),
-                E("Ms. Mori still keeps the first paper she made."),
+                E("Ms. Mori still keeps a piece of her old paper."),
                 E("Kaito never speaks in English class now."),
                 E("The woman was angry because Kaito walked slowly.") ], answer:[0,2] } ]}
 ]}

@@ -57,7 +57,7 @@ sections: [
         choices:[E("On Saturday morning."),E("On Saturday afternoon."),E("On Sunday morning."),E("On Sunday afternoon.")], answer:1 }
     ] },
 
-  { passage:'<div class="scene">①の絵：ケンタが本だなの前で、1冊の本に手をのばしている。</div>'+
+  { passage:'<div class="scene">①の絵：ケンタが本だなの前で、本をさがしている。</div>'+
             '<div class="scene">②の表：みどり図書館の開館時間<table>'+
             '<tr><th>曜日</th><th>開館時間</th></tr>'+
             '<tr><td>月</td><td>休館</td></tr>'+
@@ -272,7 +272,7 @@ sections: [
       W("Tom:")+" "+E("Thank you. I want to go with you.")+"<br>"+
       '<div class="note">[注] skiing スキー　free ひまな</div>',
     items:[
-      { type:"fill", label:"①", pt:2, stem:"①に入る英語1語", answers:["playing"], hint:"enjoy のあとの形" },
+      { type:"fill", label:"①", pt:2, stem:"①に入る英語1語", answers:["playing","watching"], hint:"enjoy のあとの形" },
       { type:"fill", label:"②", pt:2, stem:"②に入る英語1語", answers:["in"], hint:"be interested 〜" },
       { type:"fill", label:"③", pt:2, stem:"③に入る英語1語", answers:["will"], hint:"「〜でしょう」（未来）" },
       { type:"fill", label:"④", pt:2, stem:"④に入る英語1語", answers:["If"], hint:"「もし〜なら」" }

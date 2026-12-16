@@ -54,7 +54,7 @@ sections: [
     items:[
     { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["calligraphy"], hint:"英語1語" },
     { type:"fill", label:"い", pt:2, stem:"（い）", answers:["kimono"], hint:"英語1語" },
-    { type:"fill", label:"う", pt:2, stem:"（う）", answers:["cook"], hint:"英語1語" } ] },
+    { type:"fill", label:"う", pt:2, stem:"（う）", answers:["cook","make"], hint:"英語1語" } ] },
 
   /* 問題D：説明を聞いて答える（内容一致＋英作文） */
   { intro:"問題D　あなたとクラスメイトのソウタ(Sota)が、留学生の歓迎会についての先生の説明を聞いて話しています。放送を聞いて(1)(2)に答えなさい。英文は2回読まれます。",
@@ -147,7 +147,7 @@ sections: [
             'I （　Y　）, too, so I want to make rice balls with her after school.', passageEn:true,
     items:[
     { type:"fill", label:"(1)", pt:4, stem:"下線部の内容になるように、次の文の[　　]に入る最も適当な英語3語を、話し合いの中の Yuki の発言から抜き出して書きなさい。<br>"+E("Yuki wants to show Anna [　　] a paper crane."),
-      answers:["how to fold"], hint:"英語3語" },
+      answers:["how to fold","how to make"], hint:"英語3語" },
     { type:"mcq", label:"(2)あ", pt:3, stem:"（あ）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[E("bad"),E("easy"),E("difficult"),E("sad")], answer:1 },
     { type:"mcq", label:"(3)い", pt:3, stem:"（い）に入れるのに最も適当なのは、ア〜エのどれですか。",

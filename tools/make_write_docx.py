@@ -180,7 +180,7 @@ GIVE = [
     ("There {} a present on the table.",        "〜がある",             "23 There is",                "is"),
     ("If I {} money, I {} {} her a present.",   "あればあげる",         "24 仮定法",                  "had ／ would give"),
     ("{} you {} her the present yesterday?",    "あげましたか",         "26 疑問文",                  "Did ／ give"),
-    ("{} me your hand.",                        "手をかしなさい",       "27 命令文",                  "Give"),
+    ("{} me a hand.",                           "手をかしなさい",       "27 命令文",                  "Give"),
     ("{} {} up.",                               "あきらめてはいけない", "28 禁止の文",                "Don't give"),
     ("I {} {} him my number.",                  "教えなかった",         "29 否定文",                  "didn't give"),
     ("{} {} you {} her?",                       "何をあげたのですか",   "32 疑問詞の疑問文",          "What did ／ give"),

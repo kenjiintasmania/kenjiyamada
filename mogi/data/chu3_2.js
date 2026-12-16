@@ -40,10 +40,10 @@ sections: [
       '<span class="sp">OK, here is your homework. Choose your favorite season and write about it.</span>'+
       '<span class="sp">Your writing should be over seventy words in English.</span>'+
       '<span class="sp">Please hand it in by next Monday.</span>',
-    passage:'<b>マリのメモ</b><br>・いちばん好きな（　あ　）を選んで書く<br>・英語で（　い　）語より多く書く<br>・次の（　う　）に提出する',
+    passage:'<b>マリのメモ</b><br>Homework — choose my favorite （　あ　） and write about it<br>Write over （　い　） words in English<br>Hand it in by next （　う　）',
     items:[
     { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["season"], hint:"英語1語" },
-    { type:"fill", label:"い", pt:2, stem:"（い）", answers:["seventy"], hint:"英語1語" },
+    { type:"fill", label:"い", pt:2, stem:"（い）", answers:["seventy","70"], hint:"英語1語" },
     { type:"fill", label:"う", pt:2, stem:"（う）", answers:["monday"], hint:"英語1語" } ] },
 
   { intro:"問題D　あなたとクラスメイトのトム(Tom)が、川の清掃活動についての説明を聞いて話しています。(1)(2)に答えなさい。英文は2回読まれます。",
@@ -113,12 +113,12 @@ sections: [
     items:[
     { type:"wordorder", label:"(1)", pt:6, stem:"ソラが「約500（枚）」と答えています。数をたずねるリリーのことばになるよう、次の語を正しく並べて英文を完成させなさい。",
       words:["do","many","have","How","you","CDs"], answer:"How many CDs do you have?" },
-    { type:"wordorder", label:"(2)", pt:5, stem:"5時前に家でしなければならないことを表します（I have の続き）。次の語を正しく並べて英文を完成させなさい。",
+    { type:"wordorder", label:"(2)", pt:5, stem:"5時前にしなければならないことを表します（I have の続き）。次の語を正しく並べて英文を完成させなさい。",
       words:["home","to","go"], answer:"to go home" } ]}
 ]},
 
 /* ===== 大問4 話し合い＋感想 ===== */
-{ no:4, title:"グリーン(Green)先生と中学校の英語部の Emma(エマ)、Leo(レオ)、Saki(サキ)が、学校での朝食について話し合いをしています。次の英文は、話し合いと、それを聞いて Naoto が書いた感想です。(1)〜(5)に答えなさい。", groups:[
+{ no:4, title:"グリーン(Green)先生と中学校の英語部の Emma(エマ)、Leo(レオ)、Saki(サキ)が、それぞれの国の朝食について話し合いをしています。次の英文は、話し合いと、それを聞いて Naoto が書いた感想です。(1)〜(5)に答えなさい。", groups:[
   { passage:
     '<span class="sp"><span class="who">Mr. Green:</span> Good afternoon, everyone. Let\'s talk about breakfast in your countries. Emma, can you tell us first?</span>'+
     '<span class="sp"><span class="who">Emma:</span> OK. In America, many students eat cereal or toast for breakfast. It\'s quick. Some students don\'t eat breakfast because they are busy.</span>'+
@@ -126,7 +126,7 @@ sections: [
     '<span class="sp"><span class="who">Saki:</span> That\'s interesting. In Japan, many families eat rice and miso soup. We often eat together and talk about our plans for the day.</span>'+
     '<span class="sp"><span class="who">Mr. Green:</span> Breakfast is a good chance to （　え　） together. But some people say young people don\'t eat breakfast now. Is that true?</span>'+
     '<span class="sp"><span class="who">Saki:</span> My brother is a high school student, and he sometimes skips breakfast.</span>'+
-    '<span class="sp"><span class="who">Leo:</span> Every morning? （　お　）</span>'+
+    '<span class="sp"><span class="who">Leo:</span> Really? （　お　）</span>'+
     '<span class="sp"><span class="who">Saki:</span> My mother makes it every morning, but he sometimes gets up late.</span>'+
     '<span class="sp"><span class="who">Emma:</span> <u>(か) I became interested in Japanese breakfast</u> when I watched a Japanese movie. In the movie, a family ate rice and fish in the morning. So I tried natto in America.</span>'+
     '<span class="sp"><span class="who">Leo:</span> Really? I want to try a Japanese breakfast in France, but I can\'t find natto.</span>'+

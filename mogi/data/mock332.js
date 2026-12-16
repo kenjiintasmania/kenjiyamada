@@ -137,7 +137,7 @@ sections: [
     '<span class="sp"><span class="who">Kai:</span> I think so.</span>'+
     '<span class="sp"><span class="who">Mr. Clark:</span> OK, I\'m going to talk about myself. When I was young, I joined a volleyball team. I practiced every day with my friends, so I learned the importance of teamwork.</span>'+
     '<span class="sp"><span class="who">Kai:</span> （　い　）</span>'+
-    '<span class="sp"><span class="who">Mr. Clark:</span> Good question. When I was twenty-four, I came to Japan to teach P.E. The students were kind, and I was very happy. So I am still here.</span>'+
+    '<span class="sp"><span class="who">Mr. Clark:</span> Good question. When I was twenty-four, I came to Japan to teach English. The students were kind, and I was very happy. So I am still here.</span>'+
     '<span class="sp"><span class="who">Kai:</span> And now you are teaching us every day.</span>'+
     '<span class="sp"><span class="who">Mr. Clark:</span> Yes, and I love it. I hope you\'ll find a sport you really like.</span>',
     note:'語注：tournament 大会・トーナメント／relay リレー／teamwork チームワーク／P.E. 体育／university 大学' },

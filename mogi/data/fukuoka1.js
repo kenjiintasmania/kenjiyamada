@@ -216,7 +216,7 @@ sections: [
       display:"I want to take Emma to the Keino Local Museum." },
     { type:"wordorder", label:"(2)", pt:2,
       stem:"②「そこには桂野町で使われていた古い道具がたくさんあるからです。」という文になるように、次の語句を正しく並べかえなさい。",
-      words:["because","many","there","are","old tools","used in Keino Town"],
+      words:["many","because","old tools","there are","used in Keino Town"],
       answer:"because there are many old tools used in Keino Town",
       display:"because there are many old tools used in Keino Town." },
     { type:"wordorder", label:"(3)", pt:4,

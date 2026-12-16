@@ -37,7 +37,7 @@ window.DOJO_S2 = {
       sent:"Mr. Sato, our English teacher, lives near the station.",
       q:"Mr. Sato のうしろの「,」につける印は？",
       choices:["＝","／","＆","←→"], answer:0,
-      marked:"Mr. Sato <b>＝</b> our English teacher ＝ <b>lives</b>[V] ／near the station.",
+      marked:"Mr. Sato <b>＝</b> our English teacher, <b>lives</b>[V] ／near the station.",
       why:"肩書を差しこむ「,」は ＝。Mr. Sato ＝ our English teacher。同じ人を言いかえている。",
       trap:"＆ だと「2人いる」と読んでしまう。カンマの前後が同じ人かどうかを見る。" },
 

@@ -33,7 +33,7 @@ sections: [
       '<span class="sp"><span class="who">Tom:</span> Sounds nice. What temple did you like the best in Okinawa?</span>'+
       '<span class="sp"><span class="who">Mika:</span> Wait, you went to Kyoto, not me. Which place did you like the best?</span>'+
       '<span class="sp"><span class="who">Tom:</span> Oh, sorry! I liked the old castle the best. It had a beautiful garden.</span>'+
-      '<span class="sp"><span class="who">Mika:</span> That\'s nice. Next month my friend Jack will come to my town, and we will visit the museum together.</span>'+
+      '<span class="sp"><span class="who">Mika:</span> That\'s nice. Next week my friend Jack will come to my town, and we will visit the museum together.</span>'+
       '<span class="sp"><span class="who">Tom:</span> Good. Does Jack like history, too?</span>'+
       '<span class="sp"><span class="who">Mika:</span> Yes, he loves it. He is coming by bus next Sunday afternoon.</span>',
     intro:"(2) ミカとトムの対話を聞き、英語の質問の答えを選びなさい。対話と質問は1回読まれます。",
@@ -43,7 +43,7 @@ sections: [
                 E("He swam in the sea in Okinawa."), E("He visited the museum with Jack.") ], answer:1 },
     { type:"mcq", label:"②", pt:3, stem:E("Which place did Tom like the best?"),
       choices:[ E("The temples."), E("The beach."), E("The old castle."), E("The museum.") ], answer:2 },
-    { type:"mcq", label:"③", pt:3, stem:E("Where will Mika and Jack go next month?"),
+    { type:"mcq", label:"③", pt:3, stem:E("Where will Mika and Jack go next week?"),
       choices:[ E("To the beach."), E("To the museum."), E("To Kyoto."), E("To Tom's house.") ], answer:1 },
     { type:"mcq", label:"④", pt:3, stem:E("When will Jack come to Mika's town?"),
       choices:[ E("Next Sunday morning."), E("Next Saturday afternoon."),
@@ -89,8 +89,8 @@ sections: [
     '<span class="sp"><span class="who">Aoi:</span> That\'s OK. I want to join the old shrine tour.</span>'+
     '<span class="sp"><span class="who">Tom:</span> Then let\'s meet at one twenty, so we can start from one thirty.</span>'+
     '<span class="sp"><span class="who">Aoi:</span> Good. Let\'s join the guide class after the tour.</span>'+
-    '<span class="sp"><span class="who">Tom:</span> Sure. We can make name-spot posters that day. I can\'t wait!</span>',
-    note:'語注：flyer チラシ／walking tour 観光ツアー／guide class 町しょうかい教室／name-spot poster 名所ポスター',
+    '<span class="sp"><span class="who">Tom:</span> Sure. We can make posters of famous places that day. I can\'t wait!</span>',
+    note:'語注：flyer チラシ／walking tour 観光ツアー／guide class 町しょうかい教室／famous place 名所',
     items:[
     { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["tour"], hint:"1語・ツアー" },
     { type:"fill", label:"(1)②", pt:3, stem:"②に入る最も適切な英語を1語で書きなさい。", answers:["second"], hint:"1語・第2の" },
@@ -119,13 +119,13 @@ sections: [
     '<span class="sp"><span class="who">Emma:</span> Sure. Come to my house next Sunday.</span>',
     items:[
     { type:"bankpick", label:"(1)ⓐ", pt:3, stem:"ⓐに入る最も適切な文を、次のア〜カから選びなさい。", answer:1,
-      bank:[E("Did you take the bus there?"),E("Did you join the walking tour?"),E("Where did you take these pictures?"),
+      bank:[E("Do you like history?"),E("Did you join the walking tour?"),E("Where did you take these pictures?"),
             E("How do you get there?"),E("Is that the old shrine in the pictures?"),E("Does your mother like traveling, too?")] },
     { type:"bankpick", label:"(1)ⓑ", pt:3, stem:"ⓑに入る最も適切な文を、ア〜カから選びなさい。", answer:2,
-      bank:[E("Did you take the bus there?"),E("Did you join the walking tour?"),E("Where did you take these pictures?"),
+      bank:[E("Do you like history?"),E("Did you join the walking tour?"),E("Where did you take these pictures?"),
             E("How do you get there?"),E("Is that the old shrine in the pictures?"),E("Does your mother like traveling, too?")] },
     { type:"bankpick", label:"(1)ⓒ", pt:3, stem:"ⓒに入る最も適切な文を、ア〜カから選びなさい。", answer:5,
-      bank:[E("Did you take the bus there?"),E("Did you join the walking tour?"),E("Where did you take these pictures?"),
+      bank:[E("Do you like history?"),E("Did you join the walking tour?"),E("Where did you take these pictures?"),
             E("How do you get there?"),E("Is that the old shrine in the pictures?"),E("Does your mother like traveling, too?")] },
     { type:"mcq", label:"(2)", pt:4, stem:"下線部 <span class=\"en\">Me, too.</span> は、どのようなことに対するエマの発言ですか。最も適切なものを、ア〜エから選びなさい。",
       choices:[ "リクが「古い場所の写真をよくとる」と言ったこと。",

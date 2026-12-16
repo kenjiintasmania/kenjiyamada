@@ -30,7 +30,7 @@ sections: [
       '<span class="sp"><span class="who">Tom:</span> I cheered for the soccer club with my friends.</span>'+
       '<span class="sp"><span class="who">Aoi:</span> Sounds fun. Does your brother run in the relay, too?</span>'+
       '<span class="sp"><span class="who">Tom:</span> No, he doesn\'t. He likes the tug-of-war. He practices it every Sunday.</span>'+
-      '<span class="sp"><span class="who">Aoi:</span> I see. Next week my friend Emma will come to my house, and we will make a flag together.</span>'+
+      '<span class="sp"><span class="who">Aoi:</span> I see. This weekend my friend Emma will come to my house, and we will make a flag together.</span>'+
       '<span class="sp"><span class="who">Tom:</span> That\'s nice. Where does Emma live?</span>'+
       '<span class="sp"><span class="who">Aoi:</span> She lives near the park. She is coming over this Sunday morning.</span>',
     intro:"(2) トムとアオイの対話を聞き、英語の質問の答えを選びなさい。対話と質問は1回読まれます。",
@@ -89,7 +89,7 @@ sections: [
     '<span class="sp"><span class="who">Tom:</span> Sure. We can try the obstacle race that day. I can\'t wait!</span>',
     note:'語注：flyer チラシ／festival 大会／relay リレー／obstacle race 障害物競走',
     items:[
-    { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["sports","games","events"], hint:"1語・競技" },
+    { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["sports","games","events","races","competitions","contests"], hint:"1語・競技" },
     { type:"fill", label:"(1)②", pt:3, stem:"②に入る最も適切な英語を1語で書きなさい。", answers:["first"], hint:"1語・第1の" },
     { type:"fill", label:"(2)③", pt:3, stem:"チラシと対話に合うよう、③に入る適切な数字を書きなさい。", answers:["20","twenty"], hint:"数字" },
     { type:"mcq", label:"(3)", pt:4, stem:"ケンタとトムが大会で参加するイベントの組み合わせとして、最も適切なものを選びなさい。",

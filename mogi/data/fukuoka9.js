@@ -217,7 +217,7 @@ sections: [
     items:[
     { type:"wordorder", label:"(1)", pt:2,
       stem:"①「わたしたちは夜9時以降はスマホを家族にあずけるべきだと思います。」という文になるように、次の語句を正しく並べかえなさい。",
-      words:["think","we","I","should","give our phones","to our family","after nine"],
+      words:["think","we","I","should","give our phones","to our family after nine"],
       answer:"I think we should give our phones to our family after nine",
       display:"I think we should give our phones to our family after nine." },
     { type:"wordorder", label:"(2)", pt:2,

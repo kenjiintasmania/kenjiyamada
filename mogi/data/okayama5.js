@@ -50,7 +50,7 @@ sections: [
     passage:'<b>タクヤのメモ</b><br>Mr. Baker — goes to the station library on （　あ　）<br>'+
             '— takes the （　い　） to the library<br>— likes the reading room on the third （　う　）',
     items:[
-    { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["sunday"], hint:"英語1語" },
+    { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["sunday","sundays"], hint:"英語1語" },
     { type:"fill", label:"い", pt:2, stem:"（い）", answers:["tram"], hint:"英語1語" },
     { type:"fill", label:"う", pt:2, stem:"（う）", answers:["floor"], hint:"英語1語" } ] },
 

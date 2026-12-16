@@ -65,7 +65,7 @@ sections: [
     '<table><tr><th>コーナー</th><th>貸出冊数</th><th>貸出期間</th></tr>'+
     '<tr><td>Novels</td><td>5冊まで</td><td>2週間</td></tr>'+
     '<tr><td>Comics</td><td>3冊まで</td><td>1週間</td></tr>'+
-    '<tr><td>Magazines</td><td>2冊まで</td><td>3日</td></tr>'+
+    '<tr><td>Magazines</td><td>2冊まで</td><td>1週間</td></tr>'+
     '<tr><td>New books</td><td>1冊まで</td><td>1週間</td></tr></table>'+
     '<table style="margin-top:6px"><tr><th>サービス</th><th></th></tr>'+
     '<tr><td>Study room</td><td>9:00 – 17:00</td></tr>'+
@@ -73,15 +73,15 @@ sections: [
     passage:
     '<span class="sp"><span class="who">Kenta:</span> The reading event doesn\'t start until （あ） o\'clock, so we have some free time. Shall we look for some books?</span>'+
     '<span class="sp"><span class="who">Emma:</span> Good idea. It\'s nine thirty now. We have thirty minutes, so there is （い） time to choose. But it takes about ten minutes to walk to the event room.</span>'+
-    '<span class="sp"><span class="who">Kenta:</span> Sure. The novel corner is over there. Let\'s go.</span>'+
+    '<span class="sp"><span class="who">Kenta:</span> I know. The novel corner is over there. Let\'s hurry.</span>'+
     '<span class="sp"><i>At the novel corner.</i></span>'+
     '<span class="sp"><span class="who">Emma:</span> Look at this series. Which book looks good to you?</span>'+
-    '<span class="sp"><span class="who">Kenta:</span> Hmm, this set looks nice. How about borrowing it together? It comes with （あ） novels and （あ） bookmarks.</span>'+
+    '<span class="sp"><span class="who">Kenta:</span> Hmm, this set looks nice. How about borrowing it together? It has （あ） novels and （あ） bookmarks in all, so we can borrow five each.</span>'+
     '<span class="sp"><span class="who">Emma:</span> That\'s a bit much for me. I <u>(う) read</u> three novels last week, so I don\'t have much time now.</span>'+
     '<span class="sp"><span class="who">Kenta:</span> Then how about one novel and one magazine? We can talk about them later.</span>'+
     '<span class="sp"><span class="who">Emma:</span> Sounds good.</span>'+
     '<span class="sp"><span class="who">Kenta:</span> OK, I\'ll go and borrow them. I\'ll use my card first — could you save our seats, Emma?</span>'+
-    '<span class="sp"><span class="who">Emma:</span> Sure. I\'ll return mine next week.</span>',
+    '<span class="sp"><span class="who">Emma:</span> Sure. Let\'s return them together next week.</span>',
     note:'語注：over there あそこに／series シリーズ／bookmark しおり／return 返す',
     items:[
     { type:"fill", label:"(1)あ", pt:3, stem:"3か所の（あ）に共通して入れる最も適当な英語1語を書きなさい。", answers:["ten"], hint:"〜o'clock / 〜 novels" },

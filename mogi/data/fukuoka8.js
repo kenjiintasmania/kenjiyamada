@@ -97,7 +97,7 @@ sections: [
     { type:"wordorder", label:"(4)", pt:2,
       stem:"次の語を正しく並べかえて、対話を完成させなさい。<br>"+
            E("A: Who is Ms. Kaneko?<br>B: She is （　　）."),
-      words:["the","teacher","who","plans","our","school lunch"], answer:"the teacher who plans our school lunch" } ]}
+      words:["who","our","the teacher","school lunch","plans"], answer:"the teacher who plans our school lunch" } ]}
 ]},
 
 /* ===== 大問3 対話文読解（10点5問） ===== */

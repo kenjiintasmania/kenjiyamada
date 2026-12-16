@@ -50,7 +50,7 @@ sections: [
     passage:'<b>ナオトのメモ</b><br>Mr. Banks — went to a small island by （　あ　）<br>'+
             '— learned about sea animals from a kind （　い　）<br>— liked a beautiful （　う　） over the sea the best',
     items:[
-    { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["bike"], hint:"英語1語" },
+    { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["bike","bicycle"], hint:"英語1語" },
     { type:"fill", label:"い", pt:2, stem:"（い）", answers:["guide"], hint:"英語1語" },
     { type:"fill", label:"う", pt:2, stem:"（う）", answers:["sunset"], hint:"英語1語" } ] },
 

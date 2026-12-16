@@ -125,7 +125,7 @@ sections: [
     '<span class="sp"><span class="who">Mr. White:</span> Today, let\'s talk about countries. What country do you want to visit? Takashi, tell us first.</span>'+
     '<span class="sp"><span class="who">Takashi:</span> I want to go to Canada. I\'m a big fan of nature. I want to <u>visit beautiful lakes</u> there because I only see them in pictures.</span>'+
     '<span class="sp"><span class="who">Mr. White:</span> That\'s nice. Do you want to take pictures in Canada?</span>'+
-    '<span class="sp"><span class="who">Takashi:</span> Yes, I hope so. I want to be a nature photographer.</span>'+
+    '<span class="sp"><span class="who">Takashi:</span> Yes, I do. I want to be a nature photographer.</span>'+
     '<span class="sp"><span class="who">Mr. White:</span> Wonderful. I hope I\'ll see your beautiful photos someday.</span>'+
     '<span class="sp"><span class="who">Hana:</span> There are many famous museums in Italy, so I want to go there. I also want to eat delicious pizza.</span>'+
     '<span class="sp"><span class="who">Mr. White:</span> Oh, you should try gelato in Italy, too. Do you like art, Hana?</span>'+

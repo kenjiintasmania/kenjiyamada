@@ -150,7 +150,7 @@ sections: [
   { intro:"(2) 次の語を正しく並べて英文を完成させなさい。",
     items:[
     { type:"wordorder", label:"", pt:6, stem:"次の語を正しく並べて英文を完成させなさい。",
-      words:["my","play","I","with","soccer","friends"], answer:"I play soccer with my friends." } ] }
+      words:["with my friends","play","I","soccer"], answer:"I play soccer with my friends." } ] }
 ]},
 
 /* ===== 大問5 長文読解 ===== */
@@ -158,10 +158,10 @@ sections: [
   { passage:
     'Last summer, I went to a big summer festival in my town. （　ア　） One hot afternoon, I walked near the station. '+
     'There I saw a foreign man with a big map. He looked worried. （　イ　） I went to him and said, "May I help you?" '+
-    'He wanted to visit the old shrine in our town. （　ウ　） So I walked with him and showed him the way.<br><br>'+
+    'He wanted to visit the old shrine in our town. So I walked with him and showed him the way. （　ウ　）<br><br>'+
     'A month later, on Friday, August 21, I got a postcard. It was from the man. His name was Mr. Carter. '+
     'He wrote, "Thank you for your help. The shrine was very beautiful." He lives in England now.<br><br>'+
-    'In the postcard, there was a small picture of a summer flower. He wrote, "My daughter, Emily, drew this for you. '+
+    'On the postcard, there was a small picture of a summer flower. He wrote, "My daughter, Emily, drew this for you. '+
     'She likes drawing pictures." <u>That</u> made me very happy. The flower was a sunflower, my favorite.<br><br>'+
     'Mr. Carter sometimes sends me e-mails. Emily wants to come to Japan next summer. '+
     'Next summer, I will meet Emily and show her our town.',
@@ -176,8 +176,8 @@ sections: [
                 "ハルトがカーターさんを古い神社まで案内したこと。",
                 "カーターさんがイギリスからはがきを送ってくれたこと。" ], answer:0 },
     { type:"mcq", label:"(3)①", pt:3, stem:E("When did Haruto get a postcard from Mr. Carter?"),
-      choices:[ E("On August 21."), E("On August 12."), E("Last summer."), E("Next summer.") ], answer:0 },
-    { type:"mcq", label:"(3)②", pt:3, stem:E("What was the picture in the postcard?"),
+      choices:[ E("On August 21."), E("On August 12."), E("On July 21."), E("Next summer.") ], answer:0 },
+    { type:"mcq", label:"(3)②", pt:3, stem:E("What was the picture on the postcard?"),
       choices:[ E("It was a picture of the old shrine."), E("It was a picture of a sunflower."),
                 E("It was a picture of the station."), E("It was a picture of England.") ], answer:1 },
     { type:"mcq", label:"(4)", pt:3, stem:"本文の内容に合うものを、ア〜エから1つ選びなさい。",
@@ -232,7 +232,7 @@ sections: [
     '<span class="sp"><span class="who">Yui:</span> Yes. I hope to become a piano player （　④　） my brother.</span>',
     items:[
     { type:"fill", label:"①", pt:2, stem:"①（過去形に）", answers:["came"], hint:"come の過去形" },
-    { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost"], hint:"almost 〜" },
+    { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost","nearly"], hint:"〜 all the …" },
     { type:"fill", label:"③", pt:2, stem:"③（数をたずねる）", answers:["many"], hint:"How 〜 songs" },
     { type:"fill", label:"④", pt:2, stem:"④（〜のような）", answers:["like"], hint:"〜 my brother" } ]}
 ]}

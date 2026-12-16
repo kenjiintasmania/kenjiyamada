@@ -35,11 +35,11 @@
   var WARM = {
     greet:  { ja: "あいさつ", ask: "会ったときのあいさつを、思いつく限り言おう。", ex: ["Hello!", "Hi!", "Good morning.", "How are you?", "How's it going?", "What's up?", "Nice to see you again.", "Long time no see.", "Fine.", "Good."] },
     filler: { ja: "言葉につまったとき", ask: "言葉につまったときの「時間かせぎ」の言葉を、思いつく限り言おう。", ex: ["Well...", "Let me see...", "Just a minute.", "I mean...", "You see...", "You know..."] },
-    react:  { ja: "あいづち・おどろき", ask: "相手の話を聞いているときの、あいづちやおどろきの言葉を、思いつく限り言おう。", ex: ["I see.", "Sure.", "I didn't know that.", "Really?", "Is that so?", "Mh, mh?"] },
-    agree:  { ja: "賛成・反対", ask: "相手の意見に賛成するとき・反対するときの言葉を、思いつく限り言おう。", ex: ["I agree.", "I think so too.", "Me too.", "That's right.", "You're right.", "I don't agree.", "I don't think so.", "Oh, dear.", "Why?", "Why not?"] },
+    react:  { ja: "あいづち・おどろき", ask: "相手の話を聞いているときの、あいづちやおどろきの言葉を、思いつく限り言おう。", ex: ["I see.", "Sure.", "I didn't know that.", "Really?", "Is that so?", "Uh-huh.", "Oh, dear."] },
+    agree:  { ja: "賛成・反対", ask: "相手の意見に賛成するとき・反対するときの言葉を、思いつく限り言おう。", ex: ["I agree.", "I think so too.", "Me too.", "That's right.", "You're right.", "I don't agree.", "I don't think so.", "I disagree.", "Why?", "Why not?"] },
     pardon: { ja: "聞こえなかったとき", ask: "相手の言葉が聞こえなかったときの言葉を、思いつく限り言おう。", ex: ["Pardon?", "Sorry?", "What?", "What did you say?", "I didn't hear that.", "Please say it again.", "Could you repeat that?"] },
     cut:    { ja: "よびかけ・話題を変える", ask: "相手によびかけるとき・話に割りこむとき・話題を変えるときの言葉を、思いつく限り言おう。", ex: ["Hey!", "Come on!", "Wait!", "Listen to me!", "OK, ...", "Now, ...", "By the way, ...", "Speaking of ..."] },
-    feel:   { ja: "感想のことば", ask: "「楽しい」「すごい」「むずかしい」のような、感想を伝える言葉を、思いつく限り言おう。", ex: ["fun", "funny", "interesting", "exciting", "nice", "good", "not too bad", "so so", "cool", "great", "wonderful", "amazing", "fantastic", "difficult", "hard", "terrible", "delicious"] },
+    feel:   { ja: "感想のことば", ask: "「楽しい」「すごい」「むずかしい」のような、感想を伝える言葉を、思いつく限り言おう。", ex: ["fun", "funny", "interesting", "exciting", "nice", "good", "not too bad", "so-so", "cool", "great", "wonderful", "amazing", "fantastic", "difficult", "hard", "terrible", "delicious"] },
     bye:    { ja: "終わりのあいさつ", ask: "会話を切り上げるとき・別れるときのあいさつを、思いつく限り言おう。", ex: ["Goodbye.", "See you.", "Have a nice day.", "You too.", "I have to go now.", "Nice meeting you.", "That's all for today.", "Now, let's finish."] }
   };
   var WARM_ORDER = ["greet", "filler", "react", "agree", "pardon", "cut", "feel", "bye"];

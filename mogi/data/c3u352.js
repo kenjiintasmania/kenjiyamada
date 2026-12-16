@@ -110,7 +110,7 @@ sections: [
     items:[
     { type:"fill", label:"(1)あ", pt:3, stem:"2か所の（あ）に共通して入れるのに最も適当な英語1語を、ちらしの中から抜き出して書きなさい。",
       answers:["gestures"], hint:"ちらしの中にある語" },
-    { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な2語の英語を書きなさい。", answers:["been waiting"], hint:"英語2語（ずっと〜し続けている）" },
+    { type:"fill", label:"(2)い", pt:3, stem:"（い）に入れるのに最も適当な2語の英語を書きなさい。", answers:["been waiting","been preparing"], hint:"英語2語（ずっと〜し続けている）" },
     { type:"fill", label:"(3)う", pt:3, stem:"下線部(う)の単語を、最も適当な形に変えて1語で書きなさい。", answers:["met"], hint:"Have you ever 〜 a person from New Zealand?" },
     { type:"mcq", label:"(4)", pt:3, stem:"ちらしから、アヤネが月曜日と水曜日の行事の両方に参加するとき、払う金額は全部でいくらですか。最も適当なのは、ア〜エのどれですか。",
       choices:[ E("150 yen"), E("300 yen"), E("450 yen"), E("600 yen") ], answer:2 },

@@ -115,7 +115,7 @@ sections: [
     note:'語注：photo 写真／would like to 〜 〜したい',
     items:[
     { type:"wordorder", label:"(1)", pt:6, stem:"イラスト：ノゾミが「それについてもっと聞きたい」と思う場面。次の語を正しく並べて英文を完成させなさい。",
-      words:["hear","I","want","about","to","more","it"], answer:"I want to hear more about it" },
+      words:["hear","I","want","more about","to","it"], answer:"I want to hear more about it" },
     { type:"wordorder", label:"(2)", pt:5, stem:"イラスト：イトウさんが「古い地図を見たことがありますか」とたずねる場面。次の語を正しく並べて英文を完成させなさい。",
       words:["ever","Have","seen","you","map","an","old"], answer:"Have you ever seen an old map" } ]}
 ]},
@@ -192,7 +192,7 @@ sections: [
     { type:"wordorder", label:"(3)", pt:5, stem:"下線部③の語をすべて用いて、意味が通るように並べかえなさい。",
       words:["me","one","changed","song","old"], answer:"One old song changed me",
       display:"One old song changed me" },
-    { type:"fill", label:"(4)え", pt:4, stem:"次の文の（え）に入れるのに最も適当な英語3語を、第3段落中から抜き出して書きなさい。<br>"+E("Mrs. Kimura said that talking with Nozomi （　え　） bright."),
+    { type:"fill", label:"(4)え", pt:4, stem:"次の文の（え）に入れるのに最も適当な英語3語を、第3段落中から抜き出して書きなさい。<br>"+E("Mrs. Kimura said to Nozomi, \"Talking with you （　え　） bright.\""),
       answers:["makes my week"], hint:"第3段落の語・英語3語" },
     { type:"mcq", label:"(5)①", pt:4, stem:"下線部④の具体的内容を説明する次の文の①・②に入る日本語を考えます。<br>二人の間にある（　①　）年という年のちがいは、とても長い（　②　）である。<br>①に入る最も適切なものを、ア〜エから選びなさい。",
       choices:[ "60","30","10","80" ], answer:0 },

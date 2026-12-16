@@ -85,9 +85,9 @@ sections: [
     '<span class="sp"><span class="who">Yui:</span> Yes. The Wakaba Denim Studio is the （　あ　） famous place in our town.</span>'+
     '<span class="sp"><span class="who">Kai:</span> Really? I want to join, but I\'m not （　い　） that I can make good jeans.</span>'+
     '<span class="sp"><span class="who">Yui:</span> You don\'t need to worry about that. The people there will help you a lot.</span>'+
-    '<span class="sp"><span class="who">Kai:</span> Good. Three of my friends want to come, too. The group price is the <u>(う) good</u> way for us.</span>'+
-    '<span class="sp"><span class="who">Yui:</span> That\'s a nice idea. I\'m （　い　） you will enjoy it together.</span>'+
-    '<span class="sp"><span class="who">Kai:</span> By the way, four people will join in our group. How much is it for us in all?</span>'+
+    '<span class="sp"><span class="who">Kai:</span> Good. Two of my friends want to come, too. The group price is the <u>(う) good</u> way for us.</span>'+
+    '<span class="sp"><span class="who">Yui:</span> That\'s a nice idea. I\'m （　い　） we will enjoy it together.</span>'+
+    '<span class="sp"><span class="who">Kai:</span> By the way, four people will join: you, me, and my two friends. How much is it for us in all?</span>'+
     '<span class="sp"><span class="who">Yui:</span> Three people can use the group price, and one more person pays the usual price. So it is （　え　） yen in all.</span>'+
     '<span class="sp"><span class="who">Kai:</span> I see. We have a soccer game in the morning that day, so let\'s take the afternoon class.</span>'+
     '<span class="sp"><span class="who">Yui:</span> Good. After the class, we can ride a river boat near the studio, too!</span>',

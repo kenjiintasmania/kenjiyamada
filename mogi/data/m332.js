@@ -126,7 +126,7 @@ sections: [
     '<span class="sp"><span class="who">Ms. Green:</span> Today, let\'s talk about books. What kind of story do you like? Koki, tell us first.</span>'+
     '<span class="sp"><span class="who">Koki:</span> I like reading science books. I love science, and I want to learn <u>how to make</u> robots.</span>'+
     '<span class="sp"><span class="who">Ms. Green:</span> That\'s nice. Are you good at science, Koki?</span>'+
-    '<span class="sp"><span class="who">Koki:</span> Yes. I have read many science books for three years. I want to build a robot someday.</span>'+
+    '<span class="sp"><span class="who">Koki:</span> Yes. I have been reading science books for three years. I want to build a robot someday.</span>'+
     '<span class="sp"><span class="who">Ms. Green:</span> Wonderful. I hope your dream will come true.</span>'+
     '<span class="sp"><span class="who">Nao:</span> I like mystery stories. My brother gave me a mystery book last year, and it was very exciting.</span>'+
     '<span class="sp"><span class="who">Ms. Green:</span> Oh, that\'s a great reason. Do you like reading, Nao?</span>'+

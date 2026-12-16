@@ -255,7 +255,7 @@ sections: [
     items:[
       { type:"fill", label:"①", pt:2, stem:"①に入る英語1語", answers:["making","baking"], hint:"enjoy のあとの形" },
       { type:"fill", label:"②", pt:2, stem:"②に入る英語1語", answers:["in"], hint:"be interested 〜" },
-      { type:"fill", label:"③", pt:2, stem:"③に入る英語1語", answers:["going"], hint:"be 〜 to ＝〜する予定だ" },
+      { type:"fill", label:"③", pt:2, stem:"③に入る英語1語", answers:["going","planning"], hint:"be 〜 to ＝〜する予定だ" },
       { type:"fill", label:"④", pt:2, stem:"④に入る英語1語", answers:["If"], hint:"「もし〜なら」" }
     ] }
 ]}

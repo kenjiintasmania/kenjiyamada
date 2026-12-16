@@ -47,10 +47,10 @@ sections: [
       '<span class="sp">Welcome to our peach farm. First, please wash your hands before you start.</span>'+
       '<span class="sp">Each visitor can pick five peaches today, so please be careful.</span>'+
       '<span class="sp">We will meet again at the white gate at eleven o\'clock.</span>',
-    passage:'<b>ヒナタのメモ</b><br>・始める前に（　あ　）を洗う<br>・1人（　い　）個まで桃をつめる<br>・11時に白い（　う　）に集合',
+    passage:'<b>ヒナタのメモ</b><br>Peach farm — wash my （　あ　） before I start<br>Each visitor can pick （　い　） peaches<br>Meet at the white （　う　） at eleven',
     items:[
     { type:"fill", label:"あ", pt:2, stem:"（あ）", answers:["hands"], hint:"英語1語" },
-    { type:"fill", label:"い", pt:2, stem:"（い）", answers:["five"], hint:"英語1語" },
+    { type:"fill", label:"い", pt:2, stem:"（い）", answers:["five","5"], hint:"英語1語" },
     { type:"fill", label:"う", pt:2, stem:"（う）", answers:["gate"], hint:"英語1語" } ] },
 
   /* 問題D：説明＋人物発言→(1)内容一致選択, (2)英語2語の応答 */
@@ -65,8 +65,8 @@ sections: [
     { type:"mcq", label:"(1)", pt:3, stem:"説明の内容と合っているものを、ア〜エから1つ選びなさい。",
       choices:["イベントは日曜日に行われる。","イベントは午前10時に始まる。",
                "ぼうしを持ってくる必要はない。","桃狩りの後にケーキを作る。"], answer:1 },
-    { type:"fill", label:"(2)", pt:3, stem:"アカリの発言に対するあなたの答えを完成させなさい。<br>"+E("I really love grapes. So I will choose （　　）.")+"（英語2語）",
-      answers:["course b"], hint:"英語2語" } ] }
+    { type:"fill", label:"(2)", pt:3, stem:"アカリの発言に対するあなたの答えを完成させなさい。<br>"+E("I really love grapes. So I will choose Course （　　）.")+"（英語1語）",
+      answers:["B"], hint:"英語1語（A・B のどちらか）" } ] }
 ]},
 
 /* ===== 大問2 ちらし＋対話 ===== */
@@ -126,36 +126,36 @@ sections: [
 ]},
 
 /* ===== 大問4 話し合い＋感想 ===== */
-{ no:4, title:"リー(Mr. Lee)先生と中学校の英語部の Asuka(あすか)、Itsuki(いつき)、Momo(もも)が、それぞれの地域でとれる果物について話し合いをしています。次の英文は、話し合いと、それを聞いて Sena が書いた感想です。(1)〜(5)に答えなさい。", groups:[
+{ no:4, title:"リー(Mr. Lee)先生と Emma(エマ)、Carlos(カルロス)、Momo(もも)が、オンラインで、それぞれの地域でとれる果物について話し合いをしています。次の英文は、話し合いと、それを聞いて Sena が書いた感想です。(1)〜(5)に答えなさい。", groups:[
   { passage:
-    '<span class="sp"><span class="who">Mr. Lee:</span> Good afternoon, everyone. Today, let\'s talk about local fruit in your areas. Asuka, can you tell us first?</span>'+
-    '<span class="sp"><span class="who">Asuka:</span> OK. In my city in America, many farmers grow apples. In autumn, we visit an apple farm and pick apples with our family.</span>'+
-    '<span class="sp"><span class="who">Itsuki:</span> I\'m from Spain. In my town, people grow a lot of oranges. When I was a child, I often ate fresh oranges from my grandmother\'s garden.</span>'+
+    '<span class="sp"><span class="who">Mr. Lee:</span> Good afternoon, everyone. Today, let\'s talk about local fruit in your areas. Emma, can you tell us first?</span>'+
+    '<span class="sp"><span class="who">Emma:</span> OK. In my city in America, many farmers grow apples. In autumn, we visit an apple farm and pick apples with our family.</span>'+
+    '<span class="sp"><span class="who">Carlos:</span> I\'m from Spain. In my town, people grow a lot of oranges. When I was a child, I often ate fresh oranges from my grandmother\'s garden.</span>'+
     '<span class="sp"><span class="who">Momo:</span> That\'s nice. In Hikari Town, we are famous for peaches. Every summer, many people come to pick sweet peaches at our farms.</span>'+
     '<span class="sp"><span class="who">Mr. Lee:</span> Picking fruit is a good way to （　え　） nature. But some people say young people don\'t know where their fruit comes from. Is that true?</span>'+
-    '<span class="sp"><span class="who">Momo:</span> My cousin lives in a big city, and he sometimes buys fruit only at a supermarket.</span>'+
-    '<span class="sp"><span class="who">Itsuki:</span> Really? （　お　）</span>'+
+    '<span class="sp"><span class="who">Momo:</span> My cousin lives in a big city, and he always buys fruit at a supermarket.</span>'+
+    '<span class="sp"><span class="who">Carlos:</span> Really? （　お　）</span>'+
     '<span class="sp"><span class="who">Momo:</span> He buys apples and oranges, but he has never picked them at a farm.</span>'+
-    '<span class="sp"><span class="who">Asuka:</span> <u>(か) I became interested in Japanese peaches</u> when I read a book about Hikari Town. In the book, children picked peaches and made juice. So I tried a peach cake in America.</span>'+
-    '<span class="sp"><span class="who">Itsuki:</span> Sounds great. I want to make orange juice in Spain, but I miss the peaches here.</span>'+
+    '<span class="sp"><span class="who">Emma:</span> <u>(か) I became interested in Japanese peaches</u> when I read a book about Hikari Town. In the book, children picked peaches and made juice. So I tried a peach cake in America.</span>'+
+    '<span class="sp"><span class="who">Carlos:</span> Sounds great. I want to make orange juice in Spain, but I want to try the peaches there.</span>'+
     '<span class="sp"><span class="who">Momo:</span> Then, when you visit Hikari Town, let\'s pick peaches together.</span>'+
     '<span class="sp"><span class="who">Mr. Lee:</span> Fruit in each area is different, but enjoying it with friends is always wonderful.</span>',
     note:'語注：farmer 農家／local 地元の／cousin いとこ／supermarket スーパーマーケット' },
   { passage:'<b>Sena の感想</b><br>Fruit in different areas is interesting. Like Momo, I am proud of the peaches in my town. '+
-            'I want to （　き　） like Asuka\'s family. I have never done that, so it sounds like fun.', passageEn:true,
+            'I want to （　き　） like Emma\'s family. I have never done that, so it sounds like fun.', passageEn:true,
     items:[
     { type:"mcq", label:"(1)え", pt:3, stem:"（え）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[ E("buy"), E("enjoy"), E("write"), E("clean") ], answer:1 },
     { type:"mcq", label:"(2)お", pt:3, stem:"（お）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[ E("What does he buy at the supermarket?"), E("Where does he grow peaches?"),
                 E("When does he visit your farm?"), E("How does he make juice?") ], answer:0 },
-    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)のきっかけは何ですか。次の文の[　　]に入る英語2語を本文中から抜き出して書きなさい。<br>"+E("Asuka became interested in Japanese peaches when she read [　　] about Hikari Town."),
+    { type:"fill", label:"(3)", pt:4, stem:"下線部(か)のきっかけは何ですか。次の文の[　　]に入る英語2語を本文中から抜き出して書きなさい。<br>"+E("Emma became interested in Japanese peaches when she read [　　] about Hikari Town."),
       answers:["a book"], hint:"英語2語" },
     { type:"mcq", label:"(4)", pt:3, stem:"話し合いの内容と合っているのは、ア〜エのどれですか。",
-      choices:[ E("Asuka picks apples with her family in autumn."),
-                E("Itsuki grows peaches in Spain now."),
+      choices:[ E("Emma picks apples with her family in autumn."),
+                E("Carlos grows peaches in Spain now."),
                 E("Momo's cousin often picks fruit at a farm."),
-                E("Asuka tried a peach cake in Japan.") ], answer:0 },
+                E("Emma tried a peach cake in Japan.") ], answer:0 },
     { type:"mcq", label:"(5)", pt:3, stem:"感想の（き）に入れるのに最も適当なのは、ア〜エのどれですか。",
       choices:[ E("buy oranges at a supermarket"), E("pick apples at a farm"),
                 E("sell peaches in a big city"), E("read a book about Spain") ], answer:1 } ]}

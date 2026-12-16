@@ -186,7 +186,7 @@ sections: [
     'so Mr. Baker taught her a simple recipe. I understood that selling food is also teaching about food.<br><br>'+
     '<b>④</b> Some people say that a small market cannot change a town. That may be true. '+
     '<u>④ A small market cannot bring many people to a quiet town</u>. '+
-    'But I found something important that morning. <u>③ ( how / I / hard / farmers / learned / work )</u>. '+
+    'But I found something important that morning. <u>③ ( how hard / I / farmers / learned / work )</u>. '+
     'When we know the people who grow our food, we can care about our town more. '+
     'So please wake up early next Sunday, and let\'s <u>(か) ___</u> the market together!',
     passageEn:true,
@@ -199,7 +199,7 @@ sections: [
       choices:[ "お年寄りの女性がナナのトマトを買った。", "小さな女の子が野菜の食べ方をたずねた。",
                 "ベイカーさんが女の子に簡単な作り方を教えた。", "ナナは女の子の質問にうまく答えられた。" ], answer:3 },
     { type:"wordorder", label:"(3)", pt:5, stem:"下線部③の語をすべて用いて、意味が通るように並べかえなさい。",
-      words:["how","I","hard","farmers","learned","work"], answer:"I learned how hard farmers work",
+      words:["how hard","I","farmers","learned","work"], answer:"I learned how hard farmers work",
       display:"I learned how hard farmers work" },
     { type:"fill", label:"(4)え", pt:4, stem:"次の文の（え）に入れるのに最も適当な英語3語を、第2段落中から抜き出して書きなさい。<br>"+E("On the first morning, Nana （　え　） with Mr. Baker."),
       answers:["carried heavy boxes"], hint:"第2段落の語・英語3語" },

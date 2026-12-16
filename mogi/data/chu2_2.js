@@ -92,7 +92,7 @@ sections: [
     '<span class="sp"><span class="who">Sam:</span> Sure. We can make wooden birds that day. I can\'t wait!</span>',
     note:'語注：flyer チラシ／feed えさをやる／craft class 工作教室／wooden 木の',
     items:[
-    { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["animals"], hint:"1語・動物" },
+    { type:"fill", label:"(1)①", pt:3, stem:"①に入る最も適切な英語を1語で書きなさい。", answers:["animals","goats","penguins","elephants"], hint:"1語・動物" },
     { type:"fill", label:"(1)②", pt:3, stem:"②に入る最も適切な英語を1語で書きなさい。", answers:["second"], hint:"1語・第2の" },
     { type:"fill", label:"(2)③", pt:3, stem:"チラシと対話に合うよう、③に入る適切な数字を書きなさい。", answers:["20","twenty"], hint:"数字" },
     { type:"mcq", label:"(3)", pt:4, stem:"ハルカとサムが動物園で参加するイベントの組み合わせとして、最も適切なものを選びなさい。",
@@ -175,7 +175,7 @@ sections: [
                 "エミがカナダからソウタに会いに来てくれたこと。",
                 "ソウタが橋の下でサトウさんの犬を見つけたこと。" ], answer:0 },
     { type:"mcq", label:"(3)①", pt:3, stem:E("When did Sota get a phone call from Mr. Sato?"),
-      choices:[ E("On October 12."), E("On October 13."), E("Last autumn."), E("Next summer.") ], answer:0 },
+      choices:[ E("On October 12."), E("On October 13."), E("On September 12."), E("Next summer.") ], answer:0 },
     { type:"mcq", label:"(3)②", pt:3, stem:E("What was the bag?"),
       choices:[ E("It was a present from Mr. Sato to Emi."), E("It was a present for Emi's mother."),
                 E("It was a present from Emi to Sota."), E("It was a present from Emi's mother.") ], answer:2 },
@@ -231,7 +231,7 @@ sections: [
     '<span class="sp"><span class="who">Aoi:</span> Yes. I hope to become a zookeeper （　④　） my brother.</span>',
     items:[
     { type:"fill", label:"①", pt:2, stem:"①（過去形に）", answers:["came"], hint:"come の過去形" },
-    { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost"], hint:"almost 〜" },
+    { type:"fill", label:"②", pt:2, stem:"②（〜のほとんど）", answers:["almost","nearly"], hint:"〜 all the …" },
     { type:"fill", label:"③", pt:2, stem:"③（数をたずねる）", answers:["many"], hint:"How 〜 times" },
     { type:"fill", label:"④", pt:2, stem:"④（〜のような）", answers:["like"], hint:"〜 my brother" } ]}
 ]}

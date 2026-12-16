@@ -3922,7 +3922,7 @@ window.EIKEN_BANK2 = {
      "q": "(   ) に入る語は？",
      "ch": [
       "to play",
-      "playing",
+      "play",
       "played",
       "plays"
      ],
@@ -6787,7 +6787,7 @@ window.EIKEN_BANK2 = {
       "have",
       "has",
       "having",
-      "had"
+      "am"
      ],
      "a": 0,
      "ex": "主語 I＋現在 → have。"
@@ -6800,7 +6800,7 @@ window.EIKEN_BANK2 = {
       "has",
       "have",
       "having",
-      "had"
+      "is"
      ],
      "a": 0,
      "ex": "主語 My father（三人称・単数）の現在形は has。"
@@ -7350,7 +7350,7 @@ window.EIKEN_BANK2 = {
       "play",
       "plays",
       "playing",
-      "played"
+      "to play"
      ],
      "a": 0,
      "ex": "主語 I＋習慣（on Sundays）→ play。"
@@ -8711,6 +8711,9 @@ window.EIKEN_BANK2 = {
      "t": "fill",
      "q": "「〜を解決する」を英語で（s で始まる）。",
      "a": "solve",
+     "ac": [
+      "settle"
+     ],
      "ex": "solve＝解決する。solve a problem。"
     },
     {
@@ -11781,7 +11784,7 @@ window.EIKEN_BANK2 = {
    "title": "環境委員 Mio のスピーチ「学校の花だん」",
    "paras": [
     "Hello, everyone. I'm Mio from the environment committee. Today I'd like to tell you about our new project, \"Our School Garden.\" We are going to start it in April. We hope many students will join us and enjoy growing vegetables together.",
-    "When I was in elementary school, my grandmother had a small garden behind her house. Every summer, I stayed with her for a week and helped her in the garden. One morning, she gave me some tomato seeds and said, \"These are yours. Take care of them.\" I watered them every day and waited. Nothing happened for a long time, so I almost gave up. But two weeks later, I found small green leaves. I was so excited. In August, I ate my first tomato. It was sweeter than any tomato from the supermarket. My grandmother said, \"Vegetables taste better when you grow them yourself.\" I think she was right.",
+    "When I was in elementary school, my grandmother had a small garden behind her house. Every summer, I stayed with her for a month and helped her in the garden. One morning, she gave me some tomato seeds and said, \"These are yours. Take care of them.\" I watered them every day and waited. Nothing happened for a long time, so I almost gave up. But two weeks later, I found small green leaves. I was so excited. In August, I ate my first tomato. It was sweeter than any tomato from the supermarket. My grandmother said, \"Vegetables taste better when you grow them yourself.\" I think she was right.",
     "In our project, each class will have one small garden behind the gym. We will grow tomatoes, cucumbers, and some flowers. Members of the committee will teach you how to water the plants and take care of them. In July, we are going to have a \"Garden Lunch.\" We will cook the vegetables and eat them together with our teachers.",
     "Some students say they are too busy to take care of plants. I understand that. Club activities and homework take a lot of time. But watering the plants takes only five minutes a day. And when you see the first small [ あ ], you will feel very excited, just like me.",
     "Our school has a lot of green space, but we don't use it well. If we use it, our school life will become [ い ]. Please come to the first meeting next Friday after school. We are waiting for you. Thank you."
