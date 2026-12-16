@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【見本】ウォーミングアップ｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/warmup.html ─ AI会話「ウォーミングアップ」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1211b">
+<script>window.__THEME_PAGE="kaiwa/warmup";</script>
+<script src="../assets/theme.js"></script>
+<style>.mihonbar{border:2px dashed #c77;border-radius:10px;padding:8px 12px;margin:12px 0 0;font-size:13px;line-height:1.9}.mihonbar a{margin-right:10px;font-weight:bold}.mihonbar a.on{text-decoration:none;color:inherit}.startbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 2px}.startbar .hint{margin:0}#k_start{scroll-margin-top:10px}</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>🔥 ウォーミングアップ</h1>
+  <p>会話の前の準備運動。お題ごとに、思いつく限りの英語を言います。言えた数がポイント。</p>
+</div></div>
+<div class="wrap">
+  <div class="mihonbar">【見本】表現集のひらき方：<a href="?" data-v="">たたんだまま</a><a href="?open=1" data-v="1">最初の1つだけひらく</a><a href="?open=all" data-v="all">ぜんぶひらく</a><br>ほかのページ：<a href="warmup_mihon.html">ウォーミングアップ</a><a href="guatemala_mihon.html">グアテマラ交流</a><a href="ondoku_mihon.html">ディベート例文音読</a><a href="debate_mihon.html">ディベート実践</a></div>
+  <div class="startbar"><button type="button" class="btn" id="k_jumpStart">▶ すぐに始める</button><span class="hint">表現集は読まずに、下の「やり方」へとびます</span></div>
+  <div id="k_ref"></div>
+  <div class="card" id="k_start">
+    <h2>やり方</h2>
+    <ol class="steps">
+      <li>お題をえらんで、下のボタンを押す</li>
+      <li>AIモードに貼りつけて送信する</li>
+      <li>お題が出たら、マイクで思いつく限り言う。出つくしたら「次」と言う</li>
+      <li>最後に、お題ごとのポイントが出る</li>
+      <li>出てきた結果をコピーして、下の「結果を記録する」に貼る</li>
+    </ol>
+    <label>お題（やりたいものをえらぶ）</label>
+    <div class="chips" id="k_topics"></div>
+    <p class="hint">1つもえらばないときは「あいさつ」「言葉につまったとき」の2つになります。</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="k_go">🤖 コピーしてAIモードをひらく</button>
+    </div>
+    <div class="msg" id="k_msg"></div>
+    <div class="note"><b>カタカナ英語でもOK。</b>言えたら1ポイントです。同じ表現は1回だけ数えます。お題が終わると、まだ言っていない表現を2つ教えてくれます。</div>
+  </div>
+  <div class="card">
+    <h2>終わったら：結果を記録する</h2>
+    <p class="hint" style="margin:0 0 8px">AIが最後に出した「===== … ===== END =====」のまとまりをコピーして、ここに貼ろう。</p>
+    <textarea id="k_paste" placeholder="ここに貼る"></textarea>
+    <div class="idrow">
+      <div><label for="k_cls">学年</label><select id="k_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="k_num">番号</label><input type="text" id="k_num" inputmode="numeric" placeholder="例：5"></div>
+    </div>
+    <div class="row"><button class="btn" id="k_save">📒 記録する</button></div>
+    <div class="msg" id="k_saveMsg"></div>
+    <p class="hint">記録はこの端末に残り、先生にも送られます（学年・番号・数と、自分の発言。名前は送りません）。</p>
+  </div>
+  <div class="card">
+    <details>
+      <summary>AIに送る文（プロンプト）を見る</summary>
+      <pre class="prompt" id="k_prompt"></pre>
+      <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <footer>AI会話 ／ ウォーミングアップ</footer>
+</div>
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script>window.KAIWA_MODE="warmup";</script>
+<script src="kaiwa.js?v=1211c"></script>
+<script src="hyogen.js?v=1211b"></script>
+<script>
+(function(){ // 見本用：上の「すぐに始める」と、ひらき方の切りかえ
+  var v=(location.search.match(/[?&]open=([a-z0-9]+)/)||[])[1]||"";
+  var gs=document.querySelectorAll("#k_ref details.rg");
+  for(var i=0;i<gs.length;i++) gs[i].open=(v==="all")||(v==="1"&&i===0);
+  var as=document.querySelectorAll(".mihonbar a[data-v]"); for(i=0;i<as.length;i++) if(as[i].getAttribute("data-v")===v) as[i].className="on";
+  document.getElementById("k_jumpStart").addEventListener("click",function(){
+    var t=document.getElementById("k_start"); try{ t.scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){ t.scrollIntoView(); }
+  });
+})();
+</script>
+</body>
+</html>
