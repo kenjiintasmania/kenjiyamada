@@ -19,7 +19,7 @@
   <p>ディベートで使う10文を、展開の順に1文ずつ声に出して読みます。</p>
 </div></div>
 <div class="wrap">
-  <div class="mihonbar">【見本】表現集のひらき方：<a href="?" data-v="">たたんだまま</a><a href="?open=1" data-v="1">最初の1つだけひらく</a><a href="?open=all" data-v="all">ぜんぶひらく</a><br>ほかのページ：<a href="warmup_mihon.html">ウォーミングアップ</a><a href="guatemala_mihon.html">グアテマラ交流</a><a href="ondoku_mihon.html">ディベート例文音読</a><a href="debate_mihon.html">ディベート実践</a></div>
+  <div class="mihonbar">【見本】ほかのページ：<a href="warmup_mihon.html">ウォーミングアップ</a><a href="guatemala_mihon.html">グアテマラ交流</a><a href="ondoku_mihon.html">ディベート例文音読</a><a href="debate_mihon.html">ディベート実践</a></div>
   <div class="startbar"><button type="button" class="btn" id="k_jumpStart">▶ すぐに始める</button><span class="hint">表現集は読まずに、下の「やり方」へとびます</span></div>
   <div id="k_ref"></div>
   <div class="card" id="k_start">
@@ -72,11 +72,16 @@
 <script src="kaiwa.js?v=1211c"></script>
 <script src="hyogen.js?v=1211b"></script>
 <script>
-(function(){ // 見本用：上の「すぐに始める」と、ひらき方の切りかえ
-  var v=(location.search.match(/[?&]open=([a-z0-9]+)/)||[])[1]||"";
-  var gs=document.querySelectorAll("#k_ref details.rg");
-  for(var i=0;i<gs.length;i++) gs[i].open=(v==="all")||(v==="1"&&i===0);
-  var as=document.querySelectorAll(".mihonbar a[data-v]"); for(i=0;i<as.length;i++) if(as[i].getAttribute("data-v")===v) as[i].className="on";
+(function(){ // 見本用：上の「すぐに始める」と、表現集の「最初の1つを ひらく」ボタン
+  var box=document.getElementById("k_ref"), all=document.getElementById("k_refAll");
+  var first=box&&box.querySelector("details.rg");
+  if(first&&all){
+    var b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.id="k_refFirst";
+    function sync(){ b.textContent=first.open?"最初の1つを とじる":"最初の1つを ひらく"; b.setAttribute("aria-expanded",first.open?"true":"false"); }
+    b.addEventListener("click",function(){ first.open=!first.open; sync(); });
+    box.addEventListener("toggle",sync,true);
+    all.parentNode.insertBefore(b,all); sync();
+  }
   document.getElementById("k_jumpStart").addEventListener("click",function(){
     var t=document.getElementById("k_start"); try{ t.scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){ t.scrollIntoView(); }
   });
