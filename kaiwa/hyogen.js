@@ -273,7 +273,7 @@
       h += "</ul>";
     });
     return '<details class="rg"><summary>よくあるテーマ <span class="cnt">' + n + '</span></summary>' +
-      '<p class="rn">どのテーマも、どちらの立場でも言えるように、理由を2つずつ考えておこう。「このテーマでやる」をおすと、上のテーマの欄に入ります。</p>' + h + "</details>";
+      '<p class="rn">どのテーマも、どちらの立場でも言えるように、理由を2つずつ考えておこう。「このテーマでやる」をおすと、下の「やり方」のテーマの欄に入ります。</p>' + h + "</details>";
   }
 
   var P = PAGES[mode]; if (!P) return;
