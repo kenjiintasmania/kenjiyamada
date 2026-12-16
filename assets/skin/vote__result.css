@@ -19,6 +19,9 @@ html .btn.ghost{background:var(--k-panel);color:var(--a);border:1px solid var(--
 html .msg{border-radius:4px;background:var(--k-cell)}
 html .msg.ok{background:var(--okbg);color:var(--ok)}
 html .msg.ng{background:var(--ngbg);color:var(--ng)}
+html .rules li{border-top:1px solid var(--line)}
+html .rules li:first-child{border-top:none}
+html .rules li b{color:var(--gray)}
 html .role{color:var(--k-onfill);background:var(--k-fill);border-radius:4px}
 html .item{border-top:1px solid var(--line)}
 html .pick button{border-radius:4px;background:var(--k-panel);border:1px solid var(--line);color:var(--gray)}
