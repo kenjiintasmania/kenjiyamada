@@ -131,9 +131,9 @@
 | `mado_year` / `mado_num` / `mado_name` | string | 本人情報（学年1〜3／番号＝半角／名前） | me, exam, eiken |
 | `mado_policy` | string | 先生の学習方針コード（送信時にサーバーから受信しキャッシュ） | me |
 | `mado_snap_v1` | `{mBest,vBest,act,day}` | 前回スナップショット（ほめ言葉の差分計算用） | me |
-| `mado_bestfull_v1` / `mado_bestquick_v1` | number | 英検：本番/クイックの最高レベル座標(0〜8) | eiken |
-| `mado_levelavg_v1` | `{sum,count}` | 英検：平均レベルの目安 | eiken |
-| `mado_loop_lasttest_v1` | `{grade,pct,pass}` | 英検：直近の判定テスト結果 | eiken |
+| `mado_bestfull_v1` / `mado_bestquick_v1` | number | 英検：本番/クイックの最高レベル座標(0〜8)。★2026-12-17〜 クイックは書き込まない（過去の値は残る） | eiken |
+| `mado_levelavg_v1` | `{sum,count}` | 英検：平均レベルの目安。★2026-12-17〜 フルだけを通算（それ以前はクイックも混ざっている） | eiken |
+| `mado_loop_lasttest_v1` | `{grade,pct,pass}` | 英検：直近の判定テスト結果。★2026-12-17〜 フルだけ | eiken |
 
 > **重要**：localStorage はオリジン単位。3アプリ＋マイページは**同じ記録を共有**する。
 > 「打ち込めた語数」「模試ベスト」「習熟度%」「英検レベル」が、生徒1人の状態ベクトル。

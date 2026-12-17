@@ -1,4 +1,5 @@
 <!-- mado_loop.html | v0.25 | 2026-06-19 JST -->
+<!--   v0.28→v0.29：クイックモードは結果画面の表示だけに（2026-12-17 先生指示「クイックを記録から外す」）。直近の判定・クイック最高・平均・4技能レーダーに保存せず、先生への送信欄も出さない。過去の記録は消していない。 -->
 <!--   v0.27→v0.28：類似問題を462問追加（data/bank3.js・2026-12-17 先生指示「7・6級は軽く、5〜3級は厚く、準2・準2プラス・2級はそこそこ」）。7・6級 各24／5・4・3級 各90／準2・準2プラス・2級 各48。単語・文法・4技能別・本番練習のみ（本文つき読解は増やしていない）。1回のテストの長さ（FULL_PLAN）は変えていない。 -->
 <!--   v0.26→v0.27：フルモードの受験回数・合格回数を級ごとに端末へ（mado_fullruns_v1）→マイページから成績まとめへ。フルは学年・番号があれば結果を自動送信。 -->
 <!--   v0.25→v0.26：フル判定テストを「3回分以上の問題から毎回ランダムに1回分を引く」に（data/bank2.js に増量ぶん・FULL_PLAN が1回分の数・読解は本文ごとにまとめて後半）。 -->
@@ -353,7 +354,7 @@
 <script src="data/bank3.js?v=1217a"></script>
 <script>
 (function(){
-  var APP_VER = "v0.28";
+  var APP_VER = "v0.29";
 
   /* ============================ 級・ジャンル定義 ============================ */
   var GRADES = [
@@ -1500,7 +1501,7 @@
   function radarLegend(){return '<div class="rlegend"><span><i class="lg-dot"></i>直近</span><span><i class="lg-star">✩</i>最高</span><span><i class="lg-big">☆</i>新記録</span></div>';}
   // opt:{focus:genreId|null, newRec:{axis:true}}
   function radarSVG(grade, opt){
-    opt=opt||{}; var d=loadRadar()[grade]||{}; var rec=d.recent||{}, best=d.best||{};
+    opt=opt||{}; var d=loadRadar()[grade]||{}; var rec=opt.rec||d.recent||{}, best=d.best||{};   // opt.rec＝保存せずに今回分だけ描く（クイック用）
     var cx=120,cy=124,R=86, s='<svg viewBox="0 0 240 250" class="radar">';
     [25,50,75,100].forEach(function(lv){
       var pts=RADAR_AX.map(function(a){var p=radarPt(cx,cy,R,lv,a.ang);return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ");
@@ -1995,22 +1996,30 @@
     var t=S.test, gm=gradeMeta(S.grade);
     var total=t.queue.length, pct=total?Math.round(t.ok/total*100):0;
     var pass=(t.ok/total)>=PASS;
-    if(LEVEL_ORDER.indexOf(S.grade)>=0) saveLastTest({grade:S.grade, pct:pct, pass:pass, ts:Date.now()});
+    /* ★2026-12-17 先生指示「クイックを記録から外す」：クイックはこの結果画面の表示だけ。
+       直近の判定・最高・平均・4技能レーダーの保存と、先生への送信はフルモードのときだけ行う。
+       （解いた問題数の日ごとの控えと、ジャンル別正答率はこれまでどおり。すでに端末に残っている過去のクイックの記録は消さない） */
+    var isFull=(t.mode==="full");
+    if(isFull && LEVEL_ORDER.indexOf(S.grade)>=0) saveLastTest({grade:S.grade, pct:pct, pass:pass, ts:Date.now()});
     S.lastResult={grade:S.grade, score:t.ok, total:total, pct:pct, pass:pass, mode:t.mode};
     // 日ごとの控え（assets/daylog.js）。結果画面を出し直しても二重に数えない。
     try{ if(window.DayLog && !t._dl){ t._dl=true; window.DayLog.add("eiken", {q:total, ok:t.ok}); } }catch(e){}
-    S.lastRuns = (t.mode==="full") ? bumpFullRuns(S.grade, pass) : null;   // フルだけ数える
+    S.lastRuns = isFull ? bumpFullRuns(S.grade, pass) : null;   // フルだけ数える
     var L=null; S._newFullBest=false;
-    if(LEVEL_ORDER.indexOf(S.grade)>=0){
+    if(isFull && LEVEL_ORDER.indexOf(S.grade)>=0){
       L=levelCoordOf(S.grade, pct, pass);             // この回のバー座標
       recordLevelRadar(S.grade,L);                    // 旧：級別bestL＋グローバル最高（レーダー/データ用）
       if(L!=null){
-        if(t.mode==="full"){ S._newFullBest=updateBestFull(L); } // ★本番最高（新記録なら大☆ポップ）。公式キャプションを駆動
-        else { updateBestQuick(L); }                  // ☆クイック最高のみ（公式は上げない）
-        pushLevelAvg(L);                              // ◆平均（全テストの座標を通算）
+        S._newFullBest=updateBestFull(L);             // ★本番最高（新記録なら大☆ポップ）。公式キャプションを駆動
+        pushLevelAvg(L);                              // ◆平均（フルの座標だけを通算。クイックは入れない）
       }
     }
-    var radNew=recordTestRadar(S.grade, t.byGenre||{});
+    var radNew={}, radOpt;
+    if(isFull){ radNew=recordTestRadar(S.grade, t.byGenre||{}); radOpt={newRec:radNew}; }
+    else{ // クイック：今回分を保存せずにその場で描く
+      var nowRec={}; RADAR_AX.forEach(function(a){var pg=(t.byGenre||{})[a.id]; if(pg&&pg.n) nowRec[a.id]=Math.round(pg.ok/pg.n*100);});
+      radOpt={rec:nowRec};
+    }
     var showRadar=(S.grade!=="prep");
     var rec=recommendGenre(S.grade);
     var primary = (rec.type==="weak")
@@ -2026,13 +2035,13 @@
       '<div class="passmark '+(pass?'pass':'fail')+'">'+(pass?'🎉 合格ライン突破！':'残念・・・不合格')+'</div>'+
       '<div class="threshold">合格基準：正答率65%以上（'+Math.ceil(total*PASS)+'問以上の正解で合格）</div>'+
       (rec.type==="weak"?'<div class="hint" style="margin-top:10px;">いまの苦手は <b style="color:'+rec.ge.c+'">'+esc(rec.ge.name)+'</b>（正答率 '+rec.pct+'%）。鍛えてもう一度ループを回そう。</div>':'')+
-      (showRadar?('<div class="radar-wrap">'+radarSVG(S.grade,{newRec:radNew})+'</div>'+radarLegend()+'<div class="hint" style="margin-bottom:2px;">今回の4技能データ（直近◯・最高✩・新記録☆）</div>'):'')+
+      (showRadar?('<div class="radar-wrap">'+radarSVG(S.grade,radOpt)+'</div>'+radarLegend()+'<div class="hint" style="margin-bottom:2px;">'+(isFull?'今回の4技能データ（直近◯・最高✩・新記録☆）':'今回の4技能データ（◯＝今回。クイックは記録に残りません）')+'</div>'):'')+
       '<div class="actions" style="justify-content:center;margin-top:14px;">'+
         primary+
         '<button class="act sec" id="rRetry">📋 もう一度テスト</button>'+
         '<button class="act ghost" id="rHome">🏠 ホーム</button>'+
       '</div>'+
-      '<div class="send-box">'+
+      (isFull?'<div class="send-box">'+
         '<div class="send-h">📨 成績を先生に送信</div>'+
         '<div class="rnum">'+
           '<select id="scls" aria-label="学年"><option value="">学年</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select>'+
@@ -2041,17 +2050,17 @@
         '</div>'+
         '<button class="act" id="send">先生に送信</button>'+
         '<div class="rnote" id="sendmsg">学年・番号・名前を入れて「先生に送信」を押してね</div>'+
-      '</div>'+
+      '</div>'
+      :'<div class="hint" id="quicknote" style="margin-top:14px;">クイックモードは、その場の判定だけ。記録や先生への送信には入りません。記録に残したいときはフルモードで。</div>')+
     '</div>';
     var rw=$("rWeak"); if(rw)rw.addEventListener("click",function(){S.q=null;S.genre=this.getAttribute("data-g");go("train");});
     var rt=$("rTrain"); if(rt)rt.addEventListener("click",function(){S.q=null;go("train");});
     $("rRetry").addEventListener("click",function(){go("testsetup");});
     $("rHome").addEventListener("click",function(){go("home");});
-    $("send").addEventListener("click",sendScore);
-    fillIdentity();
+    if(isFull){ $("send").addEventListener("click",sendScore); fillIdentity(); }
     /* ★フルモードは、学年・番号が端末に残っていれば自動で送る（押し忘れで記録が抜けないように）。
-       クイックはこれまでどおりボタンで。 */
-    if(S.lastResult && S.lastResult.mode==="full" && $("scls").value && han($("sid").value)){
+       クイックは送らない（2026-12-17〜・送信欄そのものを出さない）。 */
+    if(isFull && $("scls").value && han($("sid").value)){
       $("sendmsg").textContent="フルモードの結果を自動で送っています…";
       sendScore();
     }

@@ -634,7 +634,7 @@
       m_best:m.done?m.best:"", m_done:m.done,
       // 英検（レベル座標0〜8と目安ラベル）
       e_full:r2(e.full), e_full_label:(e.full!=null?levelLabel(e.full):""),
-      e_quick:r2(e.quick), e_avg:r2(e.avg),
+      e_quick:"", e_avg:r2(e.avg),   // ★2026-12-17 先生指示：クイックは先生へ送らない（キーは受け口の列に合わせて残し、空で送る）
       e_recent_grade:(e.last?(GN[e.last.grade]||e.last.grade):""),
       e_recent_pct:(e.last?e.last.pct:""),
       e_recent_pass:(e.last?(e.last.pass?"合格":"不合格"):""),

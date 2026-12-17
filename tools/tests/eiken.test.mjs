@@ -40,7 +40,7 @@ await p.addInitScript(()=>{ window.fetch=(u,o)=>window.__post(o.body).then(t=>({
 await p.goto(new URL("../../eiken/index.html", import.meta.url).href); await p.waitForTimeout(400);
 await p.evaluate(()=>{ localStorage.setItem("mado_year","3"); localStorage.setItem("mado_num","7"); localStorage.removeItem("mado_fullruns_v1"); });
 const fin=async(mode,ok)=>p.evaluate(({mode,ok})=>{ const E=window.__eiken; E.S.grade="4"; const q=E.BANK["4"].vocab.slice(0,4);
-  E.S.test={mode, queue:q, idx:q.length, ok, byGenre:{}}; E.go("testresult"); return document.getElementById("sendmsg").textContent; },{mode,ok});
+  E.S.test={mode, queue:q, idx:q.length, ok, byGenre:{}}; E.go("testresult"); var sm=document.getElementById("sendmsg"); return sm?sm.textContent:""; },{mode,ok});
 let m=await fin("full",4); await p.waitForTimeout(300);
 let runs=await p.evaluate(()=>JSON.parse(localStorage.getItem("mado_fullruns_v1")||"{}"));
 ok(runs["4"] && runs["4"].n===1 && runs["4"].pass===1, "フル1回目（合格）が端末に残る "+JSON.stringify(runs));
@@ -49,7 +49,13 @@ ok(posts.length===1 && posts[0].mode==="フル" && posts[0].cls==="3" && posts[0
 await fin("full",1); await p.waitForTimeout(300);
 runs=await p.evaluate(()=>JSON.parse(localStorage.getItem("mado_fullruns_v1")||"{}"));
 ok(runs["4"].n===2 && runs["4"].pass===1, "フル2回目（不合格）→ 2回・合格1 "+JSON.stringify(runs["4"]));
+// ★2026-12-17 先生指示「クイックを記録から外す」：クイックは結果画面の表示だけ。端末の記録を変えず、送信欄も出さない
+const KEYS=["mado_loop_lasttest_v1","mado_bestquick_v1","mado_bestfull_v1","mado_levelavg_v1","mado_bestlevel_v1","mado_radar_v1"];
+const snap=()=>p.evaluate((ks)=>JSON.stringify(ks.map(k=>localStorage.getItem(k))),KEYS);
+const before=await snap();
 await fin("quick",4); await p.waitForTimeout(300);
+ok(before===await snap(), "クイックのあと、直近の判定・最高・平均・レーダーの記録が変わらない");
+ok(await p.evaluate(()=>!document.getElementById("send") && !!document.getElementById("quicknote")), "クイックの結果画面に送信欄が出ない（説明の1行が出る）");
 runs=await p.evaluate(()=>JSON.parse(localStorage.getItem("mado_fullruns_v1")||"{}"));
 ok(runs["4"].n===2 && posts.length===2, "クイックは数えないし自動送信もしない（n="+runs["4"].n+" posts="+posts.length+"）");
 // マイページ：回数が出て、送信キーに入る
