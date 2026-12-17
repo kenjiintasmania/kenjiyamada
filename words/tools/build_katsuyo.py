@@ -34,6 +34,24 @@ VERB_FIXES = {
     "plan": {"past": "planned", "pp": "planned"},   # 誤植: planed（plane＝かんなをかけるの過去形）
     "wake": {"past": "woke", "pp": "woken"},          # 誤植: waken（標準は wake-woke-woken）
 }
+# ---- 総点検（2026-12-16）の直し。katsuyo.js を直接直した分を、流し直しても消えないようにここに持つ ----
+# 形の直し（過去分詞形と、別解 alt）。書いたキーだけを上書きする。
+VERB_FORM_FIXES = {
+    "show": {"pp": "shown", "pp_alt": "showed"},   # A-52: 教科書の表は shown。showed は別解として○
+    "get": {"pp_alt": "gotten"},                     # A-53: gotten も○（forget の forgot と同じあつかい）
+}
+# 訳の直し（動詞）
+VERB_JP_FIXES = {
+    "open": "開く、開ける",                # A-51: 形容詞の訳（開いている、屋根のない）になっていた
+    "fire": "発射する、解雇する",          # B-120: 「燃やす」は動詞 fire の意味として不適切
+    "power": "動力を供給する、動かす",    # B-121: 「力づける」は動詞 power の意味として不適切
+}
+# 訳の直し（形容詞・副詞の比較）
+ADJ_JP_FIXES = {
+    "fast": "速い",        # A-54: 「早い」は early と同じ訳になり、漢字もちがう
+    "tired": "疲れた",     # A-55: 「疲れ去った」という日本語はない
+    "quickly": "すばやく",  # A-56: 副詞なので「すばやく」
+}
 # 定型句寄りで「活用ドリル」の題材としての優先度が低い規則動詞（150に調整するため除外）
 DROP_REGULAR_VERBS = {"excuse", "pardon", "kick", "skate", "ski", "spell", "welcome"}
 # 「7動詞の変化形」に載っているが原形として不適切（三単現形などの重複）
@@ -135,6 +153,15 @@ def extract_verbs(wb, jp_lookup):
         raise SystemExit(f"動詞が{TARGET_VERB}にならない: {len(verbs)}")
     if len(set(v["base"].lower() for v in verbs)) != TARGET_VERB:
         raise SystemExit("動詞baseが重複している")
+    by_base = {v["base"].lower(): v for v in verbs}
+    for base_l, fix in VERB_FORM_FIXES.items():
+        if base_l not in by_base:
+            raise SystemExit(f"VERB_FORM_FIXES の語が動詞一覧に無い: {base_l}")
+        by_base[base_l].update(fix)
+    for base_l, jp in VERB_JP_FIXES.items():
+        if base_l not in by_base:
+            raise SystemExit(f"VERB_JP_FIXES の語が動詞一覧に無い: {base_l}")
+        by_base[base_l]["jp"] = jp
     return verbs
 
 
@@ -167,6 +194,11 @@ def extract_adjs(wb):
         raise SystemExit(f"形容詞が{TARGET_ADJ}にならない: {len(adjs)}")
     if len(set(a["base"].lower() for a in adjs)) != TARGET_ADJ:
         raise SystemExit("形容詞baseが重複している")
+    by_base = {a["base"].lower(): a for a in adjs}
+    for base_l, jp in ADJ_JP_FIXES.items():
+        if base_l not in by_base:
+            raise SystemExit(f"ADJ_JP_FIXES の語が形容詞一覧に無い: {base_l}")
+        by_base[base_l]["jp"] = jp
     return adjs
 
 
