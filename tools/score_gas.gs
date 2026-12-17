@@ -131,31 +131,58 @@ function handleFurikaeri(d){
  *   再確認の数／残っていた数＝7日以上前にできた語をもう一度答えた数と、そのうち正解した数（単語アプリだけ）。 */
 var DAYLOG_SHEET = "日々の記録";
 function handleDaylog(d){
-  var header = ["日付","学年","番号","アプリ","問題数","正解数","新しくできた数","再確認の数","残っていた数","受信日時"];
+  // 「送信ID」（jigaku-32〜）：同じまとまりを送りなおしても2回入らないように、アプリが1回の送信ごとに付ける番号。
+  // 2026-12-17 の点検で、同じ日・同じ数の行が2回入っていた（返事が届かず送りなおした）。それを入口で止める。
+  var header = ["日付","学年","番号","アプリ","問題数","正解数","新しくできた数","再確認の数","残っていた数","受信日時","送信ID"];
   var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
   if (!cls || !num) return {result:"error", message:"学年と番号がありません"};
   var rows = (d.rows && d.rows.length) ? d.rows : [];
-  if (!rows.length) return {result:"ok", rows:0};
+  if (!rows.length) return {result:"ok", rows:0, sid:1};
+  var sid = String(d.sid||"").replace(/[^0-9A-Za-z_-]/g,"").slice(0,40);
   var now = new Date(), out = [];
   for (var i=0; i<rows.length && out.length<400; i++){
     var r = rows[i] || {}, day = String(r.d||"").trim(), app = String(r.app||"").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^[A-Za-z0-9_]{1,24}$/.test(app)) continue;   // 形のおかしい行は入れない
     out.push([day, cls, num, app, numOrBlank(r.q)||0, numOrBlank(r.ok)||0, numOrBlank(r.nw)||0,
-              numOrBlank(r.rv)||0, numOrBlank(r.rk)||0, now]);
+              numOrBlank(r.rv)||0, numOrBlank(r.rk)||0, now, sid ? "'" + sid : ""]);
   }
-  if (!out.length) return {result:"ok", rows:0};
+  if (!out.length) return {result:"ok", rows:0, sid:1};
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
   try{
     var sh = getSheet(DAYLOG_SHEET, header);
     sh.getRange(1,1,1,header.length).setValues([header]);
     var last = sh.getLastRow();
-    if (sh.getMaxRows() < last + out.length) sh.insertRowsAfter(sh.getMaxRows(), last + out.length - sh.getMaxRows());
+    // この生徒の、もう入っている行（新しいほうから3000行だけ見る）
+    var seen = {};
+    if (last >= 2){
+      var from = Math.max(2, last - 2999), old = sh.getRange(from, 1, last - from + 1, header.length).getValues();
+      for (var k=0; k<old.length; k++){
+        if (String(old[k][1]).trim() !== cls || String(old[k][2]).trim() !== num) continue;
+        seen[daylogKey_(old[k])] = 1;
+      }
+    }
+    var fresh = [];
+    for (var j=0; j<out.length; j++){
+      var key = daylogKey_(out[j]);
+      if (seen[key]) continue;          // 送りなおし（同じ送信ID）／古い版の二重送信（まったく同じ数）
+      seen[key] = 1; fresh.push(out[j]);
+    }
+    if (!fresh.length) return {result:"ok", rows:0, sid:1};
+    if (sh.getMaxRows() < last + fresh.length) sh.insertRowsAfter(sh.getMaxRows(), last + fresh.length - sh.getMaxRows());
     // 日付は文字のまま入れる（シートが日付に変えると、あとで週ごとに数えるときに型がそろわない）
-    sh.getRange(last+1, 1, out.length, 1).setNumberFormat("@");
-    sh.getRange(last+1, 1, out.length, header.length).setValues(out);
-    return {result:"ok", rows:out.length};
+    sh.getRange(last+1, 1, fresh.length, 1).setNumberFormat("@");
+    sh.getRange(last+1, 1, fresh.length, header.length).setValues(fresh);
+    return {result:"ok", rows:fresh.length, sid:1};
   } finally { lock.releaseLock(); }
+}
+/* 日々の記録の1行を見分けるかぎ。送信IDがあれば「送信ID＋日付＋アプリ」、
+   無ければ（jigaku-31 までの行）「日付＋アプリ＋5つの数」。番号ごとに使う。 */
+function daylogKey_(row){
+  var day = row[0] instanceof Date ? Utilities.formatDate(row[0], "Asia/Tokyo", "yyyy-MM-dd") : String(row[0]).trim();
+  var sid = String(row[10]==null?"":row[10]).replace(/^'/,"").trim(), app = String(row[3]).trim();
+  if (sid) return "S|" + sid + "|" + day + "|" + app;
+  return "E|" + day + "|" + app + "|" + [4,5,6,7,8].map(function(c){ return Number(row[c])||0; }).join(",");
 }
 
 /* ===== (A2) 自学ログ ▶ 成績まとめ「ユニット別クリア語数」 ===== *
@@ -476,7 +503,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-31";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-32";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1600,7 +1627,7 @@ function handleKaiwa(d){
       var lines = (r.lines && r.lines.length) ? r.lines.map(function(x, j){ return (j+1) + ". " + String(x); }).join("\n") : "";
       out.push([when, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
         mode, txt(r.theme, 80), txt(r.level, 10), txt(r.res, 10),
-        talk ? n0(r.n) : "", talk ? n0(r.w) : "", talk ? n0(r.qs) : "",
+        talk ? n0(r.n) : "", n0(r.w), talk ? n0(r.qs) : "",
         r.mode === "debate" ? n0(r.why) : "", r.mode === "debate" ? n0(r.bec) : "",
         r.mode === "ondoku" ? n0(r.score) : "", txt(per, 80), txt(r.note, 500), txt(lines, 4000), "'" + id, now,
         r.mode === "warmup" ? n0(r.pt) : ""]);
@@ -1694,6 +1721,39 @@ function voteResult_(d){
  * ・学習＝タブ「日々の記録」の「正解数」（アプリは終わった日の分を次に開いたときに送るので、きょうの分はまだ来ていない）。
  * ・返すのは番号と数だけ（名前は返さない）。合言葉は要らない（投票の集計と同じ扱い。ページの場所は生徒に教えない）。
  * ・7日より前にしか記録が無い番号も、0 として返す（全員を番号で出すため。名簿は見ていないので、一度も記録の無い番号は出ない）。 */
+/* AI会話の1行 → 英語の語数（生徒の画面のグラフ・「この7日間」と同じ数え方。kaiwa/kaiwa.js の recWords）。
+   jigaku-31 までは、ウォーミングアップと例文音読の行に語数を入れていなかったので、空のときはここで数える。
+   ・ウォーミングアップ＝「自分の発言」に書いた表現の語数（1つの表現は少なくとも1語。書き出しが無い回はポイント＝語数）
+   ・例文音読＝お手本の語数 × 通じた度（文ごとの点があれば文ごと） */
+var ONDOKU_WORDS = {"学校の制服は必要か":[5,6,4,9,5,9,8,5,9,4],"都会と田舎、どちらがいいか":[8,6,4,9,7,9,8,5,9,4],
+  "AIで宿題をするのは、ありか、なしか":[7,8,4,8,7,11,8,5,11,4],"宿題は必要か":[4,5,4,8,8,8,8,5,8,4],
+  "学校にスマホを持ってきてよいか":[6,9,4,8,7,8,8,5,12,4]};   // kaiwa.js の THEMES から（例文を変えたら作りなおす）
+function kaiwaWords_(row){
+  var w = row[8];
+  if (w !== "" && w != null) return Number(w) || 0;
+  var mode = String(row[3]).trim(), cw = function(t){ return (String(t).replace(/\(name\)/gi," ").match(/[A-Za-z][A-Za-z'’-]*/g) || []).length; };
+  if (mode === "ウォーミングアップ"){
+    var n = 0;
+    String(row[15]==null?"":row[15]).split("\n").forEach(function(line){
+      var m = line.match(/（(\d+)）(?:：(.*))?$/); if (!m) return;
+      var seen = {}, items = String(m[2]||"").split(/[\/／]/).map(function(x){ return x.replace(/[「」"“”]/g,"").trim(); }).filter(function(x){
+        if (!x || /^[（(]?\s*(なし|無し|none|[-ー—―…・.]+)\s*[)）]?$/i.test(x)) return false;
+        var k = x.toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]/g, ""); if (!k || seen[k]) return false; seen[k] = 1; return true; });
+      if (!items.length){ n += Number(m[1])||0; return; }
+      items.forEach(function(x){ n += Math.max(1, cw(x)); });
+    });
+    return n;
+  }
+  if (mode === "ディベート例文音読"){
+    var L = ONDOKU_WORDS[String(row[4]).trim()], sc = Number(row[12])||0, per = {}, all = true, x = 0, tot = 0, k;
+    String(row[13]==null?"":row[13]).replace(/(\d+)=([0-5])/g, function(_, i, v){ per[Number(i)] = Number(v); return ""; });
+    if (L){ for (k=0; k<L.length; k++){ if (per[k+1] == null) all = false; else x += L[k] * per[k+1] / 5; tot += L[k]; } }
+    else { var c = 0; for (var t in ONDOKU_WORDS){ ONDOKU_WORDS[t].forEach(function(v){ tot += v; }); c++; } tot /= c; all = false; }
+    return Math.round(all ? x : tot * sc / 50);
+  }
+  return 0;
+}
+
 function race7_(d){
   var cls = String(d.cls||"").trim();
   if (!cls) return {result:"error", message:"学年をえらんでください"};
@@ -1713,20 +1773,21 @@ function race7_(d){
     var m = String(v==null?"":v).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
     return m ? m[1] + "-" + ("0"+m[2]).slice(-2) + "-" + ("0"+m[3]).slice(-2) : "";
   };
-  var read = function(name, cols, valCol, key){
+  var read = function(name, cols, key, valueOf, keyOf){
     var sh = getSS().getSheetByName(name);
     if (!sh || sh.getLastRow() < 2) return;
-    var last = sh.getLastRow(), from = Math.max(2, last - 4999);
-    var rows = sh.getRange(from, 1, last - from + 1, cols).getValues();
+    var last = sh.getLastRow(), from = Math.max(2, last - 4999), seen = {};
+    var rows = sh.getRange(from, 1, last - from + 1, Math.min(cols, sh.getMaxColumns())).getValues();
     for (var r=0; r<rows.length; r++){
       if (String(rows[r][1]).trim() !== cls) continue;
       var s = slot(rows[r][2]); if (!s) continue;
       var di = idx[dayOf(rows[r][0])]; if (di === undefined) continue;
-      var v = Number(rows[r][valCol]); if (isFinite(v) && v > 0) s[key][di] += Math.round(v);
+      if (keyOf){ var k = String(rows[r][2]).trim() + "|" + keyOf(rows[r]); if (seen[k]) continue; seen[k] = 1; }   // 二重に入った行は1回
+      var v = Number(valueOf(rows[r])); if (isFinite(v) && v > 0) s[key][di] += Math.round(v);
     }
   };
-  read(DAYLOG_SHEET, 6, 5, "study");   // 日付・学年・番号・アプリ・問題数・正解数
-  read(KAIWA_SHEET, 9, 8, "talk");     // 日時・学年・番号・…・英語の語数（9列め）
+  read(DAYLOG_SHEET, 11, "study", function(row){ return row[5]; }, daylogKey_);   // 正解数
+  read(KAIWA_SHEET, 19, "talk", kaiwaWords_);                                      // 英語の語数（空なら記録から数える）
   var list = [];
   for (var n in who) list.push({num:n, talk:who[n].talk, study:who[n].study});
   return {result:"ok", cls:cls, days:days, list:list};

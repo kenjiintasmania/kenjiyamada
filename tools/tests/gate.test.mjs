@@ -494,4 +494,50 @@ console.log("— 単元テストまとめ（1人1行・名簿順・成績表用�
   ok(bd.slice(1).every(x=>x[hd.length-1] instanceof Date || /20\d\d/.test(String(x[hd.length-1]))), "更新の日時が入る");
 }
 
+/* ---------- 日々の記録の二重入り・7日間レースの数え方（jigaku-32） ---------- */
+{
+  console.log("— 日々の記録：送りなおしは2回入らない —");
+  G.realDates();
+  const tk=t=>{ const d=new Date(t+9*3600000); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); };
+  const today=tk(Date.now()), yday=tk(Date.now()-86400000);
+  const row=(d,app,q,ok)=>({d,app,q,ok,nw:0,rv:0,rk:0});
+  let r=G.call({kind:"daylog", cls:"2", num:"40", sid:"abc1", rows:[row(today,"words",10,8)]});
+  ok(r.result==="ok" && r.rows===1 && r.sid===1, "1回め入る・送信IDに対応と返す "+JSON.stringify(r));
+  r=G.call({kind:"daylog", cls:"2", num:"40", sid:"abc1", rows:[row(today,"words",10,8)]});
+  ok(r.result==="ok" && r.rows===0, "★同じ送信IDの送りなおしは入らない "+JSON.stringify(r));
+  r=G.call({kind:"daylog", cls:"2", num:"40", sid:"abc2", rows:[row(today,"words",5,5)]});
+  ok(r.rows===1, "次の送信（ふえた分）は入る");
+  r=G.call({kind:"daylog", cls:"2", num:"40", rows:[row(yday,"katsuyo",30,20)]});
+  r=G.call({kind:"daylog", cls:"2", num:"40", rows:[row(yday,"katsuyo",30,20)]});
+  ok(r.rows===0, "★古い版（送信IDなし）の、まったく同じ行も入らない");
+  r=G.call({kind:"daylog", cls:"2", num:"41", rows:[row(yday,"katsuyo",30,20)]});
+  ok(r.rows===1, "ほかの番号の同じ数は入る");
+  const dl=G.dump("日々の記録");
+  ok(dl[0][10]==="送信ID" && String(dl[1][10]).replace(/^'/,"")==="abc1", "送信IDの列 "+JSON.stringify(dl[0]));
+
+  console.log("— AI会話：どのモードも英語の語数が入る —");
+  const t0=Date.now()-3600000;
+  r=G.call({kind:"kaiwa", cls:"2", num:"40", rows:[
+    {t:t0, mode:"warmup", pt:3, w:5, theme:"あいさつ", lines:["あいさつ（3）：Hello / Nice to meet you / Hi"]},
+    {t:t0+1, mode:"ondoku", theme:"学校の制服は必要か", score:40, w:52, per:[]} ]});
+  const kw=G.dump("AI会話"), hk=kw[0].indexOf("英語の語数");
+  ok(Number(kw[1][hk])===5 && Number(kw[2][hk])===52, "ウォーミングアップ・例文音読にも語数（"+kw[1][hk]+"/"+kw[2][hk]+"）");
+
+  console.log("— 7日間レース —");
+  // 古い版の行（語数が空）をじかに足す：ウォーミングアップ・例文音読（文ごと）・例文音読（文ごと無し）
+  const sh=G.sheet("AI会話"), now=new Date();
+  const blank=(mode,theme,score,per,lines)=>{ const v=new Array(19).fill(""); v[0]=now; v[1]=2; v[2]=40; v[3]=mode; v[4]=theme; v[12]=score; v[13]=per; v[15]=lines; v[16]="'x"+Math.random(); return v; };
+  sh.appendRow(blank("ウォーミングアップ","あいさつ","","","1. あいさつ（4）：Hello! / How are you? / Hello! / Good morning.\n2. 言葉につまったとき（0）：なし\n3. 賛成・反対（2）"));
+  sh.appendRow(blank("ディベート例文音読","学校の制服は必要か",50,"1=5 2=5 3=5 4=5 5=5 6=5 7=5 8=5 9=5 10=5",""));
+  sh.appendRow(blank("ディベート例文音読","学校の制服は必要か",25,"",""));
+  r=G.call({action:"race7", cls:"2"});
+  const me=(r.list||[]).find(x=>x.num==="40"), other=(r.list||[]).find(x=>x.num==="41");
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  // 語数：送られた 5＋52、空の行は ウォーミングアップ 2+3+1+2(書き出しなし→ポイント)=8？ → Hello!/How are you?/Good morning.＝1+3+2=6 ＋2 ＝ 8、音読 満点＝64語、半分＝32語
+  ok(me && sum(me.talk)===5+52+8+64+32, "★語数の空の行も数える（"+(me&&sum(me.talk))+"／期待 "+(5+52+8+64+32)+"）");
+  ok(me && me.study[6]===13 && me.study[5]===20, "★学習＝正解数。きょう 8+5、きのう 20（二重の行は1回）（"+(me&&me.study.join(","))+"）");
+  ok(other && other.study[5]===20, "ほかの番号は別に数える");
+  ok(r.days && r.days[6]===today, "7日めがきょう");
+}
+
 console.log(`\n${pass} pass / ${fail} fail`);

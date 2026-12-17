@@ -249,26 +249,37 @@
   }
 
   /* ---------- 3) ディベート実践（AIが反対の立場に立つ） ---------- */
+  /* ジャッジの基準（2026-12-17 先生の指示「理由を言えていることが第一義」）。
+   * why / because という語は条件にしない。それを使わずに理由を言っても（"I like the city. There are many shops."）理由として数える。
+   * 質問も、Why? にかぎらない（What do you mean? / Is that true? / For example? など）。
+   * REASON_RULES は3つのむずかしさ共通で、judge の前に入る。 */
+  var REASON_RULES = [
+    "・The most important thing is whether I gave a REASON for my opinion.",
+    "・A reason is ANY sentence that explains or supports my opinion. The words \"why\" and \"because\" are NOT needed.",
+    "  (\"I like the city. There are many shops.\" = a reason. \"Uniforms are cheap.\" = a reason. \"So we can save time.\" = a reason. An example or my own experience is also a reason.)",
+    "・A question about your point can be in ANY form (\"Why?\", \"What do you mean?\", \"Is that true?\", \"For example?\", \"How about ～?\").",
+    "・Never lower my result because I did not use \"why\" or \"because\". Never raise it only because I used them without a real reason."
+  ];
   var LEVELS = {
     EASY: { ja: "EASY（中1レベル）", ai: [
       "・Speak very simple 7th-grade English (e.g., \"I like uniforms. They are cool.\").",
-      "・NEVER ask \"Why?\". Do NOT attack my opinion.",
-      "・If I ask \"Why?\", give a weak, funny answer (e.g., \"Umm, I don't know! Just because!\")."],
+      "・Do NOT ask me for reasons. Do NOT attack my opinion.",
+      "・If I ask about your reason, give a weak, funny answer (e.g., \"Umm, I don't know! I just like it!\")."],
       judge: [
-        "・WIN: I used \"why\" OR \"because\" at least once.",
-        "・EVEN: I did not use \"why\" or \"because\", but I tried to speak English.",
+        "・WIN: I said my opinion AND gave at least one reason for it (in any words).",
+        "・EVEN: I said my opinion or tried to speak English, but gave no reason.",
         "・LOSE: I barely spoke or gave up right away."] },
     NORMAL: { ja: "NORMAL（中2レベル）", ai: [
       "・Speak 8th-grade English.",
-      "・Ask \"**Why** do you think so?\" to push me.",
-      "・But when I ask \"Why?\", give a weak or clumsy \"Because...\" answer (e.g., \"Because... everyone says so.\")."],
+      "・Ask me for my reason (e.g., \"Why do you think so?\", \"What do you mean?\") to push me.",
+      "・But when I ask about your reason (in any words), give a weak or clumsy answer (e.g., \"Well... everyone says so.\")."],
       judge: [
-        "・WIN: I asked \"why\" AND gave a clear reason (with \"because\" or without), better than yours.",
-        "・EVEN: I tried \"why\" or \"because\", but it was incomplete or about the same level as yours.",
-        "・LOSE: I did not ask \"why\" and could not give a reason."] },
+        "・WIN: I gave a clear reason for my opinion (in any words) AND reacted to your point (asked you about it, or answered your question with a reason).",
+        "・EVEN: I gave a reason, but did not react to your point; or my reason was not clear.",
+        "・LOSE: I could not give any reason."] },
     HARD: { ja: "HARD（中3レベル）", ai: [
       "・Speak strong 9th-grade English.",
-      "・Use \"**Why**...?\" and \"**Because**...\" well. Always give one clear reason or an example from Guatemala."],
+      "・Always give one clear reason or an example from Guatemala. Ask about my reasons and attack the weak ones."],
       judge: [
         "・WIN: I gave TWO or more different reasons or examples in the whole debate (they may come in different turns), and at least one of them answered your point.",
         "・EVEN: I gave only one reason, or my reasons did not answer your points.",
@@ -310,7 +321,7 @@
       "===== END =====",
       "",
       "[Judging rules for " + level + "]"
-    ], L.judge, [
+    ], REASON_RULES, L.judge, [
       "・Judge only what I actually said in messages you could understand. Do NOT invent or complete ideas from a broken message.",
       "・A broken message never lowers my result.",
       "・In MY LINES, list EVERY message I sent after the debate started, broken ones too. Do not skip any. Do not fix anything.",
@@ -472,9 +483,9 @@
       if (!url) return P("fail");
       o.lastTry = Date.now(); saveRec(o);
       var payload = { kind: "kaiwa", cls: cls, num: num, rows: pend.map(function (e) {
-        if (e.mode === "warmup") return { t: e.t, mode: e.mode, pt: e.score, theme: e.rounds.map(function (r) { return r.name; }).join("・"),
+        if (e.mode === "warmup") return { t: e.t, mode: e.mode, pt: e.score, w: recWords(e), theme: e.rounds.map(function (r) { return r.name; }).join("・"),
           lines: e.rounds.map(function (r) { return r.name + "（" + r.pt + "）" + (r.said ? "：" + r.said : ""); }) };
-        return { t: e.t, mode: e.mode, theme: themeJa(e), level: e.level || "", res: e.res || "", n: e.n, w: e.w, qs: e.qs, why: e.why, bec: e.bec,
+        return { t: e.t, mode: e.mode, theme: themeJa(e), level: e.level || "", res: e.res || "", n: e.n, w: recWords(e), qs: e.qs, why: e.why, bec: e.bec,
           score: e.score, per: e.per || [], note: e.note || "", lines: e.lines || [] }; }) };
       if (window.SITE) SITE.tag(payload);
       return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
@@ -504,7 +515,7 @@
     if (e.mode === "ondoku") return "通じた度 " + e.score + " / 50（" + Math.round(e.score * 2) + "％）";
     var s = e.n + "発言・" + e.w + "語";
     if (e.mode === "guatemala") return s + "・質問" + e.qs + "つ";
-    return (e.level ? e.level + "・" : "") + (e.res || "判定なし") + "　" + s + "・why " + e.why + "・because " + e.bec;
+    return (e.level ? e.level + "・" : "") + (e.res || "判定なし") + "　" + s + "・質問" + e.qs + "つ";
   }
   function themeJa(e) { var k = themeKey(e.theme); return k ? THEMES[k].ja : (e.theme || ""); }
 
@@ -569,8 +580,7 @@
           } else if (e.per) h += "<p>各文：" + esc(e.per.map(function (v, i) { return (i + 1) + "=" + (v == null ? "–" : v); }).join("　")) + "</p>";
           h += '<p class="hint">通じた度は、音声入力の字がお手本とどれだけ同じだったか。発音の点ではありません。</p>';
         } else {
-          h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）／ 質問 " + e.qs + "つ" +
-            (m === "debate" ? " ／ why " + e.why + "回 ／ because " + e.bec + "回" : "") + "</p>";
+          h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）／ 質問 " + e.qs + "つ</p>";
           if (e.note) h += '<p class="note2"><b>ジャッジの講評</b><br>' + esc(e.note).replace(/\n/g, "<br>") + "</p>";
           if (e.lines.length) { h += "<p><b>自分の発言</b></p><ol class=\"lines\">"; e.lines.forEach(function (s) { h += "<li>" + esc(s) + "</li>"; }); h += "</ol>"; }
         }

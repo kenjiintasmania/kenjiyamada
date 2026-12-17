@@ -16,22 +16,28 @@
  *   端末   localStorage "daylog_v1"（120日ぶん。古い日は消す）
  *   先生   成績ブックのタブ「日々の記録」に、1人・1日・1アプリで1行（score_gas の kind:"daylog"・jigaku-28〜）
  *
- * 送りかた：
- *   送るのは**終わった日の分だけ**（きのうまで）。ページを開いたときに、未送信の日をまとめて1回送る。
- *   ・書き足すだけで済む（同じ行を探して直さない）＝授業中に全員が使っても、1人1日1回の送信で終わる。
- *   ・きょうの分は端末にあるので、画面にはその場で出せる。
+ * 送りかた（2026-12-17 から）：
+ *   **きょうの分も**、前に送った数からふえた分（差分）を送る。ページを開いたとき（4秒後）と、ページを閉じる・切りかえるときに送る。
+ *   ・前は「終わった日の分だけ」を次の日に送っていたので、その日の分がシートに出るのは次にサイトを開いた日だった
+ *     （先生の指摘「生徒の記録にあるのにスプシに来てない」2026-12-17）。
+ *   ・1回の送信に「送信ID」を付ける。返事が届かず同じまとまりを送りなおしても、サーバー（jigaku-32〜）が2回目を入れない。
+ *     返事が届くまでは、同じまとまりを同じIDのまま送りなおす（新しく足した分は、その次のまとまりにする）。
+ *   ・シートには1人・1日・1アプリで何行か入ることがある（差分ごと）。数えるときは足せばよい。
+ *   ・閉じるときの送信は返事が読めないので、サーバーが送信IDに対応していると分かった端末だけで使う。
  *   ・送るのは数だけ。名前も、答えた中身も送らない。学年と番号が入っていない端末からは送らない。
  *   ・対応していない版のサーバーは「未知の kind」で断るだけ（どこにも書かない）。そのときは送信ずみにしない。
  */
 (function () {
   "use strict";
-  var KEY = "daylog_v1", KEEP_DAYS = 120, RETRY_MIN = 30;
+  var KEY = "daylog_v1", KEEP_DAYS = 120, RETRY_MIN = 10;
   var GAS_URL = "";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
   var FIELDS = ["q", "ok", "nw", "rv", "rk"];
 
   function load() {
     var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
-    o.days = o.days || {}; o.sent = o.sent || {};
+    o.days = o.days || {}; o.sent = o.sent || {}; o.sentv = o.sentv || {};
+    // 前の版で「この日はぜんぶ送った」印が付いている日は、その日の数を送信ずみの数にする（2回送らない）
+    Object.keys(o.sent).forEach(function (d) { if (!o.sentv[d]) o.sentv[d] = JSON.parse(JSON.stringify(o.days[d] || {})); });
     return o;
   }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -54,41 +60,63 @@
 
   function prune(o) {
     var keys = Object.keys(o.days).sort();
-    while (keys.length > KEEP_DAYS) { var k = keys.shift(); delete o.days[k]; delete o.sent[k]; }
+    while (keys.length > KEEP_DAYS) { var k = keys.shift(); delete o.days[k]; delete o.sent[k]; delete o.sentv[k]; }
     Object.keys(o.sent).forEach(function (k) { if (!o.days[k]) delete o.sent[k]; });
+    Object.keys(o.sentv).forEach(function (k) { if (!o.days[k]) delete o.sentv[k]; });
   }
   function ident(k) { try { return String(localStorage.getItem("mado_" + k) || "").trim(); } catch (e) { return ""; } }
   function han(s) { return String(s || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ""); }
 
-  /* きのうまでの未送信ぶんを送る。戻り値は Promise（送るものが無い・送れないときは null）。 */
-  function flush(force) {
+  /* まだ送っていない分（日・アプリごとの、送った数からふえた分）。新しい日の分から 300 行まで。 */
+  function unsent(o) {
+    var rows = [];
+    Object.keys(o.days).sort().reverse().forEach(function (d) {
+      var sv = o.sentv[d] || {};
+      Object.keys(o.days[d]).forEach(function (app) {
+        var a = o.days[d][app] || {}, s0 = sv[app] || {}, r = { d: d, app: app }, any = false;
+        FIELDS.forEach(function (k) { var x = (a[k] || 0) - (s0[k] || 0); r[k] = x > 0 ? x : 0; if (x > 0) any = true; });
+        if (any && rows.length < 300) rows.push(r);
+      });
+    });
+    return rows;
+  }
+  function markSent(o, rows) {
+    rows.forEach(function (r) {
+      var sv = o.sentv[r.d] = o.sentv[r.d] || {}, s0 = sv[r.app] = sv[r.app] || {};
+      FIELDS.forEach(function (k) { if (r[k]) s0[k] = (s0[k] || 0) + r[k]; });
+    });
+  }
+  function newSid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  /* まだ送っていない分を送る。戻り値は Promise（送るものが無い・送れないときは null）。
+     bye = ページを閉じるときの送信（keepalive。返事は読まない） */
+  function flush(force, bye) {
     try {
-      var o = load(), today = dayOf(), cls = ident("year"), n = han(ident("num"));
+      var o = load(), cls = ident("year"), n = han(ident("num"));
       if (!cls || !n) return null;
-      var days = Object.keys(o.days).filter(function (d) { return d < today && !o.sent[d]; }).sort();
-      if (!days.length) return null;
-      if (!force && o.lastTry && Date.now() - o.lastTry < RETRY_MIN * 60000) return null;
+      if (bye && !o.srv) return null;               // 送信IDに対応したサーバーだと分かるまでは、閉じるときに送らない
+      if (!o.pend && !unsent(o).length) return null;
+      // 間をあける（10分）。ただし閉じるときに新しい分があれば、すぐ送る（授業で使ってすぐ閉じても、その日のうちに届くように）
+      if (!force && !(bye && !o.pend) && o.lastTry && Date.now() - o.lastTry < RETRY_MIN * 60000) return null;
       var url = GAS_URL;
       if (window.SITE) url = SITE.gasFor("summary", url);
       if (!url) return null;
-      days = days.slice(0, 31);
-      var rows = [];
-      days.forEach(function (d) {
-        Object.keys(o.days[d]).forEach(function (app) {
-          var a = o.days[d][app];
-          rows.push({ d: d, app: app, q: a.q || 0, ok: a.ok || 0, nw: a.nw || 0, rv: a.rv || 0, rk: a.rk || 0 });
-        });
-      });
+      if (!o.pend) o.pend = { sid: newSid(), rows: unsent(o) };   // 返事が来るまで、このまとまりを同じIDで送りなおす
+      var batch = o.pend;
       o.lastTry = Date.now(); save(o);
-      if (!rows.length) { days.forEach(function (d) { o.sent[d] = 1; }); save(o); return null; }
-      var payload = { kind: "daylog", cls: cls, num: n, rows: rows };
+      var payload = { kind: "daylog", cls: cls, num: n, sid: batch.sid, rows: batch.rows };
       if (window.SITE) SITE.tag(payload);
-      return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+      var opt = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) };
+      if (bye) { opt.keepalive = true; fetch(url, opt).catch(function () {}); return null; }
+      return fetch(url, opt)
         .then(function (r) { return r.text(); })
         .then(function (t) {
           var j = null; try { j = JSON.parse(t); } catch (e) {}
           if (j && j.result === "ok") {
-            var o2 = load(); days.forEach(function (d) { o2.sent[d] = 1; }); prune(o2); save(o2);
+            var o2 = load();
+            if (o2.pend && o2.pend.sid === batch.sid) { markSent(o2, batch.rows); delete o2.pend; }
+            if (j.sid) o2.srv = 1;
+            prune(o2); save(o2);
             return true;
           }
           return false;
@@ -100,7 +128,8 @@
   /* 画面用：きょうをふくむ直近 n 日ぶんを、日付の新しい順に返す（[{d, apps:{app:{q,ok,…}}}]）。 */
   function recent(n) {
     var o = load();
-    return Object.keys(o.days).sort().reverse().slice(0, n || 7).map(function (d) { return { d: d, apps: o.days[d], sent: !!o.sent[d] }; });
+    var left = {}; unsent(o).forEach(function (r) { left[r.d] = 1; });
+    return Object.keys(o.days).sort().reverse().slice(0, n || 7).map(function (d) { return { d: d, apps: o.days[d], sent: !left[d] && !(o.pend && o.pend.rows.some(function (r) { return r.d === d; })) }; });
   }
 
   /* 画面に出すときのアプリの名前と、「新しくできた」の単位（模試は最高点からのびた点数）。トップページとマイページが使う。 */
@@ -111,6 +140,12 @@
 
   window.DayLog = { add: add, flush: flush, recent: recent, today: function () { return dayOf(); }, LABELS: LABELS, UNIT: UNIT };
 
-  // ページを開いて少ししてから、きのうまでの分を送る（画面の表示や、ほかの送信のじゃまをしない）
+  // ページを開いて少ししてから、まだ送っていない分を送る（画面の表示や、ほかの送信のじゃまをしない）
   try { setTimeout(function () { flush(false); }, 4000); } catch (e) {}
+  // ページを閉じる・ほかのアプリに切りかえるときにも送る（その日の分が、その日のうちにシートに出るように）
+  try {
+    var bye = function () { flush(false, true); };
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") bye(); });
+    window.addEventListener("pagehide", bye);
+  } catch (e) {}
 })();

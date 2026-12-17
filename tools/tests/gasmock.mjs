@@ -14,7 +14,8 @@ export function loadGas(){
   Sheet.prototype.getMaxColumns=function(){ return Math.max(...this.v.map(r=>r.length), 1); };
   Sheet.prototype.insertColumnsAfter=function(a,n){ this._ensure(this.v.length||1, a+n); };
   Sheet.prototype.setFrozenRows=function(){};
-  Sheet.prototype.appendRow=function(arr){ this.v.push(arr.slice()); };
+  Sheet.prototype.appendRow=function(arr){ const n=this.getLastRow(); this.v.splice(n, 0, arr.slice()); };   // 本物と同じく、中身のある最後の行のすぐ下
+  Sheet.prototype.insertRowsAfter=function(a,n){ const c=this.getMaxColumns(); for(let i=0;i<n;i++) this.v.splice(a, 0, new Array(c).fill("")); };
   const self=Sheet.prototype;
   self.getRange=function(r,c,nr,nc){
     const sh=this;
@@ -81,5 +82,8 @@ export function loadGas(){
   api.dump=function(name){ const s=SS.getSheetByName(name); return s? s.v.map(r=>r.slice()) : null; };
   api.sheets=function(){ return Object.keys(SS.sheets); };
   api.setBusy=function(on){ g.LockService._busy=!!on; };
+  /* 日付をまじめに作る（7日間レースのように「きょうから7日」を数えるテスト用）。 */
+  api.realDates=function(){ g.Utilities.formatDate=function(d,tz,f){ const t=new Date(d.getTime()+9*3600000); const p=n=>String(n).padStart(2,"0"); return t.getUTCFullYear()+"-"+p(t.getUTCMonth()+1)+"-"+p(t.getUTCDate()); }; };
+  api.sheet=function(name){ return SS.getSheetByName(name); };
   return api;
 }
