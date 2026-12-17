@@ -16,6 +16,8 @@ export function loadEikenBank() {
   const win = {};
   const b2 = resolve(ROOT, 'eiken/data/bank2.js');
   if (existsSync(b2)) new Function('window', readFileSync(b2, 'utf8'))(win);
+  const b3 = resolve(ROOT, 'eiken/data/bank3.js');   // 類似問題の追加ぶん（2026-12-17）
+  if (existsSync(b3)) new Function('window', readFileSync(b3, 'utf8'))(win);
   const ctx = { console, JSON, Math, Date, Object, Array, String, Number, RegExp,
     window: win, document: {}, localStorage: { getItem() { return null; }, setItem() {} } };
   ctx.globalThis = ctx;

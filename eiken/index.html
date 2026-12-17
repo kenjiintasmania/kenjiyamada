@@ -1,4 +1,5 @@
 <!-- mado_loop.html | v0.25 | 2026-06-19 JST -->
+<!--   v0.27→v0.28：類似問題を462問追加（data/bank3.js・2026-12-17 先生指示「7・6級は軽く、5〜3級は厚く、準2・準2プラス・2級はそこそこ」）。7・6級 各24／5・4・3級 各90／準2・準2プラス・2級 各48。単語・文法・4技能別・本番練習のみ（本文つき読解は増やしていない）。1回のテストの長さ（FULL_PLAN）は変えていない。 -->
 <!--   v0.26→v0.27：フルモードの受験回数・合格回数を級ごとに端末へ（mado_fullruns_v1）→マイページから成績まとめへ。フルは学年・番号があれば結果を自動送信。 -->
 <!--   v0.25→v0.26：フル判定テストを「3回分以上の問題から毎回ランダムに1回分を引く」に（data/bank2.js に増量ぶん・FULL_PLAN が1回分の数・読解は本文ごとにまとめて後半）。 -->
 <!--   v0.24→v0.25：①級チップ選択でアクションカードへスムーズスクロール。②レベルバーを4マーカー化（◯直近/★本番最高(濃金)/☆クイック最高(薄金)/◆平均(紫)）。公式キャプションは本番(フル)最高のみで駆動・新フル最高だけ大☆ポップ。③ヘッダのブランドをどの画面からでもホームへ＋判定テスト中に「←ホーム」を表示。 -->
@@ -348,9 +349,11 @@
 <script src="../assets/daylog.js?v=1217a"></script>
 <!-- 増量ぶんの問題（フル判定テスト×3回分）。index.html の BANK に連結する（下の merge 参照） -->
 <script src="data/bank2.js?v=1016a"></script>
+<!-- 類似問題の追加ぶん（2026-12-17）。bank2.js と同じ形で BANK に連結する -->
+<script src="data/bank3.js?v=1217a"></script>
 <script>
 (function(){
-  var APP_VER = "v0.27";
+  var APP_VER = "v0.28";
 
   /* ============================ 級・ジャンル定義 ============================ */
   var GRADES = [
@@ -1300,11 +1303,12 @@
   /* ---- 増量ぶん（data/bank2.js・2026-10 先生指示「フル×3回分に増量し、毎回ランダムに出す」）----
      別ファイルにしてあるのは、この HTML が1万行になるのを避けるため。無くても動く（読めなければ元の問題だけ）。 */
   (function(){
-    var X = (typeof window!=="undefined" && window.EIKEN_BANK2) || null; if(!X) return;
+    [(typeof window!=="undefined" && window.EIKEN_BANK2) || null, (typeof window!=="undefined" && window.EIKEN_BANK3) || null].forEach(function(X){ if(!X) return;
     for(var g in (X.BANK||{})){ if(!BANK[g])BANK[g]={};
       for(var ge in X.BANK[g]){ if(!BANK[g][ge])BANK[g][ge]=[];
         BANK[g][ge]=BANK[g][ge].concat(X.BANK[g][ge]); } }
     for(var pid in (X.PASSAGES||{})) if(!PASSAGES[pid]) PASSAGES[pid]=X.PASSAGES[pid];
+    });
   })();
 
   /* ---- フル判定テストの「1回分」（ジャンルごとの出題数）----
