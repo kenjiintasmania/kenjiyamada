@@ -503,7 +503,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-32";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-33";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1786,7 +1786,7 @@ function race7_(d){
       var v = Number(valueOf(rows[r])); if (isFinite(v) && v > 0) s[key][di] += Math.round(v);
     }
   };
-  read(DAYLOG_SHEET, 11, "study", function(row){ return row[5]; }, daylogKey_);   // 正解数
+  read(DAYLOG_SHEET, 11, "study", function(row){ return row[4]; }, daylogKey_);   // 問題数（生徒の画面の「この7日間」と同じ・2026-12-17 先生指示）
   read(KAIWA_SHEET, 19, "talk", kaiwaWords_);                                      // 英語の語数（空なら記録から数える）
   var list = [];
   for (var n in who) list.push({num:n, talk:who[n].talk, study:who[n].study});

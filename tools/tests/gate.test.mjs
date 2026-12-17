@@ -535,8 +535,8 @@ console.log("— 単元テストまとめ（1人1行・名簿順・成績表用�
   const sum=a=>a.reduce((x,y)=>x+y,0);
   // 語数：送られた 5＋52、空の行は ウォーミングアップ 2+3+1+2(書き出しなし→ポイント)=8？ → Hello!/How are you?/Good morning.＝1+3+2=6 ＋2 ＝ 8、音読 満点＝64語、半分＝32語
   ok(me && sum(me.talk)===5+52+8+64+32, "★語数の空の行も数える（"+(me&&sum(me.talk))+"／期待 "+(5+52+8+64+32)+"）");
-  ok(me && me.study[6]===13 && me.study[5]===20, "★学習＝正解数。きょう 8+5、きのう 20（二重の行は1回）（"+(me&&me.study.join(","))+"）");
-  ok(other && other.study[5]===20, "ほかの番号は別に数える");
+  ok(me && me.study[6]===15 && me.study[5]===30, "★学習＝問題数。きょう 10+5、きのう 30（二重の行は1回）（"+(me&&me.study.join(","))+"）");
+  ok(other && other.study[5]===30, "ほかの番号は別に数える");
   ok(r.days && r.days[6]===today, "7日めがきょう");
 }
 
