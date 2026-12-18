@@ -14,14 +14,14 @@
   - 品詞は細分化。代名詞と疑問詞は必ず分離する。
 実行 : python3 tools/build_words.py
 
-⚠ このスクリプトをそのまま流すと data/words.js を **上書きして壊す**（2026-09 確認）。
-   生成後に手で直したところが 40か所あり、流し直すと全部もとに戻る：
-     ・pencil case が pencase（xlsx側の打ちまちがい）に戻る＝出題の並びがずれる
-     ・feet の訳が「↑の複数」に、Sunday が「日」に戻る（相対参照・短すぎる訳）
-     ・much / fish / would など29語の訳に英単語が露出し、答えがバレる
-   `npm run check` がこの30件を検出して止めるので、うっかり push はできないが、
-   **流すなら xlsx 側を直してから**。どうしても流したいときは、いまの words.js を
-   控えてから実行し、上の40か所を当て直すこと。
+生成後の直し（WORD_FIXES）
+  - 以前は words.js を生成後に手で直していたため、流し直すとその直しが全部もとに戻った
+    （2026-09 確認。pencil case が pencase に戻る／feet の訳が「↑の複数」になる／
+     訳に英単語が見えて答えがバレる、など）。
+  - 2026-12-18：その直し77語（2026-06〜09 の42語＋総点検 2026-12-16 の35語）を下の
+    WORD_FIXES に移した。いまは流し直しても words.js は変わらない（1バイトも違わない）。
+  - これから words.js を直すときは、words.js だけを書きかえず、WORD_FIXES に足すか
+    xlsx 側を直してから流すこと。そうしないと次に流したときに直しが消える。
 """
 import openpyxl, re, json, os
 from collections import Counter, OrderedDict
@@ -54,6 +54,96 @@ CONJ  = {"and","but","so","because","if","when","that","or","while","though","al
 # 手動補正（空欄/表記ゆれ）
 MANUAL_JP = {"twenty-one":"21", "social":"社会（科）の", "economics":"経済（科）"}
 DROP = {"studies"}  # 三人称単数形などのノイズ（原形 study を採用）
+
+# ---- 生成後の直し（生成した語を、ここに書いたキーだけ上書きする） ----
+# 見出しは「生成したままの語」を小文字にしたもの。w＝つづり、j＝訳、p＝品詞、alt＝別表記も正解。
+# 表の語が生成結果に無いときは止まる（xlsx を変えて語が消えた・つづりが変わったときに気づくため）。
+WORD_FIXES = {
+    # ---- 2026-06-23 9f8dbea 曜日を「木曜日」表記に統一（7語） ----
+    "sunday": {"j": "日曜日"},
+    "monday": {"j": "月曜日"},
+    "tuesday": {"j": "火曜日"},
+    "wednesday": {"j": "水曜日"},
+    "thursday": {"j": "木曜日"},
+    "friday": {"j": "金曜日"},
+    "saturday": {"j": "土曜日"},
+    # ---- 2026-06-24 e36307e 単語データの文脈依存バグ修正（2語） ----
+    "feet": {"j": "足（footの複数形）"},
+    "english": {"j": "英語"},
+    # ---- 2026-06-24 684ad8d pencase を pencil case へ（旧表記も正解）（1語） ----
+    "pencase": {"w": "pencil case", "alt": ["pencase"]},
+    # ---- 2026-06-25 fb37fcf 答えバレ29件（訳に英単語が見えていた）（28語） ----
+    "much": {"j": "very （　） とても，たいへん"},
+    "fish": {"j": "魚［複数形も同じ］"},
+    "junior high school": {"j": "中学校"},
+    "forward": {"j": "［look （　） toで］…を楽しみに待つ"},
+    "lot": {"j": "［a （　）または（　）sで］たくさん"},
+    "would": {"j": "【勧誘・意向・願望・好み】［（　）like で］…がほしい（のですが）"},
+    "christmas": {"j": "クリスマス（＝（　）Day）"},
+    "both": {"j": "［（　）... and ～で］…も～も両方"},
+    "could": {"j": "canの過去形。【ていねいな依頼】（　）you ...?　…してくださいませんか。"},
+    "part": {"j": "部分、［（　）of で］…の一部"},
+    "shall": {"j": "【提案・勧誘】［相手の意思をたずねて］（　）I ［we］...? …しましょうか。"},
+    "between": {"j": "［（　）... and ～ で］…（と～）の間で［に、の］"},
+    "born": {"j": "be （　） 生まれる"},
+    "america": {"j": "アメリカ（合衆国）［正式名称は the United States of （　）］"},
+    "course": {"j": "［of （　）で］もちろん"},
+    "let": {"j": "〜させる、…を許す（過去形）"},
+    "u.k.": {"j": "英国（イギリス）"},
+    "able": {"j": "［be （　） toで］ …することができる"},
+    "according": {"j": "［（　） toで］…によれば"},
+    "belong": {"j": "［（　） toで］…に所属する"},
+    "due": {"j": "［（　） toで］ …のために、…が原因で"},
+    "species": {"j": "（生物学上の）種［単複同形］"},
+    "spread": {"j": "広げる、広がる（過去形）"},
+    "take care of": {"j": "…をだいじにする、…の世話をする"},
+    "globe": {"j": "［the （　）で］地球"},
+    "hit": {"j": "打つ、当たる（過去形）"},
+    "u.s.": {"j": "アメリカ合衆国、米国"},
+    "variety": {"j": "［a (...) （　） of ～で］さまざまな～、いろいろな～、…な種類の～"},
+    # ---- 2026-09-17 4ed6eb3 紛らわしい訳4語（時刻／熱／has to）（4語） ----
+    "fever": {"j": "熱（病気の）"},
+    "hour": {"j": "1時間"},
+    "heat": {"j": "熱、暑さ"},
+    "has to": {"j": "（3人称単数が）…しなければならない"},
+    # ---- 2026-12-16 df6d67a 総点検：確実なまちがい（22語） ----
+    "my": {"p": "代名詞"},
+    "mine": {"p": "代名詞"},
+    "our": {"p": "代名詞"},
+    "ours": {"p": "代名詞"},
+    "your": {"p": "代名詞"},
+    "yours": {"p": "代名詞"},
+    "his": {"p": "代名詞"},
+    "her": {"p": "代名詞"},
+    "hers": {"p": "代名詞"},
+    "its": {"p": "代名詞"},
+    "their": {"p": "代名詞"},
+    "theirs": {"p": "代名詞"},
+    "don't": {"j": "～してはいけない、～するな", "p": "短縮形"},   # e36307e でも直している
+    "social": {"p": "形容詞"},
+    "open": {"j": "…を開ける、開く"},
+    "quickly": {"j": "すばやく", "p": "副詞"},
+    "slowly": {"p": "副詞"},
+    "year": {"j": "年、1年"},
+    "pencil case": {"alt": ["pencase"]},
+    "away": {"p": "副詞"},
+    "beyond": {"j": "…をこえたところに［へ］"},
+    "critically": {"j": "危機的に、危険な状態で、危うく"},
+    # ---- 2026-12-16 b4a3bd5 総点検：改善を勧めた箇所（13語） ----
+    "fire": {"j": "火、火事", "p": "名詞"},
+    "power": {"j": "力、電力", "p": "名詞"},
+    "popular": {"j": "人気のある"},
+    "important": {"j": "重要な"},
+    "does": {"j": "［主語が3人称単数のとき、疑問文や応答を作る］"},
+    "word": {"j": "単語、言葉、［wordsで］歌詞"},
+    "tablet": {"j": "タブレット（型コンピュータ）"},
+    "delivery": {"j": "配達、（スピーチの）話しぶり"},
+    "radiation": {"j": "放射線"},
+    "united states": {"j": "アメリカ合衆国［theをつけて］"},   # fb37fcf でも直している
+    "more than": {"j": "…より多い、…以上の"},
+    "twice as ... as ～": {"j": "～の2倍…"},
+    "go on": {"j": "（旅行など）に出かける、続く"},
+}
 
 POSMAP = {'名':'名詞','動':'動詞','形':'形容詞','副':'副詞','代':'代名詞','前':'前置詞',
           '接':'接続詞','助':'助動詞','冠':'冠詞','間':'間投詞','短':'短縮形','連':'連語',
@@ -229,6 +319,27 @@ def main():
     for score, g, k, fp, v in kept:
         wid += 1
         words.append(dict(id=wid, w=v['word'], j=v['jp'], p=fp, m='e', g=(v['grade'] or 0)))
+
+    # 生成後の直し（WORD_FIXES）。品詞も変わるので、件数を数える前に当てる
+    by_word = {norm(w['w']): w for w in words}
+    if len(by_word) != len(words):
+        raise SystemExit("生成した語に重複がある（WORD_FIXES を当てられない）")
+    for k, fix in WORD_FIXES.items():
+        if k not in by_word:
+            raise SystemExit(f"WORD_FIXES の語が生成結果に無い: {k}")
+        e = by_word[k]
+        if "w" in fix and "alt" in fix:
+            # つづりそのものを直した語は、旧つづり（alt）を w のすぐ後ろに置く。
+            # 手で直したときの words.js のキーの並びと同じにして、流し直しても1バイトも変わらないようにする。
+            rebuilt = {}
+            for key, val in e.items():
+                rebuilt[key] = fix.get(key, val)
+                if key == "w":
+                    rebuilt["alt"] = fix["alt"]
+            e.clear()
+            e.update(rebuilt)
+        else:
+            e.update(fix)
 
     # メタ情報（カテゴリ件数）
     def counts(mode):
