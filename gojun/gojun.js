@@ -64,7 +64,7 @@ function renderHome(){
           : '<span class="s">まだ挑戦していません</span>';
         var frame=slotsOf(x.it, x.it.sents[0]).map(function(sl){ return sl.label; }).join("｜");
         return '<button class="item" data-i="'+x.i+'"><div class="e">'+x.it.emoji+'</div>'+
-          '<div class="t">'+esc(x.it.title)+'</div><div class="d">'+esc(x.it.lead)+'</div>'+
+          '<div class="t">'+esc(x.it.title)+'</div><div class="d">'+esc(x.it.lead).replace(/&lt;(\/?)b&gt;/g,"<$1b>")+'</div>'+
           '<div class="fr">'+esc(frame)+'</div>'+badge+'</button>';
       }).join("");
   }
