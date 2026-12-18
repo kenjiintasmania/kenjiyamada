@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 """tools/make_fuyu_test_c2.py ─ 中2 冬課題テスト（紙・100点）
 
-使い方:  python3 tools/make_fuyu_test_c2.py [出力先.docx]
-         既定の出力先は mogi/print/docx/fuyu_test_c2.docx
+使い方:  python3 tools/make_fuyu_test_c2.py [出力先のフォルダ]
+         既定の出力先は mogi/print/docx/ 。3つのファイルを書く：
+           fuyu_test_c2.docx        問題（表紙＋問題5ページ＝6ページ。オモテウラで3枚）
+           fuyu_test_c2_kaito.docx  解答用紙（1ページ）
+           fuyu_test_c2_kotae.docx  解答と放送文（1ページ）
+         解答用紙と解答を問題と別のファイルにしているのは、オモテウラ印刷で
+         問題のウラに解答用紙が、解答用紙のウラに答えが来ないようにするため（2026-12-18 先生指示「表紙をP1とし全6ページ」）。
 
 もとにしたもの（2026-12-18 先生の依頼「2年ワークを土台に、習熟度テスト模試っぽい構成で」）:
   ・構成と配点は 中2 習熟度テスト対策 231/232（mogi/data/chu2_231.js・chu2_232.js）と同じ
@@ -39,7 +44,7 @@ L1 = {   # 大問1 リスニング（24点）
       "She is writing a letter at her desk. It's eight thirty.",
       "She is writing a letter at her desk. It's eight thirteen."], 1),
     ("絵：男の子が公園で、自分の犬の写真を撮っている。",
-     ["He is taking a walk with his dog.",
+     ["He is washing his dog at home.",
       "He is giving food to his dog in the park.",
       "He is taking pictures of his dog in the park."], 2),
     ("表", ["Ken and Emi studied English on December 26.",
@@ -73,11 +78,11 @@ L1 = {   # 大問1 リスニング（24点）
      ["She will give a speech about anime.", "She will go to the mountains again.", "She will write a letter to Carlos.", "She will watch anime with Carlos."], 2),
   ],
   "p3_pic": "①の絵：ケンが自分の部屋でギターをひいている。机の上には英語のノートが開いたまま置いてある。",
-  "p3_table": [["オンライン交流会", "日本の時刻", "グアテマラの時刻"],
+  "p3_table": [["グアテマラとのオンライン授業", "日本の時刻", "グアテマラの時刻"],
                ["1回め", "午前10時", "前の日の午後7時"], ["2回め", "午前11時", "前の日の午後8時"]],
   "p3": [
     ("Is Ken studying English now?", ["Yes, he is.", "Yes, he does.", "No, he isn't.", "No, he doesn't."], 2),
-    ("What time will the second meeting start in Japan?", ["At ten.", "At eleven.", "At seven.", "At eight."], 1),
+    ("What time will the second class start in Japan?", ["At ten.", "At eleven.", "At seven.", "At eight."], 1),
   ],
 }
 
@@ -89,7 +94,7 @@ FLYER = [
   ("＜プログラム＞", True),
   ("10:00〜　あいさつ・自己紹介", False),
   ("10:20〜　グループで話そう（テーマ：好きな食べ物・好きな音楽）", False),
-  ("10:50〜　日本の（　ⓐ　）をしょうかいしよう（1月8日のみ）", False),
+  ("10:50〜　クイズ大会（1月6日のみ）／日本の（　ⓐ　）をしょうかいしよう（1月8日のみ）", False),
   ("11:20〜　終わりのあいさつ", False),
   ("参加できる人：中学生（20人まで）　　参加費：無料", False),
   ("申しこみ：12月26日（土）までに、センターに電話してください。", False),
@@ -100,14 +105,14 @@ L2 = [
   ("Aya", "On January 6 and 8. I want to join it on （　①　）, January 8."),
   ("Tom", "Why that day?"),
   ("Aya", "On that day, we can introduce Japanese culture. I want to show them New Year's food."),
-  ("Tom", "That's nice. How about the time?"),
-  ("Aya", "It starts at ten in the morning in Japan. But in Guatemala, it's seven in the evening on the day （　②　）."),
+  ("Tom", "That's nice. And what time does it start?"),
+  ("Aya", "At ten in the morning in Japan. But in Guatemala, it's seven in the evening on the day （　②　）."),
   ("Tom", "Oh, there is a big time difference."),
   ("Aya", "Yes. We have to call the center by December 26. Let's call today."),
   ("Tom", "OK. It's free, right?"),
   ("Aya", "Yes. But only twenty students can join, so we should hurry."),
 ]
-L2_NOTE = "leaflet ちらし　online meeting オンライン交流会　introduce 〜をしょうかいする　culture 文化　time difference 時差　hurry 急ぐ"
+L2_NOTE = "leaflet ちらし　online meeting オンライン交流会　introduce 〜をしょうかいする　time difference 時差　hurry 急ぐ"
 
 L3 = [
   ("Sam", "Hi, Mei. What are you doing?"),
@@ -115,7 +120,7 @@ L3 = [
   ("Sam", "Sure. Go ahead."),
   ("Mei", "\"Nice to meet you. My name is Mei. I'm on the tennis team. In Japan, we clean our classroom every day.\""),
   ("Sam", "Good speech!"),
-  ("Mei", "Thank you. But I'm nervous. During the meeting, I sometimes don't know what to say."),
+  ("Mei", "Thank you. But I'm nervous. When I talk in English, I sometimes don't know what to say."),
   ("Sam", "［　Ａ　］ You can say \"Well ...\" or \"Let me see ....\" {That} gives you time to think."),
   ("Mei", "I see. I'll use them."),
   ("Sam", "And in my country, students don't clean their classrooms. School staff do it."),
@@ -124,7 +129,7 @@ L3 = [
   ("Mei", "OK. We clean our classroom because we use it every day. I'll add that to my speech."),
   ("Sam", "Great."),
 ]
-L3_NOTE = "Go ahead. どうぞ。　nervous 緊張して　during 〜の間　school staff 学校の職員　surprised おどろいた　reason 理由　add 〜を加える"
+L3_NOTE = "Go ahead. どうぞ。　nervous 緊張して　school staff 学校の職員　surprised おどろいた　reason 理由　add 〜を加える"
 L3_BANK = ["I didn't know that.", "Long time no see.", "Don't worry.", "Have a nice day.", "I don't think so."]
 
 STORY = [
@@ -133,7 +138,7 @@ STORY = [
   "The next Saturday, I went to the community center with Kazuko. Many people came. Some of them were from other countries. ［ウ］ I was nervous, but I tried to speak to them in English. They asked me many questions. For example, \"How do you hold this brush?\" and \"What does this kanji mean?\" I learned a lot about calligraphy from Kazuko, so I could answer the people from other countries. I was very glad about {that}.",
   "After the event, I talked with Kazuko. She said, \"You helped many people today. Thank you. Did you have a good time?\" I said, \"Yes. When I talked with people, my knowledge about calligraphy helped me. I want to learn more about it. I also want to tell people about Japanese culture in English.\" She smiled and said, \"You did a great job.\"",
 ]
-STORY_NOTE = "brass band 吹奏楽部　cook 料理人　calligraphy 書道　community center 公民館　strict きびしい　event 行事　chance 機会　nervous 緊張して　for example 例えば　hold 〜を持つ　brush ふで　mean 〜を意味する　glad うれしい　knowledge 知識　culture 文化"
+STORY_NOTE = "brass band 吹奏楽部　cook 料理人　calligraphy 書道　community center 公民館　strict きびしい　event 行事　chance 機会　nervous 緊張して　for example 例えば　hold 〜を持つ　brush ふで　mean 〜を意味する　glad うれしい　knowledge 知識"
 
 # 並べかえ：(問題の文 ※［］の位置は {} ・語群 ・答えの全文)
 L4_1 = ("{ } in Guatemala now?", ["it", "What", "is", "time"], "What time is it in Guatemala now?")
@@ -154,11 +159,11 @@ Y = [
 ]
 L7 = [
   ("Carlos", "Yui, what kind of music do you like?"),
-  ("Yui", "I like J-pop. I'm a big （　①　） of a singer named Aimi. How （　②　） you?"),
+  ("Yui", "I like J-pop. I'm a big （　①　） of Aimi. She is a popular singer in Japan. How （　②　） you?"),
   ("Carlos", "I like Latin music. I play the marimba."),
-  ("Yui", "Pardon? Please say it （　③　）."),
+  ("Yui", "Sorry, I didn't hear that. （　③　） did you say?"),
   ("Carlos", "I said, \"I play the marimba.\" It's a famous instrument in Guatemala."),
-  ("Yui", "Oh, I didn't know that. I want to listen to it someday."),
+  ("Yui", "Oh, really? I want to listen to it someday."),
   ("Carlos", "Sure. Oh, I have to go now. It was nice （　④　） with you."),
   ("Yui", "Me too. See you again!"),
 ]
@@ -175,7 +180,7 @@ KEY = [
   (4, "並べかえ", 10, [("(1)", L4_1[2], 4), ("(2)", L4_2[2], 6)]),
   (5, "長文", 16, [("(1)", "イ", 3), ("(2)", "ア", 4), ("(3)①", "ウ", 3), ("(3)②", "イ", 3), ("(4)", "ウ", 3)]),
   (6, "並べかえ", 12, [("X(%d)" % (i + 1), x[3], 3) for i, x in enumerate(X)] + [("Y(%d)" % (i + 1), y[3], 3) for i, y in enumerate(Y)]),
-  (7, "対話の1語", 8, [("①", "fan", 2), ("②", "about", 2), ("③", "again", 2), ("④", "talking（speaking も正解）", 2)]),
+  (7, "対話の1語", 8, [("①", "fan", 2), ("②", "about", 2), ("③", "What", 2), ("④", "talking（speaking・chatting も正解）", 2)]),
 ]
 
 # ------------------------------------------------------------- 検査 ----
@@ -260,11 +265,12 @@ def grid(doc, rows, colw, size=9.5, head=True):
     SP(doc, 2)
 
 def talk(doc, lines, size=10.5, who_w=14):
+    line = 1.05 if size < 10.5 else 1.12
     t = doc.add_table(rows=len(lines), cols=2); widths(t, [who_w, W - who_w]); cell_margins(t, 0, 0, 0, 40)
     for i, (who, s) in enumerate(lines):
         a, b = t.rows[i].cells
         add(a.paragraphs[0], who + ":", size); add(b.paragraphs[0], s, size)
-        for c in (a, b): c.paragraphs[0].paragraph_format.space_after = Pt(1.5); c.paragraphs[0].paragraph_format.line_spacing = 1.12
+        for c in (a, b): c.paragraphs[0].paragraph_format.space_after = Pt(1.5); c.paragraphs[0].paragraph_format.line_spacing = line
     SP(doc, 1)
 
 def note(doc, text):
@@ -305,8 +311,19 @@ def name_line(doc, title, sub=None):
     else: SP(doc, 3)
 
 # ------------------------------------------------------------- 問題のページ ----
+def cover(doc):
+    """表紙：タイトルと名前の欄だけ"""
+    SP(doc, 0, h=150)
+    P(doc, TITLE, 26, True, align="c", after=40)
+    t = doc.add_table(rows=1, cols=7); widths(t, [16, 16, 16, 16, 16, 22, 70]); cell_borders(t, "333333", 8); cell_margins(t, 0, 0, 60, 60)
+    for j, v in enumerate(["2年", "", "組", "", "番", "名前", ""]):
+        c = t.rows[0].cells[j]; vcenter(c); pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if v: add(pp, v, 13); shade(c, "EEEEEE")
+    trPr = t.rows[0]._tr.get_or_add_trPr(); hh = OxmlElement("w:trHeight")
+    hh.set(qn("w:val"), str(int(16 * 56.7))); hh.set(qn("w:hRule"), "exact"); trPr.append(hh)
+
 def problems(doc):
-    name_line(doc, TITLE, "答えはすべて解答用紙に書きなさい。　（100点）")
+    P(doc, "答えはすべて解答用紙に書きなさい。（100点）", 9.5, after=3)
 
     heading(doc, 1, "放送を聞いて、(1)〜(3)の問いに答えなさい。")
     P(doc, "(1)　絵や表の内容に合う英文を、ア〜ウから1つずつ選びなさい。英文は2回読まれます。", after=3)
@@ -328,7 +345,7 @@ def problems(doc):
     P(doc, "(3)　①の絵と②の表を見て、放送される質問の答えとして最も適切なものを、ア〜エから1つずつ選びなさい。質問は2回ずつ読まれます。", after=3)
     box(doc, [(L1["p3_pic"], False)], w=W - 12)
     P(doc, "②の表", indent=4, after=1)
-    grid(doc, L1["p3_table"], [40, 40, 50])
+    grid(doc, L1["p3_table"], [56, 36, 46])
     for i, (qq, ch, _) in enumerate(L1["p3"]):
         P(doc, "①②"[i], indent=4, after=0.5)
         choices(doc, ch, cols=4, indent=10)
@@ -346,12 +363,12 @@ def problems(doc):
     page_break(doc)
 
     heading(doc, 3, "次は、中学生のメイと留学生のサム(Sam)の対話文です。よく読んで、あとの(1)〜(4)の問いに答えなさい。")
-    talk(doc, L3)
+    talk(doc, L3, size=10)
     note(doc, L3_NOTE)
     q(doc, "(1)", "［　ⓐ　］にあてはまる文になるように、次の語（句）を正しく並べなさい。文の最初にくる語は大文字で示しています。")
     P(doc, wo(L3_1[1]), indent=12, after=3)
     q(doc, "(2)", "下線部 That が指す内容として最も適切なものを、ア〜エから1つ選びなさい。")
-    choices(doc, ["交流会の間に、何を言えばいいか分からなくなること", "\"Well ...\" や \"Let me see ....\" と言うこと",
+    choices(doc, ["英語で話すとき、何を言えばいいか分からなくなること", "\"Well ...\" や \"Let me see ....\" と言うこと",
                   "日本では毎日、教室をそうじしていると話すこと", "スピーチの練習を、サムに聞いてもらうこと"])
     q(doc, "(3)", "［　Ａ　］、［　Ｂ　］にあてはまる最も適切な文を、ア〜オから1つずつ選びなさい。")
     choices(doc, L3_BANK, cols=3)
@@ -369,7 +386,7 @@ def problems(doc):
 
     heading(doc, 5, "次は、中学生のリクが書いた英文です。よく読んで、あとの(1)〜(4)の問いに答えなさい。")
     for para in STORY:
-        p = P(doc, "", after=2, line=1.2); p.paragraph_format.first_line_indent = Mm(4); add(p, para, 10.5)
+        p = P(doc, "", after=1.5, line=1.12); p.paragraph_format.first_line_indent = Mm(4); add(p, para, 10)
     note(doc, STORY_NOTE)
     q(doc, "(1)", "次の英文は、本文の ［ア］〜［ウ］ のどこに入りますか。最も適切なものを1つ選びなさい。")
     P(doc, "She can't speak English, so she needs some help.", indent=12, after=3)
@@ -379,13 +396,13 @@ def problems(doc):
                   "緊張したけれど、外国の人たちに英語で話しかけられたこと",
                   "祖母といっしょに、公民館の行事を手伝えたこと"])
     q(doc, "(3)", "次の①、②の質問の答えとして最も適切なものを、ア〜エから1つずつ選びなさい。")
-    P(doc, "①　Where did Kazuko have the calligraphy event?", indent=6, after=0.5)
+    P(doc, "①　Where was the New Year calligraphy event?", indent=6, after=0.5)
     choices(doc, ["At Riku's school.", "At the library.", "At the community center.", "At the restaurant."], cols=2)
     P(doc, "②　What does Riku want to do after the event?", indent=6, after=0.5)
     choices(doc, ["He wants to teach calligraphy to children.", "He wants to tell people about Japanese culture in English.",
                   "He wants to play music with people from other countries.", "He wants to work at a restaurant like his father."])
     q(doc, "(4)", "本文の内容に合うものを、ア〜エから1つ選びなさい。")
-    choices(doc, ["Riku practices in the brass band every day.", "Kazuko is always kind when she teaches calligraphy.",
+    choices(doc, ["Riku practices in the brass band every day.", "Kazuko is never strict when she teaches calligraphy.",
                   "Kazuko thought that the event was a good chance for Riku.",
                   "The people from other countries asked a lot of questions about Riku's family."])
     page_break(doc)
@@ -459,24 +476,61 @@ def key_page(doc):
     P(doc, "(3)　（質問を2回ずつ読む）　" + "　".join("①②"[i] + " " + qq for i, (qq, _, _) in enumerate(L1["p3"])), 9.5, after=1, before=2)
 
 
-def main(out):
-    check()
+def new_doc(page_numbers=False):
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Mm(210), Mm(297)
-    sec.top_margin = Mm(10); sec.bottom_margin = Mm(8)
+    sec.top_margin = Mm(10); sec.bottom_margin = Mm(12); sec.footer_distance = Mm(5)
     sec.left_margin = sec.right_margin = Mm(12)
     st = doc.styles["Normal"]; st.font.name = "Century"; st.font.size = Pt(10.5)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), "游ゴシック")
     st.paragraph_format.space_after = Pt(0)
-    doc.paragraphs[0]._element.getparent().remove(doc.paragraphs[0]._element) if doc.paragraphs else None
-    problems(doc); page_break(doc)
-    answer_sheet(doc); page_break(doc)
-    key_page(doc)
-    doc.save(out)
-    print("wrote", out)
+    if doc.paragraphs: doc.paragraphs[0]._element.getparent().remove(doc.paragraphs[0]._element)
+    if page_numbers:   # 表紙には番号を出さない。2ページめから「- 2 -」
+        sec.different_first_page_header_footer = True
+        fp = sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        def run(t=None, fld=None):
+            r = fp.add_run(t or ""); font(r, 9)
+            if fld:
+                for kind, txt in (("begin", None), (None, fld), ("end", None)):
+                    if kind:
+                        e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), kind); r._element.append(e)
+                    else:
+                        e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve"); e.text = txt; r._element.append(e)
+        run("- "); run(fld=" PAGE "); run(" -")
+    return doc
+
+def exact_lines(doc):
+    """行の高さを「固定値」にそろえる。倍数のままだと、Word では游ゴシックの行が LibreOffice より高く出て、
+    1ページに入っていたものが次のページにあふれる（オモテウラ印刷のページがずれる）。固定値なら両方同じ高さになる。"""
+    def paras():
+        for p in doc.paragraphs: yield p
+        for t in doc.tables:
+            for row in t.rows:
+                for c in row.cells:
+                    for p in c.paragraphs: yield p
+        for sec in doc.sections:
+            for p in sec.footer.paragraphs: yield p
+            for p in sec.first_page_footer.paragraphs: yield p
+    seen = set()
+    for p in paras():
+        if id(p._p) in seen: continue
+        seen.add(id(p._p)); f = p.paragraph_format
+        if f.line_spacing_rule == WD_LINE_SPACING.EXACTLY: continue
+        size = max([r.font.size.pt for r in p.runs if r.font.size] or [10.5])
+        mult = f.line_spacing if isinstance(f.line_spacing, float) else 1.12
+        f.line_spacing_rule = WD_LINE_SPACING.EXACTLY; f.line_spacing = Pt(round(size * 1.25 * mult, 1))
+
+def main(outdir):
+    check()
+    doc = new_doc(page_numbers=True); cover(doc); page_break(doc); problems(doc)
+    exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2.docx"); doc.save(out); print("wrote", out)
+    doc = new_doc(); answer_sheet(doc)
+    exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2_kaito.docx"); doc.save(out); print("wrote", out)
+    doc = new_doc(); key_page(doc)
+    exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2_kotae.docx"); doc.save(out); print("wrote", out)
 
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "mogi", "print", "docx", "fuyu_test_c2.docx"))
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "mogi", "print", "docx"))
