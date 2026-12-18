@@ -33,6 +33,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_warmup_docx import font, cell_borders, shade, cell_margins, widths, vcenter
 
 TITLE = "2年　英語　冬課題テスト"
+# 問題ページの行の高さの倍率。いちばんつまったページ（大問5の長文）が、下の余白ぎりぎり（1行ぶん残す）に収まるように決めた
+# （先生指示 2026-12-18「行間を若干だけ広げて、情報の多いページで下限ピッタリに」）。問題を足したら下げる。
+LINE_K = float(os.environ.get("FUYU_LINE_K", "1.18"))
+COVER_GAP = float(os.environ.get("FUYU_COVER_GAP", "520"))   # 表紙：タイトルと名前の欄のあいだ（pt）
 W = 186                      # 本文の幅 mm（A4・左右12mm）
 KANA = "アイウエオ"
 
@@ -299,7 +303,9 @@ def choices(doc, items, cols=1, indent=12, size=10.5, gap=5):
 def wo(toks): return "［ " + " / ".join(toks) + " ］"
 
 def page_break(doc):
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+    """次のページから始める。改ページの文字を入れた段落だと、前のページが下までつまっているとき
+    その段落だけが次のページに押し出されて白紙のページができるので、「段落の前で改ページ」の小さな段落にする。"""
+    p = SP(doc, 0, h=1); p.paragraph_format.page_break_before = True
 
 def name_line(doc, title, sub=None):
     t = doc.add_table(rows=1, cols=2); widths(t, [100, W - 100]); cell_margins(t, 0, 0, 0, 0)
@@ -314,7 +320,8 @@ def name_line(doc, title, sub=None):
 def cover(doc):
     """表紙：タイトルと名前の欄だけ"""
     SP(doc, 0, h=150)
-    P(doc, TITLE, 26, True, align="c", after=40)
+    P(doc, TITLE, 26, True, align="c", after=0)
+    SP(doc, 0, h=COVER_GAP)          # 名前の欄を表紙の下のほうへ（先生指示 2026-12-18）
     t = doc.add_table(rows=1, cols=7); widths(t, [16, 16, 16, 16, 16, 22, 70]); cell_borders(t, "333333", 8); cell_margins(t, 0, 0, 60, 60)
     for j, v in enumerate(["2年", "", "組", "", "番", "名前", ""]):
         c = t.rows[0].cells[j]; vcenter(c); pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -323,7 +330,8 @@ def cover(doc):
     hh.set(qn("w:val"), str(int(16 * 56.7))); hh.set(qn("w:hRule"), "exact"); trPr.append(hh)
 
 def problems(doc):
-    P(doc, "答えはすべて解答用紙に書きなさい。（100点）", 9.5, after=3)
+    p = P(doc, "答えはすべて解答用紙に書きなさい。（100点）", 9.5, after=3)
+    p.paragraph_format.page_break_before = True    # 表紙のあとは改ページ（改ページだけの段落を置くと、表紙の下につめた欄が押されて白紙ができる）
 
     heading(doc, 1, "放送を聞いて、(1)〜(3)の問いに答えなさい。")
     P(doc, "(1)　絵や表の内容に合う英文を、ア〜ウから1つずつ選びなさい。英文は2回読まれます。", after=3)
@@ -500,7 +508,7 @@ def new_doc(page_numbers=False):
         run("- "); run(fld=" PAGE "); run(" -")
     return doc
 
-def exact_lines(doc):
+def exact_lines(doc, k=1.0):
     """行の高さを「固定値」にそろえる。倍数のままだと、Word では游ゴシックの行が LibreOffice より高く出て、
     1ページに入っていたものが次のページにあふれる（オモテウラ印刷のページがずれる）。固定値なら両方同じ高さになる。"""
     def paras():
@@ -519,12 +527,12 @@ def exact_lines(doc):
         if f.line_spacing_rule == WD_LINE_SPACING.EXACTLY: continue
         size = max([r.font.size.pt for r in p.runs if r.font.size] or [10.5])
         mult = f.line_spacing if isinstance(f.line_spacing, float) else 1.12
-        f.line_spacing_rule = WD_LINE_SPACING.EXACTLY; f.line_spacing = Pt(round(size * 1.25 * mult, 1))
+        f.line_spacing_rule = WD_LINE_SPACING.EXACTLY; f.line_spacing = Pt(round(size * 1.25 * mult * k, 1))
 
 def main(outdir):
     check()
-    doc = new_doc(page_numbers=True); cover(doc); page_break(doc); problems(doc)
-    exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2.docx"); doc.save(out); print("wrote", out)
+    doc = new_doc(page_numbers=True); cover(doc); problems(doc)
+    exact_lines(doc, LINE_K); out = os.path.join(outdir, "fuyu_test_c2.docx"); doc.save(out); print("wrote", out)
     doc = new_doc(); answer_sheet(doc)
     exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2_kaito.docx"); doc.save(out); print("wrote", out)
     doc = new_doc(); key_page(doc)
