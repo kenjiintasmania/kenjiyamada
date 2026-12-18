@@ -33,9 +33,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_warmup_docx import font, cell_borders, shade, cell_margins, widths, vcenter
 
 TITLE = "2年　英語　冬課題テスト"
-# 問題ページの行の高さの倍率。いちばんつまったページ（大問5の長文）が、下の余白ぎりぎり（1行ぶん残す）に収まるように決めた
+# 問題ページの行の高さの倍率。いちばんつまったページ（大問3・4）が、下の余白ぎりぎり（1行ぶん残す）に収まるように決めた
 # （先生指示 2026-12-18「行間を若干だけ広げて、情報の多いページで下限ピッタリに」）。問題を足したら下げる。
-LINE_K = float(os.environ.get("FUYU_LINE_K", "1.18"))
+LINE_K = float(os.environ.get("FUYU_LINE_K", "1.15"))
 COVER_GAP = float(os.environ.get("FUYU_COVER_GAP", "520"))   # 表紙：タイトルと名前の欄のあいだ（pt）
 W = 186                      # 本文の幅 mm（A4・左右12mm）
 KANA = "アイウエオ"
@@ -520,10 +520,10 @@ def exact_lines(doc, k=1.0):
         for sec in doc.sections:
             for p in sec.footer.paragraphs: yield p
             for p in sec.first_page_footer.paragraphs: yield p
-    seen = set()
+    seen = {}   # id → 要素。要素を持ちつづけないと id が使い回されて、まだ直していない段落を飛ばすことがある
     for p in paras():
         if id(p._p) in seen: continue
-        seen.add(id(p._p)); f = p.paragraph_format
+        seen[id(p._p)] = p._p; f = p.paragraph_format
         if f.line_spacing_rule == WD_LINE_SPACING.EXACTLY: continue
         size = max([r.font.size.pt for r in p.runs if r.font.size] or [10.5])
         mult = f.line_spacing if isinstance(f.line_spacing, float) else 1.12
