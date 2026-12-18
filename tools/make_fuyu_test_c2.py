@@ -5,7 +5,7 @@
          既定の出力先は mogi/print/docx/ 。3つのファイルを書く：
            fuyu_test_c2.docx        問題（表紙＋問題5ページ＝6ページ。オモテウラで3枚）
            fuyu_test_c2_kaito.docx  解答用紙（1ページ）
-           fuyu_test_c2_kotae.docx  解答と放送文（1ページ）
+           fuyu_test_c2_kotae.docx  解答と解説（1ページめ）・放送文（2ページめ）
          解答用紙と解答を問題と別のファイルにしているのは、オモテウラ印刷で
          問題のウラに解答用紙が、解答用紙のウラに答えが来ないようにするため（2026-12-18 先生指示「表紙をP1とし全6ページ」）。
 
@@ -36,6 +36,7 @@ TITLE = "2年　英語　冬課題テスト"
 # 問題ページの行の高さの倍率。いちばんつまったページ（大問3・4）が、下の余白ぎりぎり（1行ぶん残す）に収まるように決めた
 # （先生指示 2026-12-18「行間を若干だけ広げて、情報の多いページで下限ピッタリに」）。問題を足したら下げる。
 LINE_K = float(os.environ.get("FUYU_LINE_K", "1.15"))
+KOTAE_K = float(os.environ.get("FUYU_KOTAE_K", "0.95"))   # 解答と解説：2ページ（オモテウラ1枚）に収める行の高さ
 COVER_GAP = float(os.environ.get("FUYU_COVER_GAP", "520"))   # 表紙：タイトルと名前の欄のあいだ（pt）
 W = 186                      # 本文の幅 mm（A4・左右12mm）
 KANA = "アイウエオ"
@@ -192,6 +193,8 @@ def norm(s): return re.sub(r"[.,!?\"“”]", "", s.lower()).replace("’", "'")
 
 def check():
     total = 0
+    for no, _, _, items in KEY:
+        for lab, _, _ in items: assert (no, lab) in EXPLAIN, (no, lab)
     for no, _, pt, items in KEY:
         s = sum(i[2] for i in items if not i[0].startswith("Y"))
         assert s == pt, (no, s, pt); total += pt
@@ -466,22 +469,77 @@ def answer_sheet(doc):
     block(7, [[(l, R / 4) for l in ["①", "②", "③", "④"]]])
     pr = P(doc, "", align="r", before=2); add(pr, "得点　　　　　／100", 12, True)
 
-# ------------------------------------------------------------- 解答と放送文 ----
+# ------------------------------------------------------------- 解答・解説と放送文 ----
+# 解説は KEY と同じラベルで引く（解答のページも生徒に配るので、生徒に向けて書く）
+EXPLAIN = {
+  (1, "(1)①"): "「手紙を書いている」は writing a letter。時計は8時30分＝eight thirty。アは reading（読んでいる）、ウは thirteen（13分）なのでちがう。",
+  (1, "(1)②"): "公園で犬の写真を撮っている＝taking pictures of his dog in the park。アは家で犬を洗っている、イは犬にえさをあげている。",
+  (1, "(1)③"): "表のユウは、26日に英語の勉強、27日に写真を撮った。アはエミが数学なのでちがう。ウは27日に手紙を書いたのはケン。",
+  (1, "(2)①"): "カルロスが It's eight in the evening here in Guatemala. と言っている。Eleven in the morning は日本の時刻。",
+  (1, "(2)②"): "ユイが I went to the mountains ... and took a lot of pictures of the snow. と答えている。",
+  (1, "(2)③"): "カルロスの I want to see snow someday. から。",
+  (1, "(2)④"): "ユイの最後のことば I'll write you a letter about it tomorrow. から。写真を送るのは「この通話のあと」。",
+  (1, "(3)①"): "絵のケンはギターをひいていて、英語の勉強はしていない。Is ～ing? の質問には is / isn't で答える（does は使わない）。",
+  (1, "(3)②"): "表の2回めは、日本の午前11時。7時・8時はグアテマラの時刻。",
+  (2, "(1)①"): "ちらしに「1月8日（金）」とある。曜日は大文字で書きはじめる。",
+  (2, "(1)②"): "グアテマラは「前の日」の午後7時。the day before＝前の日。",
+  (2, "(2)"): "アヤの we can introduce Japanese culture（日本の文化をしょうかいできる）から。1月8日だけのプログラム。",
+  (2, "(3)"): "アヤは1月8日に参加したいと言い、I want to show them New Year's food. と言っている。",
+  (3, "(1)"): "Will you ～? は「～してくれますか」とたのむ言い方。サムが Sure. Go ahead. と答えているのがヒント。",
+  (3, "(2)"): "That は、直前の \"Well ...\" や \"Let me see ....\" と言うことを指す。そう言えば考える時間ができる、という流れ。",
+  (3, "(3)Ａ"): "Don't worry.（心配しないで）。緊張しているメイをはげますことば。",
+  (3, "(3)Ｂ"): "I didn't know that.（知らなかった）。「生徒が教室をそうじしない」と聞いておどろいている。",
+  (3, "(4)"): "メイの最後のことば We clean our classroom because we use it every day. から。主語が she なので uses。",
+  (4, "(1)"): "時刻をたずねるときは What time is it? カルロスが It's eight in the evening. と時刻を答えている。",
+  (4, "(2)"): "「（人）にとって…することは～だ」は It is ～ for（人）to …。",
+  (5, "(1)"): "「祖母は英語が話せないので、手伝いが必要だ」という文。すぐあとに祖母の \"Will you help me?\" が続く［イ］が合う。",
+  (5, "(2)"): "that は前の文「祖母から書道をたくさん学んでいたので、外国の人たちの質問に答えられた」を指す。",
+  (5, "(3)①"): "2段落めの at the community center から。行事は公民館で行われた。",
+  (5, "(3)②"): "4段落めの I also want to tell people about Japanese culture in English. から。アの「子どもに書道を教える」は祖母がしていること。",
+  (5, "(4)"): "祖母が It will be a good chance for you と言っている。アは練習が月・水・金だけ、イは sometimes strict（ときどききびしい）、エは質問が書道についてなのでちがう。",
+  (6, "X(1)"): "これからの予定は be going to ＋動詞の原形。",
+  (6, "X(2)"): "things to study で「勉強するべきこと」。to ～ が前の名詞を説明する。",
+  (6, "X(3)"): "have to の疑問文は Do で始める。答えも Yes, you do.",
+  (6, "X(4)"): "「今～している」は is ＋ ～ing。take a walk＝散歩する。",
+  (6, "Y(1)"): "take ＋（人）＋（時間）で「（人）に（時間）がかかる」。",
+  (6, "Y(2)"): "make ＋（人）＋（ようすを表す語）で「（人）を～にする」。",
+  (6, "Y(3)"): "It is ～ for（人）to … の疑問文は Is it で始める。",
+  (6, "Y(4)"): "What ＋ be going to の疑問文。答えの A book about cats. が「あげるもの」。",
+  (7, "①"): "be a big fan of ～で「～の大ファンだ」。",
+  (7, "②"): "How about you?＝「あなたはどうですか」。",
+  (7, "③"): "カルロスが I said, ... と言いなおしているので「何と言いましたか」＝What did you say?",
+  (7, "④"): "It was nice talking with you.＝「お話しできてよかったです」。",
+}
+
 def key_page(doc):
-    P(doc, TITLE + "　解答と放送文", 15, True, after=4)
+    P(doc, TITLE + "　解答と解説", 15, True, after=4)
+    colw = [12, 44, 6, W - 62]
     for no, title, pt, items in KEY:
-        P(doc, "%d　%s（%d点）" % (no, title, pt), 10.5, True, after=1, before=2)
-        line = "　".join("%s %s〔%d〕" % (lab, a, p) for lab, a, p in items)
-        P(doc, line, 9.5, indent=4, after=1)
-        if no == 6: P(doc, "XコースとYコースは、どちらか一方で12点。", 9, indent=4, after=1)
-    P(doc, "放送文", 11, True, before=6, after=2)
-    P(doc, "(1)　（それぞれ2回読む）", 9.5, after=1)
+        if no == 6: page_break(doc)     # 1ページめ＝大問1〜5、2ページめ＝大問6・7と放送文
+        P(doc, "%d　%s（%d点）" % (no, title, pt), 10.5, True, after=1.5, before=0 if no == 6 else 3)
+        if no == 6: P(doc, "XコースとYコースは、どちらか一方で12点。", 9, after=1.5)
+        t = doc.add_table(rows=len(items) + 1, cols=4); widths(t, colw); cell_borders(t, "333333", 6); cell_margins(t, 0, 0, 50, 50)
+        for j, h in enumerate(["問題", "答え", "点", "解説"]):
+            c = t.rows[0].cells[j]; shade(c, "E6E6E6"); pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER; add(pp, h, 9, True)
+        for i, (lab, a, p) in enumerate(items):
+            cells = t.rows[i + 1].cells
+            for j, (v, size, bold, al) in enumerate([(lab, 9, False, "c"), (a, 9.5, True, "l"), (str(p), 9, False, "c"),
+                                                     (EXPLAIN[(no, lab)], 8.5, False, "l")]):
+                c = cells[j]; vcenter(c); pp = c.paragraphs[0]
+                if al == "c": pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                add(pp, v, size, bold)
+            cant = OxmlElement("w:cantSplit"); t.rows[i + 1]._tr.get_or_add_trPr().append(cant)   # 行の途中でページを分けない
+        SP(doc, 1)
+    P(doc, "放送文（大問1）", 10.5, True, after=1.5, before=6)
+    P(doc, "(1)　（それぞれ2回読む）", 9.5, True, after=1)
     for i, (_, ch, _) in enumerate(L1["p1"]):
-        P(doc, "①②③"[i] + "　" + "　".join(KANA[k] + " " + s for k, s in enumerate(ch)), 9.5, indent=4, after=1)
-    P(doc, "(2)　（対話と質問を2回読む）", 9.5, after=1, before=2)
-    P(doc, "　".join(w + ": " + s for w, s in L1["p2_script"]), 9.5, indent=4, after=1, line=1.15)
-    P(doc, "Questions:　" + "　".join("①②③④"[i] + " " + qq for i, (qq, _, _) in enumerate(L1["p2"])), 9.5, indent=4, after=1)
-    P(doc, "(3)　（質問を2回ずつ読む）　" + "　".join("①②"[i] + " " + qq for i, (qq, _, _) in enumerate(L1["p3"])), 9.5, after=1, before=2)
+        for k, s in enumerate(ch): P(doc, ("①②③"[i] if k == 0 else "") + "\t" + KANA[k] + "　" + s, 9, indent=4, after=0, line=1.05).paragraph_format.tab_stops.add_tab_stop(Mm(10))
+    P(doc, "(2)　（対話と質問を2回読む）", 9.5, True, after=1, before=4)
+    talk(doc, L1["p2_script"], size=9, who_w=16)
+    for i, (qq, _, _) in enumerate(L1["p2"]):
+        P(doc, ("Questions:" if i == 0 else "") + "\t" + "①②③④"[i] + "　" + qq, 9, after=0, line=1.05).paragraph_format.tab_stops.add_tab_stop(Mm(20))
+    P(doc, "(3)　（質問を2回ずつ読む）", 9.5, True, after=1, before=4)
+    for i, (qq, _, _) in enumerate(L1["p3"]): P(doc, "①②"[i] + "　" + qq, 9, indent=4, after=0, line=1.05)
 
 
 def new_doc(page_numbers=False):
@@ -536,7 +594,7 @@ def main(outdir):
     doc = new_doc(); answer_sheet(doc)
     exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2_kaito.docx"); doc.save(out); print("wrote", out)
     doc = new_doc(); key_page(doc)
-    exact_lines(doc); out = os.path.join(outdir, "fuyu_test_c2_kotae.docx"); doc.save(out); print("wrote", out)
+    exact_lines(doc, KOTAE_K); out = os.path.join(outdir, "fuyu_test_c2_kotae.docx"); doc.save(out); print("wrote", out)
 
 
 if __name__ == "__main__":
