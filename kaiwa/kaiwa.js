@@ -18,12 +18,24 @@
   var AI_URL = "https://www.google.com/search?udm=50";   // 生徒が使うAIモード（音の道場・ふりかえりと同じ）
   function $(id) { return document.getElementById(id); }
 
+  /* カタカナ英語も英語として受け取る（2026-12-21 先生の指示「マイクの認識がひどくて会話が続かない。カタカナ英語も英語に変換して」）。
+   * 入れるのは グアテマラ交流・ディベート実践（下の VOICE といっしょに）と、例文音読（pOndoku の中に日本語で）。
+   * ウォーミングアップ（pWarmup）には入れない（先生の指示で、そのまま）。 */
+  var KATAKANA = [
+    "[Katakana English is English]",
+    "・My microphone is bad. It often writes my English as katakana, romaji, or wrong words that only sound like what I said.",
+    "  Before you answer, read my message by its SOUND and turn it into the English I was trying to say. Then answer that English.",
+    "    \"アイ ライク サッカー\" = \"I like soccer.\"   \"ai shinku soo tuu\" = \"I think so too.\"   \"ホワイ ドゥー ユー シンク ソー\" = \"Why do you think so?\"",
+    "・A sentence in katakana English is English. Treat it exactly like a normal English message from me.",
+    "・Do NOT talk about my pronunciation, the katakana, or the fact that you converted it. Just keep the talk going."
+  ];
+
   // どのプロンプトにも入れる：声で入れたときの決まり
   var VOICE = [
     "[If my message is strange]",
     "・I use voice input. Sometimes my words turn into broken katakana or wrong words. That is not my fault.",
     "・NEVER search the web. Everything I send is my line in this talk, not a search.",
-    "・If you cannot understand my message, do NOT guess and do NOT go on. Say only:",
+    "・If you still cannot understand my message after reading it by sound, do NOT guess and do NOT go on. Say only:",
     "  \"Sorry, I didn't catch that. One more time?\"  Then wait.",
     "・Never count a broken message against me."
   ];
@@ -107,7 +119,7 @@
       "・If I write a whole sentence in Japanese, answer in English and show the English once in brackets:",
       "  ( You can say: I like soccer. )  Then keep talking.",
       ""
-    ].concat(VOICE, [
+    ].concat(KATAKANA, [""], VOICE, [
       "",
       "[Bold the key words]",
       "・In EVERY reply, put the 2 to 4 most important words in **bold**: names, things, places, numbers, the question word.",
@@ -211,6 +223,9 @@
     p.push("　だから、発音がよいか悪いかは分かりません。**発音の点をつけたり、口の形・舌・アクセントの助言をしたりしないでください。**");
     p.push("・あなたが出すのは「通じた度」（書き起こしが、お手本の文とどれだけ同じだったか）だけです。");
     p.push("・**検索はしないでください。**わたしが送るものは全部、読み上げた文です。くずれた日本語やカタカナが届いても、検索の言葉ではありません。");
+    p.push("・**カタカナ英語も英語として受け取ってください。**マイクの聞き取りが悪く、わたしの英語がカタカナ・ローマ字・音の似た別の語になって届くことがあります。");
+    p.push("　くらべる前に、届いた字を音で読んで、わたしが言おうとした英語に直してください（「トゥデイズ トピック イズ ホームワーク」＝Today's topic is homework.）。");
+    p.push("　英語に直せた語は「届いた語」として数えます。カタカナで届いたことは、減点にも話題にもしないでください。");
     p.push("");
     p.push("【進め方】");
     p.push("1. 下のリストの順に、**1回に1文だけ**出題します。出題は必ずこの形です。");
@@ -302,7 +317,7 @@
       "・Do NOT correct my grammar during the debate.",
       "",
       "[Your level: " + level + "]"
-    ].concat(L.ai, [""], VOICE, [
+    ].concat(L.ai, [""], KATAKANA, [""], VOICE, [
       "",
       "[When I write \"finish\" or \"おわり\" — or ask you to judge]",
       "Stop the debate and judge it. Output ONLY the block below (feedback in Japanese, my lines exactly as they arrived).",
