@@ -30,6 +30,15 @@
     "・Do NOT talk about my pronunciation, the katakana, or the fact that you converted it. Just keep the talk going."
   ];
 
+  /* 最後のまとまり（MY LINES）で、カタカナで届いて英語に直せた語を [カ: …] で書かせる（2026-12-21 先生の指示「語数だけ半分に」）。
+   * アプリは [カ: …] の中の語を 0.5語として「英語の語数」に入れる（talkStats）。入れるのは グアテマラ交流・ディベート実践。勝敗の基準は変えない。 */
+  var KANA_LINES = [
+    "・One addition to MY LINES: when a message, or a part of it, arrived in katakana and you could read it as English, add that English at the END of the line like this:  [カ: I like soccer]",
+    "  Put ONLY the words that arrived in katakana inside [カ: ]. Never put words there that already arrived in English letters. Never add it to a message you could not understand.",
+    "    2. I like サッカー [カ: soccer]",
+    "    3. アイ ライク スシ [カ: I like sushi]"
+  ];
+
   // どのプロンプトにも入れる：声で入れたときの決まり
   var VOICE = [
     "[If my message is strange]",
@@ -147,7 +156,8 @@
       "[When I write \"finish\" or \"おわり\"]",
       "Stop and output ONLY the block below. No goodbye, no praise, no comment.",
       "・One line for EVERY message I sent, exactly as it arrived (katakana, mistakes and broken ones included). Do not skip any. Do not fix anything.",
-      "・One exception: where a message has MY OWN name in it, write (name) in place of the name.  Example:  My name is (name).",
+      "・One exception: where a message has MY OWN name in it, write (name) in place of the name.  Example:  My name is (name)."
+    ], KANA_LINES, [
       "",
       "===== MY LINES =====",
       "1. (my first message)",
@@ -348,7 +358,8 @@
     ], REASON_RULES, L.judge, [
       "・Judge only what I actually said in messages you could understand. Do NOT invent or complete ideas from a broken message.",
       "・A broken message never lowers my result.",
-      "・In MY LINES, list EVERY message I sent after the debate started, broken ones too. Do not skip any. Do not fix anything.",
+      "・In MY LINES, list EVERY message I sent after the debate started, broken ones too. Do not skip any. Do not fix anything."
+    ], KANA_LINES, [
       "・One exception: never write MY OWN name anywhere in the block. In MY LINES write (name) in place of it, and do not use my name in the feedback.",
       "",
       "[Start now]",
@@ -432,10 +443,12 @@
       /\b(what's|who's|where's|how's|how about|and you$)/i.test(s.trim()) ||
       /^(what|where|when|who|whose|why|which|how)\b/i.test(s.trim());
   }
+  var KANA_PART = /[\[［(（]\s*カ(?:タカナ)?\s*[:：]([^\]］)）]*)[\]］)）]/g;
   function talkStats(e) {
     var w = 0, qs = 0, why = 0, bec = 0;
-    e.lines.forEach(function (s) { w += countWords(s); if (isQuestion(s)) qs++; if (/\bwhy\b/i.test(s)) why++; if (/\bbecause\b/i.test(s)) bec++; });
-    e.n = e.lines.length; e.w = w; e.qs = qs; e.why = why; e.bec = bec;
+    // [カ: …]＝カタカナで届いて、AI が英語に直せた語。0.5語として数える。合計は四捨五入して整数にする（画面とシートは整数のまま）。
+    e.lines.forEach(function (s) { var half = 0, rest = String(s).replace(KANA_PART, function (all, en) { half += countWords(en); return " "; }); w += countWords(rest) + half * 0.5; if (isQuestion(s)) qs++; if (/\bwhy\b/i.test(s)) why++; if (/\bbecause\b/i.test(s)) bec++; });
+    e.n = e.lines.length; e.w = Math.round(w); e.qs = qs; e.why = why; e.bec = bec;
   }
   function themeKey(s) {
     s = String(s || "").toLowerCase();
