@@ -63,7 +63,11 @@
     p.push("わたしは音声入力（マイク）で答えます。お題は " + keys.length + "つ。お題ごとに、思いつく限りの英語の表現を言います。言えた数がポイントです。");
     p.push("");
     p.push("【数え方】");
-    p.push("・**カタカナ英語・ローマ字・つづりのまちがいも、何を言ったか分かれば1ポイント**（「ハロー」＝Hello、「レットミーシー」＝Let me see）。");
+    p.push("・英語の字で届いた表現＝**1ポイント**（つづりの小さなまちがいは、英語の字で届いたものとして数える）。");
+    p.push("・カタカナ英語・ローマ字・音の似た別の語で届いたが、文脈から何を言ったか分かる表現＝**0.5ポイント**（「ハロー」＝Hello、「レットミーシー」＝Let me see）。");
+    p.push("　0.5ポイントの表現は、英語に直して書き、すぐ後ろに (カ) を付ける。例： Hello(カ)");
+    p.push("・何を言ったか、まったく推測できないもの＝**0ポイント**。");
+    p.push("・同じ表現が英語の字でもカタカナでも届いたら、1ポイントを1回だけ数える。");
     p.push("・同じ表現は1回だけ数える（Hello と Hello! は同じ。Hello と Hi は別）。");
     p.push("・下の「目安」に無くても、そのお題に合う自然な英語なら数える。");
     p.push("・お題に合わないもの、日本語だけのもの（こんにちは）、読み取れない字は数えない。減点はしない。責めない。");
@@ -74,7 +78,7 @@
     p.push("【進め方】");
     p.push("1. お題を1つ出す。形は「お題 ◯ / " + keys.length + "：（お題の文）」だけ。");
     p.push("2. わたしが送るたびに、次の2行だけ返す。");
-    p.push("　＋◯ポイント（このお題 合計◯）： 数えた表現を英語で");
+    p.push("　＋◯ポイント（このお題 合計◯）： 数えた表現を英語で（0.5ポイントのものには (カ)）");
     p.push("　まだあれば続けて言おう。出つくしたら「次」。");
     p.push("3. わたしが「次」「つぎ」「next」と言ったら、次の2行を返して、すぐ次のお題を出す。");
     p.push("　◯◯： ◯ポイント");
@@ -82,7 +86,7 @@
     p.push("4. 最後のお題が終わったら、下のまとまりを出して終わる（わたしが途中で「おわり」「finish」と言ったときも、そこまでの分で出す）。");
     p.push("");
     p.push("===== WARMUP RESULT =====");
-    keys.forEach(function (k, i) { p.push((i + 1) + ". " + WARM[k].ja + "： ◯ ｜ 数えた表現を / で区切って"); });
+    keys.forEach(function (k, i) { p.push((i + 1) + ". " + WARM[k].ja + "： ◯ ｜ 数えた表現を / で区切って（0.5ポイントのものには (カ)）"); });
     p.push("合計： ◯");
     p.push("===== END =====");
     p.push("");
@@ -225,7 +229,7 @@
     p.push("・**検索はしないでください。**わたしが送るものは全部、読み上げた文です。くずれた日本語やカタカナが届いても、検索の言葉ではありません。");
     p.push("・**カタカナ英語も英語として受け取ってください。**マイクの聞き取りが悪く、わたしの英語がカタカナ・ローマ字・音の似た別の語になって届くことがあります。");
     p.push("　くらべる前に、届いた字を音で読んで、わたしが言おうとした英語に直してください（「トゥデイズ トピック イズ ホームワーク」＝Today's topic is homework.）。");
-    p.push("　英語に直せた語は「届いた語」として数えます。カタカナで届いたことは、減点にも話題にもしないでください。");
+    p.push("　英語に直せた語は、下の決まりで半分（0.5語ぶん）として数えます。カタカナで届いたことを責めたり、発音の話にしたりしないでください。");
     p.push("");
     p.push("【進め方】");
     p.push("1. 下のリストの順に、**1回に1文だけ**出題します。出題は必ずこの形です。");
@@ -238,11 +242,16 @@
     p.push("---");
     p.push("");
     p.push("2. わたしの返事が届いたら、お手本の文とくらべて「通じた度」を 5点満点でつけます。");
-    p.push("　5＝全部の語がそのまま届いた（大文字・小文字、ピリオドなどの記号のちがいは数えない）");
-    p.push("　4＝1語だけちがう　3＝半分より多く届いた　2＝半分くらい　1＝少しだけ　0＝ほとんど届かなかった");
-    p.push("3. 返事は次の3行だけにして、**すぐ次の問題を出します**（わたしが「次」と言うのを待たない）。");
+    p.push("　まず、お手本の語ごとに数えます（大文字・小文字、ピリオドなどの記号のちがいは数えない）。");
+    p.push("　・英語の字でそのまま届いた語＝1");
+    p.push("　・カタカナ英語・ローマ字・音の似た別の語で届いたが、文脈からその語だと分かる＝0.5");
+    p.push("　・まったく推測できない語、届かなかった語＝0");
+    p.push("　通じた度＝（数えた合計 ÷ お手本の語数）× 5。小数は切り捨てて、0〜5 の整数にします。");
+    p.push("　（全部の語が英語の字で届いた＝5。全部の語がカタカナ英語で届いた＝2。）");
+    p.push("3. 返事は次の4行だけにして、**すぐ次の問題を出します**（わたしが「次」と言うのを待たない）。");
     p.push("　通じた度： ◯ / 5");
-    p.push("　届かなかった語： （お手本の中で、書き起こしに無かった語。全部届いたら「なし」）");
+    p.push("　カタカナで届いた語： （0.5 で数えた語を英語で。無ければ「なし」）");
+    p.push("　届かなかった語： （0 で数えた語。無ければ「なし」）");
     p.push("　ひとこと： （1行。届かなかった語があれば「次はそこで少し間をおいて、もう一度」のように、言い直し方だけを。届いたら短くほめる）");
     p.push("4. 10問おわったら、合計（50点満点）と割合（％）を出して終わります。最後はこの形です。");
     p.push("");
@@ -397,15 +406,20 @@
   function countWords(s) { return (String(s).replace(/\(name\)/gi, " ").match(/[A-Za-z][A-Za-z'’-]*/g) || []).length; }
   /* ウォーミングアップ：AI が「/」で区切って書き出した表現を、アプリが数える（同じ表現は1回）。
      2026-12-10 の実際の記録で、AI の言う数と書き出した数が合わない行があったため、AI の数にはたよらない。 */
+  /* カタカナ英語などで届いて文脈から分かった表現は、AI が後ろに (カ) を付けて書く → 0.5ポイント（2026-12-21 先生の指示）。
+     英語の字で届いた表現＝1、まったく推測できないもの＝0（AI は書き出さない）。印の無い、前の記録はこれまでどおり1つ＝1ポイント。 */
+  var KANA_MARK = /[（(]\s*カ(?:タカナ)?\s*[)）]/;
+  function warmPoints(items) { var n = 0; items.forEach(function (x) { n += KANA_MARK.test(x) ? 0.5 : 1; }); return n; }
   function warmItems(said, aiPt) {
     var t = String(said || ""), parts = t.split(/[\/／]/), seen = {}, out = [];
     if (parts.length < 2 && aiPt >= 2 && /[、,，]/.test(t)) parts = t.split(/[、,，]/);   // 「/」で区切ってくれなかったとき
     parts.forEach(function (x) {
       x = x.replace(/[「」"“”]/g, "").trim();
       if (!x || /^[（(]?\s*(なし|無し|none|[-ー—―…・.]+)\s*[)）]?$/i.test(x)) return;
-      var k = x.toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]/g, "");
-      if (!k || seen[k]) return;
-      seen[k] = 1; out.push(x);
+      var half = KANA_MARK.test(x), k = x.replace(KANA_MARK, "").toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]/g, "");
+      if (!k) return;
+      if (seen[k]) { if (!half && KANA_MARK.test(out[seen[k] - 1])) out[seen[k] - 1] = x; return; }   // 英語の字でも届いていたら、1ポイントのほうを残す
+      out.push(x); seen[k] = out.length;
     });
     return out;
   }
@@ -438,10 +452,10 @@
       var a0 = t.search(/WARMUP\s*RESULT/i), body = (a0 >= 0 ? t.slice(a0) : t).split("\n"), rounds = [];
       for (var q = 0; q < body.length; q++) {
         if (/^=*\s*END\s*=*$/i.test(body[q].trim())) break;
-        m = body[q].match(/^\s*\d+\s*[.)．]\s*(.+?)\s*[:：]\s*(\d{1,3})\s*(?:ポイント|点|pt)?\s*(?:[|｜]\s*(.*))?$/i);
+        m = body[q].match(/^\s*\d+\s*[.)．]\s*(.+?)\s*[:：]\s*(\d{1,3}(?:\.\d)?)\s*(?:ポイント|点|pt)?\s*(?:[|｜]\s*(.*))?$/i);
         if (m) {
           var ai = Math.min(99, Number(m[2])), items = warmItems(m[3], ai);
-          rounds.push({ name: m[1].trim().slice(0, 30), pt: items.length ? Math.min(99, items.length) : ai, said: (items.length ? items.join(" / ") : (m[3] || "").trim()).slice(0, 600) });
+          rounds.push({ name: m[1].trim().slice(0, 30), pt: items.length ? Math.min(99, warmPoints(items)) : ai, said: (items.length ? items.join(" / ") : (m[3] || "").trim()).slice(0, 600) });
         }
       }
       if (!rounds.length) return null;
@@ -585,7 +599,7 @@
           h += '<table class="per"><tbody>';
           e.rounds.forEach(function (r) { h += "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.said) + '</td><td class="sc">' + r.pt + "</td></tr>"; });
           h += '<tr><td colspan="2"><b>合計</b></td><td class="sc">' + e.score + "</td></tr></tbody></table>";
-          h += '<p class="hint">カタカナ英語でも、言えたら1ポイント。同じ表現は1回だけ数えます（AIが書き出した表現を、アプリが数えています）。</p>';
+          h += '<p class="hint">英語の字で届いたら1ポイント。カタカナ英語で届いても、何を言ったか分かれば0.5ポイント（(カ) の印）。同じ表現は1回だけ数えます（AIが書き出した表現を、アプリが数えています）。</p>';
         } else if (m === "ondoku") {
           var T = THEMES[themeKey(e.theme)];
           if (e.per && T) {
@@ -632,7 +646,7 @@
         if (!it.length) { n += r.pt || 0; return; }                    // 表現の書き出しが無い回は、1つ＝1語として数える
         it.forEach(function (x) { n += Math.max(1, countWords(x)); });  // カタカナで書かれた表現も1語
       });
-      return n;
+      return Math.round(n);
     }
     if (e.mode === "ondoku") {
       var T = THEMES[themeKey(e.theme)], x = 0, tot = 0, k = 0;
