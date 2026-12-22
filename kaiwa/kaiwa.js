@@ -536,9 +536,21 @@
     for (var k in THEMES) { var en = THEMES[k].en.toLowerCase(); if (s.indexOf(en) >= 0 && en.length > len) { best = k; len = en.length; } }
     return best;
   }
-  /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。 */
+  /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。
+     送った文（プロンプト）ごと全部貼られると、文の中のひな形（===== … RESULT =====）が先に見つかってしまう（2026-12-22）。
+     見出しの行が2つ以上あるときだけ、後ろのまとまりから順に読んで、読めたものを使う。見出しが1つまでなら、これまでと同じ読み方。 */
+  var BLOCK_HEAD = { warmup: "WARMUP\\s*RESULT", ondoku: "ONDOKU\\s*RESULT", debate: "DEBATE\\s*RESULT", bamen: "SCENE\\s*RESULT", guatemala: "MY\\s*LINES" };
   function parseResult(mode, raw) {
-    var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, ""), e = { mode: mode }, m;
+    var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, "");
+    if (BLOCK_HEAD[mode]) {
+      var hre = new RegExp("^[ \\t=#`>]*" + BLOCK_HEAD[mode] + "[ \\t=:：]*$", "gim"), at = [], hm;
+      while ((hm = hre.exec(t))) at.push(hm.index);
+      for (var bi = at.length - 1; at.length > 1 && bi >= 1; bi--) { var got1 = parseOne(mode, t.slice(at[bi])); if (got1) return got1; }
+    }
+    return parseOne(mode, t);
+  }
+  function parseOne(mode, t) {
+    var e = { mode: mode }, m;
     if (mode === "warmup") {
       // 「1. あいさつ： 5 ｜ Hello / Hi」の行を読む。ポイントは、書き出された表現をアプリが数える（書き出しが無い行だけ、AIの数を使う）
       var a0 = t.search(/WARMUP\s*RESULT/i), body = (a0 >= 0 ? t.slice(a0) : t).split("\n"), rounds = [];
@@ -582,8 +594,14 @@
       m = head.match(/Level\s*[:：]\s*\[?\s*(L[1-6]|K[67])/i); e.level = m ? m[1].toUpperCase() : "";
       var C = sceneCard(e.card), S = scenes(), msDef = C ? C.ms : (S ? S.FREE_MS : null);
       if (C) { e.theme = C.ja; e.level = C.lv; }                       // 題とレベルは、カードのほうを正とする（AI が書きかえても、ずれない）
-      var mrow = (head.match(/Missions?\s*[:：][^\n]*/i) || [""])[0], mre = /([1-3])\s*[=＝:：]\s*([○◯〇⭕✓✔]|[Oo](?![A-Za-z])|[^\s\d])/g, got = {}, any = false;
-      while ((m = mre.exec(mrow))) { got[m[1]] = /[○◯〇⭕✓✔Oo]/.test(m[2]) ? 1 : 0; any = true; }
+      /* 2026-12-22：改行して並べた形（Missions: のあと 1=○ を1行ずつ）も読む。印は ✅ ☑ や (○)、yes / done も ○ とする。
+         「?」のまま（ひな形のまま）は、記録なしとして数えない。 */
+      var mpos = head.search(/Missions?\s*[:：]/i), mrow = mpos >= 0 ? head.slice(mpos).replace(/^Missions?\s*[:：]/i, " ") : "",
+        mre = /(?:^|[\s,、，/／])([1-3])\s*[=＝:：.)．]\s*[(（\[［「]?\s*([A-Za-z]+|[^\s\dA-Za-z][^\s\d,、，]*)/g, got = {}, any = false;
+      while ((m = mre.exec(mrow))) {
+        if (/^[?？]/.test(m[2])) continue;
+        got[m[1]] = (/^[○◯〇⭕✓✔✅☑]/.test(m[2]) || /^(o|y|yes|ok|okay|done|clear|cleared|complete|completed)$/i.test(m[2]) || /^(達成|できた|クリア)/.test(m[2])) ? 1 : 0; any = true;
+      }
       if (any) {
         var cnt = msDef ? msDef.length : Math.max.apply(null, Object.keys(got).map(Number));
         e.ms = []; for (var mi = 1; mi <= cnt; mi++) e.ms.push(got[mi] ? 1 : 0);
@@ -606,6 +624,8 @@
   }
   function addRec(e) {
     var o = loadRec(), sig = JSON.stringify([e.mode, e.score, e.res, e.lines, e.rounds]);
+    // 場面で会話は、場面がちがえば別の回（短い答えだと発言が同じになりやすい。2026-12-22）。日がちがっても別の回。ほかのモードの判定は変えない。
+    if (e.mode === "bamen") { var d0 = new Date(); sig = JSON.stringify([e.mode, e.res, e.lines, e.card || "", e.theme || "", d0.getFullYear() + "-" + (d0.getMonth() + 1) + "-" + d0.getDate()]); }
     for (var i = 0; i < o.list.length; i++) if (o.list[i].sig === sig) return "dup";   // 同じものを2回貼っても1回ぶん
     e.t = Date.now(); e.sig = sig;
     try { e.lang = String(navigator.language || "").slice(0, 5); } catch (x) {}   // 端末のことばの設定（英語に切りかえた日が分かるように）

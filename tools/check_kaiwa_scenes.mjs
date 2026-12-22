@@ -91,6 +91,18 @@ else {
   // ほかのモードの読み取りを変えていない（ディベート実践の見本）
   const ed = K.parse('debate', 'Theme: homework\nDifficulty: NORMAL\nResult: WIN\n【ジャッジの講評】\nよい\n===== MY LINES =====\n1. This is Taro. I think so.\n===== END =====');
   if (!ed || ed.res !== 'WIN' || ed.lines[0] !== 'This is Taro. I think so.') fail('debate', 'ディベート実践の読み取りが変わっている');
+  // 2026-12-22 の点検で見つけた読み落とし（先生の指示「1〜5を直す」）
+  const L3 = '===== MY LINES =====\n1. Hello.\n2. Two apples, please.\n===== END =====', H = 'Scene: [K7-kaimono] x\nLevel: K7\n';
+  const r1 = K.parse('bamen', H + 'Missions:\n1=○\n2=○\n3=–\n' + L3);
+  if (!r1 || r1.res !== 'ミッション2/3') fail('読み取り', '○ を1行ずつ書いた形が読めない');
+  const r2 = K.parse('bamen', H + 'Missions: 1=✅ 2=(○) 3=not done\n' + L3), r2b = K.parse('bamen', H + 'Missions: 1=yes 2=❌ 3=done\n' + L3);
+  if (!r2 || r2.res !== 'ミッション2/3' || !r2b || r2b.res !== 'ミッション2/3') fail('読み取り', '✅・(○)・yes / done が ○ にならない');
+  const r3 = K.parse('bamen', H + 'Missions: 1=? 2=? 3=?\n' + L3);
+  if (!r3 || r3.res !== '') fail('読み取り', 'ひな形のまま（1=?）が 0/3 と数えられている');
+  const c4 = S.CARDS.find(c => c.id === 'K7-kaimono'), r4 = K.parse('bamen', K.bamen('K7-kaimono', 'K7', '') + '\n\nHello!\n\n===== SCENE RESULT =====\n' + H + 'Missions: 1=○ 2=○ 3=○\n' + L3);
+  if (!r4 || r4.res !== `ミッション${c4.ms.length}/${c4.ms.length}` || r4.n !== 2 || r4.lines[0] !== 'Hello.') fail('読み取り', '送った文ごと貼ったとき、ひな形のほうを読んでいる');
+  const dq = K.debate('uniform', '', 'NORMAL') + '\n\n===== DEBATE RESULT =====\nTheme: School uniforms\nDifficulty: NORMAL\nResult: WIN\n【ジャッジの講評】\nよい\n===== MY LINES =====\n1. I think so.\n===== END =====', r4d = K.parse('debate', dq);
+  if (!r4d || r4d.res !== 'WIN' || r4d.n !== 1) fail('読み取り', 'ディベート実践で、送った文ごと貼ったときの読み取りが合わない');
 }
 
 if (fails) { console.log(`✗ 場面カード：${fails} 件の問題`); process.exit(1); }
