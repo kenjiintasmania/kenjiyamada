@@ -176,20 +176,64 @@
 
   var STOP = {};
   ("こと もの ため よう それ これ あれ ここ そこ どこ とき ところ さん です ます する いる ある なる ない から まで として という だけ など くらい ぐらい "
-    + "本当 自分 わたし ぼく おれ きみ あなた そう どう なぜ なに 何 思う 思った 考える わかる わからない 知る いい よい でも けど だから たぶん かも みたい 感じ 気 人 ほう 中 前 後 今 次 まとめ")
+    + "本当 自分 わたし ぼく おれ きみ あなた そう どう なぜ なに 何 思う 思った 考える わかる わからない 知る いい よい でも けど だから たぶん かも みたい 感じ 気 人 ほう 中 前 後 今 次 まとめ べつに ふつう")
     .split(" ").forEach(function (w) { STOP[w] = 1; });
+  /* ことばの雲・地図に出す語をえらぶ（2026-12-23 切れた語が出ないように直した）。
+     ブラウザの単語切り（Intl.Segmenter）は、活用した動詞を「使い｜にくい」「確か｜めたら」「分｜から｜なくなる」のように
+     とちゅうで切る。切れたかけらを語として出さないよう、形がそろっているものだけを通す：
+       ・漢字2字以上をふくむ語（最初・行列・気持ち）、カタカナ・英字の語 … そのまま通す
+       ・漢字1字＋かな … 言い切りの形（分かる・決める）か、「〜い」で後ろが切れていないもの（低い）か、
+                          かな2字以上で後ろが助詞か文の終わり（左きき）だけ通す
+       ・「使い｜にくい」「分かり｜やすい」は、つないで1語にする
+       ・「温暖｜化」のように漢字1字のしっぽが切れていたら、つないで1語にする
+       ・ひらがなだけ（4字以上）… 「〜い」で終わる語（おもしろい）か、前後が助詞・文の切れ目の語（ふしぎ）だけ通す
+     迷うものは出さない側にたおす（雲の語がへることはあっても、切れた語は出さない）。 */
+  var RE_KANJI = /[一-龯々]/g, RE_HIRA_ONLY = /^[ぁ-んー]+$/, RE_HIRA_HEAD = /^[ぁ-ん]/;
+  var DICT_END = /[るうくすつぬむぶぐ]$/;
+  var PARTICLE = { "は": 1, "が": 1, "を": 1, "も": 1, "の": 1, "に": 1, "で": 1, "と": 1, "へ": 1, "や": 1, "だ": 1, "です": 1, "な": 1, "って": 1 };
+  var ADJ_NEXT = /^(の|と|けど|けれど|から|ん|って|かな|か|ね|よ|し|です|だ|ので|のに|ほど|もの|こと|とき|人|声|音)/;
+  var JOIN_TAIL = { "にくい": 1, "やすい": 1, "づらい": 1 };
   function tokens(txt) {
     var out = [], used = false, s = String(txt || "");
+    function ok(w) { return !(w.length < 2 || STOP[w] || /^[0-9]+$/.test(w)); }
     function push(w) {
-      w = w.trim(); if (w.length < 2 || STOP[w]) return;
+      w = w.trim(); if (!ok(w)) return;
       if (!/[一-龯ァ-ヶA-Za-z]/.test(w) && w.length < 4) return;      // ひらがなだけの短い語は、つなぎの言葉が多いので入れない
-      if (/^[0-9]+$/.test(w)) return;
       out.push(w);
     }
     try {
       if (typeof Intl !== "undefined" && Intl.Segmenter) {
-        var seg = new Intl.Segmenter("ja", { granularity: "word" }), it = seg.segment(s)[Symbol.iterator](), r;
-        while (!(r = it.next()).done) { if (r.value.isWordLike) push(r.value.segment); }
+        var seg = new Intl.Segmenter("ja", { granularity: "word" }), it = seg.segment(s)[Symbol.iterator](), r, list = [];
+        while (!(r = it.next()).done) list.push({ w: r.value.segment, word: !!r.value.isWordLike });
+        for (var i = 0; i < list.length; i++) {
+          var cur = list[i]; if (!cur.word) continue;
+          var w = cur.w.trim(), prev = list[i - 1], next = list[i + 1];
+          var prevEdge = !prev || !prev.word || PARTICLE[prev.w];            // 前が文の切れ目か助詞
+          var nextEdge = !next || !next.word || PARTICLE[next.w];            // 後ろが文の切れ目か助詞
+          var nk = (w.match(RE_KANJI) || []).length;
+          if (/^[ァ-ヶー]+$/.test(w) || /^[A-Za-z0-9]+$/.test(w)) { push(w); continue; }
+          if (nk >= 2) {
+            /* 温暖｜化、観察｜者 のように、漢字1字のしっぽが切れていたら、つないで1語にする */
+            if (/^[一-龯々]+$/.test(w) && next && next.word && /^[一-龯]$/.test(next.w)) { w += next.w; i++; }
+            push(w); continue;
+          }
+          if (nk === 1) {
+            if (w.length < 2) continue;                                       // 漢字1字だけは、切れたかけらが多いので出さない
+            if (next && next.word && JOIN_TAIL[next.w]) { push(w + next.w); i++; continue; }   // 使い＋にくい
+            var tail = w.replace(/^[^ぁ-ん]*/, "");
+            if (DICT_END.test(w)) { push(w); continue; }                      // 分かる・決める・広がる
+            if (/い$/.test(w)) { if (!next || !next.word || !RE_HIRA_HEAD.test(next.w) || ADJ_NEXT.test(next.w) || /^[はがをも]$/.test(next.w)) push(w); continue; }   // 低い（使い｜ます は出さない）
+            if (/ん$/.test(w) && nextEdge) { push(w); continue; }             // お母さん
+            if (tail.length >= 2 && (nextEdge || !RE_HIRA_HEAD.test(next.w))) { push(w); continue; }          // 左きき
+            continue;                                                         // 確か｜めたら、調べ｜て など
+          }
+          if (RE_HIRA_ONLY.test(w)) {
+            if (w.length < 4) continue;
+            if (/い$/.test(w) ? (prevEdge || !prev || !RE_HIRA_ONLY.test(prev.w)) : (prevEdge && nextEdge)) push(w);   // おもしろい／ふしぎ。なくなる は出さない
+            continue;
+          }
+          push(w);
+        }
         used = true;
       }
     } catch (e) { used = false; out = []; }

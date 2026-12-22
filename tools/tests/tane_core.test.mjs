@@ -102,4 +102,19 @@ ok('道筋：3つのゴール×5段。プロンプトは答えを言わない', 
   assert.deepEqual(C.progress({ steps: { make: [{ done: true }, null, { done: true }] } }, 'make'), { done: 2, total: 5 });
   assert.deepEqual(C.progress(null, 'tell'), { done: 0, total: 5 });
 });
+ok('ことば：切れた語を出さない（使い・確か・なくなる など）', () => {
+  const T = s => C.tokens(s);
+  assert.deepEqual(T('はさみは左ききだと使いにくい'), ['左きき', '使いにくい']);
+  assert.deepEqual(T('どうやって確かめたらいい？'), []);
+  assert.deepEqual(T('だれが最初か分からなくなるのがふしぎ'), ['最初']);
+  assert.deepEqual(T('使いますか'), []);
+  assert.deepEqual(T('調べてみたけど難しかった'), []);
+  assert.ok(T('地球温暖化がこわい').includes('温暖化'));
+  assert.deepEqual(T('同じ言葉を低い声で言ってみる'), ['言葉', '低い']);
+  assert.deepEqual(T('声がおもしろい人が人気'), ['おもしろい', '人気']);
+  assert.deepEqual(T('しっぽで気持ちが分かる'), ['気持ち', '分かる']);
+  const all = C.cloud(C.demoState()).map(x => x.w);
+  ['使い', '確か', 'なくなる', '少し', '同じ'].forEach(w => assert.ok(!all.includes(w), w));
+  ['行列', '言葉', '最初', '分かる', '砂糖', 'キーパー'].forEach(w => assert.ok(all.includes(w), w));
+});
 console.log(`\n探求のたねさがし：${n} 件すべて通りました`);
