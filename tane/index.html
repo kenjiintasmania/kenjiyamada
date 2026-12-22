@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<title>探求のたねさがし</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🌱</text></svg>">
+<!--
+  tane/index.html ─ 探求のたねさがし（v1・2026-12-23）
+
+   先生の依頼（2026-12-22）：STEAM教育用の「答えを言わない探求用のAIプロンプト」をアプリに合流させる。
+     ・AIが、本人の関心事と関係ないことも混ぜて話題に出し、どこで対話の往復がくり返されるかを見る。
+     ・それをマインドマップとワードクラウドで出し、生徒が自分の方向を見わたす。好きなことでも意外なことでも選んでよい。
+     ・そこで初めて、つくる（実物）／つたえる（発表）／とどける（世界に発信）を、生徒が自分で決める。
+   方針：減点しない。順位や人とのくらべは出さない。数は足すだけなので、地図も道筋もへらない。
+
+   ★記録はこの端末の中だけ（tane_v1）。先生には送らない。ほかのページの記録は読まない・変えない。
+   ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
+   ★探究カルテ（aimode/mypage.html）は別の持ち物なので、さわっていない。ここからはリンクするだけ。
+-->
+<style>
+  :root{
+    --font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    --ink:#16181d; --paper:#f5f4f0; --panel:#ffffff; --cell:#faf9f6; --line:#d6d3ca; --mute:#5a5e66; --off:#c4c1b8;
+    --fill:#16181d; --onfill:#f5f4f0; --amber:#8a6100; --amber-bg:#faf3df; --green:#17663a; --green-bg:#eef6f1;
+    --like:#6d9eeb; --like-ink:#1b5596; --like-bg:#e8f0fc; --mix:#d5a6bd; --mix-ink:#8a3f63; --mix-bg:#f9ecf2;
+    --other:#b7b3a8; --other-ink:#5a5e66; --gold:#c8960a; --gold-glow:rgba(240,190,40,.6);
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ink:#e9ebef; --paper:#1a1d22; --panel:#23272e; --cell:#1e2228; --line:#383e49; --mute:#a9b0bd; --off:#565d6a;
+    --fill:#383e49; --onfill:#e9ebef; --amber:#f0b545; --amber-bg:#38301d; --green:#74d6a0; --green-bg:#1e3329;
+    --like:#5b8fe0; --like-ink:#9cc3f7; --like-bg:#1f2b40; --mix:#c88aa8; --mix-ink:#eab6cf; --mix-bg:#38252f;
+    --other:#6b7280; --other-ink:#a9b0bd; --gold:#f2c230; --gold-glow:rgba(242,194,48,.55);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.65;padding:0 0 60px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 15px}
+  .hero{border-bottom:1px solid var(--line);padding:18px 0 14px;margin-bottom:14px}
+  .hero h1{margin:0;font-size:22px}
+  .hero p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+  .crumbs{font-size:12.5px;margin-bottom:6px}
+  .crumbs a{color:var(--mute);text-decoration:none;font-weight:bold}
+  .hide{display:none!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:15px 17px;margin:14px 0}
+  h2{font-size:16.5px;margin:0 0 4px}
+  h2 .no{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:12px;background:var(--fill);color:var(--onfill);font-size:13px;margin-right:6px}
+  .sub{font-size:12.5px;color:var(--mute);margin:0 0 12px}
+  button,input,textarea{font:inherit;color:inherit}
+  .btn{display:inline-block;font-size:14px;font-weight:bold;border:1px solid var(--fill);border-radius:4px;padding:8px 16px;cursor:pointer;color:var(--onfill);background:var(--fill);text-decoration:none}
+  .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .btn.small{font-size:12.5px;padding:5px 11px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+  .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+  .mihon{font-size:13.5px;font-weight:bold;border-radius:4px;padding:8px 11px;margin:14px 0 0;background:var(--amber-bg);color:var(--amber)}
+  .good{font-size:14px;font-weight:bold;color:var(--green);background:var(--green-bg);border-radius:4px;padding:8px 11px;margin-top:12px}
+  .warn{font-size:13.5px;font-weight:bold;color:var(--amber);background:var(--amber-bg);border-radius:4px;padding:8px 11px;margin-top:12px}
+  .okmsg{font-size:12.5px;font-weight:bold;color:var(--green)}
+
+  .likes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .likes input{width:100%;border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--cell);font-size:15px}
+  @media(max-width:520px){ .likes{grid-template-columns:1fr} }
+  textarea{width:100%;border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--cell);font-size:13.5px;line-height:1.55;min-height:130px}
+  textarea.pt{min-height:150px;font-size:12.5px;color:var(--mute)}
+  ol.how{font-size:13.5px;margin:0 0 10px;padding-left:20px}
+  ol.how li{margin:2px 0}
+
+  /* ---- たねの地図 ---- */
+  .legend{font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:5px;vertical-align:-1px}
+  .legend .ll{background:var(--like)} .legend .lm{background:var(--mix)} .legend .lo{background:var(--other)}
+  .legend .lg{background:var(--panel);border:2px solid var(--gold);box-shadow:0 0 5px 1px var(--gold-glow)}
+  #mapBox{border:1px solid var(--line);border-radius:4px;background:var(--cell);overflow:hidden}
+  #map{display:block;width:100%;height:auto}
+  #map .edge{stroke:var(--line);stroke-width:1.5}
+  #map .wedge{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+  #map .me circle{fill:var(--fill)} #map .me text{fill:var(--onfill);font-size:14px;font-weight:bold}
+  #map .tp{cursor:pointer}
+  #map .tp circle.body{stroke:var(--panel);stroke-width:2}
+  #map .tp.like circle.body{fill:var(--like)} #map .tp.mix circle.body{fill:var(--mix)} #map .tp.other circle.body{fill:var(--other)}
+  #map .tp circle.glow{fill:none;stroke:var(--gold);stroke-width:3;filter:drop-shadow(0 0 5px var(--gold-glow))}
+  #map .tp circle.sel{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
+  #map .tp text.cnt{fill:#16181d;font-size:13px;font-weight:bold;font-variant-numeric:tabular-nums}
+  #map .tp text.lab{fill:var(--ink);font-size:13px;font-weight:bold;paint-order:stroke;stroke:var(--cell);stroke-width:4px;stroke-linejoin:round}
+  #map .wd{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--cell);stroke-width:3px}
+  #map .tp:focus{outline:none} #map .tp:focus circle.body{stroke:var(--ink)}
+  .empty{font-size:13.5px;color:var(--mute);padding:26px 14px;text-align:center}
+  #detail{border:1px solid var(--line);border-radius:4px;padding:11px 13px;margin-top:10px;background:var(--cell)}
+  #detail h3{margin:0 0 2px;font-size:15px}
+  #detail .tag{display:inline-block;font-size:11.5px;font-weight:bold;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+  .tag.like{background:var(--like-bg);color:var(--like-ink)} .tag.mix{background:var(--mix-bg);color:var(--mix-ink)} .tag.other{background:var(--cell);color:var(--other-ink);border:1px solid var(--line)}
+  .tag.lit{background:var(--amber-bg);color:var(--amber)}
+  #detail ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+  #detail li{margin:2px 0}
+  #detail .nums{font-size:12.5px;color:var(--mute)}
+
+  /* ---- ことばの雲 ---- */
+  #cloud{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:center;padding:10px 4px;min-height:60px}
+  #cloud .w{font-weight:bold;line-height:1.25}
+  #cloud .w.like{color:var(--like-ink)} #cloud .w.mix{color:var(--mix-ink)} #cloud .w.other{color:var(--other-ink)}
+  #cloud .w sup{font-size:10px;font-weight:normal;color:var(--mute);margin-left:1px}
+
+  /* ---- えらぶ ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 13px;font-size:14px;font-weight:bold;cursor:pointer}
+  .chip.like{border-color:var(--like)} .chip.mix{border-color:var(--mix)}
+  .chip.on{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+  .chip.lit::before{content:"🔥";margin-right:3px;font-size:12px}
+  .free{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .free input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--cell)}
+  .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  @media(max-width:620px){ .goals{grid-template-columns:1fr} }
+  .goal{border:1.5px solid var(--line);background:var(--panel);border-radius:4px;padding:11px 12px;text-align:left;cursor:pointer}
+  .goal .g1{font-size:17px;font-weight:bold}
+  .goal .g2{font-size:12.5px;color:var(--mute);display:block}
+  .goal .g3{font-size:12px;color:var(--green);font-weight:bold;display:block;margin-top:4px;min-height:1em}
+  .goal.on{border-color:var(--fill);box-shadow:inset 0 0 0 1.5px var(--fill)}
+
+  /* ---- 道筋 ---- */
+  .path{display:flex;align-items:center;gap:0;margin:12px 0 4px}
+  .path .st{flex:0 0 auto;width:34px;height:34px;border-radius:17px;border:2px solid var(--line);background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;color:var(--mute)}
+  .path .st.done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+  .path .ln{flex:1;height:3px;background:var(--line)}
+  .path .ln.done{background:var(--green)}
+  .path .flag{flex:0 0 auto;font-size:22px;margin-left:6px}
+  .step{border:1px solid var(--line);border-radius:4px;padding:11px 13px;margin-top:9px;background:var(--cell)}
+  .step.done{border-color:var(--green)}
+  .step h3{margin:0;font-size:15px}
+  .step h3 .n{color:var(--mute);font-weight:normal;margin-right:5px}
+  .step p{margin:3px 0 8px;font-size:13.5px}
+  .step .memo{width:100%;border:1px solid var(--line);border-radius:4px;padding:7px 10px;background:var(--panel);font-size:14px}
+  .step .row{margin-top:8px}
+  .step label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:bold;cursor:pointer}
+  .step label.chk input{width:18px;height:18px}
+
+  details{font-size:13px;color:var(--mute)}
+  details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
+  details li{margin:3px 0}
+  footer{text-align:center;color:var(--mute);font-size:12px;margin-top:26px}
+</style>
+<!-- このページは明るい版・暗い版の色を自分で持っているので、ページ別の見た目ファイル（assets/skin）は読まない -->
+<script>window.__THEME_PAGE="index";</script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
+  <h1>🌱 探求のたねさがし</h1>
+  <p>AIといろいろな話題を話して、自分の「もっと知りたい」がどこにあるかを地図にします。AIは答えを言いません。</p>
+</div></div>
+
+<div class="wrap">
+  <div class="mihon hide" id="mihon">これは見本です。作りものの記録で出しています（この端末の記録は読んでいません。ここでの操作は保存されません）。</div>
+
+  <!-- ============ ① 話題を用意してAIと話す ============ -->
+  <div class="card">
+    <h2><span class="no">1</span>好きなこと・気になることを書いて、AIと話す</h2>
+    <p class="sub">1つでも3つでもOK。きみが書いたことのほかに、アプリが関係なさそうな話題を3つまぜます。どれがまざったかは、あとで地図を見ると分かります。</p>
+    <div class="likes">
+      <input id="like0" maxlength="14" placeholder="例：サッカー" autocomplete="off">
+      <input id="like1" maxlength="14" placeholder="例：ゲーム実況" autocomplete="off">
+      <input id="like2" maxlength="14" placeholder="例：犬" autocomplete="off">
+    </div>
+    <div class="row">
+      <button class="btn" id="btnOpen" type="button">📋 コピーしてAIを開く</button>
+      <button class="btn ghost" id="btnCopy" type="button">コピーだけ</button>
+      <span class="okmsg" id="copyMsg"></span>
+    </div>
+    <ol class="how" style="margin-top:12px">
+      <li>開いたAIに貼り付ける（Ctrl+V）。AIが話題を1つずつ出します。</li>
+      <li>気にならない話題は「次」と言って飛ばしてOK。気になったら、好きなだけ話す。</li>
+      <li>終わったら「<b>まとめ</b>」と言う → 出てきた【たねの記録】をコピーして、下の2へ。</li>
+    </ol>
+    <details id="ptDetails"><summary>AIに貼る文を見る</summary>
+      <textarea class="pt" id="ptText" readonly></textarea>
+    </details>
+  </div>
+
+  <!-- ============ ② 記録を貼る ============ -->
+  <div class="card">
+    <h2><span class="no">2</span>【たねの記録】を貼る</h2>
+    <p class="sub">読むのは〈 〉の中の、きみが言った言葉だけです。AIの感想は読みません。</p>
+    <textarea id="inRaw" placeholder="ここに、AIが出した【たねの記録】を貼り付ける"></textarea>
+    <div class="row">
+      <button class="btn" id="btnAdd" type="button" disabled>地図に入れる</button>
+      <span class="hint" style="margin:0">記録はこの端末の中だけに残ります。先生には送りません。</span>
+    </div>
+    <div id="addMsg"></div>
+  </div>
+
+  <!-- ============ たねの地図 ============ -->
+  <div class="card">
+    <h2>🗺️ たねの地図</h2>
+    <p class="sub">丸が大きい話題ほど、きみがたくさんしゃべった話題です。丸をおすと、そのとき言った言葉が出ます。</p>
+    <div class="legend">
+      <span><i class="ll"></i>きみが書いた話題</span><span><i class="lm"></i>アプリがまぜた話題</span>
+      <span><i class="lg"></i>火がついた（1回の対話で3回以上しゃべった）</span>
+    </div>
+    <div id="mapBox"><div class="empty" id="mapEmpty">まだ地図は空です。1と2をやると、ここに話題がならびます。</div>
+      <svg id="map" class="hide" viewBox="0 0 760 560" role="img" aria-label="たねの地図"></svg></div>
+    <div id="detail" class="hide"></div>
+    <div id="mapNote" class="hint"></div>
+  </div>
+
+  <!-- ============ ことばの雲 ============ -->
+  <div class="card">
+    <h2>☁️ ことばの雲</h2>
+    <p class="sub">きみが実際に言った言葉だけでできています。何回も言った言葉ほど大きくなります。色は地図と同じです。</p>
+    <div id="cloud"><span class="empty" style="padding:8px">（まだ空です）</span></div>
+  </div>
+
+  <!-- ============ ③ えらぶ ============ -->
+  <div class="card">
+    <h2><span class="no">3</span>掘りたい話題を、自分でえらぶ</h2>
+    <p class="sub">好きなことでも、意外だったことでも、どれでもOK。丸が小さい話題をえらんでもかまいません。あとで変えられます。</p>
+    <div class="chips" id="chips"><span class="hint" style="margin:0">地図に話題が入ると、ここにならびます。</span></div>
+    <div class="free">
+      <input id="freeTopic" maxlength="14" placeholder="地図にないことをえらぶなら、ここに書く" autocomplete="off">
+      <button class="btn ghost" id="btnFree" type="button">これにする</button>
+    </div>
+    <div id="pickMsg"></div>
+  </div>
+
+  <!-- ============ ④ ゴール ============ -->
+  <div class="card hide" id="goalCard">
+    <h2><span class="no">4</span>どこへ持っていくか、自分で決める</h2>
+    <p class="sub" id="goalSub"></p>
+    <div class="goals" id="goals"></div>
+    <div id="roadBox" class="hide">
+      <div class="path" id="path"></div>
+      <div id="steps"></div>
+      <p class="hint">「できた」は自分でおします。アプリは点をつけません。各段のAIも、答えは言いません（道具の使い方や書き方の決まりは、聞けば教えてくれます）。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <details><summary>このページの数えかた（先生・くわしく知りたい人へ）</summary>
+      <ul>
+        <li>地図とことばの雲に入るのは、【たねの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
+        <li>AIには、どの話題が生徒の書いたものかを教えていません（話題リストは番号と名前だけ）。</li>
+        <li>「火がついた」＝1回の対話の中で、その話題について3回以上しゃべった。一度つくと消えません。</li>
+        <li>「問い」＝言葉に「？」か「なぜ・どうして・なんで・どうやって」が入っている数。</li>
+        <li>数は足していくだけなので、丸も言葉も小さくなりません。順位や、人とくらべる表示はありません。</li>
+        <li>記録はこの端末の中だけです。先生には送りません。</li>
+      </ul>
+      <div class="row">
+        <button class="btn ghost small" id="btnExport" type="button">記録を書き出す</button>
+        <button class="btn ghost small" id="btnWipe" type="button">このページの記録を全部消す</button>
+        <a class="btn ghost small" href="../aimode/mypage.html">探究カルテへ</a>
+        <a class="btn ghost small" href="index.html?mihon=1" id="lnkMihon">見本を見る</a>
+      </div>
+    </details>
+  </div>
+  <footer>探求のたねさがし</footer>
+</div>
+
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script src="core.js?v=1223a"></script>
+<script>
+(function(){
+"use strict";
+var C=window.TaneCore, KEY="tane_v1", AI_URL="https://www.google.com/search?udm=50";
+var MIHON=/[?&]mihon=1/.test(location.search);
+var $=function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* ---------- 記録（この端末の中だけ） ---------- */
+function blank(){ return { likes:[], sessions:[], pending:null, pick:"", proj:{} }; }
+function load(){
+  if(MIHON) return fill(C.demoState());
+  try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.sessions)) return fill(s); }catch(e){}
+  return blank();
+}
+function fill(s){ var b=blank(); for(var k in b) if(s[k]==null) s[k]=b[k]; return s; }
+function save(){ if(MIHON) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+var S=load(), selected="";
+
+/* ---------- ① 話題リストとプロンプト ---------- */
+function readLikes(){ return [0,1,2].map(function(i){ return C.cleanTitle($("like"+i).value); }).filter(Boolean); }
+function usedMix(){ var u=[]; S.sessions.forEach(function(s){ s.topics.forEach(function(t){ if(t.kind!=="like") u.push(t.title); }); }); return u; }
+function newRound(){
+  var likes=readLikes();
+  if(!likes.length){ $("copyMsg").textContent="好きなこと・気になることを、1つは書いてください"; $("like0").focus(); return null; }
+  var round=C.makeRound(likes, usedMix());
+  S.likes=round.likes; S.pending={ ts:Date.now(), order:round.order }; save();
+  var p=C.buildPrompt(round); $("ptText").value=p; return p;
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+  return new Promise(function(res,rej){ try{ var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta); res(); }catch(e){ rej(e); } });
+}
+function flash(msg){ $("copyMsg").textContent=msg; setTimeout(function(){ if($("copyMsg").textContent===msg) $("copyMsg").textContent=""; },4000); }
+$("btnOpen").addEventListener("click",function(){
+  var p=newRound(); if(!p) return;
+  try{ window.open(AI_URL,"_blank","noopener"); }catch(e){}
+  copyText(p).then(function(){ flash("コピーしました → 開いたAIに貼り付け（Ctrl+V）"); },function(){ flash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("ptDetails").open=true; });
+});
+$("btnCopy").addEventListener("click",function(){
+  var p=newRound(); if(!p) return;
+  copyText(p).then(function(){ flash("コピーしました ✓"); },function(){ flash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("ptDetails").open=true; });
+});
+$("ptDetails").addEventListener("toggle",function(){
+  if(!this.open||$("ptText").value) return;
+  if(S.pending&&S.pending.order) $("ptText").value=C.buildPrompt({order:S.pending.order});
+  else $("ptText").value="（上に好きなことを書いて「コピー」をおすと、ここに文が出ます）";
+});
+(S.likes||[]).slice(0,3).forEach(function(l,i){ $("like"+i).value=l; });
+
+/* ---------- ② 貼る ---------- */
+$("inRaw").addEventListener("input",function(){ $("btnAdd").disabled=!this.value.trim(); });
+$("btnAdd").addEventListener("click",function(){
+  var raw=$("inRaw").value, box=$("addMsg");
+  if(C.looksLikePrompt(raw)&&raw.indexOf("〈")<0){
+    box.innerHTML='<div class="warn">これは1でコピーした文です。AIに貼って話したあと、「まとめ」と言って出てきた【たねの記録】を貼ってください。（いまのは入れていません）</div>'; return; }
+  var p=C.parseRecord(raw, S.pending);
+  if(!p.topics.length){
+    box.innerHTML='<div class="warn">「話題1｜…」の行が見つかりませんでした。AIに「まとめ」と言って出てきた【たねの記録】を、【ここまで】までコピーして貼ってください。（いまのは入れていません）</div>'; return; }
+  S.sessions.push({ ts:Date.now(), topics:p.topics }); S.pending=null; save();
+  var sum=C.summarize({sessions:[S.sessions[S.sessions.length-1]]}), lit=sum.filter(function(t){ return t.lit; });
+  box.innerHTML='<div class="good">地図に入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
+    +(lit.length?'今回、火がついた話題：'+lit.map(function(t){ return "「"+esc(t.title)+"」"; }).join(""):'')+'</div>'
+    +(p.turns===0?'<div class="hint">〈 〉の中の言葉が1つも見つかりませんでした。AIの出した記録に〈 〉があるか見てください。</div>':'');
+  $("inRaw").value=""; $("btnAdd").disabled=true; $("ptText").value="";
+  render();
+});
+
+/* ---------- 地図 ---------- */
+function kindName(k){ return k==="like"?"きみが書いた話題":k==="mix"?"アプリがまぜた話題":"そのほかの話題"; }
+function svgEl(tag,attrs,text){ var e=document.createElementNS("http://www.w3.org/2000/svg",tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e; }
+function renderMap(topics){
+  var svg=$("map"); while(svg.firstChild) svg.removeChild(svg.firstChild);
+  var has=topics.length>0; $("mapEmpty").classList.toggle("hide",has); svg.classList.toggle("hide",!has);
+  if(!has){ $("detail").classList.add("hide"); $("mapNote").textContent=""; return; }
+  var L=C.layout(topics,760,560), gE=svgEl("g",{}), gN=svgEl("g",{});
+  L.nodes.forEach(function(nd){
+    gE.appendChild(svgEl("line",{class:"edge",x1:L.cx,y1:L.cy,x2:nd.x,y2:nd.y}));
+    nd.words.forEach(function(w){
+      var wx=Math.max(34,Math.min(L.W-34,w.x)), wy=Math.max(14,Math.min(L.H-8,w.y));
+      gE.appendChild(svgEl("line",{class:"wedge",x1:nd.x,y1:nd.y,x2:wx,y2:wy}));
+      gN.appendChild(svgEl("text",{class:"wd",x:wx,y:wy+4,"text-anchor":"middle"},w.w));
+    });
+    var g=svgEl("g",{class:"tp "+nd.kind,tabindex:"0",role:"button","aria-label":nd.title+"、きみの言葉 "+nd.n+" こ"});
+    if(nd.lit) g.appendChild(svgEl("circle",{class:"glow",cx:nd.x,cy:nd.y,r:nd.r+4}));
+    if(nd.title===selected) g.appendChild(svgEl("circle",{class:"sel",cx:nd.x,cy:nd.y,r:nd.r+9}));
+    g.appendChild(svgEl("circle",{class:"body",cx:nd.x,cy:nd.y,r:nd.r}));
+    g.appendChild(svgEl("text",{class:"cnt",x:nd.x,y:nd.y+4.5,"text-anchor":"middle"},String(nd.n)));
+    var below=nd.y<=L.cy+1, ly=below?nd.y-nd.r-8:nd.y+nd.r+17;
+    g.appendChild(svgEl("text",{class:"lab",x:Math.max(56,Math.min(L.W-56,nd.x)),y:ly,"text-anchor":"middle"},nd.title));
+    function pick(){ selected=nd.title; render(); }
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+    gN.appendChild(g);
+  });
+  var me=svgEl("g",{class:"me"}); me.appendChild(svgEl("circle",{cx:L.cx,cy:L.cy,r:30})); me.appendChild(svgEl("text",{x:L.cx,y:L.cy+5,"text-anchor":"middle"},"わたし"));
+  svg.appendChild(gE); svg.appendChild(gN); svg.appendChild(me);
+  $("mapNote").textContent = topics.length>L.nodes.length ? "話題が多いので、よく話した "+L.nodes.length+" こを出しています（全部で "+topics.length+" こ）。" : "丸の中の数字＝その話題できみが言った言葉の数。";
+  renderDetail(topics);
+}
+function renderDetail(topics){
+  var t=topics.filter(function(x){ return x.title===selected; })[0], box=$("detail");
+  if(!t){ box.classList.add("hide"); return; }
+  box.classList.remove("hide");
+  var qs=t.quotes.slice(-8);
+  box.innerHTML='<h3>'+esc(t.title)+'<span class="tag '+t.kind+'">'+kindName(t.kind)+'</span>'+(t.lit?'<span class="tag lit">🔥 火がついた</span>':'')+'</h3>'
+    +'<div class="nums">きみの言葉 '+t.n+' こ／そのうち問い '+t.q+' こ／話した回数 '+t.rounds+' 回</div>'
+    +(qs.length?'<ul>'+qs.map(function(q){ return '<li>〈'+esc(q)+'〉</li>'; }).join("")+'</ul>'+(t.quotes.length>qs.length?'<div class="nums">（新しいほうから8こ）</div>':'')
+      :'<div class="nums" style="margin-top:6px">この話題では、まだ何も言っていません。小さいたねのままです。</div>')
+    +'<div class="row"><button class="btn small" id="btnPickSel" type="button">この話題を掘る</button></div>';
+  $("btnPickSel").addEventListener("click",function(){ setPick(t.title); });
+}
+
+/* ---------- ことばの雲 ---------- */
+function renderCloud(){
+  var arr=C.cloud(S), box=$("cloud");
+  if(!arr.length){ box.innerHTML='<span class="empty" style="padding:8px">（まだ空です）</span>'; return; }
+  var max=arr[0].n;
+  /* 大きい言葉がまん中に来るよう、多い順を左右にふり分ける */
+  var mid=[], i; for(i=0;i<arr.length;i++){ if(i%2) mid.push(arr[i]); else mid.unshift(arr[i]); }
+  box.innerHTML=mid.map(function(x){
+    var fs=14+Math.round(22*Math.sqrt((x.n-1)/Math.max(1,max-1||1)));
+    return '<span class="w '+x.kind+'" style="font-size:'+Math.min(fs,36)+'px">'+esc(x.w)+(x.n>1?'<sup>'+x.n+'</sup>':'')+'</span>';
+  }).join(" ");
+}
+
+/* ---------- ③ えらぶ ---------- */
+function setPick(title){
+  title=C.cleanTitle(title); if(!title) return;
+  S.pick=title; if(!S.proj[title]) S.proj[title]={ goal:"", steps:{} };
+  save(); render();
+  $("goalCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderChips(topics){
+  var box=$("chips"), names=topics.map(function(t){ return t.title; });
+  var extra=Object.keys(S.proj).filter(function(k){ return names.indexOf(k)<0; });
+  if(!topics.length&&!extra.length){ box.innerHTML='<span class="hint" style="margin:0">地図に話題が入ると、ここにならびます。</span>'; }
+  else{
+    box.innerHTML=topics.map(function(t){ return '<button type="button" class="chip '+t.kind+(t.lit?" lit":"")+(t.title===S.pick?" on":"")+'" data-t="'+esc(t.title)+'">'+esc(t.title)+'</button>'; }).join("")
+      +extra.map(function(k){ return '<button type="button" class="chip'+(k===S.pick?" on":"")+'" data-t="'+esc(k)+'">'+esc(k)+'</button>'; }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".chip"),function(b){ b.addEventListener("click",function(){ setPick(b.getAttribute("data-t")); }); });
+  }
+  $("pickMsg").innerHTML = S.pick ? '<div class="good">いま掘っている話題：「'+esc(S.pick)+'」</div>' : "";
+}
+$("btnFree").addEventListener("click",function(){ var v=$("freeTopic").value; if(C.cleanTitle(v)){ $("freeTopic").value=""; setPick(v); } else $("freeTopic").focus(); });
+$("freeTopic").addEventListener("keydown",function(e){ if(e.key==="Enter") $("btnFree").click(); });
+
+/* ---------- ④ ゴールと道筋 ---------- */
+function renderGoal(){
+  var card=$("goalCard"); if(!S.pick){ card.classList.add("hide"); return; }
+  card.classList.remove("hide");
+  var proj=S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}});
+  $("goalSub").textContent="「"+S.pick+"」を、どの形にしたいですか。つくる・つたえる・とどける のどれでもOK。とちゅうで変えても、進んだ分は残ります。";
+  $("goals").innerHTML=C.GOALS.map(function(g){
+    var pr=C.progress(proj,g.id);
+    return '<button type="button" class="goal'+(proj.goal===g.id?" on":"")+'" data-g="'+g.id+'"><span class="g1">'+g.icon+" "+g.name+'</span><span class="g2">'+esc(g.sub)+'</span><span class="g3">'+(pr.done?pr.done+" 段 進んだ":"")+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("goals").querySelectorAll(".goal"),function(b){ b.addEventListener("click",function(){ proj.goal=b.getAttribute("data-g"); save(); renderGoal(); }); });
+  var g=C.goalById(proj.goal), road=$("roadBox");
+  if(!g){ road.classList.add("hide"); return; }
+  road.classList.remove("hide");
+  var arr=proj.steps[g.id]||(proj.steps[g.id]=[]);
+  $("path").innerHTML=g.steps.map(function(_,i){ var d=arr[i]&&arr[i].done;
+    return (i?'<span class="ln'+(d&&arr[i-1]&&arr[i-1].done?" done":"")+'"></span>':'')+'<span class="st'+(d?" done":"")+'">'+(d?"✓":(i+1))+'</span>'; }).join("")+'<span class="flag">'+g.icon+'</span>';
+  $("steps").innerHTML=g.steps.map(function(st,i){ var e=arr[i]||{};
+    return '<div class="step'+(e.done?" done":"")+'"><h3><span class="n">'+(i+1)+'</span>'+esc(st.t)+'</h3><p>'+esc(st.d)+'</p>'
+      +'<input class="memo" data-i="'+i+'" maxlength="80" placeholder="やったこと・決めたことを1行で（自分用のメモ）" value="'+esc(e.memo||"")+'">'
+      +'<div class="row"><label class="chk"><input type="checkbox" data-i="'+i+'"'+(e.done?" checked":"")+'> できた</label>'
+      +'<button type="button" class="btn ghost small" data-p="'+i+'">📋 この段のAIを開く</button><span class="okmsg" data-m="'+i+'"></span>'
+      +(g.id==="tell"&&i===4?'<a class="btn ghost small" href="../aimode/pres.html">発表カルテへ</a>':'')+'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call($("steps").querySelectorAll("input.memo"),function(inp){ inp.addEventListener("input",function(){ var i=+inp.getAttribute("data-i"); arr[i]=arr[i]||{}; arr[i].memo=inp.value; save(); }); });
+  Array.prototype.forEach.call($("steps").querySelectorAll("input[type=checkbox]"),function(cb){ cb.addEventListener("change",function(){ var i=+cb.getAttribute("data-i"); arr[i]=arr[i]||{}; arr[i].done=cb.checked; save(); renderGoal(); }); });
+  Array.prototype.forEach.call($("steps").querySelectorAll("button[data-p]"),function(b){ b.addEventListener("click",function(){
+    var i=+b.getAttribute("data-p"), p=C.stepPrompt(g.id,i,S.pick), m=$("steps").querySelector('[data-m="'+i+'"]');
+    try{ window.open(AI_URL,"_blank","noopener"); }catch(e){}
+    copyText(p).then(function(){ m.textContent="コピーしました → AIに貼り付け"; },function(){ m.textContent="コピーできませんでした"; });
+    setTimeout(function(){ m.textContent=""; },4000);
+  }); });
+}
+
+/* ---------- 全体 ---------- */
+function render(){
+  var topics=C.summarize(S);
+  renderMap(topics); renderCloud(); renderChips(topics); renderGoal();
+}
+$("btnExport").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="tane-kiroku.json"; a.click();
+});
+$("btnWipe").addEventListener("click",function(){
+  if(MIHON) return;
+  if(confirm("この端末の「探求のたねさがし」の記録を全部消します。もとにもどせません。消しますか？")){
+    try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
+});
+if(MIHON){ $("mihon").classList.remove("hide"); $("lnkMihon").textContent="見本をとじる"; $("lnkMihon").setAttribute("href","index.html"); selected="アリの行列"; }
+render();
+})();
+</script>
+</body>
+</html>

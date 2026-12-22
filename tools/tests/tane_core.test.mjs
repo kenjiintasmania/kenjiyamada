@@ -1,0 +1,105 @@
+/* tools/tests/tane_core.test.mjs ─ 探求のたねさがしの数えかたのテスト（ブラウザ不要）
+ * 使い方：node tools/tests/tane_core.test.mjs
+ */
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const require = createRequire(import.meta.url);
+const C = require('../../tane/core.js');
+let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓ ' + name); };
+const seq = (seed) => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+
+ok('まぜる話題：3こ・分野がちがう・好きなことと重ならない', () => {
+  for (let s = 1; s <= 200; s++) {
+    const mix = C.pickMix(['サッカー', '犬', '雲'], [], 3, seq(s));
+    assert.equal(mix.length, 3);
+    const cats = mix.map(t => C.POOL.find(c => c.items.includes(t)).cat);
+    assert.equal(new Set(cats).size, 3);
+    assert.ok(!mix.includes('雲の形'), '「雲」と書いた人に「雲の形」はまぜない');
+  }
+});
+ok('まぜる話題：もう出した話題はあとまわし。全部出したあとも3こ出る', () => {
+  const used = []; C.POOL.forEach(c => c.items.slice(0, 5).forEach(i => used.push(i)));
+  for (let s = 1; s <= 50; s++) C.pickMix([], used, 3, seq(s)).forEach(t => assert.ok(!used.includes(t)));
+  const all = []; C.POOL.forEach(c => c.items.forEach(i => all.push(i)));
+  assert.equal(C.pickMix([], all, 3, seq(7)).length, 3);
+});
+ok('話題リスト：好きなことは3こまで・同じ言葉は1つに・AIにはどれがどれか見せない', () => {
+  const r = C.makeRound(['サッカー', 'サッカー', ' 犬 ', 'ゲーム', '4つめ'], [], seq(3));
+  assert.deepEqual(r.likes, ['サッカー', '犬', 'ゲーム']);
+  assert.equal(r.order.length, 6);
+  const p = C.buildPrompt(r);
+  r.order.forEach((o, i) => assert.ok(p.includes((i + 1) + '. ' + o.title)));
+  assert.ok(!/好きなこと|まぜ/.test(p));
+  assert.ok(p.includes('答えを教えない'));
+  assert.ok(C.looksLikePrompt(p));
+});
+const round = { order: [
+  { title: 'サッカー', kind: 'like' }, { title: 'アリの行列', kind: 'mix' }, { title: '犬', kind: 'like' }, { title: '色の名前', kind: 'mix' }] };
+const RAW = `はい、まとめます！
+【たねの記録】
+話題１｜サッカー
+〈キーパーが有利だと思う〉
+**話題2｜アリの行列**
+〈においでついていくって聞いたことある〉
+〈でも最初の1ぴきはどうやって道を決めるの？〉
+「えさを動かしたら行列はどうなるんだろう」
+話題3｜犬
+話題4｜色の名前
+〈へえ〉〈次〉
+【ここまで】
+とても良い探究でしたね！〈これはAIの感想〉`;
+ok('記録を読む：全角の番号・太字・「 」・空の話題・【ここまで】のあとは読まない', () => {
+  const p = C.parseRecord(RAW, round);
+  assert.deepEqual(p.topics.map(t => [t.title, t.kind, t.quotes.length]),
+    [['サッカー', 'like', 1], ['アリの行列', 'mix', 3], ['犬', 'like', 0], ['色の名前', 'mix', 1]]);
+  assert.equal(p.turns, 5);
+  assert.equal(C.looksLikePrompt(RAW), false);
+});
+ok('記録を読む：AIが話題名を少し変えても番号でつなぐ。話題リストが無い端末では other', () => {
+  const p = C.parseRecord('【たねの記録】\n話題2｜アリ\n〈なんで？〉\n【ここまで】', round);
+  assert.deepEqual([p.topics[0].title, p.topics[0].kind], ['アリの行列', 'mix']);
+  const q = C.parseRecord('【たねの記録】\n話題1｜石の年れい\n〈へんなの〉\n【ここまで】', null);
+  assert.deepEqual([q.topics[0].title, q.topics[0].kind], ['石の年れい', 'other']);
+});
+ok('記録を読む：プロンプトの見本の行（話題の名前）は話題にしない', () => {
+  const p = C.parseRecord(C.buildPrompt(C.makeRound(['犬'], [], seq(5))), null);
+  assert.equal(p.topics.length, 0);
+});
+ok('数える：3回以上しゃべった話題に火がつく。問いは ？ と「なぜ」など', () => {
+  const st = { sessions: [{ ts: 1, topics: C.parseRecord(RAW, round).topics }] };
+  const s = Object.fromEntries(C.summarize(st).map(t => [t.title, t]));
+  assert.equal(s['アリの行列'].lit, true); assert.equal(s['アリの行列'].q, 1);
+  assert.equal(s['サッカー'].lit, false); assert.equal(s['犬'].n, 0);
+  assert.ok(C.isQuestion('なんで人の言葉が分かるのかな')); assert.ok(!C.isQuestion('へえ'));
+});
+ok('数える：回を重ねても数はへらない。一度ついた火は消えない', () => {
+  const t1 = C.parseRecord(RAW, round).topics;
+  const st = { sessions: [{ ts: 1, topics: t1 }] };
+  const before = Object.fromEntries(C.summarize(st).map(t => [t.title, t.n]));
+  st.sessions.push({ ts: 2, topics: [{ title: 'アリの行列', kind: 'mix', quotes: [] }, { title: 'サッカー', kind: 'like', quotes: ['PKは右が多い'] }] });
+  const after = Object.fromEntries(C.summarize(st).map(t => [t.title, t]));
+  Object.keys(before).forEach(k => assert.ok(after[k].n >= before[k]));
+  assert.equal(after['アリの行列'].lit, true);
+});
+ok('ことばの雲：生徒の言葉だけ。AIの感想の言葉は入らない', () => {
+  const st = { sessions: [{ ts: 1, topics: C.parseRecord(RAW, round).topics }] };
+  const ws = C.cloud(st).map(x => x.w);
+  assert.ok(ws.includes('行列')); assert.ok(ws.includes('キーパー'));
+  assert.ok(!ws.includes('感想')); assert.ok(!ws.includes('探究'));
+  assert.equal(C.cloud(st).find(x => x.w === 'キーパー').kind, 'like');
+  assert.equal(C.cloud(st).find(x => x.w === '行列').kind, 'mix');
+});
+ok('地図：話題は画面の中におさまる', () => {
+  const L = C.layout(C.summarize(C.demoState()), 760, 560);
+  assert.ok(L.nodes.length >= 6);
+  L.nodes.forEach(nd => { assert.ok(nd.x - nd.r > 0 && nd.x + nd.r < 760, nd.title + ' x'); assert.ok(nd.y - nd.r > 0 && nd.y + nd.r < 560, nd.title + ' y'); });
+});
+ok('道筋：3つのゴール×5段。プロンプトは答えを言わない', () => {
+  assert.deepEqual(C.GOALS.map(g => g.id), ['make', 'tell', 'send']);
+  C.GOALS.forEach(g => { assert.equal(g.steps.length, 5);
+    g.steps.forEach((_, i) => { const p = C.stepPrompt(g.id, i, 'アリの行列'); assert.ok(p.includes('答えを教えない') && p.includes('アリの行列') && p.includes(g.name)); }); });
+  assert.equal(C.stepPrompt('x', 0, 'a'), '');
+  assert.deepEqual(C.progress({ steps: { make: [{ done: true }, null, { done: true }] } }, 'make'), { done: 2, total: 5 });
+  assert.deepEqual(C.progress(null, 'tell'), { done: 0, total: 5 });
+});
+console.log(`\n探求のたねさがし：${n} 件すべて通りました`);

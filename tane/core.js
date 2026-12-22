@@ -1,0 +1,349 @@
+/* tane/core.js ─ 探求のたねさがしの「数えかた」と「文づくり」（画面を持たない部分）
+ * ------------------------------------------------------------------
+ * 画面（tane/index.html）とテスト（tools/tests/tane_core.test.mjs）の両方から使う。
+ *
+ * ■ 先生が決めたこと（2026-12-22）
+ *   ・AIが、本人の関心事と一切関係ないことも混ぜて話題に出す。
+ *     どこで本当の意味で探求が始まるか（対話の往復がくり返されるか）を見る。
+ *   ・それをマインドマップとワードクラウドで表示し、生徒が自分の方向性を俯瞰する。
+ *     好きなことでも意外なことでも、自由に選んでよい。
+ *   ・そこで初めて、具体物をつくるのか、人に伝えるのか、世界に発信するのかを、生徒が自分で決める。
+ *   ・AIは答えを言わない（探究カルテ aimode/mypage.html のプロンプトと同じ考え）。
+ *   ・減点方式は使わない。順位や、人とくらべる表示は出さない。
+ *
+ * ■ このページの受け取り方（探究カルテ・AI会話と同じ形）
+ *   アプリがプロンプトを作る → 生徒が外のAIに貼って話す → 「まとめ」と言う
+ *   → AIが出した【たねの記録】を貼りもどす → アプリが〈 〉の中（生徒の言葉）だけを数え直す。
+ *   AIの感想や評価は読まない。AIには、どの話題が生徒の書いたものかを教えない（話題リストは番号だけ）。
+ *
+ * ■ 仮の値（先生の返事で変える所。すべて RULES と POOL と GOALS にまとめてある）
+ *   ・好きなことは1〜3こ、まぜる話題は3こ。
+ *   ・「火がついた」＝1回の対話の中で、その話題について生徒が3回以上しゃべった。
+ *   ・「問い」＝生徒の言葉に ？ か「なぜ・どうして・なんで・どうやって」が入っている。
+ *   ・ことばの雲に入れるのは生徒の言葉だけ（AIの言葉は入れない）。
+ *   ・道筋はゴールごとに5段。段は自分で「できた」をおす（アプリは判定しない）。
+ *   ・記録はこの端末の中だけ（tane_v1）。先生には送らない。
+ *   ・対話は日本語（探究カルテと同じ）。
+ *   ・道具の使い方や書き方の決まり（手順）は、聞かれたらAIが教えてよい。問いの答えは言わない。
+ * ------------------------------------------------------------------ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.TaneCore = factory();
+})(typeof window !== "undefined" ? window : this, function () {
+  "use strict";
+
+  var RULES = {
+    likeMax: 3,        // 生徒が書く「好きなこと・気になること」の数（1〜3）
+    mixN: 3,           // アプリがまぜる話題の数
+    litTurns: 3,       // 1回の対話で、この回数以上しゃべった話題＝火がついた
+    quoteMax: 60,      // 1つの発言として読む長さ（文字）
+    titleMax: 14,      // 話題の名前の長さ（文字）
+    mapTopics: 14,     // 地図に出す話題の数（多いときは、よく話した順）
+    cloudWords: 70     // ことばの雲に出す語の数
+  };
+
+  /* まぜる話題のもと。分野がかたよらないよう、分野ごとに分けてある（1回の対話では、ちがう分野から1つずつ）。 */
+  var POOL = [
+    { cat: "生きもの", items: ["アリの行列", "深海の生きもの", "カビとキノコ", "渡り鳥の地図", "虫の目に見える世界", "絶滅した動物"] },
+    { cat: "からだ", items: ["ねむりと夢", "痛みの感じ方", "においと記憶", "あくびがうつる", "利き手", "時間の感じ方"] },
+    { cat: "もののしくみ", items: ["橋が落ちないわけ", "信号の色", "道具のかたち", "渋滞のはじまり", "紙の折り方", "かげの長さ"] },
+    { cat: "社会", items: ["お金が紙であること", "ルールを決める人", "うわさの広がり方", "ゴミのゆくえ", "行列にならぶ気持ち", "給食のこんだて"] },
+    { cat: "ことば", items: ["方言", "名前のつけ方", "色の名前", "ことわざ", "通じない言葉", "くせ字"] },
+    { cat: "数と形", items: ["0という数", "じゃんけんの勝ち方", "地図のゆがみ", "ハチの巣の形", "くじ引きの順番", "カレンダーのずれ"] },
+    { cat: "芸術", items: ["音楽で泣くこと", "まねとオリジナル", "笑いのつぼ", "まちの音", "古い建物", "絵の中の光"] },
+    { cat: "地球と空", items: ["雲の形", "水のゆくえ", "石の年れい", "星の色", "風の通り道", "砂浜の砂"] }
+  ];
+
+  /* ---------- 文字のそろえ ---------- */
+  function zen2han(s) {
+    return String(s == null ? "" : s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  }
+  function cleanTitle(s) {
+    var t = String(s == null ? "" : s).replace(/[\r\n\t]/g, " ").replace(/[｜|〈〉「」【】*#]/g, "").replace(/\s+/g, " ").trim();
+    return t.slice(0, RULES.titleMax);
+  }
+  function sameTitle(a, b) {
+    var x = cleanTitle(a).replace(/\s/g, ""), y = cleanTitle(b).replace(/\s/g, "");
+    return !!x && !!y && (x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0);
+  }
+
+  /* ---------- まぜる話題をえらぶ ----------
+     ちがう分野から1つずつ。生徒が書いた言葉と2文字以上かさなる話題と、この端末でもう出した話題は、あとまわしにする。 */
+  function pickMix(likes, used, n, rnd) {
+    rnd = rnd || Math.random; n = n || RULES.mixN;
+    var like = (likes || []).map(cleanTitle).filter(Boolean), usedSet = {};
+    (used || []).forEach(function (u) { usedSet[cleanTitle(u)] = 1; });
+    function near(item) {
+      return like.some(function (l) {
+        if (sameTitle(l, item)) return true;
+        for (var i = 0; i + 2 <= l.length; i++) { if (item.indexOf(l.slice(i, i + 2)) >= 0) return true; }
+        return false;
+      });
+    }
+    var cats = shuffle(POOL.slice(), rnd), out = [], pass, c, items, ok;
+    for (pass = 0; pass < 2 && out.length < n; pass++) {
+      for (c = 0; c < cats.length && out.length < n; c++) {
+        if (out.some(function (o) { return o.cat === cats[c].cat; })) continue;
+        items = shuffle(cats[c].items.slice(), rnd);
+        ok = items.filter(function (it) { return !near(it) && (pass === 1 || !usedSet[it]); });
+        if (ok.length) out.push({ cat: cats[c].cat, title: ok[0] });
+      }
+    }
+    return out.map(function (o) { return o.title; });
+  }
+  function shuffle(a, rnd) {
+    rnd = rnd || Math.random;
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* 1回の対話の「話題リスト」を作る。order＝AIに見せる順（好きなこととまぜる話題を、まぜてならべる）。 */
+  function makeRound(likes, used, rnd) {
+    var like = [], seen = {};
+    (likes || []).forEach(function (l) { var t = cleanTitle(l); if (t && !seen[t] && like.length < RULES.likeMax) { seen[t] = 1; like.push(t); } });
+    var mix = pickMix(like, used, RULES.mixN, rnd);
+    var order = shuffle(like.map(function (t) { return { title: t, kind: "like" }; })
+      .concat(mix.map(function (t) { return { title: t, kind: "mix" }; })), rnd);
+    return { likes: like, mixes: mix, order: order };
+  }
+
+  /* ---------- ① たねさがしのプロンプト ---------- */
+  var MARK_START = "【たねの記録】", MARK_END = "【ここまで】";
+  function buildPrompt(round) {
+    var list = round.order.map(function (o, i) { return (i + 1) + ". " + o.title; }).join("\n");
+    return "あなたは、中学生のわたしの「探求のたね」をいっしょにさがすパートナーです。\n"
+      + "【話題リスト】（この順番で、1つずつ出す）\n" + list + "\n"
+      + "【約束（必ず守る）】\n"
+      + "・日本語で話す。むずかしい言葉は使わない。あなたの1回の発言は3文まで。\n"
+      + "・前置きや手順の確認はしない。すぐに話題1から始める。\n"
+      + "・話題は1つずつ出す。その話題の「ふしぎな場面」を1つだけ短く見せて、問いを1つだけ投げる。解説や豆知識は言わない。\n"
+      + "・答えを教えない。わたしが質問しても答えは言わず、「どうやったら確かめられそう？」「きみはどう思う？」のように、考える手がかりだけ返す。\n"
+      + "・わたしの返事がそっけないとき（「へえ」「わからない」「べつに」など）は、ひきとめない。すぐ次の話題に行く。\n"
+      + "・わたしが自分の考えを言ったり、聞き返したりしたら、その話題を続ける。わたしが「次」と言うまで、次の話題に行かない。\n"
+      + "・どの話題がよいとも言わない。ほめすぎない。話題どうしをくらべない。わたしに話題をすすめない。\n"
+      + "・リストの最後まで行ったら、「もう一度話したい話題はある？」と1回だけ聞く。\n"
+      + "【切りかえの言葉】「次」＝次の話題へ／「まとめ」＝下の記録を出す\n"
+      + "【「まとめ」と言われたら】下の形だけを出す。感想・評価・おすすめは書かない。\n"
+      + MARK_START + "\n"
+      + "話題1｜（話題の名前）\n"
+      + "〈わたしの言葉〉\n"
+      + "〈わたしの言葉〉\n"
+      + "話題2｜（話題の名前）\n"
+      + "（リストの全部の話題を、同じ形で）\n"
+      + MARK_END + "\n"
+      + "・〈 〉には、その話題でわたしが実際に言った言葉を、まとめずに原文のまま、言った順に1つずつ全部入れる。長い言葉は最初の" + RULES.quoteMax + "文字まで。\n"
+      + "・「次」「まとめ」だけの言葉は入れない。あなた（AI）の言葉は入れない。\n"
+      + "・わたしが何も言わなかった話題は、話題の行だけ書く。";
+  }
+  /* ①のプロンプトそのものを②に貼ってしまったとき（よくあるまちがい） */
+  function looksLikePrompt(raw) {
+    var t = String(raw || "");
+    return t.indexOf("【話題リスト】") >= 0 || t.indexOf("【約束（必ず守る）】") >= 0 || t.indexOf("【「まとめ」と言われたら】") >= 0;
+  }
+
+  /* ---------- ② 貼られた【たねの記録】を読む ----------
+     読むのは 話題の行 と 〈 〉（または「 」）の中だけ。AIの地の文は読まない。 */
+  var NOT_QUOTES = { "わたしの言葉": 1, "原文のまま": 1, "なし": 1, "該当なし": 1, "記録なし": 1, "次": 1, "まとめ": 1 };
+  function extractQuotes(seg) {
+    var s = String(seg), out = [], m, re1 = /〈([^〈〉]{1,200})〉/g, re2 = /「([^「」]{1,200})」/g;
+    while ((m = re1.exec(s))) out.push([m.index, m[1]]);
+    while ((m = re2.exec(s))) out.push([m.index, m[1]]);
+    out.sort(function (a, b) { return a[0] - b[0]; });
+    return out.map(function (x) { return x[1].replace(/\s+/g, " ").trim().slice(0, RULES.quoteMax); })
+      .filter(function (q) { return q && !NOT_QUOTES[q]; });
+  }
+  function parseRecord(raw, round) {
+    var t = zen2han(raw || ""), a = t.lastIndexOf(MARK_START.slice(1, -1)), b;
+    if (a >= 0) t = t.slice(a);
+    b = t.indexOf(MARK_END.slice(1, -1)); if (b >= 0) t = t.slice(0, b);
+    var re = /話題\s*(\d{1,2})\s*[｜|:：]\s*([^\n〈「]*)/g, m, heads = [];
+    while ((m = re.exec(t))) heads.push({ at: m.index, end: re.lastIndex, no: parseInt(m[1], 10), title: cleanTitle(m[2]) });
+    var order = (round && round.order) || [], topics = [];
+    heads.forEach(function (h, i) {
+      var seg = t.slice(h.end, i + 1 < heads.length ? heads[i + 1].at : t.length);
+      var known = order[h.no - 1], title = h.title, kind = "other";
+      if (known && (!title || /話題の名前/.test(title) || sameTitle(known.title, title))) { title = known.title; kind = known.kind; }
+      else { order.forEach(function (o) { if (kind === "other" && sameTitle(o.title, title)) { title = o.title; kind = o.kind; } }); }
+      if (!title || /話題の名前/.test(title)) return;
+      var quotes = extractQuotes(seg), dup = topics.filter(function (x) { return x.title === title; })[0];
+      if (dup) dup.quotes = dup.quotes.concat(quotes); else topics.push({ title: title, kind: kind, quotes: quotes });
+    });
+    return { topics: topics, turns: topics.reduce(function (s, x) { return s + x.quotes.length; }, 0) };
+  }
+
+  /* ---------- 数える ---------- */
+  function isQuestion(q) { return /[?？]|なぜ|どうして|なんで|どうやって/.test(String(q)); }
+
+  var STOP = {};
+  ("こと もの ため よう それ これ あれ ここ そこ どこ とき ところ さん です ます する いる ある なる ない から まで として という だけ など くらい ぐらい "
+    + "本当 自分 わたし ぼく おれ きみ あなた そう どう なぜ なに 何 思う 思った 考える わかる わからない 知る いい よい でも けど だから たぶん かも みたい 感じ 気 人 ほう 中 前 後 今 次 まとめ")
+    .split(" ").forEach(function (w) { STOP[w] = 1; });
+  function tokens(txt) {
+    var out = [], used = false, s = String(txt || "");
+    function push(w) {
+      w = w.trim(); if (w.length < 2 || STOP[w]) return;
+      if (!/[一-龯ァ-ヶA-Za-z]/.test(w) && w.length < 4) return;      // ひらがなだけの短い語は、つなぎの言葉が多いので入れない
+      if (/^[0-9]+$/.test(w)) return;
+      out.push(w);
+    }
+    try {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        var seg = new Intl.Segmenter("ja", { granularity: "word" }), it = seg.segment(s)[Symbol.iterator](), r;
+        while (!(r = it.next()).done) { if (r.value.isWordLike) push(r.value.segment); }
+        used = true;
+      }
+    } catch (e) { used = false; out = []; }
+    if (!used) (s.match(/[一-龯]{2,}|[ァ-ヶー]{2,}|[A-Za-z]{2,}/g) || []).forEach(push);
+    return out;
+  }
+
+  /* 記録（state）の形：{ sessions:[{ts, topics:[{title,kind,quotes[]}]}] }
+     話題ごとにまとめる。数は足していくだけなので、へらない。 */
+  function summarize(state) {
+    var map = {}, list = [];
+    ((state && state.sessions) || []).forEach(function (s, si) {
+      (s.topics || []).forEach(function (tp) {
+        var e = map[tp.title];
+        if (!e) { e = map[tp.title] = { title: tp.title, kind: tp.kind, n: 0, q: 0, rounds: 0, best: 0, lit: false, quotes: [], last: -1 }; list.push(e); }
+        if (tp.kind === "like") e.kind = "like"; else if (e.kind === "other" && tp.kind === "mix") e.kind = "mix";
+        var k = (tp.quotes || []).length;
+        e.n += k; e.rounds += 1; e.last = si;
+        if (k > e.best) e.best = k;
+        if (k >= RULES.litTurns) e.lit = true;
+        (tp.quotes || []).forEach(function (qq) { if (isQuestion(qq)) e.q++; e.quotes.push(qq); });
+      });
+    });
+    list.forEach(function (e) {
+      var f = {}, ws = [];
+      tokens(e.quotes.join("。")).forEach(function (w) { if (sameTitle(w, e.title)) return; if (!f[w]) { f[w] = 0; ws.push(w); } f[w]++; });
+      ws.sort(function (a, b) { return f[b] - f[a]; });
+      e.words = ws.slice(0, 6);
+    });
+    return list;
+  }
+  /* ことばの雲：生徒の言葉だけ。kind＝その語をいちばん多く言った話題の種類（like／mix／other）。 */
+  function cloud(state) {
+    var f = {}, arr = [];
+    ((state && state.sessions) || []).forEach(function (s) {
+      (s.topics || []).forEach(function (tp) {
+        tokens((tp.quotes || []).join("。")).forEach(function (w) {
+          if (!f[w]) { f[w] = { w: w, n: 0, like: 0, mix: 0, other: 0 }; arr.push(f[w]); }
+          f[w].n++; f[w][tp.kind === "like" ? "like" : tp.kind === "mix" ? "mix" : "other"]++;
+        });
+      });
+    });
+    arr.forEach(function (x) { x.kind = x.like >= x.mix && x.like >= x.other && x.like > 0 ? "like" : (x.mix >= x.other && x.mix > 0 ? "mix" : "other"); });
+    arr.sort(function (a, b) { return b.n - a.n; });
+    return arr.slice(0, RULES.cloudWords);
+  }
+
+  /* ---------- 地図のならべかた（まん中＝わたし、まわり＝話題、その外＝その話題で出た言葉） ---------- */
+  function layout(topics, W, H) {
+    W = W || 760; H = H || 560;
+    var cx = W / 2, cy = H / 2, list = topics.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, RULES.mapTopics);
+    /* よく話した話題がとなりどうしにかたまらないよう、多い・少ないを交互にならべる */
+    var ring = [], lo = 0, hi = list.length - 1, flip = true;
+    while (lo <= hi) { ring.push(flip ? list[lo++] : list[hi--]); flip = !flip; }
+    var N = ring.length || 1, R1 = Math.min(W, H) * 0.27, nodes = [];
+    ring.forEach(function (tp, i) {
+      var ang = -Math.PI / 2 + (2 * Math.PI * i) / N;
+      var r = Math.min(40, 13 + 6 * Math.sqrt(tp.n));
+      var x = cx + Math.cos(ang) * R1 * (W / H > 1 ? 1.25 : 1), y = cy + Math.sin(ang) * R1;
+      var nw = tp.lit ? 3 : (tp.n >= 1 ? 1 : 0), words = [];
+      (tp.words || []).slice(0, nw).forEach(function (w, k) {
+        var spread = (k - (nw - 1) / 2) * 0.34, a2 = ang + spread, d = r + 52 + (k % 2) * 14;
+        words.push({ w: w, x: x + Math.cos(a2) * d * (W / H > 1 ? 1.15 : 1), y: y + Math.sin(a2) * d });
+      });
+      nodes.push({ title: tp.title, kind: tp.kind, n: tp.n, q: tp.q, lit: tp.lit, x: x, y: y, r: r, ang: ang, words: words });
+    });
+    return { cx: cx, cy: cy, W: W, H: H, nodes: nodes };
+  }
+
+  /* ---------- ゴールと道筋（各5段・仮の値） ---------- */
+  var GOALS = [
+    { id: "make", icon: "🛠️", name: "つくる", sub: "実物をつくる（3Dプリンタなど）", steps: [
+      { t: "だれの、何のため？", d: "「だれが・どんなときに・何にこまっているか」を1文で書く。", ai: "だれが、どんなときに、何にこまっているのかを、わたしが1文で言えるようにする" },
+      { t: "紙にかく", d: "形のちがう案を、紙に3つかく。", ai: "形のちがう案を3つ、わたしが紙にかけるようにする。案そのものはあなたが出さない" },
+      { t: "ためしに作る（1号）", d: "紙・ダンボール・ねんどなど、手もとの材料で1つ作る。", ai: "手もとの材料で1号を作るために、どこから作るかをわたしが決められるようにする" },
+      { t: "使ってもらって直す（2号）", d: "だれか1人に使ってもらい、気づいた所を1つ直す。", ai: "だれかに使ってもらって分かったことから、直す所をわたしが1つ決められるようにする" },
+      { t: "仕上げて見せる", d: "3Dデータにして出力するなど、仕上げた実物を人に見せる。", ai: "仕上げの形と、だれにどう見せるかを、わたしが決められるようにする" }
+    ] },
+    { id: "tell", icon: "🎤", name: "つたえる", sub: "人に伝える（プレゼン大会など）", steps: [
+      { t: "いちばん言いたいこと", d: "いちばん言いたいことを、1文で書く。", ai: "いちばん言いたいことを、わたしが1文で言えるようにする" },
+      { t: "聞く人を決める", d: "だれに話すかを決めて、その人がまだ知らないことを書く。", ai: "聞く人はだれか、その人が知らないことは何かを、わたしが言えるようにする" },
+      { t: "話の骨組み", d: "「はじめ・なか・おわり」を、3まいのメモにする。", ai: "はじめ・なか・おわりの3つに何を入れるかを、わたしが決められるようにする。文はあなたが作らない" },
+      { t: "1回話してみる", d: "だれか1人の前で話して、質問を1つもらう。", ai: "1回話してもらった質問から、どこを変えるかをわたしが決められるようにする" },
+      { t: "本番で話す", d: "発表の場で話す。英語で話すなら、発表カルテで練習できる。", ai: "本番の前に、聞く人から出そうな質問を、わたしが自分で3つ考えられるようにする" }
+    ] },
+    { id: "send", icon: "🌏", name: "とどける", sub: "世界に発信する（海外のジャーナルなど）", steps: [
+      { t: "問いを1文に", d: "「〜は〜なのか？」の形で、問いを1文にする。", ai: "わたしの問いを、「〜は〜なのか？」の形の1文にできるようにする" },
+      { t: "先に調べた人をさがす", d: "同じことを調べた人や記事を2つ見つけて、まだ分かっていない所を書く。", ai: "先に調べた人を自分でさがせるように、さがし方の手がかりだけを出す。見つけたものを読んで、まだ分かっていない所をわたしに言わせる" },
+      { t: "自分でたしかめる", d: "観察・実験・アンケートなどで、自分のデータを集める。", ai: "どうやって確かめるか、何を数えたり記録したりするかを、わたしが決められるようにする" },
+      { t: "書く", d: "「問い→方法→結果→考え」の順で書く。AIを使った所も書く。", ai: "問い・方法・結果・考えの順に、わたしが自分の言葉で書けるようにする。文はあなたが書かない。AIを使った所を書くことも思い出させる" },
+      { t: "先生といっしょに出す", d: "出す先を先生といっしょにえらんで、送る。", ai: "出す前に、読む人が分かりにくい所はどこかを、わたしが自分で見つけられるようにする" }
+    ] }
+  ];
+  function goalById(id) { for (var i = 0; i < GOALS.length; i++) if (GOALS[i].id === id) return GOALS[i]; return null; }
+
+  /* 道筋の各段で使うプロンプト。問いの答えは言わない。手順（道具の使い方・書き方の決まり）は聞かれたら教えてよい（仮）。 */
+  function stepPrompt(goalId, idx, topic) {
+    var g = goalById(goalId); if (!g || !g.steps[idx]) return "";
+    var st = g.steps[idx];
+    return "あなたは、中学生のわたしの探求のパートナーです。\n"
+      + "わたしのテーマ：「" + cleanTitle(topic) + "」\n"
+      + "ゴール：" + g.name + "（" + g.sub + "）\n"
+      + "いまの段：" + (idx + 1) + "／" + g.steps.length + "「" + st.t + "」＝" + st.d + "\n"
+      + "【約束（必ず守る）】\n"
+      + "・日本語で話す。むずかしい言葉は使わない。あなたの1回の発言は3文まで。前置きはしない。\n"
+      + "・この段であなたがすること：" + st.ai + "。\n"
+      + "・答えを教えない。テーマについての答え、アイデア、できあがりの形や文は、あなたが出さない。わたしに考えさせる質問を、1回に1つだけする。\n"
+      + "・道具やソフトの使い方、書き方の決まりのような「手順」は、わたしが聞いたときだけ、短く教えてよい。\n"
+      + "・わたしの考えを、よい・わるいで言わない。点もつけない。\n"
+      + "・わたしが「できた」と言ったら、できたことをわたしに1文で言わせて、そこで終わる。";
+  }
+
+  /* 道筋の進み具合。proj＝{goal, steps:{make:[{done,memo}],…}}。できた段の数は、足すだけ。 */
+  function progress(proj, goalId) {
+    var g = goalById(goalId), arr = (proj && proj.steps && proj.steps[goalId]) || [], done = 0;
+    if (!g) return { done: 0, total: 0 };
+    g.steps.forEach(function (_, i) { if (arr[i] && arr[i].done) done++; });
+    return { done: done, total: g.steps.length };
+  }
+
+  /* 見本（作りものの記録）。?mihon=1 のときだけ使う。端末の記録は読まない・変えない。 */
+  function demoState() {
+    var d = 86400000, now = 1766400000000;
+    return {
+      likes: ["サッカー", "ゲーム実況", "犬"],
+      sessions: [
+        { ts: now - 3 * d, topics: [
+          { title: "サッカー", kind: "like", quotes: ["キーパーが有利だと思う"] },
+          { title: "アリの行列", kind: "mix", quotes: ["においでついていくって聞いたことある", "でも最初の1ぴきはどうやって道を決めるの？", "えさを動かしたら行列はどうなるんだろう", "明日、砂糖でためしてみたい"] },
+          { title: "ゲーム実況", kind: "like", quotes: ["声がおもしろい人が人気", "うまいだけだと見ないかも"] },
+          { title: "色の名前", kind: "mix", quotes: ["へえ"] },
+          { title: "犬", kind: "like", quotes: ["しっぽで気持ちが分かる", "なんで人の言葉が分かるのかな", "家の犬は名前をよぶと来るけど、ごはんの音のほうが速い"] },
+          { title: "橋が落ちないわけ", kind: "mix", quotes: [] }
+        ] },
+        { ts: now - 1 * d, topics: [
+          { title: "犬", kind: "like", quotes: ["言葉じゃなくて声の高さを聞いてるのかも", "どうやって確かめたらいい？", "同じ言葉を低い声で言ってみる"] },
+          { title: "うわさの広がり方", kind: "mix", quotes: ["クラスでもすぐ広がる", "だれが最初か分からなくなるのがふしぎ", "アリの行列と少しにてる？"] },
+          { title: "サッカー", kind: "like", quotes: ["PKは右にける人が多い気がする"] },
+          { title: "雲の形", kind: "mix", quotes: ["べつに"] },
+          { title: "ゲーム実況", kind: "like", quotes: ["なんで人がやってるのを見るだけで楽しいんだろう"] },
+          { title: "0という数", kind: "mix", quotes: [] }
+        ] }
+      ],
+      pick: "アリの行列",
+      proj: { "アリの行列": { goal: "make", steps: { make: [{ done: true, memo: "アリを観察したい人が、行列をこわさずに近くで見られなくてこまっている" }, { done: true, memo: "とう明な道を3つかいた" }] } } }
+    };
+  }
+
+  return {
+    RULES: RULES, POOL: POOL, GOALS: GOALS, MARK_START: MARK_START, MARK_END: MARK_END,
+    zen2han: zen2han, cleanTitle: cleanTitle, sameTitle: sameTitle, shuffle: shuffle,
+    pickMix: pickMix, makeRound: makeRound, buildPrompt: buildPrompt, looksLikePrompt: looksLikePrompt,
+    extractQuotes: extractQuotes, parseRecord: parseRecord, isQuestion: isQuestion, tokens: tokens,
+    summarize: summarize, cloud: cloud, layout: layout, goalById: goalById, stepPrompt: stepPrompt, progress: progress,
+    demoState: demoState
+  };
+});
