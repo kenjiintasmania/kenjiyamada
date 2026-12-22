@@ -152,7 +152,7 @@
       var key = String(Number($("r_match").value)), m = (d.matches || {})[key];
       var keys = Object.keys(d.matches || {}).sort(function (x, y) { return x - y; });
       var h = "";
-      if (!m) h += '<p class="none">No votes yet for Match ' + esc(key) + "。　第" + esc(key) + "試合の票は、まだありません。</p>";
+      if (!m) h += '<p class="none">No votes yet for Match ' + esc(key) + ".　第" + esc(key) + "試合の票は、まだありません。</p>";
       else {
         var win = m.a > m.b ? bi("Agree side wins", "賛成派の勝ち") : m.b > m.a ? bi("Disagree side wins", "反対派の勝ち") : bi("Draw", "引き分け");
         h += '<div class="score"><div class="side a"><small>' + bi("Agree", "賛成派") + '</small><b>' + m.a + '</b></div><div class="mid"><span class="win ' + (m.a > m.b ? "a" : m.b > m.a ? "b" : "t") + '">' + win +
