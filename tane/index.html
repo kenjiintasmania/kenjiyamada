@@ -278,7 +278,7 @@ function load(){
 }
 function fill(s){ var b=blank(); for(var k in b) if(s[k]==null) s[k]=b[k]; return s; }
 function save(){ if(MIHON) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-var S=load(), selected="";
+var S=load(), selected="", mapNarrow=null;
 
 /* ---------- ① 話題リストとプロンプト ---------- */
 function readLikes(){ return [0,1,2].map(function(i){ return C.cleanTitle($("like"+i).value); }).filter(Boolean); }
@@ -337,7 +337,9 @@ function renderMap(topics){
   var svg=$("map"); while(svg.firstChild) svg.removeChild(svg.firstChild);
   var has=topics.length>0; $("mapEmpty").classList.toggle("hide",has); svg.classList.toggle("hide",!has);
   if(!has){ $("detail").classList.add("hide"); $("mapNote").textContent=""; return; }
-  var L=C.layout(topics,760,560), gE=svgEl("g",{}), gN=svgEl("g",{});
+  /* せまい画面では、たて長の地図にして字の大きさを保つ */
+  var narrow=$("mapBox").clientWidth<560, L=C.layout(topics,narrow?440:760,narrow?600:560), gE=svgEl("g",{}), gN=svgEl("g",{});
+  svg.setAttribute("viewBox","0 0 "+L.W+" "+L.H); mapNarrow=narrow;
   L.nodes.forEach(function(nd){
     gE.appendChild(svgEl("line",{class:"edge",x1:L.cx,y1:L.cy,x2:nd.x,y2:nd.y}));
     nd.words.forEach(function(w){
@@ -457,6 +459,7 @@ $("btnWipe").addEventListener("click",function(){
   if(confirm("この端末の「探求のたねさがし」の記録を全部消します。もとにもどせません。消しますか？")){
     try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
 });
+window.addEventListener("resize",function(){ var n=$("mapBox").clientWidth<560; if(mapNarrow!==null&&n!==mapNarrow) render(); });
 if(MIHON){ $("mihon").classList.remove("hide"); $("lnkMihon").textContent="見本をとじる"; $("lnkMihon").setAttribute("href","index.html"); selected="アリの行列"; }
 render();
 })();
