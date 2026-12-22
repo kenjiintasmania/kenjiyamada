@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<title>英検の評価ページ｜級別問題とAI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>📐</text></svg>">
+<!--
+  hyoka/index.html ─ 英検の評価ページ（v1・2026-12-23）
+
+   先生の依頼（2026-12-22）：英検の級別問題と級別AI会話をセットにして学力を見るページ。
+     上＝級別問題 → 英検CSEの「読む・聞く」に寄せた、このアプリ内の推定値（3級のライン＝728）。
+     下＝AI会話（場面で会話）→ 二次試験突破の指標。8段のピラミッド。上の数字にはまぜない。
+   方針は高速例文タイピングと同じ：減点しない。かけ算の点・順位・人とのくらべは出さない。
+   材料は「最高」と「合計」だけなので、形も数字も下がらない。
+
+   ★このページは、ほかのページが端末に残した記録を読むだけ。新しい記録は作らず、先生にも送らない。
+     読むもの：mado_bestfull_v1（英検ドリルのフルモードの最高の位置）／mado_fullruns_v1（フルモードの回数）／kaiwa_v1（AI会話の記録）。
+   ★数えかたとラインの数字は hyoka/core.js。?mihon=1 を付けると、作りものの数字で見本を出す（端末の記録は読まない・変えない）。
+-->
+<style>
+  :root{
+    --font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    --ink:#16181d; --paper:#f5f4f0; --panel:#ffffff; --cell:#faf9f6; --line:#d6d3ca; --mute:#5a5e66; --off:#c4c1b8;
+    --fill:#16181d; --onfill:#f5f4f0; --amber:#8a6100; --amber-bg:#faf3df; --green:#17663a; --green-bg:#eef6f1;
+    --talk:#d5a6bd; --talk-ink:#8a3f63; --read:#6d9eeb; --read-ink:#1b5596; --gold:#c8960a; --gold-glow:rgba(240,190,40,.6);
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ink:#e9ebef; --paper:#1a1d22; --panel:#23272e; --cell:#1e2228; --line:#383e49; --mute:#a9b0bd; --off:#565d6a;
+    --fill:#383e49; --onfill:#e9ebef; --amber:#f0b545; --amber-bg:#38301d; --green:#74d6a0; --green-bg:#1e3329;
+    --talk:#c88aa8; --talk-ink:#eab6cf; --read:#5b8fe0; --read-ink:#9cc3f7; --gold:#f2c230; --gold-glow:rgba(242,194,48,.55);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.65;padding:0 0 60px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 15px}
+  .hero{border-bottom:1px solid var(--line);padding:18px 0 14px;margin-bottom:14px}
+  .hero h1{margin:0;font-size:22px}
+  .hero p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+  .crumbs{font-size:12.5px;margin-bottom:6px}
+  .crumbs a{color:var(--mute);text-decoration:none;font-weight:bold}
+  .hide{display:none!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:15px 17px;margin:14px 0}
+  h2{font-size:16.5px;margin:0 0 4px}
+  .sub{font-size:12.5px;color:var(--mute);margin:0 0 12px}
+  .btn{display:inline-block;font:inherit;font-size:14px;font-weight:bold;border:1px solid var(--fill);border-radius:4px;padding:8px 16px;cursor:pointer;color:var(--onfill);background:var(--fill);text-decoration:none}
+  .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+  .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+  .mihon{font-size:13.5px;font-weight:bold;border-radius:4px;padding:8px 11px;margin:14px 0 0;background:var(--amber-bg);color:var(--amber)}
+  .good{font-size:14px;font-weight:bold;color:var(--green);background:var(--green-bg);border-radius:4px;padding:8px 11px;margin-top:12px}
+  .calm{font-size:13.5px;color:var(--mute);margin-top:12px}
+
+  /* ---- 上：読む・聞く の推定値 ---- */
+  .big{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .big .n{font-size:46px;font-weight:bold;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--read-ink)}
+  .big .n.none{color:var(--off)}
+  .big .u{font-size:13px;color:var(--mute)}
+  .est{display:inline-block;font-size:12px;font-weight:bold;color:var(--amber);background:var(--amber-bg);border-radius:4px;padding:2px 8px;margin-top:6px}
+  .ladder{margin-top:14px}
+  .lr{display:grid;grid-template-columns:84px 1fr 92px;gap:8px;align-items:center;margin:4px 0}
+  .lr .lab{font-size:13px;font-weight:bold;white-space:nowrap}
+  .lr .lab small{display:block;font-weight:normal;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .lr .tr{position:relative;height:20px;background:var(--cell);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .lr .tr i{position:absolute;left:0;top:0;height:100%;background:var(--read)}
+  .lr .st{font-size:12px;color:var(--mute);white-space:nowrap}
+  .lr.over .st b{color:var(--green)}
+  .lr.now .lab{color:var(--read-ink)}
+  .lr.now .tr{border-color:var(--read-ink)}
+  @media(max-width:520px){ .lr{grid-template-columns:70px 1fr 74px} .lr .st{font-size:11px} .big .n{font-size:40px} }
+
+  /* ---- 下：AI会話のピラミッド ---- */
+  .pyrhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .pyrhead .shape{font-size:20px;font-weight:bold}
+  .pyrhead .area{font-size:13px;color:var(--mute)}
+  .legend{font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .legend .lm{background:var(--read)} .legend .lw{background:var(--talk)}
+  .legend .lg{background:var(--panel);border:1px solid var(--gold);box-shadow:0 0 5px 1px var(--gold-glow)}
+  #pyr{margin:14px 0 2px}
+  .pr{display:grid;grid-template-columns:84px 1fr 92px;gap:8px;align-items:center;margin:3px 0}
+  .pr .lab{font-size:13px;font-weight:bold;white-space:nowrap}
+  .pr .lab small{display:block;font-weight:normal;font-size:11px;color:var(--mute)}
+  .pr .box{position:relative;height:26px}
+  .pr .sil{position:absolute;top:0;height:100%;left:50%;transform:translateX(-50%);background:var(--cell);border:1px solid var(--line);border-radius:2px}
+  .pr .sil::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;border-left:1px solid var(--off)}
+  .pr .bl,.pr .br{position:absolute;top:1px;bottom:1px}
+  .pr .bl{right:50%;background:var(--read);border-radius:2px 0 0 2px}
+  .pr .br{left:50%;background:var(--talk);border-radius:0 2px 2px 0}
+  .pr.toppa .sil{border-color:var(--gold);box-shadow:0 0 8px 2px var(--gold-glow)}
+  .pr .st{font-size:12px;color:var(--mute);white-space:nowrap}
+  .pr.toppa .st b{color:var(--gold)}
+  @media(max-width:520px){ .pr{grid-template-columns:70px 1fr 74px} .pr .st{font-size:11px} }
+
+  details{font-size:13px;color:var(--mute)}
+  details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
+  details li{margin:3px 0}
+  footer{text-align:center;color:var(--mute);font-size:12px;margin-top:26px}
+</style>
+<!-- このページは明るい版・暗い版の色を自分で持っているので、ページ別の見た目ファイル（assets/skin）は読まない -->
+<script>window.__THEME_PAGE="index";</script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
+  <h1>📐 英検の評価ページ</h1>
+  <p>級別問題は「読む・聞く」の推定値、AI会話は二次試験突破のめやす。2つを別々に出します。</p>
+</div></div>
+
+<div class="wrap">
+  <div class="mihon hide" id="mihon">これは見本です。作りものの数字で出しています（この端末の記録は読んでいません）。</div>
+
+  <!-- ============ 上：級別問題 ============ -->
+  <div class="card">
+    <h2>📘 級別問題 ― 読む・聞く の推定値</h2>
+    <p class="sub">英検ドリルのフルモードで出した、これまでの最高から計算します。クイックモードは入りません。</p>
+    <div class="big"><span class="n" id="cseNum">―</span><span class="u" id="cseUnit"></span></div>
+    <div class="est">このアプリ内の推定値です。本物の英検CSEスコアではありません</div>
+    <div id="cseMsg"></div>
+    <div class="ladder" id="ladder"></div>
+    <div class="row">
+      <a class="btn" href="../eiken/index.html">英検ドリルへ</a>
+    </div>
+    <p class="hint">この数字は下がりません。フルモードで前の自分をこえたときだけ、上がります。</p>
+  </div>
+
+  <!-- ============ 下：AI会話 ============ -->
+  <div class="card">
+    <h2>🎭 AI会話 ― 二次試験突破のめやす</h2>
+    <p class="sub">「場面で会話」の記録から出します。上の数字とは足しません。</p>
+    <div class="pyrhead">
+      <span class="shape" id="spHead"></span>
+      <span class="area" id="spSub"></span>
+    </div>
+    <div class="est">このアプリ内のめやすです。本物の二次試験の合否ではありません</div>
+    <div id="pyr"></div>
+    <div class="legend">
+      <span><i class="lm"></i>できたミッション（左へ）</span>
+      <span><i class="lw"></i>話した英語の語（右へ）</span>
+      <span><i class="lg"></i>突破めやす</span>
+    </div>
+    <div id="spMsg"></div>
+    <div class="row">
+      <a class="btn" href="../kaiwa/bamen.html">場面で会話へ</a>
+    </div>
+    <p class="hint">ピラミッドはへりません。一度できたミッションと、話した語は、ずっと残ります。</p>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>数字の出しかた</summary>
+      <ul>
+        <li><b>読む・聞く の推定値：</b>英検ドリルのフルモードで、正答率65%ちょうどのとき、その級のラインの数字になります。それより上なら次の級のラインに近づき、下なら前の級のラインとの間になります。</li>
+        <li><b>ラインの数字：</b>5級 419・4級 622 は、英検協会が公表している合格基準（読む・聞く）です。3級 728・準2級 878・2級 1014 は、英検IBAの表（読む＋聞く）の数字です。</li>
+        <li><b>仮の数字：</b>7級 140・6級 280・準2級プラス 933 は、公表された数字が無いので、前後のラインの間を分けて置いた仮の数字です。</li>
+        <li><b>本物とのちがい：</b>本物のCSEスコアは、英検協会が受験者全体の結果から統計で出します。このページの数字は、このアプリの問題の正答率からの推定です。音声を聞く問題はアプリに無いので、「聞く」は文字で読む問題からの推定です。</li>
+        <li><b>AI会話のバー：</b>左は、その段で一度でも ○ になったミッションの数（6つでいっぱい）。右は、その段で話した英語の語の合計（段ごとの語数でいっぱい）。</li>
+        <li><b>突破めやす：</b>その段で、ミッションを全部 ○ にしたカードが2枚になると付きます。5級と4級は、本物ではスピーキングテスト、3級から上が二次試験（面接）です。7級と6級は英検に無い、このアプリの中の級です。</li>
+        <li>このページは、端末に残っている記録を読むだけです。新しい記録は作らず、先生にも送りません。</li>
+      </ul>
+    </details>
+  </div>
+
+  <footer>英検の評価ページ v1</footer>
+</div>
+
+<script src="../assets/school.js"></script>
+<script src="../assets/site.js"></script>
+<script src="core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.HyokaCore, $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function js(k) { try { return JSON.parse(ls(k) || "null"); } catch (e) { return null; } }
+
+  /* 材料を読む。?mihon=1 のときは作りものの数字（端末の記録は読まない）。 */
+  var mihon = false; try { mihon = new URLSearchParams(location.search).get("mihon") === "1"; } catch (e) {}
+  var bestFull, runs, list;
+  if (mihon) {
+    $("mihon").classList.remove("hide");
+    bestFull = 5.25; runs = { "5": { n: 2, pass: 2 }, "4": { n: 3, pass: 2 }, "3": { n: 4, pass: 1 } };
+    var M = function (level, card, ms, w, t) { return { mode: "bamen", level: level, card: card, ms: ms, w: w, t: t }; };
+    list = [M("K7", "a", [1, 1], 18, 1), M("K7", "b", [1, 1], 16, 2), M("K6", "a", [1, 1, 1], 24, 3), M("K6", "b", [1, 1], 20, 4),
+      M("L1", "a", [1, 1, 1], 30, 5), M("L1", "b", [1, 1, 1], 34, 6), M("L1", "c", [1, 1, 0], 22, 7),
+      M("L2", "a", [1, 1, 1], 38, 8), M("L2", "b", [1, 0, 1], 30, 9), M("L3", "a", [1, 0, 0], 26, 10)];
+  } else {
+    bestFull = ls("mado_bestfull_v1"); runs = js("mado_fullruns_v1");
+    var k = js("kaiwa_v1"); list = k && Array.isArray(k.list) ? k.list : [];
+  }
+
+  /* ---- 上：読む・聞く ---- */
+  var R = C.readStats(bestFull, runs);
+  $("cseNum").textContent = R.has ? R.cse : "―";
+  if (!R.has) $("cseNum").classList.add("none");
+  $("cseUnit").textContent = R.has ? "（読む・聞く の推定値）" : "まだ数字はありません";
+  var h = "", nowId = R.next ? R.next.id : "";
+  R.rows.slice().reverse().forEach(function (r) {
+    var st = r.over ? "<b>こえた ✓</b>" : (r.id === nowId && R.has ? "いまここ" : "");
+    if (r.n) st += (st ? "・" : "") + "フル" + r.n + "回";
+    h += '<div class="lr' + (r.over ? " over" : "") + (r.id === nowId && R.has ? " now" : "") + '">' +
+      '<div class="lab">' + esc(r.name) + '<small>ライン ' + r.line + (r.src === "kari" ? "（仮）" : "") + '</small></div>' +
+      '<div class="tr"><i style="width:' + Math.round(r.fill * 100) + '%"></i></div>' +
+      '<div class="st">' + st + '</div></div>';
+  });
+  $("ladder").innerHTML = h;
+  if (!R.has) $("cseMsg").innerHTML = '<p class="calm">英検ドリルで、どれかの級の判定テストを<b>フルモード</b>で1回やると、ここに数字が出ます。</p>';
+  else if (R.next) $("cseMsg").innerHTML = '<p class="good">つぎのラインは ' + esc(R.next.name) + ' の ' + R.next.line + '。いまは ' + R.cse + ' まで来ています。</p>';
+  else $("cseMsg").innerHTML = '<p class="good">2級のラインまで来ました。このページの一番上です。</p>';
+
+  /* ---- 下：AI会話のピラミッド（上が2級、下が7級。下の段ほど広い） ---- */
+  var S = C.speakStats(list), n = S.rows.length, p = "";
+  S.rows.slice().reverse().forEach(function (r, i) {
+    var idx = n - 1 - i;                           // 0＝一番下（7級）
+    var w = 100 - idx * 8;                         // その段のはば（%）。下 100 → 上 44
+    var st = r.toppa ? "<b>突破めやす ★</b>" : (r.times ? "ミ" + r.ms + "・" + r.words + "語" : "");
+    p += '<div class="pr' + (r.toppa ? " toppa" : "") + '">' +
+      '<div class="lab">' + esc(r.name) + '<small>' + esc(r.lv) + '</small></div>' +
+      '<div class="box"><div class="sil" style="width:' + w + '%"></div>' +
+        '<div class="bl" style="width:' + (w / 2 * r.msPt / 100) + '%"></div>' +
+        '<div class="br" style="width:' + (w / 2 * r.wordPt / 100) + '%"></div></div>' +
+      '<div class="st">' + st + '</div></div>';
+  });
+  $("pyr").innerHTML = p;
+  $("spHead").textContent = S.top ? "突破めやす：" + S.top.name + " まで" : "突破めやす：これから";
+  $("spSub").textContent = S.times ? "8段のうち " + S.lit + " 段に ★／場面で会話 " + S.times + " 回" : "";
+  var nextSp = null; S.rows.forEach(function (r) { if (!nextSp && !r.toppa) nextSp = r; });
+  if (!S.times) $("spMsg").innerHTML = '<p class="calm">「場面で会話」を1回やって記録を入れると、その段にバーがのびます。</p>';
+  else if (nextSp) {
+    var need = C.RULES.SPEAK.CLEAR_CARDS - nextSp.clear;
+    $("spMsg").innerHTML = '<p class="good">つぎの ★ は ' + esc(nextSp.name) + '（' + esc(nextSp.lv) + '）。ミッションを全部 ○ にしたカードが、あと ' + need + ' 枚で付きます。</p>';
+  } else $("spMsg").innerHTML = '<p class="good">8段ぜんぶに ★ が付きました。ピラミッドの完成です。</p>';
+})();
+</script>
+</body>
+</html>
