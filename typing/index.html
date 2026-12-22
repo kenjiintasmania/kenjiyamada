@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<title>高速例文タイピング｜17文を5つのフェイズで</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>⌨️</text></svg>">
+<!--
+  typing/index.html ─ 高速例文タイピング（v1・2026-12-22）
+
+   「たったこれだけ音読文１」の17文を、5つのフェイズで2分ずつ打つ。
+     1 見て写す ／ 2 動詞だけ日本語 ／ 3 動詞までが日本語 ／ 4 ぜんぶ日本語（英語の語順） ／ 5 1文字目だけ
+   どのフェイズも「はやさ」と「正確さ」の2本のバーで出し、フェイズ1を下にして積む。見るのは全体の形と面積。
+   減点やかけ算の点は無い。はやさは60WPMで点が止まり、それより速いぶんはうすい色で伸びるだけ。
+   表示は2つ：基本表示モード（10段のピラミッド）／実力確認モード（まん中から左に正確さ、右にはやさ）。
+   ゴッドモード（1文字目も出ない）は、ジッグラトの形になった人にだけ開く。
+
+   ★採点はこのページがやる。生成AIは使わない。記録はこの端末にだけ残す（先生への送信はまだ無い）。
+   ★数えかたと形の決めかたは typing/core.js、文と区切りは typing/data/course1.js。
+-->
+<style>
+  :root{
+    --font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono","Roboto Mono",Consolas,"Courier New",monospace;
+    --ink:#16181d; --paper:#f5f4f0; --panel:#ffffff; --cell:#faf9f6; --line:#d6d3ca; --mute:#5a5e66; --off:#c4c1b8;
+    --fill:#16181d; --onfill:#f5f4f0; --amber:#8a6100; --amber-bg:#faf3df; --green:#17663a; --green-bg:#eef6f1;
+    --speed:#d5a6bd; --speed-ink:#8a3f63; --acc:#6d9eeb; --acc-ink:#1b5596; --gold:#c8960a; --gold-glow:rgba(240,190,40,.75);
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ink:#e9ebef; --paper:#1a1d22; --panel:#23272e; --cell:#1e2228; --line:#383e49; --mute:#a9b0bd; --off:#565d6a;
+    --fill:#383e49; --onfill:#e9ebef; --amber:#f0b545; --amber-bg:#38301d; --green:#74d6a0; --green-bg:#1e3329;
+    --speed:#c88aa8; --speed-ink:#eab6cf; --acc:#5b8fe0; --acc-ink:#9cc3f7; --gold:#f2c230; --gold-glow:rgba(242,194,48,.7);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.65;padding:0 0 60px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 15px}
+  .hero{border-bottom:1px solid var(--line);padding:18px 0 14px;margin-bottom:14px}
+  .hero h1{margin:0;font-size:22px}
+  .hero p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+  .crumbs{font-size:12.5px;margin-bottom:6px}
+  .crumbs a{color:var(--mute);text-decoration:none;font-weight:bold}
+  .hide{display:none!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:15px 17px;margin:14px 0}
+  h2{font-size:16.5px;margin:0 0 10px}
+  .btn{font:inherit;font-size:15px;font-weight:bold;border:1px solid var(--fill);border-radius:4px;padding:9px 18px;cursor:pointer;color:var(--onfill);background:var(--fill)}
+  .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .btn.sm{font-size:13px;padding:6px 12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+  .row .sp{flex:1 1 20px}
+  .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+  .en{font-family:var(--mono)}
+
+  /* ---- ピラミッド ---- */
+  .pyrhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .pyrhead .shape{font-size:20px;font-weight:bold}
+  .pyrhead .area{font-size:13px;color:var(--mute)}
+  .pyrhead .area b{font-size:17px;color:var(--ink)}
+  .pyrhead .sp{flex:1 1 10px}
+  .legend{font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .legend .ls{background:var(--speed)} .legend .la{background:var(--acc)}
+  .legend .lg{background:var(--speed);opacity:.35}
+  #pyr{margin:14px 0 2px}
+  .apex{display:flex;justify-content:center;margin-bottom:6px;min-height:30px}
+  .apex span{font-size:12.5px;color:var(--off);border:1px dashed var(--line);border-radius:4px;padding:2px 10px}
+  .apex.open span{color:var(--mute)}
+  .apex.gold span{color:var(--gold);font-weight:bold;font-size:15px;border:1px solid var(--gold);background:var(--panel);
+    box-shadow:0 0 14px 4px var(--gold-glow),0 0 34px 10px var(--gold-glow);animation:glow 2.4s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 20px 7px var(--gold-glow),0 0 48px 16px var(--gold-glow)}}
+  /* 基本表示モード：10段。まん中そろえ。100点＝幅の56% */
+  .basic .pr{position:relative;height:19px;margin:2px 0}
+  .basic .pr.gapb{margin-bottom:5px}
+  .basic .pr .lab{position:absolute;left:0;top:0;font-size:11px;color:var(--mute);line-height:19px}
+  .basic .pr .bar,.basic .pr .gh{position:absolute;top:0;height:100%;left:50%;transform:translateX(-50%);border-radius:2px}
+  .basic .pr .mt{position:absolute;top:8px;left:50%;width:8%;transform:translateX(-50%);border-top:1px dashed var(--off)}
+  .bar.s{background:var(--speed)} .bar.a{background:var(--acc)}
+  .gh{background:var(--speed);opacity:.35}
+  /* 実力確認モード：5段。まん中の線から左に正確さ、右にはやさ。右は100点＝幅の3分の2 */
+  .detail .dr{display:grid;grid-template-columns:22px 46px 2fr 3fr 78px;gap:0;align-items:center;margin:5px 0}
+  .detail .dr .lab{font-size:12px;color:var(--mute)}
+  .detail .dr .num{font-size:12.5px;font-variant-numeric:tabular-nums}
+  .detail .dr .num.l{text-align:right;padding-right:7px;color:var(--acc-ink)}
+  .detail .dr .num.r{padding-left:7px;color:var(--speed-ink)}
+  .detail .dr .tl,.detail .dr .tr{position:relative;height:24px}
+  .detail .dr .tl{border-right:2px solid var(--ink)}
+  .detail .dr .tl .bar{position:absolute;right:0;top:0;height:100%;border-radius:2px 0 0 2px}
+  .detail .dr .tr .bar,.detail .dr .tr .gh{position:absolute;left:0;top:0;height:100%;border-radius:0 2px 2px 0}
+  .detail .dr .tr .cap{position:absolute;left:66.667%;top:-3px;bottom:-3px;border-left:1px dashed var(--off)}
+  .detail .axis{display:grid;grid-template-columns:22px 46px 2fr 3fr 78px;font-size:11px;color:var(--mute);margin-top:2px}
+  .detail .axis .ar{position:relative;height:16px}
+  .detail .axis .ar span{position:absolute;left:66.667%;transform:translateX(-50%);white-space:nowrap}
+
+  /* ---- フェイズえらび ---- */
+  .phases{display:grid;gap:8px}
+  .ph{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;text-align:left;font:inherit;cursor:pointer;
+    background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 13px}
+  .ph:hover{border-color:var(--ink)}
+  .ph .no{font-size:13px;font-weight:bold;color:var(--onfill);background:var(--fill);border-radius:4px;padding:2px 9px;white-space:nowrap}
+  .ph .t{font-weight:bold;font-size:15px}
+  .ph .d{grid-column:2;font-size:12px;color:var(--mute);line-height:1.5}
+  .ph .rec{grid-row:1/3;grid-column:3;font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+  .ph .rec b{color:var(--ink);font-size:13.5px}
+  .ph .nx{font-size:11px;font-weight:bold;color:var(--green);background:var(--green-bg);border-radius:4px;padding:1px 7px;margin-left:8px;white-space:nowrap}
+  .ph.god .no{background:var(--gold);color:#16181d}
+  .ph.lock{cursor:default;border-style:dashed;color:var(--mute)}
+  .ph.lock:hover{border-color:var(--line)}
+  .ph.lock .no{background:var(--off)}
+  @media(max-width:560px){ .ph{grid-template-columns:auto 1fr} .ph .rec{grid-row:auto;grid-column:1/3;text-align:left} .ph .d{grid-column:1/3} }
+
+  /* ---- 打つ画面 ---- */
+  .playtop{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+  .playtop b{color:var(--ink);font-size:15px}
+  .playtop .sp{flex:1 1 10px}
+  .playtop .left{font-size:19px;font-weight:bold;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tbar{height:6px;background:var(--cell);border:1px solid var(--line);border-radius:3px;margin:8px 0 14px;overflow:hidden}
+  .tbar i{display:block;height:100%;width:100%;background:var(--ink)}
+  #stage{position:relative;cursor:text}
+  .prompt{font-size:24px;line-height:1.9;min-height:50px;word-break:break-word}
+  .prompt .ch{border-bottom:3px solid transparent;padding-bottom:1px;margin-right:.45em;white-space:nowrap;display:inline-block}
+  .prompt .ch.e{font-family:var(--mono)}
+  .prompt .ch.j{font-size:19px;background:var(--amber-bg);color:var(--amber);border-radius:4px;padding:0 7px;font-weight:bold;margin-right:.3em}
+  .prompt .ch.tail,.nextline .ch.tail{margin-left:-.25em}
+  .prompt .ch.now{border-bottom-color:var(--ink)}
+  .prompt .ch.past{opacity:.45}
+  .prompt .one{font-family:var(--mono);font-size:44px;font-weight:bold;line-height:1.2}
+  .prompt .none{color:var(--off);font-size:30px}
+  .typed{font-family:var(--mono);font-size:24px;line-height:1.6;min-height:46px;white-space:pre-wrap;word-break:break-word;
+    background:var(--cell);border:1px solid var(--line);border-radius:4px;padding:6px 11px;margin-top:8px}
+  .typed .as{color:var(--off)}
+  .typed .cur{display:inline-block;min-width:.62em;border-bottom:3px solid var(--ink);animation:blink 1.1s steps(2) infinite}
+  .typed .cur.miss{border-bottom-color:var(--amber);background:var(--amber-bg);animation:nudge .18s}
+  @keyframes blink{50%{border-bottom-color:transparent}}
+  @keyframes nudge{30%{transform:translateX(3px)}70%{transform:translateX(-2px)}}
+  .nextline{font-size:13.5px;color:var(--mute);margin-top:9px;min-height:24px;word-break:break-word}
+  .nextline .ch{margin-right:.4em;display:inline-block}
+  .nextline .ch.e{font-family:var(--mono)}
+  .note{font-size:13px;border-radius:4px;padding:8px 11px;margin-top:10px;background:var(--amber-bg);color:var(--amber)}
+  #cap{position:absolute;left:0;bottom:0;width:100%;height:46px;opacity:0;border:0;padding:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent}
+
+  /* ---- 結果 ---- */
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  @media(max-width:620px){.kpi{grid-template-columns:repeat(2,1fr)}}
+  .kpi div{background:var(--cell);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+  .kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .kpi span{font-size:11.5px;color:var(--mute)}
+  .good{font-size:14.5px;font-weight:bold;color:var(--green);background:var(--green-bg);border-radius:4px;padding:8px 11px;margin-top:12px}
+  .calm{font-size:13.5px;color:var(--mute);margin-top:12px}
+  details{font-size:13px;color:var(--mute)}
+  details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
+  details li{margin:3px 0}
+  footer{text-align:center;color:var(--mute);font-size:12px;margin-top:26px}
+</style>
+<!-- このページは明るい版・暗い版の色を自分で持っているので、ページ別の見た目ファイル（assets/skin）は読まない -->
+<script>window.__THEME_PAGE="index";</script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
+  <h1>⌨️ 高速例文タイピング</h1>
+  <p id="courseLine"></p>
+</div></div>
+
+<div class="wrap">
+
+<!-- ============ ホーム ============ -->
+<div id="home">
+  <div class="card">
+    <div class="pyrhead">
+      <span class="shape" id="shapeName"></span>
+      <span class="area">面積 <b id="areaNum">0</b> / <span id="areaMax">1000</span></span>
+      <span class="sp"></span>
+      <button class="btn ghost sm" id="viewBtn" type="button"></button>
+    </div>
+    <div id="pyr"></div>
+    <div class="legend">
+      <span><i class="ls"></i>はやさ（60WPMで満点）</span>
+      <span><i class="la"></i>正確さ（一発で打てた文字の割合）</span>
+      <span><i class="lg"></i>60WPMより速いぶん（点は同じ。名誉）</span>
+    </div>
+    <p class="hint" id="shapeHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>フェイズをえらぶ（1回2分）</h2>
+    <div class="phases" id="phaseList"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>やりかた</summary>
+      <ul>
+        <li>打ちはじめると2分のタイマーが動きます。2分たつか、17文を打ちきると終わりです。</li>
+        <li>ちがうキーを打っても、消さなくてだいじょうぶ。正しいキーを打てば進みます。</li>
+        <li>同じ場所で3回ちがうと、その文字がうすく出ます。思い出せないときは <b>Tabキー</b>（または「ヒント」）で、その語がうすく出ます。</li>
+        <li>大文字と小文字、記号（' , . ! ?）もそのまま打ちます。文が終わったら、そのまま次の文を打ちます。</li>
+        <li>はやさは「打てた文字÷5」を1語として、1分あたりの語数（WPM）で出します。60WPMで満点です。</li>
+        <li>正確さは、うすい文字を見ずに、1回目で打てた文字の割合です。60文字より少ないときは、60文字のうちの割合になります。</li>
+        <li>ピラミッドには、フェイズごとに一番広かった回が残ります。あとの回で形がへることはありません。</li>
+        <li>記録はこの端末にだけ残ります。</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- ============ 打つ ============ -->
+<div id="play" class="hide">
+  <div class="card">
+    <div class="playtop">
+      <b id="p_title"></b>
+      <span id="p_prog"></span>
+      <span class="sp"></span>
+      <span>残り <span class="left" id="p_left">2:00</span></span>
+    </div>
+    <div class="tbar"><i id="p_bar"></i></div>
+    <div id="stage">
+      <div class="prompt" id="p_prompt"></div>
+      <div class="typed" id="p_typed"></div>
+      <input id="cap" type="text" inputmode="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="ここに打つ">
+    </div>
+    <div class="nextline" id="p_next"></div>
+    <div class="note hide" id="p_ime">日本語入力になっています。半角英数（直接入力）に切りかえて打ってください。</div>
+    <div class="row">
+      <button class="btn ghost sm" id="p_hint" type="button">ヒント（Tabキー）</button>
+      <span class="sp"></span>
+      <button class="btn ghost sm" id="p_quit" type="button">やめる（記録しない）</button>
+    </div>
+    <p class="hint" id="p_help">打ちはじめると、2分のタイマーが動きます。</p>
+  </div>
+</div>
+
+<!-- ============ 結果 ============ -->
+<div id="result" class="hide">
+  <div class="card">
+    <h2 id="r_title"></h2>
+    <div id="r_bars" class="detail"></div>
+    <div class="kpi" id="r_kpi"></div>
+    <div id="r_msg"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="r_again" type="button">もう1回</button>
+      <button class="btn ghost" id="r_next" type="button"></button>
+      <button class="btn ghost" id="r_home" type="button">ピラミッドを見る</button>
+    </div>
+  </div>
+</div>
+
+<footer>高速例文タイピング v1</footer>
+</div>
+
+<script src="../assets/school.js"></script>
+<script src="../assets/site.js"></script>
+<script src="core.js"></script>
+<script src="data/course1.js"></script>
+<script src="typing.js"></script>
+</body>
+</html>
