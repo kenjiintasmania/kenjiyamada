@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディベート コイントス</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🪙</text></svg>">
+<!--
+  vote/coin.html ─ ディベートの賛成・反対をコイントスで決める（教室で大きく映して使う）。
+  ・チーム名を2つ入れてボタンをおすと、左の青（賛成）と右の赤（反対）に分ける。
+  ・オモテ＝1つ目のチームが賛成、ウラ＝2つ目のチームが賛成。乱数は crypto.getRandomValues（半々）。
+  ・このファイルだけで動く。どこにも送らない・何も保存しない（読むのは色の選択 ui_theme_v1 だけ）。
+  ・色は assets/skin の --k-* と同じ値。暗い版でも青と赤を見分けられるよう、白黒寄せ（grayscale）はかけていない。
+-->
+<style>
+  :root{
+    --font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    --ink:#16181d; --paper:#f5f4f0; --panel:#ffffff; --cell:#faf9f6; --line:#d6d3ca; --mute:#5a5e66;
+    --fill:#16181d; --onfill:#f5f4f0;
+    --blue:#1b5596; --blue-bg:#edf3fa; --red:#c23b22; --red-bg:#fbeeeb;
+    --coin:#e0b23a; --coin-edge:#8a6100; --coin-ink:#3d2c00;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ink:#e9ebef; --paper:#1a1d22; --panel:#23272e; --cell:#1e2228; --line:#383e49; --mute:#a9b0bd;
+    --fill:#e9ebef; --onfill:#1a1d22;
+    --blue:#2f67ad; --blue-bg:#1e2f45; --red:#a8402c; --red-bg:#3d2a26;
+    --coin:#d2a233; --coin-edge:#f0b545; --coin-ink:#2b1f00;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--paper)}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input{font-family:var(--font)}
+  .wrap{max-width:1180px;margin:0 auto;padding:12px 16px 28px}
+  .crumbs{font-size:13px}
+  .crumbs a{color:var(--ink);text-decoration:none;font-weight:bold}
+  h1{margin:4px 0 2px;font-size:clamp(22px,3vw,32px)}
+  .lead{margin:0 0 12px;font-size:clamp(14px,1.6vw,18px);color:var(--mute)}
+
+  /* チーム名の入力 */
+  .names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .names label{display:block;font-size:clamp(13px,1.4vw,16px);font-weight:bold;color:var(--mute);margin-bottom:4px}
+  .names input{width:100%;font-size:clamp(20px,2.6vw,30px);font-weight:bold;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+  .names input:focus{outline:3px solid var(--blue);outline-offset:1px}
+
+  /* コインとボタン */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 14px}
+  .jump{width:clamp(120px,17vw,190px);height:clamp(120px,17vw,190px);perspective:900px}
+  .jump.go{animation:jump 2.2s cubic-bezier(.3,0,.3,1)}
+  @keyframes jump{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-22%) scale(1.18)}100%{transform:translateY(0) scale(1)}}
+  .coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 2.2s cubic-bezier(.2,.7,.2,1)}
+  .face{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--coin);border:clamp(5px,.7vw,8px) solid var(--coin-edge);color:var(--coin-ink);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;font-weight:bold}
+  .face b{font-size:clamp(26px,3.8vw,44px);line-height:1.1}
+  .face small{font-size:clamp(12px,1.5vw,17px);letter-spacing:.06em}
+  .face.ura{transform:rotateY(180deg)}
+  .call{min-height:1.4em;font-size:clamp(20px,2.8vw,32px);font-weight:bold;text-align:center}
+  .toss{font-size:clamp(22px,2.8vw,32px);font-weight:bold;padding:14px 40px;border:none;border-radius:4px;cursor:pointer;background:var(--fill);color:var(--onfill)}
+  .toss:disabled{opacity:.5;cursor:default}
+  .toss:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+  /* 結果：左＝青（賛成）、右＝赤（反対） */
+  .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .side{border-radius:4px;border:1px solid var(--line);background:var(--panel);overflow:hidden;min-width:0}
+  .side .head{padding:8px 10px;text-align:center;color:#fff;font-weight:bold;font-size:clamp(20px,2.8vw,34px)}
+  .side .head small{font-size:.6em;font-weight:bold;margin-left:.5em;opacity:.92}
+  .side.pro .head{background:var(--blue)} .side.con .head{background:var(--red)}
+  .side .team{min-height:clamp(110px,17vw,210px);display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:12px 10px;font-weight:bold;font-size:clamp(30px,6vw,84px);line-height:1.15;overflow-wrap:anywhere;color:var(--mute)}
+  .side .team.long{font-size:clamp(22px,4vw,54px)}
+  .side .team.vlong{font-size:clamp(18px,2.8vw,36px)}
+  .side.pro.set .team{background:var(--blue-bg);color:var(--ink)}
+  .side.con.set .team{background:var(--red-bg);color:var(--ink)}
+  .side.set .team{animation:pop .45s ease-out}
+  @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  .rule{margin:14px 0 0;text-align:center;font-size:clamp(13px,1.5vw,17px);color:var(--mute)}
+  @media(max-width:520px){ .names{grid-template-columns:1fr} .toss{width:100%;padding:14px 10px} }
+  @media(prefers-reduced-motion:reduce){ .jump.go{animation:none} .coin{transition-duration:.01s} .side.set .team{animation:none} }
+</style>
+<script>
+  /* 色の選択（トップ画面のボタンで決めたもの）に合わせる。読むだけ。 */
+  try{ if(localStorage.getItem("ui_theme_v1")==="dark") document.documentElement.setAttribute("data-theme","dark"); }catch(e){}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumbs"><a href="../index.html">← トップ（英語学習アプリ）</a></div>
+  <h1>🪙 ディベート コイントス</h1>
+  <p class="lead">チームの名前を2つ入れて、コインを投げよう。賛成と反対が決まります。</p>
+
+  <div class="names">
+    <div><label for="c_t1">1つ目のチーム（オモテ）</label><input type="text" id="c_t1" maxlength="30" autocomplete="off" placeholder="例：Aチーム"></div>
+    <div><label for="c_t2">2つ目のチーム（ウラ）</label><input type="text" id="c_t2" maxlength="30" autocomplete="off" placeholder="例：Bチーム"></div>
+  </div>
+
+  <div class="stage">
+    <div class="jump" id="c_jump"><div class="coin" id="c_coin">
+      <div class="face omote"><b>オモテ</b><small>HEADS</small></div>
+      <div class="face ura"><b>ウラ</b><small>TAILS</small></div>
+    </div></div>
+    <div class="call" id="c_call" aria-live="polite"></div>
+    <button class="toss" id="c_toss" type="button">コインを投げる</button>
+  </div>
+
+  <div class="sides">
+    <div class="side pro" id="c_pro"><div class="head">賛成<small>Agree</small></div><div class="team" id="c_pro_team">？</div></div>
+    <div class="side con" id="c_con"><div class="head">反対<small>Disagree</small></div><div class="team" id="c_con_team">？</div></div>
+  </div>
+
+  <p class="rule">オモテが出たら 1つ目のチームが賛成、ウラが出たら 2つ目のチームが賛成です。</p>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){ return document.getElementById(id); };
+  var t1=$("c_t1"), t2=$("c_t2"), btn=$("c_toss"), coin=$("c_coin"), jump=$("c_jump"), call=$("c_call");
+  var pro=$("c_pro"), con=$("c_con"), proTeam=$("c_pro_team"), conTeam=$("c_con_team");
+  var angle=0, busy=false, timer=null;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var SPIN=reduce?60:2250;                      // コインが止まるまで（CSS の 2.2s に合わせる）
+
+  /* 半々の乱数。true＝オモテ。 */
+  function heads(){
+    try{ var a=new Uint8Array(1); (window.crypto||window.msCrypto).getRandomValues(a); return (a[0]&1)===1; }
+    catch(e){ return Math.random()<0.5; }
+  }
+  function nameOf(inp,fallback){ var s=inp.value.replace(/\s+/g," ").trim(); return s||fallback; }
+  function put(el,name){
+    el.textContent=name;
+    var n=Array.from(name).length;
+    el.classList.toggle("long",n>8&&n<=16); el.classList.toggle("vlong",n>16);
+  }
+  function clearSides(){
+    pro.classList.remove("set"); con.classList.remove("set");
+    put(proTeam,"？"); put(conTeam,"？"); call.textContent="";
+  }
+  function toss(){
+    if(busy) return;
+    busy=true; btn.disabled=true; clearSides();
+    var a=nameOf(t1,"チーム1"), b=nameOf(t2,"チーム2");
+    var h=heads();
+    /* いまの向きから5回まわし、出た面が正面で止まる角度にする */
+    var want=h?0:180, base=Math.ceil(angle/360)*360+360*5;
+    angle=base+want;
+    coin.style.transform="rotateY("+angle+"deg)";
+    jump.classList.remove("go"); void jump.offsetWidth; jump.classList.add("go");
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      call.textContent=h?"オモテ！":"ウラ！";
+      put(proTeam,h?a:b); put(conTeam,h?b:a);
+      void pro.offsetWidth; pro.classList.add("set"); con.classList.add("set");
+      btn.textContent="もう一度 投げる"; btn.disabled=false; busy=false;
+    },SPIN);
+  }
+  btn.addEventListener("click",toss);
+  [t1,t2].forEach(function(inp){
+    inp.addEventListener("keydown",function(e){
+      if(e.key!=="Enter"||e.isComposing) return;
+      if(inp===t1) t2.focus(); else toss();
+    });
+  });
+})();
+</script>
+</body>
+</html>
