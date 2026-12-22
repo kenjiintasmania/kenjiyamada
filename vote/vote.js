@@ -11,19 +11,22 @@
   "use strict";
   var GAS_URL = "";   // 送信先は assets/school.js（導入先ごとの設定）から。SITE.gasFor が返す
   var ITEMS = [
-    { role: "ディベーター", t: "声が大きい" },
-    { role: "ディベーター", t: "英語がスムーズ" },
-    { role: "ディベーター", t: "ジェスチャーをしている" },
-    { role: "スライダー", t: "文字が大きい" },
-    { role: "スライダー", t: "データが見やすい" },
-    { role: "リサーチャー", t: "データ（理由）が多い" },
-    { role: "リサーチャー", t: "データ（理由）に納得できる" },
-    { role: "チーム全体", t: "前半戦（主張）に納得できた" },
-    { role: "チーム全体", t: "後半戦（反論）がいいところをついている" },
-    { role: "チーム全体", t: "相手の反論に言い返せている" }
+    { role: "ディベーター", t: "声が大きい", e: "Loud voice" },
+    { role: "ディベーター", t: "英語がスムーズ", e: "Smooth English" },
+    { role: "ディベーター", t: "ジェスチャーをしている", e: "Uses gestures" },
+    { role: "スライダー", t: "文字が大きい", e: "Big letters" },
+    { role: "スライダー", t: "データが見やすい", e: "Data is easy to see" },
+    { role: "リサーチャー", t: "データ（理由）が多い", e: "Many reasons (data)" },
+    { role: "リサーチャー", t: "データ（理由）に納得できる", e: "Convincing reasons (data)" },
+    { role: "チーム全体", t: "前半戦（主張）に納得できた", e: "First half (opinions) was convincing" },
+    { role: "チーム全体", t: "後半戦（反論）がいいところをついている", e: "Second half (rebuttals) made good points" },
+    { role: "チーム全体", t: "相手の反論に言い返せている", e: "Answered the other team's rebuttals" }
   ];
   /* ページごとの設定（2026-12-22〜）。happyo.html（スライドなし・発表のみ）は skipRoles でスライダーとリサーチャーを出さない。
      出さない観点は空のまま送る（受け側は空を数えない）ので、送る並びと GAS の列は10のまま変わらない。 */
+  /* 結果ページは英語と日本語を並べて書く（2026-12-22〜）。投票ページは日本語のまま。 */
+  var ROLE_EN = { "ディベーター": "Debater", "スライダー": "Slide maker", "リサーチャー": "Researcher", "チーム全体": "Whole team" };
+  function bi(en, ja) { return '<span class="bi"><span class="en">' + esc(en) + '</span><span class="ja">' + esc(ja) + "</span></span>"; }
   var CFG = window.VOTE_CFG || {}, SKIP = CFG.skipRoles || [];
   function shown(i) { return SKIP.indexOf(ITEMS[i].role) < 0; }
   var SHOWN = ITEMS.filter(function (it, i) { return shown(i); }).length;
@@ -43,8 +46,8 @@
       .then(function (r) { return r.text(); })
       .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error("__HTML__"); } });
   }
-  function matchOptions(sel, cur) {
-    var h = ""; for (var i = 1; i <= MATCHES; i++) h += '<option value="' + i + '"' + (i === cur ? " selected" : "") + ">第" + i + "試合</option>";
+  function matchOptions(sel, cur, both) {
+    var h = ""; for (var i = 1; i <= MATCHES; i++) h += '<option value="' + i + '"' + (i === cur ? " selected" : "") + ">" + (both ? "Match " + i + "　" : "") + "第" + i + "試合</option>";
     sel.innerHTML = h;
   }
 
@@ -133,7 +136,7 @@
     try { var saved = localStorage.getItem("admin_pin"); if (saved) pin.value = saved; } catch (e) {}
     pin.addEventListener("input", function () { try { localStorage.setItem("admin_pin", pin.value); } catch (e) {} });
     $("r_cls").value = ident("year") || "2";
-    matchOptions($("r_match"), 1);
+    matchOptions($("r_match"), 1, true);
     // 日付えらび（2026-12-14〜）：はじめは、きょう（この端末の日付）。前の日をえらぶと、その日の票を集計する。
     function today() { var n = new Date(), p2 = function (x) { return (x < 10 ? "0" : "") + x; }; return n.getFullYear() + "-" + p2(n.getMonth() + 1) + "-" + p2(n.getDate()); }
     var dateEl = $("r_date"); dateEl.value = today(); dateEl.max = today();
@@ -149,43 +152,43 @@
       var key = String(Number($("r_match").value)), m = (d.matches || {})[key];
       var keys = Object.keys(d.matches || {}).sort(function (x, y) { return x - y; });
       var h = "";
-      if (!m) h += '<p class="none">第' + esc(key) + "試合の票は、まだありません。</p>";
+      if (!m) h += '<p class="none">No votes yet for Match ' + esc(key) + "。　第" + esc(key) + "試合の票は、まだありません。</p>";
       else {
-        var win = m.a > m.b ? "賛成派の勝ち" : m.b > m.a ? "反対派の勝ち" : "引き分け";
-        h += '<div class="score"><div class="side a"><small>賛成派</small><b>' + m.a + '</b></div><div class="mid"><span class="win ' + (m.a > m.b ? "a" : m.b > m.a ? "b" : "t") + '">' + win +
-          "</span><small>投票 " + m.n + "人 ／ いい勝負 " + m.t + '</small></div><div class="side b"><small>反対派</small><b>' + m.b + "</b></div></div>";
+        var win = m.a > m.b ? bi("Agree side wins", "賛成派の勝ち") : m.b > m.a ? bi("Disagree side wins", "反対派の勝ち") : bi("Draw", "引き分け");
+        h += '<div class="score"><div class="side a"><small>' + bi("Agree", "賛成派") + '</small><b>' + m.a + '</b></div><div class="mid"><span class="win ' + (m.a > m.b ? "a" : m.b > m.a ? "b" : "t") + '">' + win +
+          "</span><small>" + bi("Voters", "投票") + " " + m.n + "　／　" + bi("Close", "いい勝負") + " " + m.t + '</small></div><div class="side b"><small>' + bi("Disagree", "反対派") + '</small><b>' + m.b + "</b></div></div>";
         // 票が1つも無い役割（発表のみの試合のスライダー・リサーチャー）は、行を出さない
         var role = "", votes = {};
         ITEMS.forEach(function (it, i) { var x = m.items[i] || [0, 0, 0]; votes[it.role] = (votes[it.role] || 0) + x[0] + x[1] + x[2]; });
         ITEMS.forEach(function (it, i) {
           var x = m.items[i] || [0, 0, 0];
           if (!votes[it.role]) return;
-          if (it.role !== role) { role = it.role; h += '<div class="role">' + esc(role) + "</div>"; }
-          h += '<div class="rrow"><div class="q">' + esc(it.t) + "</div>" + bar(x[0], x[1], x[2]) + "</div>";
+          if (it.role !== role) { role = it.role; h += '<div class="role">' + bi(ROLE_EN[role] || "", role) + "</div>"; }
+          h += '<div class="rrow"><div class="q">' + bi(it.e, it.t) + "</div>" + bar(x[0], x[1], x[2]) + "</div>";
         });
-        h += '<p class="legend"><i class="a"></i>賛成が◯　<i class="t"></i>いい勝負　<i class="b"></i>反対が◯</p>';
+        h += '<p class="legend"><i class="a"></i>' + bi("Agree was better", "賛成が◯") + '　<i class="t"></i>' + bi("Close", "いい勝負") + '　<i class="b"></i>' + bi("Disagree was better", "反対が◯") + "</p>";
       }
       if (keys.length) {
-        h += '<div class="role">' + (d.date && d.date !== today() ? esc(d.date) + " の試合" : "きょうの試合") + '</div><table class="all"><thead><tr><th>試合</th><th>賛成</th><th>反対</th><th>いい勝負</th><th>投票</th></tr></thead><tbody>';
+        h += '<div class="role">' + (d.date && d.date !== today() ? bi("Matches on " + d.date, d.date + " の試合") : bi("Today's matches", "きょうの試合")) + '</div><table class="all"><thead><tr><th>' + bi("Match", "試合") + "</th><th>" + bi("Agree", "賛成") + "</th><th>" + bi("Disagree", "反対") + "</th><th>" + bi("Close", "いい勝負") + "</th><th>" + bi("Voters", "投票") + "</th></tr></thead><tbody>";
         keys.forEach(function (k) { var x = d.matches[k];
-          h += "<tr" + (k === key ? ' class="cur"' : "") + "><td>第" + esc(k) + '試合</td><td class="a">' + x.a + '</td><td class="b">' + x.b + "</td><td>" + x.t + "</td><td>" + x.n + "人</td></tr>"; });
+          h += "<tr" + (k === key ? ' class="cur"' : "") + "><td>" + bi("Match " + k, "第" + k + "試合") + '</td><td class="a">' + x.a + '</td><td class="b">' + x.b + "</td><td>" + x.t + "</td><td>" + x.n + "</td></tr>"; });
         h += "</tbody></table>";
       }
       box.innerHTML = h;
     }
     function fetchNow(quiet) {
       if (busy) return;
-      busy = true; if (!quiet) say("", "読みこんでいます…");
+      busy = true; if (!quiet) say("", "Loading…　読みこんでいます…");
       post({ action: "voteresult", kind: "admin", pin: pin.value.trim(), cls: $("r_cls").value, date: pickedDate() })
         .then(function (j) {
-          if (j && j.result === "ok" && j.matches) { lastData = j; render(); say("ok", "更新 " + new Date().toLocaleTimeString("ja-JP") + "（" + j.date + "・" + j.cls + "年）"); }
+          if (j && j.result === "ok" && j.matches) { lastData = j; render(); say("ok", "Updated 更新 " + new Date().toLocaleTimeString("ja-JP") + "（" + j.date + "・Grade " + j.cls + "　" + j.cls + "年）"); }
           else if (j && /kind/.test(String(j.message || ""))) { stop(); say("ng", "サーバーがまだ投票に対応していません（tools/score_gas.gs を貼って、新バージョンで再デプロイしてください）。"); }
           else if (j && /合言葉|PIN/.test(String(j.message || ""))) {   // 受け側が前の版（合言葉が要る版）のあいだだけ、合言葉の欄を出す
             stop(); $("r_pinbox").classList.remove("hide");
             say("ng", pin.value.trim() ? "合言葉が違います。" : "サーバーが前の版なので、今回は先生の合言葉を入れてください（tools/score_gas.gs を貼って再デプロイすると、合言葉なしで見られます）。"); }
-          else { stop(); say("ng", (j && j.message) || "読めませんでした。"); }
+          else { stop(); say("ng", (j && j.message) || "Could not load.　読めませんでした。"); }
         })
-        .catch(function () { say("ng", "読めませんでした。電波をたしかめてください。"); })
+        .catch(function () { say("ng", "Could not load. Check your connection.　読めませんでした。電波をたしかめてください。"); })
         .then(function () { busy = false; });
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }   // 読めないあいだは自動更新を止める（チェックは残す。次に「結果を見る」を押すと再開）

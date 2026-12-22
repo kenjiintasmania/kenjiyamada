@@ -4,36 +4,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ディベート投票の結果</title>
+<title>Debate Vote Results ディベート投票の結果</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗳️</text></svg>">
-<!-- vote/result.html ─ ディベート投票の集計（先生がスクリーンに映す）。合言葉は要らない（2026-12-14〜）。日付をえらべる（はじめは、きょう。2026-12-14〜）。受け側が前の版のあいだだけ合言葉の欄が出る。中身は vote.js の initResult。 -->
+<!-- vote/result.html ─ ディベート投票の集計（先生がスクリーンに映す）。合言葉は要らない（2026-12-14〜）。日付をえらべる（はじめは、きょう。2026-12-14〜）。英語と日本語を並べて書く（2026-12-22〜）。アプリのメニューからは、つないでいない（先生と、URLを知っている人だけ・先生指示 2026-12-22）。受け側が前の版のあいだだけ合言葉の欄が出る。中身は vote.js の initResult。 -->
 <link rel="stylesheet" href="vote.css?v=1214b">
-<style>#r_date,#r_cls,#r_match{height:44px;box-sizing:border-box}</style>
+<style>#r_date,#r_cls,#r_match{height:44px;box-sizing:border-box}
+.bi .ja{font-size:.82em;font-weight:normal;opacity:.85;margin-left:.45em}
+.hero h1 .ja{font-size:.7em;font-weight:bold}
+.rrow .q .en{font-weight:bold}.rrow .q .ja{display:block;margin-left:0}
+.score .side small .ja,.win .ja{display:block;margin-left:0}
+table.all th .ja,table.all td .ja{display:block;margin-left:0}
+</style>
 <script src="../assets/theme.js"></script>
 </head>
 <body>
 <div class="hero"><div class="wrap wide">
-  <div class="crumbs"><a href="index.html">← 投票ページ</a></div>
-  <h1>🗳️ ディベート投票の結果</h1>
-  <p>えらんだ日の票を、試合ごとに集計します（はじめは、きょう）。</p>
+  <div class="crumbs"><a href="index.html">← <span class="bi"><span class="en">Vote page</span><span class="ja">投票ページ</span></span></a></div>
+  <h1>🗳️ <span class="bi"><span class="en">Debate Vote Results</span><span class="ja">ディベート投票の結果</span></span></h1>
+  <p>Votes for the day you pick, match by match (today at first).<br>えらんだ日の票を、試合ごとに集計します（はじめは、きょう）。</p>
 </div></div>
 <div class="wrap wide">
   <div class="card">
     <div class="idrow">
       <div id="r_pinbox" class="hide"><label for="r_pin">先生の合言葉</label><input type="password" id="r_pin" autocomplete="off"></div>
-      <div style="flex:1 1 150px"><label for="r_date">日付</label><input type="date" id="r_date"></div>
-      <div><label for="r_cls">学年</label><select id="r_cls"><option>1</option><option>2</option><option>3</option></select></div>
-      <div><label for="r_match">試合</label><select id="r_match"></select></div>
-      <div style="flex:0 0 auto"><button class="btn" id="r_go">結果を見る</button></div>
+      <div style="flex:1 1 150px"><label for="r_date">Date 日付</label><input type="date" id="r_date"></div>
+      <div><label for="r_cls">Grade 学年</label><select id="r_cls"><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="r_match">Match 試合</label><select id="r_match"></select></div>
+      <div style="flex:0 0 auto"><button class="btn" id="r_go">Show 結果を見る</button></div>
     </div>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="r_auto" checked> 10秒ごとに自動で更新する</label>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="r_auto" checked> Update every 10 seconds　10秒ごとに自動で更新する</label>
     <div class="msg" id="r_msg"></div>
   </div>
-  <div class="card"><div id="r_box"><p class="none">日付と学年をえらんで「結果を見る」を押してください。</p></div></div>
-  <footer>ディベート投票 ／ 結果</footer>
+  <div class="card"><div id="r_box"><p class="none">Pick a date and a grade, then press "Show".<br>日付と学年をえらんで「結果を見る」を押してください。</p></div></div>
+  <footer>Debate Vote Results　ディベート投票 ／ 結果</footer>
 </div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="vote.js?v=1222a"></script>
+<script src="vote.js?v=1222b"></script>
 </body>
 </html>

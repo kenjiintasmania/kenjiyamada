@@ -60,3 +60,4 @@ html table.all td.b{color:var(--b)}
 html table.all tr.cur td{background:var(--k-amber-bg)}
 html .chk{color:var(--gray)}
 html footer{color:var(--muted)}
+html .bi .ja{opacity:.85}
