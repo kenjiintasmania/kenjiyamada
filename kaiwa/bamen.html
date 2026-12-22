@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場面で会話｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/bamen.html ─ AI会話「場面で会話」。場面カードは bamen_data.js、プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1222a">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>🎭 場面で会話</h1>
+  <p>店、道案内、電話…場面をえらんで、AIを相手に英語でやりとりします。</p>
+</div></div>
+<div class="wrap">
+  <div class="startbar"><button type="button" class="btn" id="k_jumpStart">▶ すぐに始める</button><span class="hint">表現集は読まずに、下の「やり方」へとびます</span></div>
+  <div id="k_ref"></div>
+  <div class="card" id="k_start">
+    <h2>やり方</h2>
+    <ol class="steps">
+      <li>レベルと場面をえらんで、ミッションを読む</li>
+      <li>下のボタンを押して、AIモードに貼りつけて送信する</li>
+      <li>マイクで、場面の役になって英語で話す。ミッションを自分からやってみる</li>
+      <li>終わるときは「finish」か「おわり」と送る（ミッションの ○ と、自分の発言の一覧が出る）</li>
+      <li>出てきた結果をコピーして、下の「結果を記録する」に貼る</li>
+    </ol>
+    <label for="k_level">レベル</label>
+    <select id="k_level">
+      <option value="L1">L1（中1・英検5級めやす）</option>
+      <option value="L2">L2（中2・英検4級めやす）</option>
+      <option value="L3">L3（中3・英検3級めやす）</option>
+      <option value="L4">L4（英検準2級めやす）</option>
+    </select>
+    <label for="k_scene">場面</label>
+    <select id="k_scene"></select>
+    <div id="k_freeRow" class="hide">
+      <label for="k_free">場面（英語でも日本語でも）</label>
+      <input type="text" id="k_free" maxlength="120" placeholder="例：図書館で本をさがす / at a zoo">
+    </div>
+    <div class="scard" id="k_card"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="k_go">🤖 コピーしてAIモードをひらく</button>
+    </div>
+    <div class="msg" id="k_msg"></div>
+    <div class="note"><b>声で入れると、字がくずれることがあります。</b>送る前に画面の字を見て、ちがっていたら言い直すか、打って直そう。カタカナ英語で届いても、通じればミッションは ○ です。勝ち負けはありません。</div>
+  </div>
+  <div class="card">
+    <h2>終わったら：結果を記録する</h2>
+    <p class="hint" style="margin:0 0 8px">AIが最後に出した「===== … ===== END =====」のまとまりをコピーして、ここに貼ろう。</p>
+    <textarea id="k_paste" placeholder="ここに貼る"></textarea>
+    <div class="idrow">
+      <div><label for="k_cls">学年</label><select id="k_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="k_num">番号</label><input type="text" id="k_num" inputmode="numeric" placeholder="例：5"></div>
+    </div>
+    <div class="row"><button class="btn" id="k_save">📒 記録する</button></div>
+    <div class="msg" id="k_saveMsg"></div>
+    <p class="hint">記録はこの端末に残り、先生にも送られます（学年・番号・数と、自分の発言。名前は送りません）。</p>
+  </div>
+  <div class="card">
+    <details>
+      <summary>AIに送る文（プロンプト）を見る</summary>
+      <pre class="prompt" id="k_prompt"></pre>
+      <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <footer>AI会話 ／ 場面で会話</footer>
+</div>
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script>window.KAIWA_MODE="bamen";</script>
+<script src="bamen_data.js?v=1222a"></script>
+<script src="kaiwa.js?v=1222a"></script>
+<script src="hyogen.js?v=1222a"></script>
+</body>
+</html>

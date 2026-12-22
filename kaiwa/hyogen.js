@@ -4,6 +4,7 @@
  *   グアテマラ交流       … はじめて会う相手との会話で使える表現
  *   ディベート例文音読   … ディベートの用語と、場面ごとの言い方
  *   ディベート実践       … ミニディベートの流れ（教科書の順）・その流れにそった助言・よくあるテーマ
+ *   場面で会話           … こまったときの表現と、場面カードごとの表現（bamen_data.js から。えらんだレベルの場面だけ出す）
  *
  * 各ページの <div id="k_ref"> に描く。送信も記録もしない（読むだけ・聞くだけ）。
  * 🔊 はブラウザ内蔵の読み上げ（音の道場と同じ仕組み）。使えない端末ではボタンを出さない。
@@ -200,7 +201,17 @@
       { en: "Do junior high school students need smartphones?", ja: "中学生にスマホは必要か" }] }
   ];
 
+  /* ---------- 場面で会話：表現は bamen_data.js（window.KAIWA_SCENES）から。レベルの印（lv）を付けて、えらんだレベルだけ見せる ---------- */
+  function bamenGroups() {
+    var S = window.KAIWA_SCENES, out = [];
+    if (!S) return out;
+    out.push({ t: "こまったとき（どの場面でも）", note: "分からないまま進めなくて大丈夫。聞き返すのも会話のうちです。", items: S.HELP });
+    S.CARDS.forEach(function (c) { out.push({ t: S.KINDS[c.kind] + "：" + c.ja, lv: c.lv, items: c.ph }); });
+    return out;
+  }
+
   var PAGES = {
+    bamen: { h: "📖 表現集：場面ごとの言い方", lead: "予習に使えます。下の「やり方」でえらんだレベルの場面が出ます。🔊で音を聞いて、声に出してみよう。ここに無い言い方でも、通じれば大丈夫です。", groups: bamenGroups },
     warmup: { h: "📖 表現集：お題ごとの言い方", lead: "予習に使えます。まず読んで、🔊で音を聞いて、声に出してみよう。ウォーミングアップ本番は、ここをとじて、何も見ずに言えるかをためします。", groups: warmGroups },
     guatemala: { h: "📖 表現集：はじめて会う相手との会話", lead: "予習に使えます。場面ごとに、そのまま使える言い方をならべました。🔊で音を聞いて、声に出してみよう。", groups: function () { return G_GUATEMALA; } },
     ondoku: { h: "📖 ディベートの用語", lead: "ディベートで出てくることばと、場面ごとの言い方です。音読する10文は、この言い方でできています。", groups: function () { return G_ONDOKU; } },
@@ -239,7 +250,7 @@
     var body;
     if (g.kind === "memo") body = '<ul class="memo">' + g.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
     else body = rows(g.items);
-    return '<details class="rg"><summary>' + esc(g.t) + ' <span class="cnt">' + g.items.length + "</span></summary>" +
+    return '<details class="rg"' + (g.lv ? ' data-lv="' + esc(g.lv) + '"' : "") + '><summary>' + esc(g.t) + ' <span class="cnt">' + g.items.length + "</span></summary>" +
       (g.note ? '<p class="rn">' + esc(g.note) + "</p>" : "") + body + "</details>";
   }
   function flowHtml() {
@@ -288,7 +299,7 @@
 
   // ぜんぶ ひらく／とじる
   var allBtn = $("k_refAll"), firstBtn = $("k_refFirst");
-  function groupsEl() { return box.querySelectorAll("details.rg"); }
+  function groupsEl() { return Array.prototype.filter.call(box.querySelectorAll("details.rg"), function (g) { return !g.hidden; }); }
   function syncAll() {
     var gs = groupsEl(), open = 0; for (var i = 0; i < gs.length; i++) if (gs[i].open) open++;
     var all = gs.length > 0 && open === gs.length;
@@ -330,6 +341,18 @@
     }
     if (box.classList.contains("quiz")) { li = t.closest ? t.closest("li.hr") : null; if (li) li.classList.toggle("shown"); }
   });
+
+  // 場面で会話：えらんだレベルの場面の表現だけを見せる（レベルの印の無いまとまりは、いつも見せる）
+  if (mode === "bamen" && $("k_level")) {
+    var lvSync = function () {
+      var lv = $("k_level").value, gs = box.querySelectorAll("details.rg[data-lv]");
+      for (var i = 0; i < gs.length; i++) { var on = gs[i].getAttribute("data-lv") === lv; gs[i].hidden = !on; if (!on) gs[i].open = false; }
+      syncAll();
+    };
+    $("k_level").addEventListener("change", lvSync);
+    document.addEventListener("DOMContentLoaded", lvSync);   // レベルの欄は kaiwa.js が読みこみの最後にうめるので、そのあとに合わせる
+    lvSync();
+  }
 
   // 上の「すぐに始める」＝表現集を読まずに、下の「やり方」へとぶ（表現集がページの上に来たので）
   var jump = $("k_jumpStart"), start = $("k_start");

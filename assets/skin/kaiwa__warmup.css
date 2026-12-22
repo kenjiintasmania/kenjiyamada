@@ -80,3 +80,5 @@ html button.pick:hover{background:var(--k-cell)}
 html .sides{background:var(--k-cell);border-radius:4px}
 html .sides .sl{color:var(--gray)}
 html footer{color:var(--muted)}
+html .scard{background:var(--k-cell);border-radius:4px}
+html .scard .lvh{color:var(--gray)}

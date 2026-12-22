@@ -1,6 +1,7 @@
-/* kaiwa/kaiwa.js ─ AI会話（グアテマラ交流・ディベート例文音読・ディベート実践）
+/* kaiwa/kaiwa.js ─ AI会話（ウォーミングアップ・グアテマラ交流・ディベート例文音読・ディベート実践・場面で会話）
  *
- * 3つのページ（guatemala.html / ondoku.html / debate.html）が共通で使う。
+ * 各モードのページ（warmup.html / guatemala.html / ondoku.html / debate.html / bamen.html）が共通で使う。
+ * 「場面で会話」の場面カード（24枚）は bamen_data.js にある。そのページだけが読みこむ（ほかのページでは window.KAIWA_SCENES は無い）。
  * やること：その場でプロンプトを作る →「コピーしてAIモードをひらく」→ 生徒はAIモードに貼って、声で話す。
  *
  * ★プロンプトの土台（2026-12-08 先生の実地の記録から）
@@ -367,15 +368,92 @@
     ]).join("\n");
   }
 
+  /* ---------- 4) 場面で会話（場面カードをえらぶ。ミッションを ○／– で見る。勝ち負けは無い） ----------
+   * 2026-12-22 先生の依頼「目的・場面・状況を中1〜中3、英検の級まで。ディベートのテーマを入れ替えるのと同じやり方で」。
+   * 場面カードとレベル（L1〜L4）は bamen_data.js。ここは、土台の文にカードとレベルを差しこむだけ。
+   * ・ミッションは、どんな言い方でも通じれば ○（カタカナ英語で届いても ○。0.5 にするのは語数だけ＝KANA_LINES）。
+   * ・点・勝敗は出さない。記録に残るのは、ミッションの ○ の数と、ほかの会話と同じ 発言数・語数・質問の数。
+   * ・「自分で決める」は、生徒が書いた場面で、決まった3つのミッション（FREE_MS）を使う。 */
+  function scenes() { return window.KAIWA_SCENES || null; }
+  function sceneCard(id) { var S = scenes(), c = null; if (S) S.CARDS.forEach(function (x) { if (x.id === id) c = x; }); return c; }
+  function pBamen(cardId, level, free) {
+    var S = scenes(); if (!S) return "";
+    var C = sceneCard(cardId), lv = C ? C.lv : (S.LEVELS[level] ? level : "L1"), L = S.LEVELS[lv];
+    free = String(free || "").replace(/[\r\n]+/g, " ").trim().slice(0, 120);
+    var ms = C ? C.ms : S.FREE_MS, id = C ? C.id : "free", title = C ? C.ja : (free || "自分で決めた場面");
+    var p = [];
+    if (C) {
+      p.push("You are " + C.ai + ".");
+      p.push("I am " + C.me + ". In real life I am a Japanese junior high school student practicing English.");
+      p.push("");
+      p.push("[Scene] " + C.scene);
+    } else {
+      p.push("Let's do a short role-play in English. I am a Japanese junior high school student practicing English.");
+      p.push("");
+      p.push("[Scene] " + (free || "a shop") + "  (I wrote this scene myself. It may be in Japanese.)");
+      p.push("Play the other person in this scene. Choose a natural role for yourself and stay in it.");
+    }
+    p.push("");
+    p.push("[My missions]  Do NOT tell me these. Just give me natural chances to do them.");
+    ms.forEach(function (m, i) { p.push((i + 1) + ". " + m[1]); });
+    p.push("");
+    p.push("[How you talk]");
+    p.push("・English only. Never write Japanese yourself.");
+    p.push("・NEVER correct my English. Not my grammar, not my spelling, not my word choice.");
+    p.push("  If you understand me, just answer. This is the most important rule.");
+    p.push("・Never explain grammar. Never praise my English. Stay in your role. Do not become a teacher.");
+    p.push("・In EVERY reply, put the 2 to 4 most important words in **bold**. Never bold a whole sentence.");
+    p.push("・Do not use real names of shops, brands or people.");
+    p.push("");
+    p.push("[Level: " + lv + "]");
+    L.ai.forEach(function (x) { p.push(x); });
+    if (C && C.twist) {
+      p.push("");
+      p.push("[Something happens]  Bring this up naturally during the talk. Do NOT tell me before it happens.");
+      p.push("・" + C.twist);
+    }
+    p.push("");
+    p = p.concat(KATAKANA, [""], VOICE, [
+      "",
+      "[If I get stuck]",
+      "・If I write \"Let me see...\" or \"Sorry, one more time?\", wait, or say it again in easier words. Do not use Japanese.",
+      "",
+      "[When all my missions are done]",
+      "Close the scene naturally in one or two sentences and stop. Do not start a new topic. Do not say that the missions are done.",
+      "",
+      "[When I write \"finish\" or \"おわり\"]",
+      "Stop and output ONLY the block below. No goodbye, no praise, no comment, no score.",
+      "・Missions: replace each ? with ○ or –. Write ○ if I got it done in ANY words you could understand. Katakana English counts. Grammar mistakes do not matter. Otherwise write –.",
+      "・Judge only what I actually said in messages you could understand. A broken message never lowers my result.",
+      "・MY LINES: one line for EVERY message I sent, exactly as it arrived (katakana, mistakes and broken ones included). Do not skip any. Do not fix anything.",
+      "・One exception: where a message has MY OWN name in it, write (name) in place of the name.  Example:  This is (name)."
+    ], KANA_LINES, [
+      "",
+      "===== SCENE RESULT =====",
+      "Scene: [" + id + "] " + title,
+      "Level: " + lv,
+      "Missions: " + ms.map(function (m, i) { return (i + 1) + "=?"; }).join(" "),
+      "===== MY LINES =====",
+      "1. (my first message)",
+      "2. (my second message)",
+      "===== END =====",
+      "",
+      "[Start]",
+      C ? "Say only this, in your role: \"" + C.first + "\"  Nothing else." : "Start the scene with one short, natural line in your role. Nothing else."
+    ]);
+    return p.join("\n");
+  }
+
   /* ---------- 記録（端末にためて、先生のスプレッドシートにも送る） ----------
    * AIが最後に出すまとまり（===== … ===== END =====）を生徒が貼る → 数を読み取って localStorage "kaiwa_v1" にためる。
    * 送り先は成績ブックのタブ「AI会話」（score_gas の kind:"kaiwa"・jigaku-29〜）。1回＝1行。名前は送らない。
    * 送れなかった回（学年・番号が未入力／サーバーが古い／通信の失敗）は sent が付かず、次にページを開いたときにまとめて送る。
    * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[], rounds[], lang(端末のことばの設定)}
+   * 場面で会話は、ほかに {card(場面カードのid), ms[](ミッションごとの 1／0), mj[](ミッションの日本語)}。res は「ミッション2/3」の形。
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
-  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" } };
-  var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate"];
+  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" }, bamen: { t: "場面で会話", e: "🎭" } };
+  var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate", "bamen"];
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function loadRec() {
     var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
@@ -493,6 +571,27 @@
       var a = t.indexOf("【ジャッジの講評】"), b = t.search(/=*\s*MY\s*LINES/i);
       if (a >= 0) e.note = t.slice(a + 9, b > a ? b : undefined).trim().slice(0, 500);
       if (!e.res && !e.lines.length) return null;
+    } else if (mode === "bamen") {
+      /* 「Scene: [L1-shokuji] ハンバーガー店で注文する」「Level: L1」「Missions: 1=○ 2=○ 3=–」を読む。
+         ○ は AI によって ◯ 〇 O o ✓ などに化けることがあるので広めに受ける。○ でないものは、全部「まだ」。 */
+      var blk = t.search(/SCENE\s*RESULT/i), head = blk >= 0 ? t.slice(blk) : t, cut = head.search(/=*\s*MY\s*LINES/i);
+      if (cut >= 0) head = head.slice(0, cut);
+      m = head.match(/Scene\s*[:：]\s*(?:[\[［]\s*([A-Za-z0-9_-]{1,24})\s*[\]］])?\s*(.*)/i);
+      e.card = m && m[1] ? m[1] : ""; e.theme = m ? m[2].trim().slice(0, 60) : "";
+      m = head.match(/Level\s*[:：]\s*\[?\s*(L[1-4])/i); e.level = m ? m[1].toUpperCase() : "";
+      var C = sceneCard(e.card), S = scenes(), msDef = C ? C.ms : (S ? S.FREE_MS : null);
+      if (C) { e.theme = C.ja; e.level = C.lv; }                       // 題とレベルは、カードのほうを正とする（AI が書きかえても、ずれない）
+      var mrow = (head.match(/Missions?\s*[:：][^\n]*/i) || [""])[0], mre = /([1-3])\s*[=＝:：]\s*([○◯〇⭕✓✔]|[Oo](?![A-Za-z])|[^\s\d])/g, got = {}, any = false;
+      while ((m = mre.exec(mrow))) { got[m[1]] = /[○◯〇⭕✓✔Oo]/.test(m[2]) ? 1 : 0; any = true; }
+      if (any) {
+        var cnt = msDef ? msDef.length : Math.max.apply(null, Object.keys(got).map(Number));
+        e.ms = []; for (var mi = 1; mi <= cnt; mi++) e.ms.push(got[mi] ? 1 : 0);
+        e.res = "ミッション" + e.ms.filter(function (v) { return v; }).length + "/" + e.ms.length;
+        if (msDef) e.mj = msDef.map(function (x) { return x[0]; });
+      } else e.res = "";
+      // 電話の場面の "This is ◯◯." の名前も伏せる（この言い方が出るのは場面で会話だけなので、ここだけで）
+      e.lines = e.lines.map(function (x) { return x.replace(/^((?:hello|hi)[,.!]?\s+)?(this is|it's|it is)\s+([A-Z][A-Za-z'’-]+)(?=\s*(?:speaking|[.!,]|$))/i, function (all, h, lead, w) { return NOT_NAME.test(w) || NAME_STOP.test(w) ? all : (h || "") + lead + " (name)"; }); });
+      if (!e.lines.length) return null;
     } else if (!e.lines.length) return null;
     talkStats(e);
     return e;
@@ -557,9 +656,10 @@
     if (e.mode === "ondoku") return "通じた度 " + e.score + " / 50（" + Math.round(e.score * 2) + "％）";
     var s = e.n + "発言・" + e.w + "語";
     if (e.mode === "guatemala") return s + "・質問" + e.qs + "つ";
+    if (e.mode === "bamen") return (e.level ? e.level + "・" : "") + (e.res || "ミッションの記録なし") + "　" + s + "・質問" + e.qs + "つ";
     return (e.level ? e.level + "・" : "") + (e.res || "判定なし") + "　" + s + "・質問" + e.qs + "つ";
   }
-  function themeJa(e) { var k = themeKey(e.theme); return k ? THEMES[k].ja : (e.theme || ""); }
+  function themeJa(e) { if (e.mode === "bamen") return e.theme || ""; var k = themeKey(e.theme); return k ? THEMES[k].ja : (e.theme || ""); }
 
   // 各モードのページ：結果を貼って記録する
   function initSave(mode) {
@@ -622,6 +722,11 @@
           } else if (e.per) h += "<p>各文：" + esc(e.per.map(function (v, i) { return (i + 1) + "=" + (v == null ? "–" : v); }).join("　")) + "</p>";
           h += '<p class="hint">通じた度は、音声入力の字がお手本とどれだけ同じだったか。発音の点ではありません。</p>';
         } else {
+          if (m === "bamen" && e.ms && e.ms.length) {
+            h += '<table class="per"><tbody>';
+            e.ms.forEach(function (v, i) { h += "<tr><td>ミッション" + (i + 1) + "</td><td>" + esc((e.mj && e.mj[i]) || "") + '</td><td class="sc">' + (v ? "○" : "–") + "</td></tr>"; });
+            h += '</tbody></table><p class="hint">○ は「できた」、– は「まだ」。どんな言い方でも、通じれば ○ です（カタカナ英語で届いても ○）。</p>';
+          }
           h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）／ 質問 " + e.qs + "つ</p>";
           if (e.note) h += '<p class="note2"><b>ジャッジの講評</b><br>' + esc(e.note).replace(/\n/g, "<br>") + "</p>";
           if (e.lines.length) { h += "<p><b>自分の発言</b></p><ol class=\"lines\">"; e.lines.forEach(function (s) { h += "<li>" + esc(s) + "</li>"; }); h += "</ol>"; }
@@ -644,12 +749,14 @@
   }
 
   /* ---------- グラフ：話した英語の量（AI会話のTOP、4つのモードのすぐ下） ----------
-   * 4つのモードを同じ単位「英語として届いた語の数」にそろえて、日ごとに積み上げる。
-   *   ウォーミングアップ＝数えた表現の語数 ／ グアテマラ交流・ディベート実践＝自分の発言の語数（名前はのぞく）
+   * どのモードも同じ単位「英語として届いた語の数」にそろえて、日ごとに積み上げる。
+   *   ウォーミングアップ＝数えた表現の語数 ／ グアテマラ交流・ディベート実践・場面で会話＝自分の発言の語数（名前はのぞく）
    *   例文音読＝お手本の語数 × 通じた度（文ごとの点があれば文ごと、無ければ合計の割合）
    * 下に小さく「会話で、1回の発言に入った語の数」（目盛りがちがうので、同じ図には重ねない）。
-   * くらべる相手は前の自分だけ。時間は使わない。色は tools ではなくここに直書き（4色は色覚の検証ずみの並び）。 */
-  var CH_COL = { warmup: "#257de0", guatemala: "#f47230", ondoku: "#00b894", debate: "#f2a600" }, CH_DAYS = 14;
+   * くらべる相手は前の自分だけ。時間は使わない。色は tools ではなくここに直書き（はじめの4色は色覚の検証ずみの並び）。
+   * 5つ目（場面で会話 #b0318f）は 2026-12-22 に足した。色覚のちがいを計算で再現して、ほかの4色との差が今の4色どうしの最小より大きい色をえらんだ（実際の見え方は未確認）。
+   * 下の「1回の発言に入った語の数」には、場面で会話を入れない（L1 の場面は短い返事が正解なので、入れると前の自分より下がって見える）。 */
+  var CH_COL = { warmup: "#257de0", guatemala: "#f47230", ondoku: "#00b894", debate: "#f2a600", bamen: "#b0318f" }, CH_DAYS = 14;
   function modelWords(T) { var n = 0; T.lines.forEach(function (l) { n += countWords(l[1]); }); return n; }
   function recWords(e) {
     if (e.mode === "warmup") {
@@ -677,7 +784,7 @@
     list.forEach(function (e) {
       if (!MODES[e.mode]) return;
       var d0 = new Date(e.t), k = d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate(), d = map[k];
-      if (!d) { d = map[k] = { k: k, label: (d0.getMonth() + 1) + "/" + d0.getDate(), by: { warmup: 0, guatemala: 0, ondoku: 0, debate: 0 }, total: 0, n: 0, w: 0, en: 0, other: 0 }; days.push(d); }
+      if (!d) { d = map[k] = { k: k, label: (d0.getMonth() + 1) + "/" + d0.getDate(), by: { warmup: 0, guatemala: 0, ondoku: 0, debate: 0, bamen: 0 }, total: 0, n: 0, w: 0, en: 0, other: 0 }; days.push(d); }
       var w = recWords(e); d.by[e.mode] += w; d.total += w;
       if (e.mode === "guatemala" || e.mode === "debate") { d.n += e.n || 0; d.w += e.w || 0; }
       if (e.lang) { if (/^en/i.test(e.lang)) d.en++; else d.other++; }
@@ -733,7 +840,7 @@
     var enFrom = -1, seenOther = false;
     all.forEach(function (d) { if (enFrom < 0 && seenOther && d.en && !d.other) enFrom = d.k; if (d.other) seenOther = true; });
 
-    var s = '<svg class="ch" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="日ごとの、話した英語の語数（4つのモードの積み上げ）">';
+    var s = '<svg class="ch" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="日ごとの、話した英語の語数（モードごとの積み上げ）">';
     for (var v = 0; v <= Y.max + 0.001; v += Y.step) {
       s += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + yy(v) + '" y2="' + yy(v) + '" class="' + (v === 0 ? "base" : "grid") + '"/>' +
         '<text x="' + (ML - 6) + '" y="' + (yy(v) + 3.5) + '" class="tick" text-anchor="end">' + v + "</text>";
@@ -825,8 +932,39 @@
     if (mode === "guatemala") t = pGuatemala();
     if (mode === "ondoku") t = pOndoku($("k_theme").value);
     if (mode === "debate") t = pDebate($("k_theme").value, ($("k_free") ? $("k_free").value.trim() : ""), $("k_level").value);
+    if (mode === "bamen") t = pBamen($("k_scene").value, $("k_level").value, ($("k_free") ? $("k_free").value.trim() : ""));
     $("k_prompt").textContent = t;
     return t;
+  }
+  /* 場面で会話のページ：レベルをえらぶ → そのレベルの場面だけを、場面の種類ごとにならべる → えらんだ場面のミッションと使える表現を出す。
+     えらんだレベルは、この端末におぼえておく（次にひらいたとき、同じレベルから始まる）。送信はしない。 */
+  var LV_KEY = "kaiwa_bamen_lv";
+  function initBamen() {
+    var S = scenes(), lvSel = $("k_level"), scSel = $("k_scene"), box = $("k_card");
+    if (!S || !lvSel || !scSel) return;
+    lvSel.innerHTML = S.LEVEL_ORDER.map(function (k) { return '<option value="' + k + '">' + esc(S.LEVELS[k].ja) + "</option>"; }).join("");
+    try { var sv = localStorage.getItem(LV_KEY); if (sv && S.LEVELS[sv]) lvSel.value = sv; } catch (e) {}
+    function fill() {
+      var lv = lvSel.value, h = "";
+      S.KIND_ORDER.forEach(function (k) {
+        var cs = S.CARDS.filter(function (c) { return c.lv === lv && c.kind === k; });
+        if (cs.length) h += '<optgroup label="' + esc(S.KINDS[k]) + '">' + cs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.ja) + "</option>"; }).join("") + "</optgroup>";
+      });
+      scSel.innerHTML = h + '<option value="free">自分で決める</option>';
+    }
+    function show() {
+      var C = sceneCard(scSel.value), lv = C ? C.lv : lvSel.value, ms = C ? C.ms : S.FREE_MS, h = "";
+      if ($("k_freeRow")) $("k_freeRow").classList.toggle("hide", !!C);
+      if (!box) return;
+      h += "<b>この場面のミッション</b>（AIは教えてくれません。会話の中で、自分からやってみよう）<ol>" + ms.map(function (m) { return "<li>" + esc(m[0]) + "</li>"; }).join("") + "</ol>";
+      if (C && C.twist) h += '<p class="tw">とちゅうで、こまったことが1つ起きます。どうするかを英語で伝えよう。</p>';
+      if (C) h += "<b>使える表現</b><ul>" + C.ph.map(function (x) { return '<li><span lang="en">' + esc(x[0]) + "</span>　" + esc(x[1]) + "</li>"; }).join("") + "</ul>";
+      h += '<p class="lvh">' + esc(S.LEVELS[lv].hint) + "</p>";
+      box.innerHTML = h;
+    }
+    lvSel.addEventListener("change", function () { try { localStorage.setItem(LV_KEY, lvSel.value); } catch (e) {} fill(); show(); build(); });
+    scSel.addEventListener("change", function () { show(); build(); });
+    fill(); show();
   }
   function init() {
     renderKiroku(); renderChart();
@@ -845,6 +983,7 @@
         return '<label class="chip"><input type="checkbox" value="' + k + '"' + (i < 2 ? " checked" : "") + "> " + esc(WARM[k].ja) + "</label>"; }).join("");
       $("k_topics").addEventListener("change", build);
     }
+    if (window.KAIWA_MODE === "bamen") initBamen();
     build();
     $("k_go").addEventListener("click", function () {
       var btn = this, t = build();
@@ -859,6 +998,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
+  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, bamen: pBamen, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

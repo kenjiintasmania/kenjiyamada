@@ -1,4 +1,4 @@
-/* kaiwa/kaiwa.css ─ AI会話の4ページ共通 */
+/* kaiwa/kaiwa.css ─ AI会話のページ共通 */
 :root{
   --jp:'游ゴシック','Yu Gothic',sans-serif;
   --ink:#1f2430; --gray:#5a6473; --muted:#8c96a6; --paper:#f6f9fc; --line:#d9e2ec;
@@ -150,3 +150,9 @@ button.pick:hover{background:#eef5fc}
   .sides{grid-template-columns:1fr}
 }
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+/* 場面で会話：えらんだ場面のミッションと使える表現 */
+.scard{background:#eef5fc;border-radius:12px;padding:11px 14px;font-size:13.5px;margin-top:14px}
+.scard ol,.scard ul{margin:4px 0 10px;padding-left:22px}
+.scard li{margin:2px 0}
+.scard .tw{margin:0 0 10px;font-weight:bold}
+.scard .lvh{margin:0;color:var(--gray);font-size:12.5px}
