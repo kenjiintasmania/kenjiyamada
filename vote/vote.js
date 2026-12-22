@@ -22,6 +22,11 @@
     { role: "チーム全体", t: "後半戦（反論）がいいところをついている" },
     { role: "チーム全体", t: "相手の反論に言い返せている" }
   ];
+  /* ページごとの設定（2026-12-22〜）。happyo.html（スライドなし・発表のみ）は skipRoles でスライダーとリサーチャーを出さない。
+     出さない観点は空のまま送る（受け側は空を数えない）ので、送る並びと GAS の列は10のまま変わらない。 */
+  var CFG = window.VOTE_CFG || {}, SKIP = CFG.skipRoles || [];
+  function shown(i) { return SKIP.indexOf(ITEMS[i].role) < 0; }
+  var SHOWN = ITEMS.filter(function (it, i) { return shown(i); }).length;
   var MATCHES = 12;
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -61,6 +66,7 @@
     // 観点のならび（役割ごとに見出し）
     var h = "", role = "";
     ITEMS.forEach(function (it, i) {
+      if (!shown(i)) return;
       if (it.role !== role) { role = it.role; h += '<div class="role">' + esc(role) + "</div>"; }
       h += '<div class="item" data-i="' + i + '"><div class="q">' + esc(it.t) + '</div><div class="pick">' +
         '<button type="button" class="a" data-v="a">賛成</button><button type="button" class="t" data-v="t">いい勝負</button><button type="button" class="b" data-v="b">反対</button></div></div>';
@@ -79,7 +85,7 @@
         Array.prototype.forEach.call(el.querySelectorAll("button"), function (x) { x.classList.toggle("on", x.getAttribute("data-v") === v[i]); });
         if (v[i] === "a") a++; else if (v[i] === "b") b++; else if (v[i] === "t") t++;
       });
-      var left = ITEMS.length - a - b - t;
+      var left = SHOWN - a - b - t;
       $("v_count").innerHTML = '<span class="ca">賛成 <b>' + a + '</b></span><span class="ct">いい勝負 <b>' + t + '</b></span><span class="cb">反対 <b>' + b + "</b></span>" +
         (left ? '<span class="left">のこり ' + left + "</span>" : "");
       return { a: a, b: b, t: t, left: left };
@@ -98,7 +104,7 @@
       var cls = $("v_cls").value, num = han($("v_num").value), match = Number($("v_match").value), c = paint();
       if (!cls || !num) return say("ng", "学年と番号を入れてね。");
       if (c.a + c.b + c.t === 0) return say("ng", "1つはえらんでから送ろう。");
-      var send = [], mySlot = slot(); for (var i = 0; i < ITEMS.length; i++) send.push(v[i] || "");
+      var send = [], mySlot = slot(); for (var i = 0; i < ITEMS.length; i++) send.push(shown(i) ? (v[i] || "") : "");
       btn.disabled = true; say("", "送っています…");
       post({ kind: "vote", cls: cls, num: num, match: match, v: send })
         .then(function (j) {
@@ -148,9 +154,12 @@
         var win = m.a > m.b ? "賛成派の勝ち" : m.b > m.a ? "反対派の勝ち" : "引き分け";
         h += '<div class="score"><div class="side a"><small>賛成派</small><b>' + m.a + '</b></div><div class="mid"><span class="win ' + (m.a > m.b ? "a" : m.b > m.a ? "b" : "t") + '">' + win +
           "</span><small>投票 " + m.n + "人 ／ いい勝負 " + m.t + '</small></div><div class="side b"><small>反対派</small><b>' + m.b + "</b></div></div>";
-        var role = "";
+        // 票が1つも無い役割（発表のみの試合のスライダー・リサーチャー）は、行を出さない
+        var role = "", votes = {};
+        ITEMS.forEach(function (it, i) { var x = m.items[i] || [0, 0, 0]; votes[it.role] = (votes[it.role] || 0) + x[0] + x[1] + x[2]; });
         ITEMS.forEach(function (it, i) {
           var x = m.items[i] || [0, 0, 0];
+          if (!votes[it.role]) return;
           if (it.role !== role) { role = it.role; h += '<div class="role">' + esc(role) + "</div>"; }
           h += '<div class="rrow"><div class="q">' + esc(it.t) + "</div>" + bar(x[0], x[1], x[2]) + "</div>";
         });

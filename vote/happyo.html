@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ディベート投票（発表のみ）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗳️</text></svg>">
+<!-- vote/happyo.html ─ ディベート投票（生徒）の、スライドなし・発表のみの試合用（2026-12-22〜）。index.html からスライダーとリサーチャーの観点をのぞいた6観点（ディベーター3・チーム全体3）。中身は vote.js（VOTE_CFG.skipRoles）。送り先も結果ページ（result.html）も index.html と同じ。 -->
+<link rel="stylesheet" href="vote.css?v=1216a">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">← トップ（英語学習アプリ）</a></div>
+  <h1>🗳️ ディベート投票（発表のみ）</h1>
+  <p>試合を聞いて、観点ごとに「賛成派がよかった／いい勝負／反対派がよかった」をえらぼう。</p>
+</div></div>
+<div class="wrap">
+  <div class="card rules" id="v_rules">
+    <h2>📋 ディベートのルール</h2>
+    <ol>
+      <li><b>調べもの</b>リサーチャーが単語を調べるのだけOK。</li>
+      <li><b>日本語まじり</b>英文の中に日本語が混ざってもOK。</li>
+      <li><b>メモ</b>事前にチャット欄に打ちこんでおいてよい。1行に1語だけ。英語のみで、日本語訳は禁止。</li>
+      <li><b>聞き返し</b>長かったら、Sorry? とか What do you mean? って突っ込んでいいよ。反応が明らかに怪しかったら審判団に悪印象だからね。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="idrow">
+      <div><label for="v_cls">学年</label><select id="v_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="v_num">番号</label><input type="text" id="v_num" inputmode="numeric" placeholder="例：5"></div>
+      <div><label for="v_match">試合</label><select id="v_match"></select></div>
+    </div>
+    <p class="hint" id="v_sent"></p>
+  </div>
+  <div class="card">
+    <div id="v_items"></div>
+    <div class="send">
+      <div class="count" id="v_count"></div>
+      <div class="row">
+        <button class="btn" id="v_send">投票する</button>
+        <button class="btn ghost hide" id="v_next">次の試合へ →</button>
+      </div>
+      <div class="msg" id="v_msg"></div>
+    </div>
+  </div>
+  <p class="hint" style="text-align:center">もう一度おすと取り消せます。送ったあとでも、えらび直して送れば書きかわります。</p>
+  <footer>ディベート投票（発表のみ）</footer>
+</div>
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script>window.VOTE_CFG={skipRoles:["スライダー","リサーチャー"]};</script>
+<script src="vote.js?v=1222a"></script>
+</body>
+</html>

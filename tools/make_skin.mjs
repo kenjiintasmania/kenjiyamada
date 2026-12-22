@@ -22,7 +22,7 @@ export const PAGES = `aimode/index aimode/mypage aimode/pres challenge/index doj
 jigaku/bunpo jigaku/furikaeri jigaku/honbun jigaku/index kaiwa/debate kaiwa/guatemala kaiwa/index kaiwa/kiroku
 kaiwa/ondoku kaiwa/warmup listening/index mastery/gram mastery/gram2 mastery/idiom mastery/index mastery/katsuyo
 me/index mogi/chu2 mogi/chu3 mogi/exam mogi/index mogi/okayama mogi/vocab_chu2 mogi/vocab_chu3_2 mogi/vocab_chu3_3
-vote/index vote/result words/index`.split(/\s+/);
+vote/happyo vote/index vote/result words/index`.split(/\s+/);
 
 /* ---------- 色の変換（OKLab で明るさを反転。色みは保つ） ---------- */
 const NAMED = { white:'#ffffff', black:'#000000', red:'#ff0000', gray:'#808080', grey:'#808080', silver:'#c0c0c0',
@@ -175,6 +175,7 @@ function inlineRules(texts){ const seen=new Map();
 /* 機械的には作れない所の、ページごとの手書きの追加（処理が実行時に色を入れる所など） */
 const EXTRA = {
   // 下に固定される帯が半透明で、後ろのボタンが透けて重なって見えるので、不透明にする
+  'vote/happyo': 'html .send{background:var(--k-paper);border-top:1px solid var(--k-line)}\nhtml .pick button.b{border-color:var(--k-red)}',
   'vote/index': 'html .send{background:var(--k-paper);border-top:1px solid var(--k-line)}\nhtml .pick button.b{border-color:var(--k-red)}',
   // 学年の欄だけ元のスタイルが無く、隣の番号・名前の欄と不ぞろいになるので合わせる
   'me/index': 'html .idrow select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--k-line);border-radius:4px;background:var(--k-panel);color:var(--k-ink)}',
