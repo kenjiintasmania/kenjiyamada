@@ -326,7 +326,7 @@ $("btnAdd").addEventListener("click",function(){
   box.innerHTML='<div class="good">地図に入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
     +(lit.length?'今回、火がついた話題：'+lit.map(function(t){ return "「"+esc(t.title)+"」"; }).join(""):'')+'</div>'
     +(p.turns===0?'<div class="hint">〈 〉の中の言葉が1つも見つかりませんでした。AIの出した記録に〈 〉があるか見てください。</div>':'');
-  $("inRaw").value=""; $("btnAdd").disabled=true; $("ptText").value="";
+  $("inRaw").value=""; $("btnAdd").disabled=true; $("ptText").value=""; $("ptDetails").open=false;
   render();
 });
 

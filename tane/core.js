@@ -248,7 +248,7 @@
     ring.forEach(function (tp, i) {
       var ang = -Math.PI / 2 + (2 * Math.PI * i) / N;
       var r = Math.min(40, 13 + 6 * Math.sqrt(tp.n));
-      var x = cx + Math.cos(ang) * R1 * (W / H > 1 ? 1.25 : 1), y = cy + Math.sin(ang) * R1;
+      var x = cx + Math.cos(ang) * R1 * (W / H > 1 ? 1.25 : 1), y = cy + Math.sin(ang) * R1 * (W / H < 1 ? 1.4 : 1);
       var nw = tp.lit ? 3 : (tp.n >= 1 ? 1 : 0), words = [];
       (tp.words || []).slice(0, nw).forEach(function (w, k) {
         var spread = (k - (nw - 1) / 2) * 0.34, a2 = ang + spread, d = r + 52 + (k % 2) * 14;
