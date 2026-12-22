@@ -5,8 +5,8 @@
 // 見るもの:
 //   ① id が重ならない・「レベル-場面」の形・lv と kind が定義ずみ
 //   ② ミッションは2〜3個で、日本語と英語の両方がある。使える表現は3つ以上で、英語と日本語の両方がある
-//   ③ L3・L4 には「とちゅうで起きること」（twist）がある
-//   ④ どのレベルも同じ枚数。どの場面の種類にも1枚以上。言語の働き5つが、どのレベルにも出てくる
+//   ③ L3〜L6 には「とちゅうで起きること」（twist）がある
+//   ④ レベルごとの枚数が、決めた枚数（WANT）と合う。どの場面の種類にも1枚以上。言語の働き5つが、どのレベルにも出てくる
 //   ⑤ 日本語の欄に英語だけ・英語の欄に日本語、の入れちがいが無い。名前をたずねる最初の一言が無い（名前を記録に残さないため）
 //   ⑥ どのカードでもプロンプトが作れて、AIが返す形のまとまりを読み取ると、題・レベル・ミッションの数が合う
 //   ⑦ 勝ち負け・点の言葉がプロンプトに入っていない（WIN / LOSE / score を出させない）
@@ -25,7 +25,7 @@ const seen = new Set(), perLv = {}, perKind = {}, funcLv = {};
 for (const c of S.CARDS) {
   const id = c.id || '(idなし)';
   if (seen.has(id)) fail(id, 'id が重なっている'); seen.add(id);
-  if (!/^L[1-4]-[a-z]+[0-9]*$/.test(id)) fail(id, 'id は「L1-shokuji」の形にする');
+  if (!/^(L[1-6]|K[67])-[a-z]+[0-9]*$/.test(id)) fail(id, 'id は「L1-shokuji」の形にする');
   if (!S.LEVELS[c.lv]) fail(id, `lv「${c.lv}」が LEVELS に無い`);
   if (!S.KINDS[c.kind]) fail(id, `kind「${c.kind}」が KINDS に無い`);
   if (id.split('-')[0] !== c.lv) fail(id, 'id のレベルと lv が合わない');
@@ -36,7 +36,8 @@ for (const c of S.CARDS) {
   (c.ms || []).forEach((m, i) => { if (!m[0] || !JA.test(m[0])) fail(id, `ミッション${i + 1} の日本語が無い`); if (!m[1] || !EN.test(m[1]) || JA.test(m[1])) fail(id, `ミッション${i + 1} の英語が無い（または日本語が入っている）`); });
   if (!Array.isArray(c.ph) || c.ph.length < 3) fail(id, '使える表現は3つ以上');
   (c.ph || []).forEach((x, i) => { if (!x[0] || !EN.test(x[0])) fail(id, `表現${i + 1} の英語が無い`); if (!x[1] || !JA.test(x[1])) fail(id, `表現${i + 1} の日本語が無い`); });
-  if ((c.lv === 'L3' || c.lv === 'L4') && !c.twist) fail(id, 'L3・L4 には twist（とちゅうで起きること）を入れる');
+  if (/^L[3-6]$/.test(c.lv) && !c.twist) fail(id, 'L3〜L6 には twist（とちゅうで起きること）を入れる');
+  if (/^K/.test(c.lv) && c.twist) fail(id, 'K7・K6 には twist を入れない');
   if (c.twist && JA.test(c.twist)) fail(id, 'twist に日本語が入っている');
   if (/your name|who are you/i.test(c.first || '') && c.kind !== 'jiko') fail(id, '最初の一言で名前をたずねない（名前を記録に残さないため）');
   if (!Array.isArray(c.f) || !c.f.length) fail(id, '言語の働き（f）が無い');
@@ -44,7 +45,8 @@ for (const c of S.CARDS) {
   perLv[c.lv] = (perLv[c.lv] || 0) + 1; perKind[c.kind] = (perKind[c.kind] || 0) + 1;
 }
 const counts = S.LEVEL_ORDER.map(l => perLv[l] || 0);
-if (new Set(counts).size !== 1) fail('全体', `レベルごとの枚数がそろっていない（${S.LEVEL_ORDER.map((l, i) => l + '=' + counts[i]).join(' ')}）`);
+const WANT = { K7: 4, K6: 4, L1: 12, L2: 12, L3: 12, L4: 8, L5: 4, L6: 4 };   // 枚数を変えるときは、ここと bamen_data.js の頭の説明を直す
+S.LEVEL_ORDER.forEach((l, i) => { if (counts[i] !== WANT[l]) fail('全体', `${l} の枚数が ${counts[i]} 枚（決めた枚数は ${WANT[l]} 枚）`); });
 for (const k of S.KIND_ORDER) if (!perKind[k]) fail('全体', `場面「${S.KINDS[k]}」のカードが1枚も無い`);
 for (const l of S.LEVEL_ORDER) for (const f of Object.keys(S.FUNCS)) if (!(funcLv[l] && funcLv[l].has(f))) fail('全体', `${l} に、言語の働き「${S.FUNCS[f]}」のカードが無い`);
 
@@ -80,6 +82,10 @@ else {
   if (!ef || ef.res !== 'ミッション2/3' || ef.level !== 'L2') fail('free', '「自分で決める」の読み取りが合わない');
   if (ef && !/\(name\)/.test(ef.lines[0])) fail('free', '電話の名のり（This is ◯◯.）の名前が伏せられていない');
   // ミッションの行が無いまとまりも、発言があれば記録できる（結果は空）
+  // ふつうの文を名前とまちがえて伏せない（2026-12-22：It's delicious. が (name) になっていた）
+  const ek = K.parse('bamen', 'Scene: [free] x\nLevel: K7\nMissions: 1=○ 2=○ 3=–\n===== MY LINES =====\n1. It\'s delicious.\n2. This is yakisoba.\n3. It\'s Sunday.\n4. This is Ken.\n5. hello this is ken speaking\n===== END =====');
+  if (!ek || ek.level !== 'K7') fail('K7', 'レベル K7 が読み取れない');
+  else if (ek.lines[0] !== "It's delicious." || ek.lines[1] !== 'This is yakisoba.' || ek.lines[2] !== "It's Sunday." || ek.lines[3] !== 'This is (name).' || !/\(name\) speaking/.test(ek.lines[4])) fail('名前', '名前を伏せる処理が合わない：' + JSON.stringify(ek.lines));
   const en = K.parse('bamen', 'Scene: [L1-shokuji] x\n===== MY LINES =====\n1. Small, please.\n===== END =====');
   if (!en || en.res !== '' || en.theme !== 'ハンバーガー店で注文する') fail('L1-shokuji', 'ミッションの行が無いときの読み取りが合わない');
   // ほかのモードの読み取りを変えていない（ディベート実践の見本）

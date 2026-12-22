@@ -1,7 +1,7 @@
 /* kaiwa/kaiwa.js ─ AI会話（ウォーミングアップ・グアテマラ交流・ディベート例文音読・ディベート実践・場面で会話）
  *
  * 各モードのページ（warmup.html / guatemala.html / ondoku.html / debate.html / bamen.html）が共通で使う。
- * 「場面で会話」の場面カード（24枚）は bamen_data.js にある。そのページだけが読みこむ（ほかのページでは window.KAIWA_SCENES は無い）。
+ * 「場面で会話」の場面カード（60枚）は bamen_data.js にある。そのページだけが読みこむ（ほかのページでは window.KAIWA_SCENES は無い）。
  * やること：その場でプロンプトを作る →「コピーしてAIモードをひらく」→ 生徒はAIモードに貼って、声で話す。
  *
  * ★プロンプトの土台（2026-12-08 先生の実地の記録から）
@@ -370,7 +370,7 @@
 
   /* ---------- 4) 場面で会話（場面カードをえらぶ。ミッションを ○／– で見る。勝ち負けは無い） ----------
    * 2026-12-22 先生の依頼「目的・場面・状況を中1〜中3、英検の級まで。ディベートのテーマを入れ替えるのと同じやり方で」。
-   * 場面カードとレベル（L1〜L4）は bamen_data.js。ここは、土台の文にカードとレベルを差しこむだけ。
+   * 場面カードとレベル（K7・K6・L1〜L6）は bamen_data.js。ここは、土台の文にカードとレベルを差しこむだけ。
    * ・ミッションは、どんな言い方でも通じれば ○（カタカナ英語で届いても ○。0.5 にするのは語数だけ＝KANA_LINES）。
    * ・点・勝敗は出さない。記録に残るのは、ミッションの ○ の数と、ほかの会話と同じ 発言数・語数・質問の数。
    * ・「自分で決める」は、生徒が書いた場面で、決まった3つのミッション（FREE_MS）を使う。 */
@@ -484,6 +484,7 @@
      伏せるのは "My name is ◯◯" "Call me ◯◯" "I'm ◯◯（大文字で始まる語）" の ◯◯ だけ。
      カタカナにくずれた名前（マイネームイズ…）や、友だちの名前までは分からない。 */
   var NAME_STOP = /^(and|i|i'm|i’m|im|nice|what|what's|how|from|but|so|please|you|your|it|it's|is|are|am|was|do|where|who|thank|thanks|hello|hi|ok|okay|yes|no|oh|the|a|an|my|in|to|me|let|let's|can|will|good|sorry|well|uh|um|too|very|not|like|love|play|have|live|want|go|study|years?|\(name\))$/i;
+  var DAY_MONTH = /^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|January|February|March|April|May|June|July|August|September|October|November|December|Christmas)$/i;
   var NOT_NAME = /^(Japanese|American|Guatemalan|English|Japan|OK|Okay|Fine|Good|Great|Happy|Sorry|Hungry|Tired|Sleepy|Sad|Glad|Nervous|Excited|Busy|From|In|At|On|Not|So|Very|Really|A|An|The|Also|Too|Just|Twelve|Thirteen|Fourteen|Fifteen|Sixteen|\w+ing)$/;
   function maskNames(s) {
     s = s.replace(/\b(my\s+name\s*(?:is|'s|’s)|my\s+name|(?:please\s+)?call\s+me|i\s*(?:am|'m|’m)\s+called)\s+([^\s,.!?、。！？]+)(\s+[^\s,.!?、。！？]+)?/gi, function (all, lead, w1, w2) {
@@ -578,7 +579,7 @@
       if (cut >= 0) head = head.slice(0, cut);
       m = head.match(/Scene\s*[:：]\s*(?:[\[［]\s*([A-Za-z0-9_-]{1,24})\s*[\]］])?\s*(.*)/i);
       e.card = m && m[1] ? m[1] : ""; e.theme = m ? m[2].trim().slice(0, 60) : "";
-      m = head.match(/Level\s*[:：]\s*\[?\s*(L[1-4])/i); e.level = m ? m[1].toUpperCase() : "";
+      m = head.match(/Level\s*[:：]\s*\[?\s*(L[1-6]|K[67])/i); e.level = m ? m[1].toUpperCase() : "";
       var C = sceneCard(e.card), S = scenes(), msDef = C ? C.ms : (S ? S.FREE_MS : null);
       if (C) { e.theme = C.ja; e.level = C.lv; }                       // 題とレベルは、カードのほうを正とする（AI が書きかえても、ずれない）
       var mrow = (head.match(/Missions?\s*[:：][^\n]*/i) || [""])[0], mre = /([1-3])\s*[=＝:：]\s*([○◯〇⭕✓✔]|[Oo](?![A-Za-z])|[^\s\d])/g, got = {}, any = false;
@@ -589,8 +590,15 @@
         e.res = "ミッション" + e.ms.filter(function (v) { return v; }).length + "/" + e.ms.length;
         if (msDef) e.mj = msDef.map(function (x) { return x[0]; });
       } else e.res = "";
-      // 電話の場面の "This is ◯◯." の名前も伏せる（この言い方が出るのは場面で会話だけなので、ここだけで）
-      e.lines = e.lines.map(function (x) { return x.replace(/^((?:hello|hi)[,.!]?\s+)?(this is|it's|it is)\s+([A-Z][A-Za-z'’-]+)(?=\s*(?:speaking|[.!,]|$))/i, function (all, h, lead, w) { return NOT_NAME.test(w) || NAME_STOP.test(w) ? all : (h || "") + lead + " (name)"; }); });
+      // 電話の場面の "This is ◯◯." の名前も伏せる（この言い方が出るのは場面で会話だけなので、ここだけで）。
+      // 伏せるのは、大文字で始まる1語（This is Ken.）か、speaking が続くとき（this is ken speaking）だけ。
+      // 小文字の語（It's delicious. / This is yakisoba.）や曜日・月（It's Sunday.）は、ふつうの文なので伏せない。
+      // AIにも名前を (name) と書かせている（上の KANA_LINES）。ここは、その取りこぼしを拾うだけ。
+      e.lines = e.lines.map(function (x) { return x.replace(/^((?:hello|hi)[,.!]?\s+)?(this is|it's|it’s|it is)\s+([A-Za-z][A-Za-z'’-]+)(?=(\s+speaking\b)|\s*(?:[.!,]|$))/i, function (all, h, lead, w, sp) {
+        if (NAME_STOP.test(w) || NOT_NAME.test(w) || NOT_NAME.test(w.charAt(0).toUpperCase() + w.slice(1)) || DAY_MONTH.test(w)) return all;
+        if (!sp && !/^[A-Z]/.test(w)) return all;
+        return (h || "") + lead + " (name)";
+      }); });
       if (!e.lines.length) return null;
     } else if (!e.lines.length) return null;
     talkStats(e);
@@ -943,6 +951,7 @@
     var S = scenes(), lvSel = $("k_level"), scSel = $("k_scene"), box = $("k_card");
     if (!S || !lvSel || !scSel) return;
     lvSel.innerHTML = S.LEVEL_ORDER.map(function (k) { return '<option value="' + k + '">' + esc(S.LEVELS[k].ja) + "</option>"; }).join("");
+    lvSel.value = S.LEVELS[S.LEVEL_FIRST] ? S.LEVEL_FIRST : S.LEVEL_ORDER[0];
     try { var sv = localStorage.getItem(LV_KEY); if (sv && S.LEVELS[sv]) lvSel.value = sv; } catch (e) {}
     function fill() {
       var lv = lvSel.value, h = "";

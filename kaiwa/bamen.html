@@ -6,7 +6,7 @@
 <title>場面で会話｜AI会話</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
 <!-- kaiwa/bamen.html ─ AI会話「場面で会話」。場面カードは bamen_data.js、プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
-<link rel="stylesheet" href="kaiwa.css?v=1222a">
+<link rel="stylesheet" href="kaiwa.css?v=1222c">
 <script src="../assets/theme.js"></script>
 </head>
 <body>
@@ -29,10 +29,14 @@
     </ol>
     <label for="k_level">レベル</label>
     <select id="k_level">
-      <option value="L1">L1（中1・英検5級めやす）</option>
+      <option value="K7">K7（小学校中学年・仮想7級めやす）</option>
+      <option value="K6">K6（小学校高学年・仮想6級めやす）</option>
+      <option value="L1" selected>L1（中1・英検5級めやす）</option>
       <option value="L2">L2（中2・英検4級めやす）</option>
       <option value="L3">L3（中3・英検3級めやす）</option>
       <option value="L4">L4（英検準2級めやす）</option>
+      <option value="L5">L5（高2・英検準2級プラスめやす）</option>
+      <option value="L6">L6（高3・英検2級めやす）</option>
     </select>
     <label for="k_scene">場面</label>
     <select id="k_scene"></select>
@@ -71,8 +75,8 @@
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script>window.KAIWA_MODE="bamen";</script>
-<script src="bamen_data.js?v=1222a"></script>
-<script src="kaiwa.js?v=1222b"></script>
-<script src="hyogen.js?v=1222a"></script>
+<script src="bamen_data.js?v=1222c"></script>
+<script src="kaiwa.js?v=1222c"></script>
+<script src="hyogen.js?v=1222c"></script>
 </body>
 </html>
