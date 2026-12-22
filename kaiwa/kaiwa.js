@@ -959,7 +959,7 @@
       h += "<b>この場面のミッション</b>（AIは教えてくれません。会話の中で、自分からやってみよう）<ol>" + ms.map(function (m) { return "<li>" + esc(m[0]) + "</li>"; }).join("") + "</ol>";
       if (C && C.twist) h += '<p class="tw">とちゅうで、こまったことが1つ起きます。どうするかを英語で伝えよう。</p>';
       if (C) h += "<b>使える表現</b><ul>" + C.ph.map(function (x) { return '<li><span lang="en">' + esc(x[0]) + "</span>　" + esc(x[1]) + "</li>"; }).join("") + "</ul>";
-      h += '<p class="lvh">' + esc(S.LEVELS[lv].hint) + "</p>";
+      if (!(C && C.twist && /こまったこと/.test(S.LEVELS[lv].hint))) h += '<p class="lvh">' + esc(S.LEVELS[lv].hint) + "</p>";
       box.innerHTML = h;
     }
     lvSel.addEventListener("change", function () { try { localStorage.setItem(LV_KEY, lvSel.value); } catch (e) {} fill(); show(); build(); });
