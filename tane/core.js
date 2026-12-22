@@ -1,4 +1,4 @@
-/* tane/core.js ─ 探求のたねさがしの「数えかた」と「文づくり」（画面を持たない部分）
+/* tane/core.js ─ 探求のタネさがしの「数えかた」と「文づくり」（画面を持たない部分）
  * ------------------------------------------------------------------
  * 画面（tane/index.html）とテスト（tools/tests/tane_core.test.mjs）の両方から使う。
  *
@@ -13,7 +13,7 @@
  *
  * ■ このページの受け取り方（探究カルテ・AI会話と同じ形）
  *   アプリがプロンプトを作る → 生徒が外のAIに貼って話す → 「まとめ」と言う
- *   → AIが出した【たねの記録】を貼りもどす → アプリが〈 〉の中（生徒の言葉）だけを数え直す。
+ *   → AIが出した【タネの記録】を貼りもどす → アプリが〈 〉の中（生徒の言葉）だけを数え直す。
  *   AIの感想や評価は読まない。AIには、どの話題が生徒の書いたものかを教えない（話題リストは番号だけ）。
  *
  * ■ 仮の値（先生の返事で変える所。すべて RULES と POOL と GOALS にまとめてある）
@@ -107,11 +107,11 @@
     return { likes: like, mixes: mix, order: order };
   }
 
-  /* ---------- ① たねさがしのプロンプト ---------- */
-  var MARK_START = "【たねの記録】", MARK_END = "【ここまで】";
+  /* ---------- ① タネさがしのプロンプト ---------- */
+  var MARK_START = "【タネの記録】", MARK_END = "【ここまで】";
   function buildPrompt(round) {
     var list = round.order.map(function (o, i) { return (i + 1) + ". " + o.title; }).join("\n");
-    return "あなたは、中学生のわたしの「探求のたね」をいっしょにさがすパートナーです。\n"
+    return "あなたは、中学生のわたしの「探求のタネ」をいっしょにさがすパートナーです。\n"
       + "【話題リスト】（この順番で、1つずつ出す）\n" + list + "\n"
       + "【約束（必ず守る）】\n"
       + "・日本語で話す。むずかしい言葉は使わない。あなたの1回の発言は3文まで。\n"
@@ -141,7 +141,7 @@
     return t.indexOf("【話題リスト】") >= 0 || t.indexOf("【約束（必ず守る）】") >= 0 || t.indexOf("【「まとめ」と言われたら】") >= 0;
   }
 
-  /* ---------- ② 貼られた【たねの記録】を読む ----------
+  /* ---------- ② 貼られた【タネの記録】を読む ----------
      読むのは 話題の行 と 〈 〉（または「 」）の中だけ。AIの地の文は読まない。 */
   var NOT_QUOTES = { "わたしの言葉": 1, "原文のまま": 1, "なし": 1, "該当なし": 1, "記録なし": 1, "次": 1, "まとめ": 1 };
   function extractQuotes(seg) {
@@ -153,7 +153,7 @@
       .filter(function (q) { return q && !NOT_QUOTES[q]; });
   }
   function parseRecord(raw, round) {
-    var t = zen2han(raw || ""), a = t.lastIndexOf(MARK_START.slice(1, -1)), b;
+    var t = zen2han(raw || "").replace(/たねの記録/g, "タネの記録"), a = t.lastIndexOf(MARK_START.slice(1, -1)), b;
     if (a >= 0) t = t.slice(a);
     b = t.indexOf(MARK_END.slice(1, -1)); if (b >= 0) t = t.slice(0, b);
     var re = /話題\s*(\d{1,2})\s*[｜|:：]\s*([^\n〈「]*)/g, m, heads = [];

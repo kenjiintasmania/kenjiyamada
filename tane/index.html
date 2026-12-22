@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16181d">
-<title>探求のたねさがし</title>
+<title>探求のタネさがし</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🌱</text></svg>">
 <!--
-  tane/index.html ─ 探求のたねさがし（v1・2026-12-23）
+  tane/index.html ─ 探求のタネさがし（v1・2026-12-23）
 
    先生の依頼（2026-12-22）：STEAM教育用の「答えを言わない探求用のAIプロンプト」をアプリに合流させる。
      ・AIが、本人の関心事と関係ないことも混ぜて話題に出し、どこで対話の往復がくり返されるかを見る。
@@ -68,7 +68,7 @@
   ol.how{font-size:13.5px;margin:0 0 10px;padding-left:20px}
   ol.how li{margin:2px 0}
 
-  /* ---- たねの地図 ---- */
+  /* ---- タネの地図 ---- */
   .legend{font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:5px;vertical-align:-1px}
   .legend .ll{background:var(--like)} .legend .lm{background:var(--mix)} .legend .lo{background:var(--other)}
@@ -149,7 +149,7 @@
 
 <div class="hero"><div class="wrap">
   <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
-  <h1>🌱 探求のたねさがし</h1>
+  <h1>🌱 探求のタネさがし</h1>
   <p>AIといろいろな話題を話して、自分の「もっと知りたい」がどこにあるかを地図にします。AIは答えを言いません。</p>
 </div></div>
 
@@ -173,7 +173,7 @@
     <ol class="how" style="margin-top:12px">
       <li>開いたAIに貼り付ける（Ctrl+V）。AIが話題を1つずつ出します。</li>
       <li>気にならない話題は「次」と言って飛ばしてOK。気になったら、好きなだけ話す。</li>
-      <li>終わったら「<b>まとめ</b>」と言う → 出てきた【たねの記録】をコピーして、下の2へ。</li>
+      <li>終わったら「<b>まとめ</b>」と言う → 出てきた【タネの記録】をコピーして、下の2へ。</li>
     </ol>
     <details id="ptDetails"><summary>AIに貼る文を見る</summary>
       <textarea class="pt" id="ptText" readonly></textarea>
@@ -182,9 +182,9 @@
 
   <!-- ============ ② 記録を貼る ============ -->
   <div class="card">
-    <h2><span class="no">2</span>【たねの記録】を貼る</h2>
+    <h2><span class="no">2</span>【タネの記録】を貼る</h2>
     <p class="sub">読むのは〈 〉の中の、きみが言った言葉だけです。AIの感想は読みません。</p>
-    <textarea id="inRaw" placeholder="ここに、AIが出した【たねの記録】を貼り付ける"></textarea>
+    <textarea id="inRaw" placeholder="ここに、AIが出した【タネの記録】を貼り付ける"></textarea>
     <div class="row">
       <button class="btn" id="btnAdd" type="button" disabled>地図に入れる</button>
       <span class="hint" style="margin:0">記録はこの端末の中だけに残ります。先生には送りません。</span>
@@ -192,16 +192,16 @@
     <div id="addMsg"></div>
   </div>
 
-  <!-- ============ たねの地図 ============ -->
+  <!-- ============ タネの地図 ============ -->
   <div class="card">
-    <h2>🗺️ たねの地図</h2>
+    <h2>🗺️ タネの地図</h2>
     <p class="sub">丸が大きい話題ほど、きみがたくさんしゃべった話題です。丸をおすと、そのとき言った言葉が出ます。</p>
     <div class="legend">
       <span><i class="ll"></i>きみが書いた話題</span><span><i class="lm"></i>アプリがまぜた話題</span>
       <span><i class="lg"></i>火がついた（1回の対話で3回以上しゃべった）</span>
     </div>
     <div id="mapBox"><div class="empty" id="mapEmpty">まだ地図は空です。1と2をやると、ここに話題がならびます。</div>
-      <svg id="map" class="hide" viewBox="0 0 760 560" role="img" aria-label="たねの地図"></svg></div>
+      <svg id="map" class="hide" viewBox="0 0 760 560" role="img" aria-label="タネの地図"></svg></div>
     <div id="detail" class="hide"></div>
     <div id="mapNote" class="hint"></div>
   </div>
@@ -240,7 +240,7 @@
   <div class="card">
     <details><summary>このページの数えかた（先生・くわしく知りたい人へ）</summary>
       <ul>
-        <li>地図とことばの雲に入るのは、【たねの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
+        <li>地図とことばの雲に入るのは、【タネの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
         <li>AIには、どの話題が生徒の書いたものかを教えていません（話題リストは番号と名前だけ）。</li>
         <li>「火がついた」＝1回の対話の中で、その話題について3回以上しゃべった。一度つくと消えません。</li>
         <li>「問い」＝言葉に「？」か「なぜ・どうして・なんで・どうやって」が入っている数。</li>
@@ -255,12 +255,12 @@
       </div>
     </details>
   </div>
-  <footer>探求のたねさがし</footer>
+  <footer>探求のタネさがし</footer>
 </div>
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="core.js?v=1223b"></script>
+<script src="core.js?v=1223c"></script>
 <script>
 (function(){
 "use strict";
@@ -317,10 +317,10 @@ $("inRaw").addEventListener("input",function(){ $("btnAdd").disabled=!this.value
 $("btnAdd").addEventListener("click",function(){
   var raw=$("inRaw").value, box=$("addMsg");
   if(C.looksLikePrompt(raw)&&raw.indexOf("〈")<0){
-    box.innerHTML='<div class="warn">これは1でコピーした文です。AIに貼って話したあと、「まとめ」と言って出てきた【たねの記録】を貼ってください。（いまのは入れていません）</div>'; return; }
+    box.innerHTML='<div class="warn">これは1でコピーした文です。AIに貼って話したあと、「まとめ」と言って出てきた【タネの記録】を貼ってください。（いまのは入れていません）</div>'; return; }
   var p=C.parseRecord(raw, S.pending);
   if(!p.topics.length){
-    box.innerHTML='<div class="warn">「話題1｜…」の行が見つかりませんでした。AIに「まとめ」と言って出てきた【たねの記録】を、【ここまで】までコピーして貼ってください。（いまのは入れていません）</div>'; return; }
+    box.innerHTML='<div class="warn">「話題1｜…」の行が見つかりませんでした。AIに「まとめ」と言って出てきた【タネの記録】を、【ここまで】までコピーして貼ってください。（いまのは入れていません）</div>'; return; }
   S.sessions.push({ ts:Date.now(), topics:p.topics }); S.pending=null; save();
   var sum=C.summarize({sessions:[S.sessions[S.sessions.length-1]]}), lit=sum.filter(function(t){ return t.lit; });
   box.innerHTML='<div class="good">地図に入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
@@ -372,7 +372,7 @@ function renderDetail(topics){
   box.innerHTML='<h3>'+esc(t.title)+'<span class="tag '+t.kind+'">'+kindName(t.kind)+'</span>'+(t.lit?'<span class="tag lit">🔥 火がついた</span>':'')+'</h3>'
     +'<div class="nums">きみの言葉 '+t.n+' こ／そのうち問い '+t.q+' こ／話した回数 '+t.rounds+' 回</div>'
     +(qs.length?'<ul>'+qs.map(function(q){ return '<li>〈'+esc(q)+'〉</li>'; }).join("")+'</ul>'+(t.quotes.length>qs.length?'<div class="nums">（新しいほうから8こ）</div>':'')
-      :'<div class="nums" style="margin-top:6px">この話題では、まだ何も言っていません。小さいたねのままです。</div>')
+      :'<div class="nums" style="margin-top:6px">この話題では、まだ何も言っていません。小さいタネのままです。</div>')
     +'<div class="row"><button class="btn small" id="btnPickSel" type="button">この話題を掘る</button></div>';
   $("btnPickSel").addEventListener("click",function(){ setPick(t.title); });
 }
@@ -456,7 +456,7 @@ $("btnExport").addEventListener("click",function(){
 });
 $("btnWipe").addEventListener("click",function(){
   if(MIHON) return;
-  if(confirm("この端末の「探求のたねさがし」の記録を全部消します。もとにもどせません。消しますか？")){
+  if(confirm("この端末の「探求のタネさがし」の記録を全部消します。もとにもどせません。消しますか？")){
     try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
 });
 window.addEventListener("resize",function(){ var n=$("mapBox").clientWidth<560; if(mapNarrow!==null&&n!==mapNarrow) render(); });

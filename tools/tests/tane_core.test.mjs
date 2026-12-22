@@ -1,4 +1,4 @@
-/* tools/tests/tane_core.test.mjs ─ 探求のたねさがしの数えかたのテスト（ブラウザ不要）
+/* tools/tests/tane_core.test.mjs ─ 探求のタネさがしの数えかたのテスト（ブラウザ不要）
  * 使い方：node tools/tests/tane_core.test.mjs
  */
 import { createRequire } from 'node:module';
@@ -36,7 +36,7 @@ ok('話題リスト：好きなことは3こまで・同じ言葉は1つに・AI
 const round = { order: [
   { title: 'サッカー', kind: 'like' }, { title: 'アリの行列', kind: 'mix' }, { title: '犬', kind: 'like' }, { title: '色の名前', kind: 'mix' }] };
 const RAW = `はい、まとめます！
-【たねの記録】
+【タネの記録】
 話題１｜サッカー
 〈キーパーが有利だと思う〉
 **話題2｜アリの行列**
@@ -56,9 +56,9 @@ ok('記録を読む：全角の番号・太字・「 」・空の話題・【こ
   assert.equal(C.looksLikePrompt(RAW), false);
 });
 ok('記録を読む：AIが話題名を少し変えても番号でつなぐ。話題リストが無い端末では other', () => {
-  const p = C.parseRecord('【たねの記録】\n話題2｜アリ\n〈なんで？〉\n【ここまで】', round);
+  const p = C.parseRecord('【タネの記録】\n話題2｜アリ\n〈なんで？〉\n【ここまで】', round);
   assert.deepEqual([p.topics[0].title, p.topics[0].kind], ['アリの行列', 'mix']);
-  const q = C.parseRecord('【たねの記録】\n話題1｜石の年れい\n〈へんなの〉\n【ここまで】', null);
+  const q = C.parseRecord('【タネの記録】\n話題1｜石の年れい\n〈へんなの〉\n【ここまで】', null);
   assert.deepEqual([q.topics[0].title, q.topics[0].kind], ['石の年れい', 'other']);
 });
 ok('記録を読む：プロンプトの見本の行（話題の名前）は話題にしない', () => {
@@ -117,4 +117,8 @@ ok('ことば：切れた語を出さない（使い・確か・なくなる な
   ['使い', '確か', 'なくなる', '少し', '同じ'].forEach(w => assert.ok(!all.includes(w), w));
   ['行列', '言葉', '最初', '分かる', '砂糖', 'キーパー'].forEach(w => assert.ok(all.includes(w), w));
 });
-console.log(`\n探求のたねさがし：${n} 件すべて通りました`);
+ok('記録：AIが見出しをひらがな（\u305f\u306d）で書いても読める', () => {
+  const p = C.parseRecord('【\u305f\u306dの記録】\n話題1｜石\n〈かたい〉\n【ここまで】', null);
+  assert.equal(p.turns, 1);
+});
+console.log(`\n探求のタネさがし：${n} 件すべて通りました`);
