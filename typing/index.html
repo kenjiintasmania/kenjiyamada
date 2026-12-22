@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16181d">
-<title>高速例文タイピング｜17文を5つのフェイズで</title>
+<title>高速例文タイピング｜例文を5つのフェイズで</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>⌨️</text></svg>">
 <!--
   typing/index.html ─ 高速例文タイピング（v1・2026-12-22）
 
-   「たったこれだけ音読文１」の17文を、5つのフェイズで2分ずつ打つ。
+   コース（音読文１・音読文２・単語入れかえ）の文を、5つのフェイズで2分ずつ打つ。記録とピラミッドはコースごと。
      1 見て写す ／ 2 動詞だけ日本語 ／ 3 動詞までが日本語 ／ 4 ぜんぶ日本語（英語の語順） ／ 5 1文字目だけ
    どのフェイズも「はやさ」と「正確さ」の2本のバーで出し、フェイズ1を下にして積む。見るのは全体の形と面積。
    減点やかけ算の点は無い。はやさは60WPMで点が止まり、それより速いぶんはうすい色で伸びるだけ。
@@ -151,6 +151,12 @@
   details{font-size:13px;color:var(--mute)}
   details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
   details li{margin:3px 0}
+  .ctabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .ctab{font:inherit;cursor:pointer;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 12px;line-height:1.35}
+  .ctab b{display:block;font-size:14px}
+  .ctab small{display:block;font-size:12px;color:var(--mute)}
+  .ctab[aria-selected="true"]{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+  .ctab[aria-selected="true"] small{color:var(--onfill);opacity:.8}
   footer{text-align:center;color:var(--mute);font-size:12px;margin-top:26px}
 </style>
 <!-- このページは明るい版・暗い版の色を自分で持っているので、ページ別の見た目ファイル（assets/skin）は読まない -->
@@ -169,6 +175,7 @@
 
 <!-- ============ ホーム ============ -->
 <div id="home">
+  <div class="ctabs" id="courseTabs" role="tablist" aria-label="コースをえらぶ"></div>
   <div class="card">
     <div class="pyrhead">
       <span class="shape" id="shapeName"></span>
@@ -194,10 +201,11 @@
     <details>
       <summary>やりかた</summary>
       <ul>
-        <li>打ちはじめると2分のタイマーが動きます。2分たつか、17文を打ちきると終わりです。</li>
+        <li>打ちはじめると2分のタイマーが動きます。2分たつか、コースの文をぜんぶ打ちきると終わりです。</li>
+        <li>コースは上のボタンで切りかえます。記録とピラミッドはコースごとに分かれています。</li>
         <li>ちがうキーを打っても、消さなくてだいじょうぶ。正しいキーを打てば進みます。</li>
         <li>同じ場所で3回ちがうと、その文字がうすく出ます。思い出せないときは <b>Tabキー</b>（または「ヒント」）で、その語がうすく出ます。</li>
-        <li>大文字と小文字、記号（' , . ! ?）もそのまま打ちます。文が終わったら、そのまま次の文を打ちます。</li>
+        <li>大文字と小文字、記号（' , . ! ? " ...）もそのまま打ちます。文が終わったら、そのまま次の文を打ちます。</li>
         <li>はやさは「打てた文字÷5」を1語として、1分あたりの語数（WPM）で出します。60WPMで満点です。</li>
         <li>正確さは、うすい文字を見ずに、1回目で打てた文字の割合です。60文字より少ないときは、60文字のうちの割合になります。</li>
         <li>ピラミッドには、フェイズごとに一番広かった回が残ります。あとの回で形がへることはありません。</li>
@@ -255,6 +263,8 @@
 <script src="../assets/site.js"></script>
 <script src="core.js"></script>
 <script src="data/course1.js"></script>
+<script src="data/course2.js"></script>
+<script src="data/course3.js"></script>
 <script src="typing.js"></script>
 </body>
 </html>

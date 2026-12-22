@@ -103,4 +103,16 @@ ok('残す記録は面積の大きいほう（下がった回では形は減ら�
   assert.equal(C.better(null, a), true); assert.equal(C.better(a, b), false); assert.equal(C.better(b, a), true);
 });
 
+ok('コース2・3も、区切りをつなぐと英文と同じ。“ ” は " として受ける。コースの id は重ならない', () => {
+  const c2 = require('../../typing/data/course2.js'), c3 = require('../../typing/data/course3.js');
+  assert.equal(new Set([course.id, c2.id, c3.id]).size, 3);
+  assert.equal(c2.sentences.length, 26); assert.equal(c3.sentences.length, 17);
+  for (const c of [c2, c3]) for (const s of c.sentences) {
+    assert.equal(C.buildEn(s), s.en); assert.ok(s.vEnd < s.chunks.length); assert.ok(/^[\x20-\x7e]+$/.test(s.en));
+  }
+  const run = C.createRun(['"Hi"']);
+  for (const ch of ['\u201C', 'H', 'i', '\u201D']) C.key(run, C.norm(ch), 1000);
+  assert.equal(run.done, true); assert.equal(run.first, 4);
+});
+
 console.log(`typing_core: ${n} 件 OK（17文の合計 ${total} 文字 = ${(total / 5).toFixed(1)} 語）`);

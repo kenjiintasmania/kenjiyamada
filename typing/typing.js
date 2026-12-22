@@ -2,13 +2,13 @@
  * ------------------------------------------------------------------
  * 計算は typing/core.js、文と区切りは typing/data/*.js。このファイルは「見せる」「キーを受ける」「端末に残す」だけ。
  * 記録の置き場所：端末の保存キー typing_v1（このページだけが読み書きする。先生への送信はまだ無い）。
- *   { view:"basic"|"detail",
+ *   { view:"basic"|"detail", course:"いま開いているコースid",
  *     c:{ コースid:{ best:{1〜5: 一番広かった回}, runs:{1〜6: 回数}, fast:{最高WPM}, time:{打ちきりの最短ミリ秒},
  *                    god:{time, sents, wpm} } } }
  * ------------------------------------------------------------------ */
 (function () {
   "use strict";
-  var C = window.TypingCore, course = (window.TYPING_COURSES || [])[0];
+  var C = window.TypingCore, COURSES = window.TYPING_COURSES || [], course = COURSES[0];
   if (!C || !course) return;
   var KEY = "typing_v1", GOD = 6, N = C.RULES.PHASES;
   var PH = {
@@ -17,9 +17,16 @@
     3: { t: "動詞までが日本語", d: "主語・助動詞・動詞までが日本語。あとは英語" },
     4: { t: "ぜんぶ日本語", d: "英語の語順にならべた日本語だけ" },
     5: { t: "1文字目だけ", d: "文の最初の1文字だけ。あとは何も出ない" },
-    6: { t: "ゴッドモード", d: "1文字目も出ない。何も見ずに17文" }
+    6: { t: "ゴッドモード", d: "1文字目も出ない。何も見ずにぜんぶの文" }
   };
-  var texts = course.sentences.map(function (s) { return s.en; });
+  var texts = [];
+  /* コースを切りかえる。記録はコースid ごとに別（c.c1・c.c2 …）なので、まざらない。 */
+  function setCourse(id) {
+    for (var i = 0; i < COURSES.length; i++) if (COURSES[i].id === id) course = COURSES[i];
+    texts = course.sentences.map(function (s) { return s.en; });
+  }
+  function courseNo() { return COURSES.indexOf(course) + 1; }
+  (function () { var id; try { id = (JSON.parse(localStorage.getItem("typing_v1") || "{}") || {}).course; } catch (e) {} setCourse(id || course.id); })();
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -41,7 +48,7 @@
 
   /* ---------- ピラミッド ---------- */
   function apexHTML(c, shape) {
-    if (c.god.time) return '<div class="apex gold"><span title="ゴッドモードで17文を打ちきった最短タイム">⚡ ' + sec(c.god.time) + '</span></div>';
+    if (c.god.time) return '<div class="apex gold"><span title="ゴッドモードでぜんぶの文を打ちきった最短タイム">⚡ ' + sec(c.god.time) + '</span></div>';
     if (shape.god) return '<div class="apex open"><span>⚡ ゴッドモード 解放中</span></div>';
     return '<div class="apex"><span>🔒</span></div>';
   }
@@ -90,7 +97,11 @@
 
   function renderHome() {
     var o = load(), c = rec(o), best = bestList(c), shape = C.shapeOf(best), view = o.view === "detail" ? "detail" : "basic";
-    $("courseLine").textContent = "コース1　" + course.title + "　「" + course.sub + "」　" + texts.length + "文";
+    $("courseLine").textContent = "コース" + courseNo() + "　" + course.title + "　「" + course.sub + "」　" + texts.length + "文";
+    $("courseTabs").innerHTML = COURSES.length < 2 ? "" : COURSES.map(function (k, i) {
+      return '<button class="ctab" type="button" role="tab" data-c="' + esc(k.id) + '" aria-selected="' + (k === course) + '">' +
+        '<b>コース' + (i + 1) + '</b><small>' + esc(k.title) + '（' + k.sentences.length + '文）</small></button>';
+    }).join("");
     $("shapeName").textContent = C.SHAPE_NAMES[shape.id];
     $("areaNum").textContent = shape.area; $("areaMax").textContent = shape.max;
     $("viewBtn").textContent = view === "basic" ? "基本表示モード ▶ 実力確認モードへ" : "実力確認モード ▶ 基本表示モードへ";
@@ -190,13 +201,13 @@
         c.god.sents = Math.max(c.god.sents || 0, r.sents); c.god.wpm = Math.max(c.god.wpm || 0, r.wpm);
         if (r.complete) {
           var gb = !c.god.time || r.ms < c.god.time; if (gb) c.god.time = r.ms;
-          msgs.push(["good", "⚡ 何も見ずに17文を打ちきりました：" + sec(r.ms) + (gb ? "。ピラミッドの頂点に光ります" : "（最速は " + sec(c.god.time) + "）")]);
+          msgs.push(["good", "⚡ 何も見ずに" + r.total + "文を打ちきりました：" + sec(r.ms) + (gb ? "。ピラミッドの頂点に光ります" : "（最速は " + sec(c.god.time) + "）")]);
         } else msgs.push(["calm", r.sents + "文まで進みました。打ちきると、ピラミッドの頂点にタイムが光ります。"]);
       } else {
         c.fast[p] = Math.max(c.fast[p] || 0, r.wpm);
         if (r.complete) {
           var tb = !c.time[p] || r.ms < c.time[p]; if (tb) c.time[p] = r.ms;
-          msgs.push(["good", "17文を打ちきりました：" + sec(r.ms) + (tb && prev ? "（これまでで最速）" : "")]);
+          msgs.push(["good", r.total + "文を打ちきりました：" + sec(r.ms) + (tb && prev ? "（これまでで最速）" : "")]);
         }
         if (C.better(prev, r)) {
           c.best[p] = r;
@@ -252,6 +263,12 @@
   $("p_quit").addEventListener("click", quit);
   $("r_home").addEventListener("click", function () { renderHome(); show("home"); });
   $("viewBtn").addEventListener("click", function () { var o = load(); o.view = o.view === "detail" ? "basic" : "detail"; save(o); renderHome(); });
+  $("courseTabs").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-c]") : null;
+    if (!b) return;
+    setCourse(b.getAttribute("data-c"));
+    var o = load(); o.course = course.id; save(o); renderHome();
+  });
   $("phaseList").addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button[data-p]") : null;
     if (b) start(parseInt(b.getAttribute("data-p"), 10));

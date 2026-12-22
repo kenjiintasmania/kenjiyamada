@@ -33,12 +33,12 @@
     PHASES: 5
   };
 
-  /* 打った1文字をそろえる：全角の英数は半角に、いろいろな形の ' は1つに。 */
+  /* 打った1文字をそろえる：全角の英数は半角に、いろいろな形の ' は1つに、“ ” は " に。 */
   function norm(ch) {
     if (ch == null) return "";
     var s = String(ch);
     try { s = s.normalize("NFKC"); } catch (e) {}
-    return s.replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'").replace(/\u3000/g, " ");
+    return s.replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u3000/g, " ");
   }
 
   /* 文の区切りから、打つ文字列を組み立てる（データの en と同じになるはず。テストで確かめる）。 */
