@@ -45,7 +45,10 @@
   .names input:focus{outline:3px solid var(--blue);outline-offset:1px}
 
   /* コインとボタン */
-  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 14px}
+  /* 広い画面：左＝青（賛成）／まん中＝コイン／右＝赤（反対）。せまい画面：コインが上、その下に左右。 */
+  .arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"pro stage con";gap:14px;align-items:stretch;margin-top:16px}
+  .side.pro{grid-area:pro} .side.con{grid-area:con}
+  .stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 4px}
   .jump{width:clamp(120px,17vw,190px);height:clamp(120px,17vw,190px);perspective:900px}
   .jump.go{animation:jump 2.2s cubic-bezier(.3,0,.3,1)}
   @keyframes jump{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-22%) scale(1.18)}100%{transform:translateY(0) scale(1)}}
@@ -57,18 +60,17 @@
   .face small{font-size:clamp(12px,1.5vw,17px);letter-spacing:.06em}
   .face.ura{transform:rotateY(180deg)}
   .call{min-height:1.4em;font-size:clamp(20px,2.8vw,32px);font-weight:bold;text-align:center}
-  .toss{font-size:clamp(22px,2.8vw,32px);font-weight:bold;padding:14px 40px;border:none;border-radius:4px;cursor:pointer;background:var(--fill);color:var(--onfill)}
+  .toss{font-size:clamp(20px,2.2vw,28px);font-weight:bold;padding:14px 22px;white-space:nowrap;border:none;border-radius:4px;cursor:pointer;background:var(--fill);color:var(--onfill)}
   .toss:disabled{opacity:.5;cursor:default}
   .toss:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
   /* 結果：左＝青（賛成）、右＝赤（反対） */
-  .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .side{border-radius:4px;border:1px solid var(--line);background:var(--panel);overflow:hidden;min-width:0}
+  .side{border-radius:4px;border:1px solid var(--line);background:var(--panel);overflow:hidden;min-width:0;display:flex;flex-direction:column}
   .side .head{padding:8px 10px;text-align:center;color:#fff;font-weight:bold;font-size:clamp(20px,2.8vw,34px)}
   .side .head small{font-size:.6em;font-weight:bold;margin-left:.5em;opacity:.92}
   .side.pro .head{background:var(--blue)} .side.con .head{background:var(--red)}
-  .side .team{min-height:clamp(110px,17vw,210px);display:flex;align-items:center;justify-content:center;text-align:center;
-    padding:12px 10px;font-weight:bold;font-size:clamp(30px,6vw,84px);line-height:1.15;overflow-wrap:anywhere;color:var(--mute)}
+  .side .team{flex:1;min-height:clamp(110px,24vw,330px);display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:12px 10px;font-weight:bold;font-size:clamp(28px,5vw,72px);line-height:1.15;overflow-wrap:anywhere;color:var(--mute)}
   .side .team.long{font-size:clamp(22px,4vw,54px)}
   .side .team.vlong{font-size:clamp(18px,2.8vw,36px)}
   .side.pro.set .team{background:var(--blue-bg);color:var(--ink)}
@@ -77,7 +79,11 @@
   @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 
   .rule{margin:14px 0 0;text-align:center;font-size:clamp(13px,1.5vw,17px);color:var(--mute)}
-  @media(max-width:520px){ .names{grid-template-columns:1fr} .toss{width:100%;padding:14px 10px} }
+  @media(max-width:760px){
+    .arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stage stage" "pro con"}
+    .side .team{min-height:clamp(110px,30vw,200px)}
+  }
+  @media(max-width:520px){ .names{grid-template-columns:1fr} }
   @media(prefers-reduced-motion:reduce){ .jump.go{animation:none} .coin{transition-duration:.01s} .side.set .team{animation:none} }
 </style>
 <script>
@@ -96,17 +102,16 @@
     <div><label for="c_t2">2つ目のチーム（ウラ）</label><input type="text" id="c_t2" maxlength="30" autocomplete="off" placeholder="例：Bチーム"></div>
   </div>
 
-  <div class="stage">
-    <div class="jump" id="c_jump"><div class="coin" id="c_coin">
-      <div class="face omote"><b>オモテ</b><small>HEADS</small></div>
-      <div class="face ura"><b>ウラ</b><small>TAILS</small></div>
-    </div></div>
-    <div class="call" id="c_call" aria-live="polite"></div>
-    <button class="toss" id="c_toss" type="button">コインを投げる</button>
-  </div>
-
-  <div class="sides">
+  <div class="arena">
     <div class="side pro" id="c_pro"><div class="head">賛成<small>Agree</small></div><div class="team" id="c_pro_team">？</div></div>
+    <div class="stage">
+      <div class="jump" id="c_jump"><div class="coin" id="c_coin">
+        <div class="face omote"><b>オモテ</b><small>HEADS</small></div>
+        <div class="face ura"><b>ウラ</b><small>TAILS</small></div>
+      </div></div>
+      <div class="call" id="c_call" aria-live="polite"></div>
+      <button class="toss" id="c_toss" type="button">コインを投げる</button>
+    </div>
     <div class="side con" id="c_con"><div class="head">反対<small>Disagree</small></div><div class="team" id="c_con_team">？</div></div>
   </div>
 
