@@ -503,7 +503,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-34";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-35";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -554,6 +554,7 @@ function doPost(e){
     if (data.action === "progress") return json(masteryProgress(data));
     if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
     if (data.action === "race7"){ var rc=race7_(data); rc.ver=GAS_VERSION; return json(rc); }   // この7日間レース（admin/race.html）
+    if (data.action === "overview"){ var ov=overview_(data); ov.ver=GAS_VERSION; return json(ov); }   // 生徒のようす（admin/seito.html・jigaku-35〜）
     if (data.kind === "mastery")  return json(handleMastery(data));
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
@@ -561,6 +562,7 @@ function doPost(e){
     if (data.kind === "daylog")   return json(handleDaylog(data));   // 日ごとの控え（assets/daylog.js）
     if (data.kind === "talk5")    return json(handleTalk5(data));
     if (data.kind === "vote")     return json(handleVote(data));    // ディベート投票（vote/）
+    if (data.kind === "typing")   return json(handleTyping(data));  // 高速例文タイピングの「いまの形」（typing/send.js・jigaku-35〜）
     if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
@@ -1793,6 +1795,156 @@ function race7_(d){
   var list = [];
   for (var n in who) list.push({num:n, talk:who[n].talk, study:who[n].study});
   return {result:"ok", cls:cls, days:days, list:list};
+}
+
+/* ===== 高速例文タイピング：typing/send.js から「いまの形」のまとめ（jigaku-35〜） =====
+ * タイピングの記録は端末にしか無かったので、先生用の一覧（admin/seito.html）に出すために足した（2026-12-23 先生の依頼）。
+ * ・タブ「タイピング」は自動で作られる。ほかのタブには書かない（成績まとめの列は足していない）。
+ * ・1人・1コースで1行。届くたびにその行を書きかえる。ただし、別の端末から小さい面積が届いても、大きいほうを残す（記録は下げない）。
+ * ・名前の列は無い（「学年＋番号」でつき合わせる）。打った中身は来ない。入るのは形・面積・バーの点・回数だけ。
+ * ・バーの点は 0〜100（はやさは 60WPM で100）。面積は10本のバーの合計（満点1000）。 */
+var TYPING_SHEET = "タイピング";
+var TYPING_SHAPES = { none:"まだ土地だけ", daichi:"台地", tou:"台地に立つ塔", pyramid:"ピラミッド", ziggurat:"ジッグラト" };
+function typingHeader_(){
+  var h = ["更新日時","学年","番号","コース","形","面積(1000)","できたフェイズ数"];
+  for (var p=1; p<=5; p++) h.push("P"+p+"はやさ", "P"+p+"正確さ");
+  return h.concat(["挑戦回数","ゴッド最速(秒)"]);
+}
+function handleTyping(d){
+  var header = typingHeader_();
+  var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
+  if (!cls || !num) return {result:"error", message:"学年と番号がありません"};
+  var rows = (d.rows && d.rows.length) ? d.rows : [];
+  if (!rows.length) return {result:"ok", rows:0, typing:1};
+  var clamp = function(v, hi){ var n = Number(v); return isFinite(n) ? Math.max(0, Math.min(hi, Math.round(n))) : 0; };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
+  try{
+    var sh = getSheet(TYPING_SHEET, header);
+    sh.getRange(1,1,1,header.length).setValues([header]);
+    var last = sh.getLastRow(), at = {}, old = [];
+    if (last >= 2){
+      old = sh.getRange(2, 1, last-1, header.length).getValues();
+      for (var i=0; i<old.length; i++){
+        if (String(old[i][1]).trim() === cls && String(old[i][2]).trim() === num) at[String(old[i][3]).trim()] = i;
+      }
+    }
+    var now = new Date(), add = [], n = 0;
+    for (var k=0; k<rows.length && k<12; k++){
+      var r = rows[k] || {}, course = String(r.course||"").trim(), shape = TYPING_SHAPES[String(r.shape||"")];
+      if (!/^[A-Za-z0-9_-]{1,24}$/.test(course) || !shape) continue;      // 形のおかしい行は入れない
+      var bars = [], b = (r.bars && r.bars.length) ? r.bars : [];
+      for (var j=0; j<10; j++) bars.push(clamp(b[j], 100));
+      var god = Number(r.god);
+      var row = [now, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
+                 course, shape, clamp(r.area, 1000), clamp(r.played, 5)].concat(bars, [clamp(r.runs, 99999), (isFinite(god) && god > 0) ? Math.round(god*10)/10 : ""]);
+      if (at[course] === -1) continue;                                      // 同じコースが2回来たら、先のほうだけ
+      if (at[course] !== undefined){
+        var cur = old[at[course]];
+        if ((Number(cur[5])||0) > row[5]) continue;                         // 前のほうが広い＝そのまま残す
+        sh.getRange(at[course]+2, 1, 1, header.length).setValues([row]);
+      } else { at[course] = -1; add.push(row); }
+      n++;
+    }
+    if (add.length){
+      last = sh.getLastRow();
+      if (sh.getMaxRows() < last + add.length) sh.insertRowsAfter(sh.getMaxRows(), last + add.length - sh.getMaxRows());
+      sh.getRange(last+1, 1, add.length, header.length).setValues(add);
+    }
+    return {result:"ok", rows:n, typing:1};
+  } finally { lock.releaseLock(); }
+}
+
+/* ===== 生徒のようす：admin/seito.html（jigaku-35〜） =====
+ * 先生が「どの生徒が、どれを、どれぐらいやっているか」を1枚で見るための読み出し（2026-12-23 先生の依頼）。
+ * ・読むだけ。どのタブにも書かない。
+ * ・学年ごとに、番号でまとめて返す。名前は返さない（この7日間レース・投票の集計と同じ考え方。合言葉は要らない）。
+ * ・材料：成績まとめ（単語・模試・英検・到達度）／AI会話（回数・語数・場面で会話の段）／日々の記録（問題数・さいごの日）／タイピング。
+ * ・AI会話と日々の記録は、新しいほうから5000行だけ見る（この7日間レースと同じ）。
+ * ・順位や、ほかの人とのくらべは作らない。ならべ方は画面にまかせる。 */
+function overview_(d){
+  var cls = String(d.cls||"").trim();
+  if (!cls) return {result:"error", message:"学年をえらんでください"};
+  var tz = "Asia/Tokyo", ss = getSS(), now = new Date(), week = {};
+  for (var i=0; i<7; i++) week[Utilities.formatDate(new Date(now.getTime() - i*86400000), tz, "yyyy-MM-dd")] = 1;
+  var who = {};
+  var slot = function(num){
+    num = String(num==null?"":num).trim(); if (!num) return null;
+    if (!who[num]) who[num] = {num:num, last:"", study7:0, talk7:0, sum:null, kaiwa:{n:0, w:0, modes:{}, bamen:{}}, typing:{}};
+    return who[num];
+  };
+  var dayOf = function(v){
+    if (v instanceof Date) return Utilities.formatDate(v, tz, "yyyy-MM-dd");
+    var m = String(v==null?"":v).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    return m ? m[1] + "-" + ("0"+m[2]).slice(-2) + "-" + ("0"+m[3]).slice(-2) : "";
+  };
+  var seenDay = function(s, day){ if (day && day > s.last) s.last = day; };
+  var tail = function(name, cols, max){
+    var sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return [];
+    var last = sh.getLastRow(), from = max ? Math.max(2, last - max + 1) : 2;
+    return sh.getRange(from, 1, last - from + 1, Math.min(cols, sh.getMaxColumns())).getValues();
+  };
+  var r, rows, s, day;
+
+  // 成績まとめ（1人1行）
+  var want = ["w_all","w_katsuyo","m_best","m_done","e_full","e_full_n","e_full_pass","mt2000","mtgram"], ix = {};
+  want.forEach(function(k){ ix[k] = summaryColIndex_(k); });
+  rows = tail(SUMMARY_SHEET, SUMMARY_COLS.length, 0);
+  for (r=0; r<rows.length; r++){
+    if (String(rows[r][1]).trim() !== cls) continue;
+    s = slot(rows[r][2]); if (!s) continue;
+    var o = {};
+    want.forEach(function(k){ var v = ix[k] >= 0 ? toNum(rows[r][ix[k]]) : null; if (v != null) o[k] = v; });
+    s.sum = o; seenDay(s, dayOf(rows[r][0]));
+  }
+
+  // AI会話（1回1行）
+  var modeId = {}; for (var mk in KAIWA_MODES) modeId[KAIWA_MODES[mk]] = mk;
+  rows = tail(KAIWA_SHEET, 19, 5000);
+  var seenId = {};
+  for (r=0; r<rows.length; r++){
+    if (String(rows[r][1]).trim() !== cls) continue;
+    s = slot(rows[r][2]); if (!s) continue;
+    var id = s.num + "|" + String(rows[r][16]==null?"":rows[r][16]).replace(/^'/,"").trim();
+    if (rows[r][16] !== "" && rows[r][16] != null){ if (seenId[id]) continue; seenId[id] = 1; }   // 二重に入った行は1回
+    var mode = modeId[String(rows[r][3]).trim()] || "other", w = Number(kaiwaWords_(rows[r])) || 0;
+    day = dayOf(rows[r][0]);
+    s.kaiwa.n++; s.kaiwa.w += Math.round(w);
+    s.kaiwa.modes[mode] = (s.kaiwa.modes[mode] || 0) + 1;
+    if (mode === "bamen"){ var lv = String(rows[r][5]).trim(); if (/^[A-Za-z0-9]{1,4}$/.test(lv)) s.kaiwa.bamen[lv] = (s.kaiwa.bamen[lv] || 0) + 1; }
+    if (week[day]) s.talk7 += Math.round(w);
+    seenDay(s, day);
+  }
+
+  // 日々の記録（1人・1日・1アプリで1行）
+  rows = tail(DAYLOG_SHEET, 11, 5000);
+  var seenLog = {};
+  for (r=0; r<rows.length; r++){
+    if (String(rows[r][1]).trim() !== cls) continue;
+    s = slot(rows[r][2]); if (!s) continue;
+    var lk = s.num + "|" + daylogKey_(rows[r]); if (seenLog[lk]) continue; seenLog[lk] = 1;
+    day = dayOf(rows[r][0]);
+    var q = Number(rows[r][4]); if (week[day] && isFinite(q) && q > 0) s.study7 += Math.round(q);
+    seenDay(s, day);
+  }
+
+  // タイピング（1人・1コースで1行）
+  rows = tail(TYPING_SHEET, typingHeader_().length, 0);
+  var shapeId = {}; for (var sk in TYPING_SHAPES) shapeId[TYPING_SHAPES[sk]] = sk;
+  for (r=0; r<rows.length; r++){
+    if (String(rows[r][1]).trim() !== cls) continue;
+    s = slot(rows[r][2]); if (!s) continue;
+    var course = String(rows[r][3]).trim(); if (!course) continue;
+    var bars = []; for (var b=0; b<10; b++) bars.push(Number(rows[r][7+b]) || 0);
+    s.typing[course] = {shape: shapeId[String(rows[r][4]).trim()] || "none", area: Number(rows[r][5]) || 0, played: Number(rows[r][6]) || 0,
+                        bars: bars, runs: Number(rows[r][17]) || 0, god: Number(rows[r][18]) || 0};
+    seenDay(s, dayOf(rows[r][0]));
+  }
+
+  var list = [];
+  for (var n in who) list.push(who[n]);
+  return {result:"ok", cls:cls, today:Utilities.formatDate(now, tz, "yyyy-MM-dd"), list:list};
 }
 
 /* ===== 5分チャレンジ：talk5/ から、ふりかえり1回＝1行で追記 =====

@@ -217,6 +217,7 @@
         if (after.id !== before.id) msgs.push(["good", "形が「" + C.SHAPE_NAMES[after.id] + "」になりました" + (after.god ? "。ゴッドモードが開きました" : "")]);
       }
       save(o);
+      if (window.TypingSend) TypingSend.flush();   // 先生の一覧用に、いまの形だけを届ける（typing/send.js）
     } else msgs.push(["calm", "まだ打っていないので、記録はしていません。"]);
 
     $("r_title").textContent = phName(p);
@@ -275,4 +276,5 @@
   });
 
   renderHome();
+  if (window.TypingSend) TypingSend.flush();
 })();

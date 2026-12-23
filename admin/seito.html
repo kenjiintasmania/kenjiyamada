@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>生徒のようす｜先生用</title>
+<!--
+  先生用「生徒のようす」（先生の依頼 2026-12-23：どの生徒が、どれを、どれぐらいできているかが分かるページを1つ）。
+  ・受け側（tools/score_gas.gs の action:"overview"・jigaku-35〜）から、学年ごとに番号でまとめた数を読むだけ。どこにも書かない。
+  ・名前は出ない（受け側が返さない）。合言葉は要らない。生徒の画面からはリンクしていない。
+  ・ならびは番号の順。見出しをおすと、その列でならべかえられる（先生が「まだの子」をさがすため）。順位の数字は出さない。
+  ・受け側が古い版（jigaku-34 まで）のときは、この7日間の数（action:"race7"）だけを出して、そのことを上に書く。
+  ・英検の数字は、評価ページと同じ計算（hyoka/core.js）。タイピングの形の名前は typing/core.js と同じ。
+-->
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--sub:#62666e;--line:#dedcd4;--off:#c4c1b8;
+    --ty:#b98016;--ek:#3f77c4;--kw:#2f9460;--wd:#7a5cc0;--mg:#c2563e;--cell:#faf9f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;line-height:1.5}
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  h1{font-size:21px;margin:0;font-weight:800;letter-spacing:.02em}
+  .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+  select,button{font:inherit;font-size:15px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:0 12px;cursor:pointer}
+  #load{background:var(--ink);color:#fff;font-weight:700;border-color:var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:8px 0 0}
+  .tools a{color:var(--ek);text-decoration:none;font-weight:700}
+  .tools a:hover{text-decoration:underline}
+  .tools span{color:var(--sub)}
+  #note{margin:12px 0 0;padding:9px 13px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px;font-size:14px}
+  #note.warn{border-left-color:#c79a00;background:#fffaea}
+  #sum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+  @media(max-width:760px){#sum{grid-template-columns:repeat(2,1fr)}}
+  #sum div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--ink));border-radius:6px;padding:7px 11px}
+  #sum b{display:block;font-size:22px;line-height:1.2}
+  #sum b small{font-size:12px;font-weight:400;color:var(--sub);margin-left:3px}
+  #sum span{font-size:12px;color:var(--sub)}
+  .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+  table{border-collapse:collapse;width:100%;min-width:980px;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+  thead th{position:sticky;top:0;background:#efede6;font-size:12.5px;font-weight:700;cursor:pointer;user-select:none;border-bottom:2px solid var(--line)}
+  thead th small{display:block;font-weight:400;color:var(--sub);font-size:11px}
+  thead th.on::after{content:" ▼";font-size:10px}
+  thead th.on.asc::after{content:" ▲"}
+  tbody tr:hover{background:var(--cell)}
+  td.no{font-weight:800;font-size:15px}
+  td .v{font-weight:700;font-size:14.5px}
+  td .u{font-size:11.5px;color:var(--sub);margin-left:2px}
+  td .m{font-size:11.5px;color:var(--sub);display:block}
+  td .z{color:var(--off)}
+  .bar{display:block;height:6px;border-radius:3px;background:#eceae3;margin-top:3px;overflow:hidden;min-width:70px}
+  .bar i{display:block;height:100%;border-radius:3px;background:var(--c,var(--ink))}
+  .tyc{display:inline-grid;grid-template-columns:repeat(3,62px);gap:5px;vertical-align:middle}
+  .tyc span{border:1px solid var(--line);border-radius:4px;padding:3px 5px 4px;text-align:center;font-size:11px;color:var(--sub);background:var(--cell);line-height:1.25}
+  .tyc span b{display:block;font-size:14px;color:var(--ink)}
+  .tyc span.z{color:var(--off);background:transparent;border-style:dashed}
+  .tyc span.z b{color:var(--off)}
+  .tyc span.zig{border-color:var(--ty);box-shadow:inset 0 0 0 1px var(--ty)}
+  .tyc .bar{min-width:0;height:4px}
+  .md{display:block;font-size:11.5px;color:var(--sub)}
+  .legend{font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.75}
+  .empty{padding:26px 14px;text-align:center;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>👩‍🏫 生徒のようす</h1>
+    <div class="ctrl">
+      <select id="cls" aria-label="学年"></select>
+      <button id="load">↻ 読み直す</button>
+    </div>
+  </header>
+  <div class="tools"><span>先生用のほかのページ：</span>
+    <a href="index.html">受付の管理</a>
+    <a href="race.html">この7日間レース</a>
+    <a href="../vote/result.html">ディベート投票の結果</a>
+    <a href="../vote/coin.html">コイントス</a>
+    <a href="../index.html">生徒用のトップ</a>
+  </div>
+  <div id="note">シートから読んでいます…</div>
+  <div id="sum"></div>
+  <div class="scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  <p class="legend" id="legend"></p>
+</div>
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script src="../typing/core.js?v=1223a"></script>
+<script src="../hyoka/core.js?v=1223a"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var TC = window.TypingCore || {}, HC = window.HyokaCore || {}, S = window.SCHOOL || {};
+  var COURSES = ["c1", "c2", "c3"];                      // typing/data/course1〜3.js の id
+  var SHAPE = { none:"まだ", daichi:"台地", tou:"塔", pyramid:"ピラミッド", ziggurat:"ジッグラト" };
+  var MODES = [["warmup","🔥"],["guatemala","🌎"],["ondoku","📣"],["debate","⚔️"],["bamen","🎭"]];
+  var data = null, old = false, sortKey = "num", asc = true;
+
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function post(obj){
+    var url = window.SITE ? SITE.gasFor("summary", "") : "";
+    if (!url) return Promise.reject(new Error("送り先の設定がありません"));
+    if (window.SITE) SITE.tag(obj);
+    return fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(obj) })
+      .then(function(r){ return r.text(); })
+      .then(function(t){ try { return JSON.parse(t); } catch(e){ throw new Error("受け側から読めない返事が来ました"); } });
+  }
+  function note(t, warn){ var n = $("note"); n.textContent = t; n.className = warn ? "warn" : ""; n.style.display = t ? "" : "none"; }
+  function sumOf(a){ return (a || []).reduce(function(x, y){ return x + (Number(y) || 0); }, 0); }
+
+  /* 場面で会話：やった段のうち、いちばん上の段の名前 */
+  function bamenTop(b){
+    var top = null; (HC.GRADES || []).forEach(function(g){ if (b && b[g.lv]) top = { name:g.name, n:b[g.lv] }; });
+    return top;
+  }
+  /* 1人ぶんを、表に出す形にそろえる（ならべかえに使う数もここで決める） */
+  function shape(x){
+    var sum = x.sum || {}, kw = x.kaiwa || { n:0, w:0, modes:{}, bamen:{} }, ty = x.typing || {};
+    var area = 0; COURSES.forEach(function(c){ if (ty[c]) area += Number(ty[c].area) || 0; });
+    var cse = (sum.e_full != null && HC.cseFromBar) ? HC.cseFromBar(sum.e_full) : null;
+    return { num:Number(x.num) || 0, raw:x.num, last:x.last || "", study7:Number(x.study7) || 0, talk7:Number(x.talk7) || 0,
+      ty:ty, area:area, cse:cse, efn:sum.e_full_n || 0, efp:sum.e_full_pass || 0,
+      kn:kw.n || 0, kwd:kw.w || 0, modes:kw.modes || {}, bt:bamenTop(kw.bamen),
+      w:sum.w_all, kt:sum.w_katsuyo, mb:sum.m_best, md:sum.m_done || 0, partial:!!x.partial };
+  }
+  function daysAgo(day, today){
+    if (!day || !today) return null;
+    var a = day.split("-"), b = today.split("-");
+    return Math.round((Date.UTC(+b[0], b[1]-1, +b[2]) - Date.UTC(+a[0], a[1]-1, +a[2])) / 86400000);
+  }
+  function bar(v, max, c){ return '<span class="bar" style="--c:var(--' + c + ')"><i style="width:' + Math.max(0, Math.min(100, v / max * 100)).toFixed(1) + '%"></i></span>'; }
+  var Z = '<span class="z">–</span>';
+
+  var COLS = [
+    { k:"num",   t:"番号", s:"", cell:function(r){ return '<td class="no">' + esc(r.raw) + '番</td>'; } },
+    { k:"last",  t:"さいごの記録", s:"どれかが届いた日", cell:function(r, d){
+        if (!r.last) return '<td>' + Z + '</td>';
+        var n = daysAgo(r.last, d.today), p = r.last.split("-");
+        return '<td><span class="v">' + Number(p[1]) + "/" + Number(p[2]) + '</span><span class="m">' + (n == null ? "" : n === 0 ? "きょう" : n === 1 ? "きのう" : n + "日前") + '</span></td>'; } },
+    { k:"study7", t:"この7日：問題", s:"やった問題の数", cell:function(r, d){ return '<td>' + (r.study7 ? '<span class="v">' + r.study7 + '</span><span class="u">問</span>' + bar(r.study7, d.max.study7, "wd") : Z) + '</td>'; } },
+    { k:"talk7",  t:"この7日：会話", s:"英語の語数", cell:function(r, d){ return '<td>' + (r.talk7 ? '<span class="v">' + r.talk7 + '</span><span class="u">語</span>' + bar(r.talk7, d.max.talk7, "kw") : Z) + '</td>'; } },
+    { k:"area",  t:"⌨️ タイピング", s:"コース1・2・3の形と面積（1000でいっぱい）", cell:function(r){
+        if (r.partial) return '<td>' + Z + '</td>';
+        return '<td><span class="tyc">' + COURSES.map(function(c){ var t = r.ty[c];
+          if (!t || !t.played) return '<span class="z">まだ<b>–</b></span>';
+          return '<span class="' + (t.shape === "ziggurat" ? "zig" : "") + '" title="できたフェイズ ' + t.played + '／挑戦 ' + t.runs + '回' + (t.god ? "／ゴッド最速 " + t.god + "秒" : "") + '">' +
+            esc(SHAPE[t.shape] || "") + (t.god ? "⚡" : "") + '<b>' + t.area + '</b>' + bar(t.area, 1000, "ty") + '</span>'; }).join("") + '</span></td>'; } },
+    { k:"cse",   t:"🎯 英検", s:"推定値（フルモードの最高から）", cell:function(r){
+        if (r.partial) return '<td>' + Z + '</td>';
+        if (r.cse == null) return '<td>' + Z + (r.efn ? '<span class="m">フル ' + r.efn + '回</span>' : "") + '</td>';
+        return '<td><span class="v">' + r.cse + '</span>' + bar(r.cse, (HC.RULES && HC.RULES.TOP) || 1014, "ek") + '<span class="m">フル ' + r.efn + '回・合格 ' + r.efp + '回</span></td>'; } },
+    { k:"kn",    t:"🗣️ AI会話", s:"これまでの回数と語数", cell:function(r){
+        if (r.partial) return '<td>' + Z + '</td>';
+        if (!r.kn) return '<td>' + Z + '</td>';
+        var md = MODES.filter(function(m){ return r.modes[m[0]]; }).map(function(m){ return m[1] + r.modes[m[0]]; }).join(" ");
+        return '<td><span class="v">' + r.kn + '</span><span class="u">回</span>　<span class="v">' + r.kwd + '</span><span class="u">語</span><span class="md">' + md +
+          (r.bt ? "　場面：" + esc(r.bt.name) + "の段まで" : "") + '</span></td>'; } },
+    { k:"w",     t:"📕 単語", s:"打ちこめた語（2000語）", cell:function(r){
+        if (r.partial) return '<td>' + Z + '</td>';
+        return '<td>' + (r.w != null ? '<span class="v">' + r.w + '</span><span class="u">語</span>' + bar(r.w, 2000, "wd") + (r.kt ? '<span class="m">活用編 ' + r.kt + '点</span>' : "") : Z) + '</td>'; } },
+    { k:"mb",    t:"📝 模試", s:"最高点と回数", cell:function(r){
+        if (r.partial) return '<td>' + Z + '</td>';
+        return '<td>' + (r.mb != null ? '<span class="v">' + r.mb + '</span><span class="u">点</span>' + bar(r.mb, 100, "mg") + '<span class="m">' + r.md + '回</span>' : Z) + '</td>'; } }
+  ];
+
+  function render(){
+    var thead = $("tbl").querySelector("thead"), tbody = $("tbl").querySelector("tbody");
+    if (!data){ thead.innerHTML = ""; tbody.innerHTML = ""; $("sum").innerHTML = ""; return; }
+    var rows = data.rows.slice().sort(function(a, b){
+      var x = a[sortKey], y = b[sortKey];
+      if (x == null || x === "") x = -Infinity; if (y == null || y === "") y = -Infinity;
+      var d = x < y ? -1 : x > y ? 1 : 0;
+      return (asc ? d : -d) || a.num - b.num;
+    });
+    thead.innerHTML = '<tr>' + COLS.map(function(c){ return '<th data-k="' + c.k + '" class="' + (c.k === sortKey ? "on" + (asc ? " asc" : "") : "") + '">' + c.t + (c.s ? '<small>' + c.s + '</small>' : "") + '</th>'; }).join("") + '</tr>';
+    tbody.innerHTML = rows.length ? rows.map(function(r){ return '<tr>' + COLS.map(function(c){ return c.cell(r, data); }).join("") + '</tr>'; }).join("")
+      : '<tr><td class="empty" colspan="' + COLS.length + '">この学年の記録は、まだシートにありません。</td></tr>';
+    var n = rows.length, cnt = function(f){ return rows.filter(f).length; };
+    var box = function(c, v, lab){ return '<div style="--c:var(--' + c + ')"><b>' + v + '<small>人</small></b><span>' + lab + '</span></div>'; };
+    $("sum").innerHTML = old
+      ? box("ink", n, "この7日に記録がある人") + box("wd", cnt(function(r){ return r.study7; }), "この7日に問題をやった") + box("kw", cnt(function(r){ return r.talk7; }), "この7日にAI会話をやった")
+      : box("ink", n, "記録がある人") + box("wd", cnt(function(r){ return r.study7 || r.talk7; }), "この7日に動いた") +
+        box("ty", cnt(function(r){ return r.area; }), "タイピングをやった") + box("ek", cnt(function(r){ return r.cse != null; }), "英検フルモードをやった") +
+        box("kw", cnt(function(r){ return r.kn; }), "AI会話をやった");
+    $("legend").innerHTML = "番号の順にならんでいます。見出しをおすと、その列でならべかえます（もう一度おすと逆の順）。名前は出していません。<br>" +
+      "タイピング：形は 台地 → 塔 → ピラミッド → ジッグラト。⚡はゴッドモードで打ちきった人。生徒がタイピングかマイページを開いたときに届きます。<br>" +
+      "英検：評価ページと同じ推定の数字（5級419・4級622・3級728・準2級878・準2級プラス933・2級1014 がライン）。クイックモードは入りません。<br>" +
+      "AI会話：🔥ウォーミングアップ 🌎グアテマラ交流 📣例文音読 ⚔️ディベート実践 🎭場面で会話 の回数。新しいほうから5000行ぶんを数えています。<br>" +
+      "単語・模試・英検は、生徒がマイページを開いたときの数です。シートに1つも記録が無い番号は、この表に出ません。";
+  }
+
+  function prep(list, today){
+    var rows = list.map(shape), max = { study7:1, talk7:1 };
+    rows.forEach(function(r){ max.study7 = Math.max(max.study7, r.study7); max.talk7 = Math.max(max.talk7, r.talk7); });
+    return { rows:rows, today:today, max:max };
+  }
+  function load(){
+    data = null; old = false; render(); note("シートから読んでいます…");
+    var cls = $("cls").value;
+    post({ action:"overview", kind:"admin", cls:cls }).then(function(res){
+      if (res && res.result === "ok" && res.list){ data = prep(res.list, res.today); note(""); render(); return; }
+      var m = String((res && res.message) || "");
+      if (!/未知の kind/.test(m)){ note("読めませんでした。" + m, true); return; }
+      /* 受け側が古い版：この7日間の数だけ出す */
+      return post({ action:"race7", kind:"admin", cls:cls }).then(function(r7){
+        old = true;
+        if (!r7 || r7.result !== "ok" || !r7.list){ note("受け側がまだ古い版です。score_gas.gs（jigaku-35）を貼り直して再デプロイすると、ここに一覧が出ます。", true); return; }
+        var days = r7.days || [];
+        data = prep(r7.list.map(function(x){ var last = "";
+          days.forEach(function(d, i){ if ((Number((x.study||[])[i]) || 0) + (Number((x.talk||[])[i]) || 0) > 0) last = d; });
+          return { num:x.num, last:last, study7:sumOf(x.study), talk7:sumOf(x.talk), partial:true }; }), days[days.length - 1] || "");
+        note("受け側がまだ古い版（" + (r7.ver || "jigaku-34 以前") + "）なので、いまは「この7日」の数だけ出しています。score_gas.gs（jigaku-35）を貼り直して再デプロイすると、タイピング・英検・AI会話・単語・模試の列も出ます。", true);
+        render();
+      });
+    }).catch(function(e){ note("読めませんでした。" + (e && e.message ? e.message : ""), true); });
+  }
+
+  var classes = (S.classes && S.classes.length) ? S.classes : ["1", "2", "3"];
+  $("cls").innerHTML = classes.map(function(c){ return '<option value="' + esc(c) + '">' + esc(/^\d+$/.test(c) ? c + "年" : c) + '</option>'; }).join("");
+  var q = (location.search.match(/[?&]cls=([^&]+)/) || [])[1];
+  $("cls").value = q && classes.indexOf(decodeURIComponent(q)) >= 0 ? decodeURIComponent(q) : classes[classes.length - 1];
+  $("cls").addEventListener("change", load);
+  $("load").addEventListener("click", load);
+  $("tbl").querySelector("thead").addEventListener("click", function(e){
+    var th = e.target.closest ? e.target.closest("th[data-k]") : null; if (!th) return;
+    var k = th.getAttribute("data-k");
+    if (k === sortKey) asc = !asc; else { sortKey = k; asc = k === "num"; }
+    render();
+  });
+  load();
+})();
+</script>
+</body>
+</html>
