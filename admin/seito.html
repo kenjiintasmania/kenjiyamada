@@ -180,7 +180,7 @@
     var n = rows.length, cnt = function(f){ return rows.filter(f).length; };
     var box = function(c, v, lab){ return '<div style="--c:var(--' + c + ')"><b>' + v + '<small>人</small></b><span>' + lab + '</span></div>'; };
     $("sum").innerHTML = old
-      ? box("ink", n, "この7日に記録がある人") + box("wd", cnt(function(r){ return r.study7; }), "この7日に問題をやった") + box("kw", cnt(function(r){ return r.talk7; }), "この7日にAI会話をやった")
+      ? box("ink", n, "表に出ている人") + box("wd", cnt(function(r){ return r.study7; }), "この7日に問題をやった") + box("kw", cnt(function(r){ return r.talk7; }), "この7日にAI会話をやった")
       : box("ink", n, "記録がある人") + box("wd", cnt(function(r){ return r.study7 || r.talk7; }), "この7日に動いた") +
         box("ty", cnt(function(r){ return r.area; }), "タイピングをやった") + box("ek", cnt(function(r){ return r.cse != null; }), "英検フルモードをやった") +
         box("kw", cnt(function(r){ return r.kn; }), "AI会話をやった");
