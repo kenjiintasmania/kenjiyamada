@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プレゼンターモード｜AI会話</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
+<!-- kaiwa/presenter.html ─ AI会話「プレゼンターモード」。調べる→まとめる→英語にする→メモだけ見て話す。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<link rel="stylesheet" href="kaiwa.css?v=1222c">
+<style>
+.pideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pideas button{border:2px solid #cfe0f3;background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:inherit}
+.pbig{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.pbig span{background:#eef5fc;border-radius:10px;padding:8px 14px;font-size:22px;font-weight:bold}
+.pbig span.none{font-size:14px;font-weight:normal;color:#667}
+#p_memo{min-height:150px;font-size:16px}
+.pphr{margin:6px 0 0;padding-left:20px;font-size:14px}
+.pphr li{margin:3px 0}
+</style>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">← AI会話</a></div>
+  <h1>🎤 プレゼンターモード</h1>
+  <p>テーマを調べて、まとめて、英語にして、メモだけを見て話す。AIが手伝い役と聞き手になります。</p>
+</div></div>
+<div class="wrap">
+  <div class="card" id="k_start">
+    <h2>①②③ 調べる・まとめる・英語にする</h2>
+    <ol class="steps">
+      <li>テーマと長さを決めて、下のボタンを押す。AIモードに貼りつけて送信する</li>
+      <li>AIと日本語で話しながら、<b>調べる → 伝えたいことを3つにまとめる → 自分の英語にする</b> の順に進む（「次」と送ると、次へ進む）</li>
+      <li>さいごに、英語の文1つにつき1語のメモを自分でえらぶ</li>
+      <li>AIが出した「===== PRESENTER NOTE =====」のまとまりをコピーして、下の「メモを取りこむ」に貼る</li>
+    </ol>
+    <label for="p_theme">テーマ（日本語でも英語でも。あとで決めてもよい）</label>
+    <input type="text" id="p_theme" maxlength="120" placeholder="例：岡山のくだもの / 好きなスポーツ選手 / 海のプラスチックごみ">
+    <div class="pideas" id="p_ideas"><button type="button">自分の町のじまん</button><button type="button">好きな食べ物の歴史</button><button type="button">いま気になっているニュース</button><button type="button">将来やってみたい仕事</button></div>
+    <label for="p_len">発表の長さ</label>
+    <select id="p_len"></select>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="p_goPrep">🤖 コピーしてAIモードをひらく（準備）</button>
+    </div>
+    <div class="msg" id="p_prepMsg"></div>
+    <div class="note"><b>発表を作るのは自分です。</b>AIは、聞かれた単語と事実だけを教えます。文をまるごと英語にしてもらうのではなく、自分の言葉で書いて、分からない単語だけ聞こう。</div>
+    <details style="margin-top:12px">
+      <summary>AIに送る文（準備用）を見る</summary>
+      <pre class="prompt" id="p_prepPrompt"></pre>
+      <div class="row"><button class="btn ghost" id="p_copyPrep">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>メモを取りこむ</h2>
+    <p class="hint" style="margin:0 0 8px">AIが出した「===== PRESENTER NOTE ===== … ===== END =====」のまとまりを、ここに貼ろう。英文とメモは、この端末にだけ残ります。</p>
+    <textarea id="p_note" placeholder="ここに貼る"></textarea>
+    <div class="row"><button class="btn" id="p_noteSave">📝 メモを取りこむ</button></div>
+    <div class="msg" id="p_noteMsg"></div>
+    <label for="p_memo">メモ（1行に1語・英語だけ。自分で書いても、直してもよい）</label>
+    <textarea id="p_memo" lang="en" autocapitalize="off" spellcheck="false" placeholder="例：&#10;fruit&#10;peach&#10;sweet"></textarea>
+    <div id="p_scriptBox" class="hide">
+      <details style="margin-top:10px">
+        <summary>自分の英文を見る（練習のときだけ。本番はとじる）</summary>
+        <ol class="lines" id="p_script" lang="en"></ol>
+      </details>
+    </div>
+    <div class="row"><button class="btn ghost" id="p_clear">英文とメモを消す</button></div>
+  </div>
+  <div class="card">
+    <h2>④ メモだけ見て話す</h2>
+    <p style="margin:0">テーマ：<b id="p_themeNow"></b></p>
+    <div class="pbig" id="p_big" lang="en"></div>
+    <ol class="steps">
+      <li>下のボタンを押して、AIモードに貼りつけて送信する（AIが聞き手になり、最初にメモを出します）</li>
+      <li>マイクで、メモだけを見て話す。1文ずつ送ってよい。英文は見ない</li>
+      <li>話し終わったら「That's all.」と言う。AIが質問を2つするので、答える</li>
+      <li>「finish」か「おわり」と送る（AIに伝わったことと、自分の発言の一覧が出る）</li>
+      <li>出てきた結果をコピーして、下の「結果を記録する」に貼る</li>
+    </ol>
+    <p style="margin:12px 0 0"><b>使える表現</b></p>
+    <ul class="pphr">
+      <li><span lang="en">Today, I'm going to talk about ～.</span>　今日は～について話します。</li>
+      <li><span lang="en">First, ～. / Second, ～. / Finally, ～.</span>　1つ目は～。2つ目は～。最後に～。</li>
+      <li><span lang="en">For example, ～.</span>　たとえば～。</li>
+      <li><span lang="en">That's all. Thank you for listening.</span>　以上です。聞いてくれてありがとう。</li>
+    </ul>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="k_go">🤖 コピーしてAIモードをひらく（本番）</button>
+    </div>
+    <div class="msg" id="k_msg"></div>
+    <div class="note"><b>声で入れると、字がくずれることがあります。</b>カタカナ英語で届いても、通じれば「伝わったこと」に入ります。点や勝ち負けはありません。メモが無くても、テーマだけで話せます。</div>
+  </div>
+  <div class="card">
+    <h2>終わったら：結果を記録する</h2>
+    <p class="hint" style="margin:0 0 8px">AIが最後に出した「===== PRESENTER RESULT ===== … ===== END =====」のまとまりをコピーして、ここに貼ろう。</p>
+    <textarea id="k_paste" placeholder="ここに貼る"></textarea>
+    <div class="idrow">
+      <div><label for="k_cls">学年</label><select id="k_cls"><option value="">—</option><option>1</option><option>2</option><option>3</option></select></div>
+      <div><label for="k_num">番号</label><input type="text" id="k_num" inputmode="numeric" placeholder="例：5"></div>
+    </div>
+    <div class="row"><button class="btn" id="k_save">📒 記録する</button></div>
+    <div class="msg" id="k_saveMsg"></div>
+    <p class="hint">記録はこの端末に残り、先生にも送られます（学年・番号・数と、自分の発言、AIに伝わったこと、メモの語。名前は送りません）。</p>
+  </div>
+  <div class="card">
+    <details>
+      <summary>AIに送る文（本番用）を見る</summary>
+      <pre class="prompt" id="k_prompt"></pre>
+      <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
+    </details>
+  </div>
+  <footer>AI会話 ／ プレゼンターモード</footer>
+</div>
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script>window.KAIWA_MODE="presenter";</script>
+<script src="kaiwa.js?v=1224a"></script>
+</body>
+</html>

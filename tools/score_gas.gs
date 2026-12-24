@@ -503,7 +503,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-35";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-36";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1593,9 +1593,11 @@ function buildCorrelationTab(){
  * ・jigaku-30〜：ウォーミングアップ（お題ごとに言えた表現の数＝ポイント）。列「ポイント」は右はしに足した（前からある行をずらさないため）。
  *   入れた回・もう入っていた回の記録IDを got で返す。アプリは got にある回だけを送信ずみにする。
  * ・jigaku-34〜：場面で会話（kaiwa/bamen.html）。列は足していない。テーマ＝場面の題、むずかしさ＝L1〜L4、
- *   結果＝「ミッション2/3」（できたミッションの数。勝ち負けではない）、発言数・英語の語数・質問の数・自分の発言 は会話の2つと同じ。 */
+ *   結果＝「ミッション2/3」（できたミッションの数。勝ち負けではない）、発言数・英語の語数・質問の数・自分の発言 は会話の2つと同じ。
+ * ・jigaku-36〜：プレゼンターモード（kaiwa/presenter.html）。列は足していない。テーマ＝発表のテーマ、結果＝「伝わったこと2つ」（点や勝ち負けではない）、
+ *   ジャッジの講評の列＝AIに伝わったこと と メモの語。発言数・英語の語数・質問の数・自分の発言 は会話のモードと同じ。 */
 var KAIWA_SHEET = "AI会話";
-var KAIWA_MODES = { warmup:"ウォーミングアップ", guatemala:"グアテマラ交流", ondoku:"ディベート例文音読", debate:"ディベート実践", bamen:"場面で会話" };
+var KAIWA_MODES = { warmup:"ウォーミングアップ", guatemala:"グアテマラ交流", ondoku:"ディベート例文音読", debate:"ディベート実践", bamen:"場面で会話", presenter:"プレゼンターモード" };
 function handleKaiwa(d){
   var header = ["日時","学年","番号","モード","テーマ","むずかしさ","結果","発言数","英語の語数","質問の数","why","because",
                 "通じた度(50)","各文の通じた度","ジャッジの講評","自分の発言","記録ID","受信日時","ポイント"];
@@ -1626,7 +1628,7 @@ function handleKaiwa(d){
       if (seen[id]){ got.push(id); continue; }
       seen[id] = 1; got.push(id);
       var when = new Date(Number(id)); if (isNaN(when.getTime()) || when.getFullYear() < 2024) when = now;
-      var talk = (r.mode === "guatemala" || r.mode === "debate" || r.mode === "bamen");
+      var talk = (r.mode === "guatemala" || r.mode === "debate" || r.mode === "bamen" || r.mode === "presenter");
       var per = (r.per && r.per.length) ? r.per.map(function(v, j){ return (j+1) + "=" + (v==null ? "–" : v); }).join(" ") : "";
       var lines = (r.lines && r.lines.length) ? r.lines.map(function(x, j){ return (j+1) + ". " + String(x); }).join("\n") : "";
       out.push([when, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),

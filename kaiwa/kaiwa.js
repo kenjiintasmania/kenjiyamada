@@ -444,16 +444,165 @@
     return p.join("\n");
   }
 
+  /* ---------- 5) プレゼンターモード（2026-12-24 先生の指示）----------
+   * あるテーマを「調べ」「まとめ」「英語にし」「それをメモだけ見て話す」の一連の流れを、AIモードが支える。
+   * AIに送る文は2つ：
+   *   pPresenterPrep … 準備（①調べる ②まとめる ③英語にする と、メモ作り）。日本語。最後に「PRESENTER NOTE」のまとまりを出させる。
+   *   pPresenterTalk … 本番（④メモだけ見て話す）。英語。AIは聞き手。最後に「PRESENTER RESULT」のまとまりを出させる。
+   * 本番の文には英文（Script）を入れない。貼った文が自分の画面に残るので、入れると「メモだけ」にならないから。
+   * 見るのは「伝わったこと」だけ（足りないところは書かせない・点も勝ち負けも無い）。くらべる相手は前の自分。
+   * メモ（1行に1語・英語だけ）は、ディベートのメモの決まりに合わせた。準備でできた英文とメモはこの端末にだけ置く（PRES_KEY）。送らない。 */
+  var PRES_KEY = "kaiwa_presenter_note", PRES_MEMO_MAX = 15;
+  var PRES_LEN = { "5": "5文くらい（30秒）", "8": "8文くらい（1分）", "12": "12文くらい（1分半）" };
+  function presLen(n) { n = String(n || ""); return PRES_LEN[n] ? n : "5"; }
+  function oneLine(x, max) { return String(x || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
+  // メモ：1行に1語、英語だけ。行の最初の英単語だけを残す（日本語だけの行は落とす）
+  function memoWords(x) {
+    var rows = Array.isArray(x) ? x : String(x || "").split("\n"), out = [];
+    rows.forEach(function (r) { var m = String(r).replace(/^\s*\d+\s*[.)．:：]\s*/, "").match(/[A-Za-z][A-Za-z'’-]*/); if (m && out.length < PRES_MEMO_MAX) out.push(m[0].slice(0, 24)); });
+    return out;
+  }
+  function pPresenterPrep(theme, len) {
+    theme = oneLine(theme, 120); len = presLen(len);
+    return [
+      "あなたは、中学生の発表づくりを手伝う相手です。わたしは日本の中学生です。",
+      "これから、あるテーマについて、英語で短い発表を作ります。最後は、小さなメモだけを見て話します。",
+      "",
+      "[テーマ] " + (theme || "（まだ決めていません。最初に「何について発表したい？」とだけ聞いてください）"),
+      "[発表の長さ] 英語で " + len + "文くらい",
+      "",
+      "[いちばん大事な決まり]",
+      "・発表を作るのは、わたしです。あなたが発表の文や結論を先に作らないでください。",
+      "・あなたの返事は、1回に3文まで。質問は1回に1つだけ。中学生に分かる、やさしい日本語で。",
+      "・下の「段」を、1から順に進めます。わたしが「次」と送ったら、次の段へ進みます。段が終わりそうなら「『次』と送ると、次の段に進めるよ」と一言そえてください。",
+      "・わたしのまちがいを責めない。点をつけない。ほかの人とくらべない。",
+      "",
+      "[段1 調べる]",
+      "・まず、このテーマについて、わたしが知っていることと、知りたいことを聞く。",
+      "・わたしが知りたいと言ったことだけ、事実を教える。1回に2つまで、短く。数や年は、たしかなものだけ。あやふやなら「自分でもたしかめてね」と言う。",
+      "・まとめや意見は、あなたが言わない。「どれがおもしろかった？」「どうしてそう思う？」と聞き返す。",
+      "",
+      "[段2 まとめる]",
+      "・伝えたいことを、わたしが日本語で3つえらぶ。あなたはえらばない。",
+      "・3つそろったら、話す順番だけを聞く。",
+      "",
+      "[段3 英語にする]",
+      "・わたしが、自分の英語で書く。日本語がまざっていてもよい。",
+      "・わたしが聞いた単語だけ、英語を教える（1回に3語まで）。文をまるごと訳さない。",
+      "  「全部英語にして」とたのまれたら、「まず自分の言葉で書いてみよう。分からない単語だけ聞いてね」と返す。",
+      "・わたしが書いた英語は、意味が通じるなら、そのままにする。通じにくいところだけ、短くて言いやすい形を1つ見せる。",
+      "・むずかしい語は使わない。中学生が口で言える語にする。1文は10語くらいまで。",
+      "・全部で " + len + "文くらいになったら、「『次』と送ると、メモ作りに進めるよ」と言う。",
+      "",
+      "[段4 メモを作る]",
+      "・英語の文1つにつき、思い出すための英語を1語、わたしがえらぶ。日本語は書かない。",
+      "・あなたが先にえらばない。わたしが迷ったときだけ、候補を2つ出す。",
+      "",
+      "[メモができたら]",
+      "下のまとまりだけを出す。ほめ言葉や感想はつけない。Script は、わたしが決めた英文をそのまま。Memo は、わたしがえらんだ語をそのまま。",
+      "",
+      "===== PRESENTER NOTE =====",
+      "Theme: (the theme in a few English words)",
+      "Script:",
+      "1. (my first sentence)",
+      "2. (my second sentence)",
+      "Memo:",
+      "1. (one word)",
+      "2. (one word)",
+      "===== END =====",
+      "",
+      "[はじめ]",
+      theme ? "最初の返事は、これだけ：「" + theme + "」について、いま知っていることを1つ教えて。" : "最初の返事は、これだけ：何について発表したい？"
+    ].join("\n");
+  }
+  function pPresenterTalk(theme, memo) {
+    theme = oneLine(theme, 120); memo = memoWords(memo || []);
+    var p = [
+      "You are my audience. I am a Japanese junior high school student.",
+      "I am going to give a short presentation in English. I look only at a small memo, not at a script.",
+      "",
+      "[Theme] " + (theme || "(I will tell you in my first message.)"),
+      memo.length ? "[My memo] " + memo.join(" / ") : "[My memo] (I keep it on paper.)",
+      "",
+      "[How you listen]",
+      "・English only. Never write Japanese yourself.",
+      "・While I am presenting, answer each message with ONE very short reaction (6 words or fewer), like \"I see.\" \"Wow.\" \"Go on.\"",
+      "  Do not ask questions during my talk. Do not add information. Do not summarize.",
+      "・NEVER correct my English. Not my grammar, not my spelling, not my word choice. Never praise my English. Do not become a teacher.",
+      "・Never write sentences for me, and never tell me what to say next. If I stop, say only: \"Take your time.\"",
+      "・Only if I ask for one word (\"How do you say ○○ in English?\"), give just that word.",
+      "・Put the 1 or 2 most important words of your reaction in **bold**.",
+      "",
+      "[When I say \"That's all.\" or \"Thank you for listening.\"]",
+      "Ask me 2 easy questions about what I said, one at a time. A one-sentence answer is fine. After my second answer, say only:",
+      "  \"Thank you. Send 'finish' to see your result.\"",
+      ""
+    ];
+    p = p.concat(KATAKANA, [""], VOICE, [
+      "",
+      "[When I write \"finish\" or \"おわり\"]",
+      "Stop and output ONLY the block below. No goodbye, no praise, no advice, no score.",
+      "・Got 1 to Got 3: three things you understood from my talk. Write each in easy English, 10 words or fewer.",
+      "  Write only what really got across. Katakana English counts. Grammar mistakes do not matter.",
+      "  If fewer than three things got across, write – for the rest. NEVER write what was missing or wrong.",
+      "・Judge only what I actually said in messages you could understand. A broken message never lowers my result.",
+      "・MY LINES: one line for EVERY message I sent, exactly as it arrived (katakana, mistakes and broken ones included). Do not skip any. Do not fix anything.",
+      "・One exception: where a message has MY OWN name in it, write (name) in place of the name.  Example:  I'm (name)."
+    ], KANA_LINES, [
+      "",
+      "===== PRESENTER RESULT =====",
+      "Theme: " + (theme || "(the theme of my talk)"),
+      "Got 1: ?",
+      "Got 2: ?",
+      "Got 3: ?",
+      "===== MY LINES =====",
+      "1. (my first message)",
+      "2. (my second message)",
+      "===== END =====",
+      "",
+      "[Start]",
+      memo.length
+        ? "Say only this:  \"Here is your memo:  " + memo.join(" / ") + "   Please start when you are ready.\"  Nothing else."
+        : "Say only this:  \"Please start when you are ready.\"  Nothing else."
+    ]);
+    return p.join("\n");
+  }
+  function presNote() {
+    var o; try { o = JSON.parse(localStorage.getItem(PRES_KEY) || "{}") || {}; } catch (e) { o = {}; }
+    return { theme: oneLine(o.theme, 120), script: Array.isArray(o.script) ? o.script.slice(0, 20).map(function (x) { return oneLine(x, 240); }) : [], memo: memoWords(o.memo || []), len: presLen(o.len), topic: oneLine(o.topic, 120) };
+  }
+  function presNoteSave(n) { try { localStorage.setItem(PRES_KEY, JSON.stringify(n)); return true; } catch (e) { return false; } }
+  /* 貼られた「PRESENTER NOTE」→ {theme, script[], memo[]}。読めなければ null。
+     送った文ごと貼られたときは、ひな形（my first sentence／one word）が先に見つかるので、後ろのまとまりから読む。 */
+  function parseNote(raw) {
+    var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, ""), re = /^[ \t=#`>]*PRESENTER\s*NOTE[ \t=:：]*$/gim, at = [], m;
+    while ((m = re.exec(t))) at.push(m.index);
+    if (!at.length) at = [0];
+    for (var i = at.length - 1; i >= 0; i--) {
+      var b = t.slice(at[i]), end = b.search(/^[ \t=]*END[ \t=]*$/im); if (end >= 0) b = b.slice(0, end);
+      var sp = b.search(/^\s*Script\s*[:：]/im), mp = b.search(/^\s*Memo\s*[:：]/im);
+      if (mp < 0) continue;
+      var th = b.match(/^\s*Theme\s*[:：]\s*(.*)$/im), tmpl = /^\(.*\)$/;
+      var strip = function (x) { return x.replace(/^\s*(?:\d+\s*[.)．:：]|[-・*])\s*/, "").trim(); };
+      var script = sp >= 0 && sp < mp ? b.slice(sp, mp).replace(/^\s*Script\s*[:：]/i, "").split("\n").map(strip).filter(function (x) { return x && !tmpl.test(x); }).slice(0, 20) : [];
+      var memo = memoWords(b.slice(mp).replace(/^\s*Memo\s*[:：]/i, "").split("\n").map(strip).filter(function (x) { return x && !tmpl.test(x); }));
+      if (!memo.length) continue;
+      return { theme: th && !tmpl.test(th[1].trim()) ? oneLine(th[1], 120) : "", script: script.map(function (x) { return oneLine(x, 240); }), memo: memo };
+    }
+    return null;
+  }
+
   /* ---------- 記録（端末にためて、先生のスプレッドシートにも送る） ----------
    * AIが最後に出すまとまり（===== … ===== END =====）を生徒が貼る → 数を読み取って localStorage "kaiwa_v1" にためる。
    * 送り先は成績ブックのタブ「AI会話」（score_gas の kind:"kaiwa"・jigaku-29〜）。1回＝1行。名前は送らない。
    * 送れなかった回（学年・番号が未入力／サーバーが古い／通信の失敗）は sent が付かず、次にページを開いたときにまとめて送る。
    * 1回ぶん：{t, mode, theme, level, res, n(発言数), w(英語の語数), qs(質問した数), why, bec, score, per[], note, lines[], rounds[], lang(端末のことばの設定)}
    * 場面で会話は、ほかに {card(場面カードのid), ms[](ミッションごとの 1／0), mj[](ミッションの日本語)}。res は「ミッション2/3」の形。
+   * プレゼンターモードは、ほかに {got[](AIに伝わったこと・3つまで), memo[](見たメモの語)}。res は「伝わったこと2つ」の形。note に got と memo を入れて送る。
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
-  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" }, bamen: { t: "場面で会話", e: "🎭" } };
-  var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate", "bamen"];
+  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" }, bamen: { t: "場面で会話", e: "🎭" }, presenter: { t: "プレゼンターモード", e: "🎤" } };
+  var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate", "bamen", "presenter"];
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function loadRec() {
     var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { o = {}; }
@@ -539,7 +688,7 @@
   /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。
      送った文（プロンプト）ごと全部貼られると、文の中のひな形（===== … RESULT =====）が先に見つかってしまう（2026-12-22）。
      見出しの行が2つ以上あるときだけ、後ろのまとまりから順に読んで、読めたものを使う。見出しが1つまでなら、これまでと同じ読み方。 */
-  var BLOCK_HEAD = { warmup: "WARMUP\\s*RESULT", ondoku: "ONDOKU\\s*RESULT", debate: "DEBATE\\s*RESULT", bamen: "SCENE\\s*RESULT", guatemala: "MY\\s*LINES" };
+  var BLOCK_HEAD = { warmup: "WARMUP\\s*RESULT", ondoku: "ONDOKU\\s*RESULT", debate: "DEBATE\\s*RESULT", bamen: "SCENE\\s*RESULT", presenter: "PRESENTER\\s*RESULT", guatemala: "MY\\s*LINES" };
   function parseResult(mode, raw) {
     var t = String(raw || "").replace(/\r/g, "").replace(/\*\*/g, "");
     if (BLOCK_HEAD[mode]) {
@@ -618,6 +767,19 @@
         return (h || "") + lead + " (name)";
       }); });
       if (!e.lines.length) return null;
+    } else if (mode === "presenter") {
+      /* 「Theme: …」「Got 1: …」〜「Got 3: …」を読む。Got＝AIに伝わったこと（やさしい英語）。「–」「?」（ひな形のまま）は数えない。
+         足りないところは書かせていないので、ここで読むのも「伝わったこと」だけ。メモは、この端末に置いてあるものを記録にそえる。 */
+      var pb = t.search(/PRESENTER\s*RESULT/i), ph = pb >= 0 ? t.slice(pb) : t, pc = ph.search(/=*\s*MY\s*LINES/i);
+      if (pc >= 0) ph = ph.slice(0, pc);
+      m = ph.match(/Theme\s*[:：]\s*(.*)/i); e.theme = m && !/^\(.*\)$/.test(m[1].trim()) ? m[1].trim().slice(0, 60) : "";
+      var gre = /Got\s*([1-3])\s*[:：=＝]\s*(.*)/gi, gm; e.got = [];
+      while ((gm = gre.exec(ph))) { var gx = gm[2].trim(); if (gx && !/^[?？–—―ー\-−(（]/.test(gx) && !/^(none|nothing|n\/a)\b/i.test(gx)) e.got.push(gx.slice(0, 120)); }
+      e.got = e.got.slice(0, 3);
+      if (!e.lines.length) return null;
+      e.res = e.got.length ? "伝わったこと" + e.got.length + "つ" : "";   // 0 のときは数を出さない（足りなさを見せない）
+      var pn = presNote(); e.memo = pn.memo;
+      e.note = (e.got.length ? "伝わったこと：" + e.got.join(" ／ ") : "") + (e.memo.length ? (e.got.length ? "｜" : "") + "メモ：" + e.memo.join(" ") : "");
     } else if (!e.lines.length) return null;
     talkStats(e);
     return e;
@@ -685,9 +847,10 @@
     var s = e.n + "発言・" + e.w + "語";
     if (e.mode === "guatemala") return s + "・質問" + e.qs + "つ";
     if (e.mode === "bamen") return (e.level ? e.level + "・" : "") + (e.res || "ミッションの記録なし") + "　" + s + "・質問" + e.qs + "つ";
+    if (e.mode === "presenter") return (e.res ? e.res + "　" : "") + s;
     return (e.level ? e.level + "・" : "") + (e.res || "判定なし") + "　" + s + "・質問" + e.qs + "つ";
   }
-  function themeJa(e) { if (e.mode === "bamen") return e.theme || ""; var k = themeKey(e.theme); return k ? THEMES[k].ja : (e.theme || ""); }
+  function themeJa(e) { if (e.mode === "bamen" || e.mode === "presenter") return e.theme || ""; var k = themeKey(e.theme); return k ? THEMES[k].ja : (e.theme || ""); }
 
   // 各モードのページ：結果を貼って記録する
   function initSave(mode) {
@@ -705,6 +868,8 @@
         ? "お題ごとのポイントが見つかりませんでした。「===== WARMUP RESULT =====」から「===== END =====」までをコピーして貼ってね。"
         : mode === "ondoku"
         ? "合計（◯ / 50）が見つかりませんでした。「===== ONDOKU RESULT =====」から「===== END =====」までをコピーして貼ってね。"
+        : mode === "presenter"
+        ? "自分の発言の一覧が見つかりませんでした。「===== PRESENTER RESULT =====」から「===== END =====」までをコピーして貼ってね。"
         : "自分の発言の一覧が見つかりませんでした。「=====」で始まるまとまりを、「===== END =====」までコピーして貼ってね。");
       var before = ofMode(loadRec().list, mode), prev = before[before.length - 1], r = addRec(e);
       if (r === "dup") return show("ok", "この結果は、もう記録してあります。");
@@ -756,7 +921,11 @@
             h += '</tbody></table><p class="hint">○ は「できた」、– は「まだ」。どんな言い方でも、通じれば ○ です（カタカナ英語で届いても ○）。</p>';
           }
           h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）／ 質問 " + e.qs + "つ</p>";
-          if (e.note) h += '<p class="note2"><b>ジャッジの講評</b><br>' + esc(e.note).replace(/\n/g, "<br>") + "</p>";
+          if (m === "presenter") {
+            if (e.got && e.got.length) { h += "<p><b>AIに伝わったこと</b></p><ol class=\"lines\">"; e.got.forEach(function (g) { h += "<li>" + esc(g) + "</li>"; }); h += "</ol>"; }
+            if (e.memo && e.memo.length) h += "<p>見たメモ：" + esc(e.memo.join(" ／ ")) + "</p>";
+            h += '<p class="hint">「伝わったこと」は、AIが聞き取れた内容です。カタカナ英語で届いても、通じれば入ります。点や勝ち負けはありません。</p>';
+          } else if (e.note) h += '<p class="note2"><b>ジャッジの講評</b><br>' + esc(e.note).replace(/\n/g, "<br>") + "</p>";
           if (e.lines.length) { h += "<p><b>自分の発言</b></p><ol class=\"lines\">"; e.lines.forEach(function (s) { h += "<li>" + esc(s) + "</li>"; }); h += "</ol>"; }
         }
         h += '<button class="btn ghost del" data-t="' + e.t + '">この記録を消す</button></div></details>';
@@ -783,8 +952,9 @@
    * 下に小さく「会話で、1回の発言に入った語の数」（目盛りがちがうので、同じ図には重ねない）。
    * くらべる相手は前の自分だけ。時間は使わない。色は tools ではなくここに直書き（はじめの4色は色覚の検証ずみの並び）。
    * 5つ目（場面で会話 #b0318f）は 2026-12-22 に足した。色覚のちがいを計算で再現して、ほかの4色との差が今の4色どうしの最小より大きい色をえらんだ（実際の見え方は未確認）。
+   * 6つ目（プレゼンターモード #8a5a2b）は 2026-12-24 に足した。ほかの5色より暗い茶色。色覚のちがいでの見え方は、計算でも実際でも未確認。
    * 下の「1回の発言に入った語の数」には、場面で会話を入れない（L1 の場面は短い返事が正解なので、入れると前の自分より下がって見える）。 */
-  var CH_COL = { warmup: "#257de0", guatemala: "#f47230", ondoku: "#00b894", debate: "#f2a600", bamen: "#b0318f" }, CH_DAYS = 14;
+  var CH_COL = { warmup: "#257de0", guatemala: "#f47230", ondoku: "#00b894", debate: "#f2a600", bamen: "#b0318f", presenter: "#8a5a2b" }, CH_DAYS = 14;
   function modelWords(T) { var n = 0; T.lines.forEach(function (l) { n += countWords(l[1]); }); return n; }
   function recWords(e) {
     if (e.mode === "warmup") {
@@ -812,7 +982,7 @@
     list.forEach(function (e) {
       if (!MODES[e.mode]) return;
       var d0 = new Date(e.t), k = d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate(), d = map[k];
-      if (!d) { d = map[k] = { k: k, label: (d0.getMonth() + 1) + "/" + d0.getDate(), by: { warmup: 0, guatemala: 0, ondoku: 0, debate: 0, bamen: 0 }, total: 0, n: 0, w: 0, en: 0, other: 0 }; days.push(d); }
+      if (!d) { d = map[k] = { k: k, label: (d0.getMonth() + 1) + "/" + d0.getDate(), by: { warmup: 0, guatemala: 0, ondoku: 0, debate: 0, bamen: 0, presenter: 0 }, total: 0, n: 0, w: 0, en: 0, other: 0 }; days.push(d); }
       var w = recWords(e); d.by[e.mode] += w; d.total += w;
       if (e.mode === "guatemala" || e.mode === "debate") { d.n += e.n || 0; d.w += e.w || 0; }
       if (e.lang) { if (/^en/i.test(e.lang)) d.en++; else d.other++; }
@@ -961,6 +1131,7 @@
     if (mode === "ondoku") t = pOndoku($("k_theme").value);
     if (mode === "debate") t = pDebate($("k_theme").value, ($("k_free") ? $("k_free").value.trim() : ""), $("k_level").value);
     if (mode === "bamen") t = pBamen($("k_scene").value, $("k_level").value, ($("k_free") ? $("k_free").value.trim() : ""));
+    if (mode === "presenter") { var pn = presNote(); t = pPresenterTalk(pn.theme || pn.topic || ($("p_theme") ? $("p_theme").value : ""), $("p_memo") ? $("p_memo").value.split("\n") : pn.memo); }
     $("k_prompt").textContent = t;
     return t;
   }
@@ -995,6 +1166,58 @@
     scSel.addEventListener("change", function () { show(); build(); });
     fill(); show();
   }
+  /* プレゼンターモードのページ：テーマと長さを決める → 準備の文をAIに送る → できたメモを貼って取りこむ → メモだけ見て話す。
+     テーマ・長さ・英文・メモは、この端末におぼえておく（PRES_KEY）。送るのは、話した回の記録だけ。 */
+  function initPresenter() {
+    var th = $("p_theme"), ln = $("p_len"); if (!th || !ln) return;
+    var n = presNote();
+    ln.innerHTML = Object.keys(PRES_LEN).map(function (k) { return '<option value="' + k + '">' + esc(PRES_LEN[k]) + "</option>"; }).join("");
+    th.value = n.topic; ln.value = n.len;
+    function prep() { var t = pPresenterPrep(th.value, ln.value); $("p_prepPrompt").textContent = t; return t; }
+    function keep() { var o = presNote(); o.topic = oneLine(th.value, 120); o.len = presLen(ln.value); presNoteSave(o); }
+    function showNote() {
+      var o = presNote(), has = o.memo.length > 0;
+      $("p_memo").value = o.memo.join("\n");
+      $("p_big").innerHTML = has ? o.memo.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join("") : '<span class="none">メモはまだありません</span>';
+      $("p_scriptBox").classList.toggle("hide", !o.script.length);
+      $("p_script").innerHTML = o.script.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+      $("p_themeNow").textContent = o.theme || o.topic || "（まだ決めていません）";
+      build();
+    }
+    [th, ln].forEach(function (x) { x.addEventListener("input", function () { keep(); prep(); showNote(); }); x.addEventListener("change", function () { keep(); prep(); showNote(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#p_ideas button"), function (b) {
+      b.addEventListener("click", function () { th.value = b.textContent; keep(); prep(); showNote(); });
+    });
+    $("p_goPrep").addEventListener("click", function () {
+      copyText(prep(), function (ok) {
+        $("p_prepMsg").className = "msg show" + (ok ? " ok" : " ng");
+        $("p_prepMsg").textContent = ok ? "コピーしました。ひらいたAIモードに貼りつけて、送信しよう。" : "コピーできませんでした。下の文を長押しでコピーしてください。";
+        try { window.open(AI_URL, "_blank", "noopener"); } catch (e) { location.href = AI_URL; }
+      });
+    });
+    $("p_copyPrep").addEventListener("click", function () {
+      var btn = this;
+      copyText(prep(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
+    });
+    $("p_noteSave").addEventListener("click", function () {
+      var box = $("p_noteMsg"), raw = $("p_note").value, got = parseNote(raw);
+      function show(cls, txt) { box.className = "msg show " + cls; box.textContent = txt; }
+      if (!raw.trim()) return show("ng", "AIが出した「===== PRESENTER NOTE =====」のまとまりを、上のわくに貼ってからおしてね。");
+      if (!got) return show("ng", "メモが見つかりませんでした。「===== PRESENTER NOTE =====」から「===== END =====」までをコピーして貼ってね。");
+      var o = presNote(); o.theme = got.theme; o.script = got.script; o.memo = got.memo; o.t = Date.now();
+      if (!presNoteSave(o)) return show("ng", "この端末に保存できませんでした。");
+      $("p_note").value = ""; showNote();
+      show("ok", "メモを取りこみました（" + got.memo.length + "語）。下の「④ メモだけ見て話す」へ進もう。");
+    });
+    $("p_memo").addEventListener("change", function () {
+      var o = presNote(); o.memo = memoWords(this.value); presNoteSave(o); showNote();
+    });
+    $("p_clear").addEventListener("click", function () {
+      if (!confirm("この端末にある、発表の英文とメモを消しますか？（話した回の記録は消えません）")) return;
+      var o = presNote(); o.theme = ""; o.script = []; o.memo = []; presNoteSave(o); showNote();
+    });
+    prep(); showNote();
+  }
   function init() {
     renderKiroku(); renderChart();
     if ($("k_chart")) { var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderChart, 150); }); }
@@ -1013,6 +1236,7 @@
       $("k_topics").addEventListener("change", build);
     }
     if (window.KAIWA_MODE === "bamen") initBamen();
+    if (window.KAIWA_MODE === "presenter") initPresenter();
     build();
     $("k_go").addEventListener("click", function () {
       var btn = this, t = build();
@@ -1027,6 +1251,6 @@
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, bamen: pBamen, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
+  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, bamen: pBamen, presenterPrep: pPresenterPrep, presenterTalk: pPresenterTalk, parseNote: parseNote, memoWords: memoWords, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

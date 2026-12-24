@@ -20,7 +20,7 @@ const CHECK = process.argv.includes('--check');
    トップ画面（index.html）は自前で明暗の色を持つので対象外。 */
 export const PAGES = `aimode/index aimode/mypage aimode/pres challenge/index dojo/index eiken/index gojun/index
 jigaku/bunpo jigaku/furikaeri jigaku/honbun jigaku/index kaiwa/bamen kaiwa/debate kaiwa/guatemala kaiwa/index kaiwa/kiroku
-kaiwa/ondoku kaiwa/warmup listening/index mastery/gram mastery/gram2 mastery/idiom mastery/index mastery/katsuyo
+kaiwa/ondoku kaiwa/presenter kaiwa/warmup listening/index mastery/gram mastery/gram2 mastery/idiom mastery/index mastery/katsuyo
 me/index mogi/chu2 mogi/chu3 mogi/exam mogi/index mogi/okayama mogi/vocab_chu2 mogi/vocab_chu3_2 mogi/vocab_chu3_3
 vote/happyo vote/index vote/result words/index`.split(/\s+/);
 
