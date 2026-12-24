@@ -150,7 +150,7 @@
     { k:"cse",   t:"🎯 英検", s:"推定値（フルモードの最高から）", cell:function(r){
         if (r.partial) return '<td>' + Z + '</td>';
         if (r.cse == null) return '<td>' + Z + (r.efn ? '<span class="m">フル ' + r.efn + '回</span>' : "") + '</td>';
-        return '<td><span class="v">' + r.cse + '</span>' + bar(r.cse, (HC.RULES && HC.RULES.TOP) || 1014, "ek") + '<span class="m">フル ' + r.efn + '回・合格 ' + r.efp + '回</span></td>'; } },
+        return '<td><span class="v">' + r.cse + '</span>' + bar(r.cse, (HC.RULES && HC.RULES.TOP) || 1014, "ek") + '<span class="m">フル ' + r.efn + '回</span></td>'; } },
     { k:"kn",    t:"🗣️ AI会話", s:"これまでの回数と語数", cell:function(r){
         if (r.partial) return '<td>' + Z + '</td>';
         if (!r.kn) return '<td>' + Z + '</td>';
