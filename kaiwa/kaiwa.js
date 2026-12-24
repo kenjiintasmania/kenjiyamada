@@ -920,7 +920,7 @@
             e.ms.forEach(function (v, i) { h += "<tr><td>ミッション" + (i + 1) + "</td><td>" + esc((e.mj && e.mj[i]) || "") + '</td><td class="sc">' + (v ? "○" : "–") + "</td></tr>"; });
             h += '</tbody></table><p class="hint">○ は「できた」、– は「まだ」。どんな言い方でも、通じれば ○ です（カタカナ英語で届いても ○）。</p>';
           }
-          h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）／ 質問 " + e.qs + "つ</p>";
+          h += "<p>発言 " + e.n + "回 ／ 英語 " + e.w + "語（1回あたり " + (e.n ? Math.round(e.w / e.n * 10) / 10 : 0) + "語）" + (m === "presenter" ? "" : "／ 質問 " + e.qs + "つ") + "</p>";   // 発表は質問する場ではないので、質問の数は出さない
           if (m === "presenter") {
             if (e.got && e.got.length) { h += "<p><b>AIに伝わったこと</b></p><ol class=\"lines\">"; e.got.forEach(function (g) { h += "<li>" + esc(g) + "</li>"; }); h += "</ol>"; }
             if (e.memo && e.memo.length) h += "<p>見たメモ：" + esc(e.memo.join(" ／ ")) + "</p>";
