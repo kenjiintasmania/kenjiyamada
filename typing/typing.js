@@ -1,7 +1,7 @@
 /* typing/typing.js ─ 高速例文タイピングの画面
  * ------------------------------------------------------------------
  * 計算は typing/core.js、文と区切りは typing/data/*.js。このファイルは「見せる」「キーを受ける」「端末に残す」だけ。
- * 記録の置き場所：端末の保存キー typing_v1（このページだけが読み書きする。先生への送信はまだ無い）。
+ * 記録の置き場所：端末の保存キー typing_v1（書くのはこのページだけ。先生へは typing/send.js が「いまの形」だけを送る）。
  *   { view:"basic"|"detail", course:"いま開いているコースid",
  *     c:{ コースid:{ best:{1〜5: 一番広かった回}, runs:{1〜6: 回数}, fast:{最高WPM}, time:{打ちきりの最短ミリ秒},
  *                    god:{time, sents, wpm} } } }
@@ -274,6 +274,21 @@
     var b = e.target.closest ? e.target.closest("button[data-p]") : null;
     if (b) start(parseInt(b.getAttribute("data-p"), 10));
   });
+
+  /* 学年・番号：ほかのページと同じ保存キー（mado_year・mado_num）。入れたらすぐ、いまの形を先生へ送る。
+     このらんが無かったころは、ほかのページで入れていない端末の記録が、だまって届かないままになっていた（2026-12-24 先生の指摘）。 */
+  (function () {
+    var fc = $("f_cls"), fn = $("f_num"), t = null;
+    if (!fc || !fn) return;
+    function han(x) { return String(x || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ""); }
+    function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+    function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function go() { clearTimeout(t); t = setTimeout(function () { if (window.TypingSend) { TypingSend.note(); TypingSend.flush(); } }, 700); }
+    fc.value = get("mado_year"); if (fc.value !== get("mado_year")) fc.value = "";
+    fn.value = han(get("mado_num"));
+    fc.addEventListener("change", function () { set("mado_year", fc.value); go(); });
+    fn.addEventListener("input", function () { fn.value = han(fn.value); set("mado_num", fn.value); go(); });
+  })();
 
   renderHome();
   if (window.TypingSend) TypingSend.flush();

@@ -53,6 +53,15 @@
   .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
   .en{font-family:var(--mono)}
 
+  /* ---- 学年・番号と「先生に届いたか」（typing/send.js） ---- */
+  .who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+  .who label{display:flex;gap:6px;align-items:center;color:var(--mute);font-weight:bold}
+  .who select,.who input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--cell);color:var(--ink)}
+  .who input{width:5em}
+  .who .state{flex:1 1 220px;color:var(--mute)}
+  .who .state[data-s="ok"]{color:var(--green);font-weight:bold}
+  .who .state[data-s="ask"]{color:var(--amber);font-weight:bold}
+
   /* ---- ピラミッド ---- */
   .pyrhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
   .pyrhead .shape{font-size:20px;font-weight:bold}
@@ -190,6 +199,11 @@
       <span><i class="lg"></i>60WPMより速いぶん（点は同じ。名誉）</span>
     </div>
     <p class="hint" id="shapeHint"></p>
+    <div class="who" id="whoBox">
+      <label>学年<select id="f_cls"><option value="">学年</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></label>
+      <label>番号<input id="f_num" inputmode="numeric" pattern="[0-9]*" placeholder="5" autocomplete="off"></label>
+      <span class="state" id="sendState" aria-live="polite"></span>
+    </div>
   </div>
 
   <div class="card">
@@ -259,13 +273,13 @@
 <footer>高速例文タイピング v1</footer>
 </div>
 
-<script src="../assets/school.js"></script>
-<script src="../assets/site.js"></script>
-<script src="core.js"></script>
-<script src="data/course1.js"></script>
-<script src="data/course2.js"></script>
-<script src="data/course3.js"></script>
-<script src="send.js"></script>
-<script src="typing.js"></script>
+<script src="../assets/school.js?v=1224a"></script>
+<script src="../assets/site.js?v=1224a"></script>
+<script src="core.js?v=1224a"></script>
+<script src="data/course1.js?v=1224a"></script>
+<script src="data/course2.js?v=1224a"></script>
+<script src="data/course3.js?v=1224a"></script>
+<script src="send.js?v=1224a"></script>
+<script src="typing.js?v=1224a"></script>
 </body>
 </html>

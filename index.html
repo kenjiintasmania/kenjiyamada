@@ -406,6 +406,7 @@
 <script src="assets/daylog.js?v=1217a"></script>
 <script src="kaiwa/kaiwa.js?v=1222d"></script>
 <script src="typing/core.js?v=1223a"></script>
+<script src="typing/send.js?v=1224a"></script>
 <script>
 /* メニューの木：分類をおすと中身がひらく（ひらくのは1つだけ）。最後にひらいた分類は端末がおぼえる。
    導入先ごとの設定（assets/school.js）：見出し・タブの題・出さないメニュー（hide）。 */
@@ -417,6 +418,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-id="'+id+'"],[data-cat="'+id+'"]'),function(el){ if(el.parentNode) el.parentNode.removeChild(el); }); });
   (function(){ var nr=document.getElementById("newRow"); if(nr&&!nr.querySelector("a")) nr.parentNode.removeChild(nr); })();
   /* トレンドの右に、自分のいまの形を出す（端末の記録を読むだけ。いちばん面積が大きいコース）。記録が無ければ何も出さない。 */
+  /* タイピングの「いまの形」を先生へ（typing/send.js）。トップを開くだけで届くようにして、届く機会をふやす（2026-12-24）。実証モードでは送らない。 */
+  if(window.TypingSend) setTimeout(function(){ TypingSend.flush(); }, 1200);
   (function(){ var box=document.getElementById("trendMy"), C=window.TypingCore; if(!box||!C) return;
     var o; try{ o=JSON.parse(localStorage.getItem("typing_v1")||"{}")||{}; }catch(e){ o={}; }
     var top=null; Object.keys(o.c||{}).forEach(function(id){ var c=o.c[id]||{}, b=[null];
