@@ -121,4 +121,17 @@ ok('記録：AIが見出しをひらがな（\u305f\u306d）で書いても読�
   const p = C.parseRecord('【\u305f\u306dの記録】\n話題1｜石\n〈かたい〉\n【ここまで】', null);
   assert.equal(p.turns, 1);
 });
+ok('安全の決まり：両方のプロンプトに入り、記録の読み取りをこわさない', () => {
+  const S = C.SAFETY;
+  ['個人情報', 'なやみ', '命や体のきけん', 'まちがっていることがある'].forEach(w => assert.ok(S.includes(w), w));
+  assert.ok(!/[〈〉「」｜|]/.test(S), '記録の印を使わない');
+  const round = C.makeRound(['犬'], [], () => 0.3), p = C.buildPrompt(round);
+  assert.ok(p.includes(S) && p.includes('答えを教えない') && p.includes('ひきとめない'));
+  assert.ok(p.indexOf(S) < p.indexOf('【タネの記録】'), '記録の形より前に置く');
+  C.GOALS.forEach(g => g.steps.forEach((_, i) => assert.ok(C.stepPrompt(g.id, i, '犬').includes(S.trim()))));
+  assert.ok(C.looksLikePrompt(p));
+  const rec = '【タネの記録】\n話題1｜' + round.order[0].title + '\n〈なんで？〉\n〈もっと知りたい〉\n【ここまで】';
+  const a = C.parseRecord(rec, round), b = C.parseRecord(S + rec + '\n' + S, round);
+  assert.equal(a.turns, 2); assert.deepEqual(b, a);
+});
 console.log(`\n探求のタネさがし：${n} 件すべて通りました`);

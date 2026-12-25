@@ -57,6 +57,9 @@
   .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
   .mihon{font-size:13.5px;font-weight:bold;border-radius:4px;padding:8px 11px;margin:14px 0 0;background:var(--amber-bg);color:var(--amber)}
   .good{font-size:14px;font-weight:bold;color:var(--green);background:var(--green-bg);border-radius:4px;padding:8px 11px;margin-top:12px}
+  .safe{font-size:13.5px;border:1px solid var(--line,#8884);border-radius:4px;padding:8px 11px;margin-top:12px}
+  .safe ul{margin:4px 0 0;padding-left:1.3em}
+  .safe li{margin:2px 0}
   .warn{font-size:13.5px;font-weight:bold;color:var(--amber);background:var(--amber-bg);border-radius:4px;padding:8px 11px;margin-top:12px}
   .okmsg{font-size:12.5px;font-weight:bold;color:var(--green)}
 
@@ -175,6 +178,14 @@
       <li>気にならない話題は「次」と言って飛ばしてOK。気になったら、好きなだけ話す。</li>
       <li>終わったら「<b>まとめ</b>」と言う → 出てきた【タネの記録】をコピーして、下の2へ。</li>
     </ol>
+    <div class="safe" id="safeNote">
+      <b>AIと話すときの約束</b>
+      <ul>
+        <li>氏名・住所・学校名・電話番号・パスワードは書かない。友だちのことも同じ。</li>
+        <li>AIはまちがえることがあります。大事なことは、本や先生でたしかめる。</li>
+        <li>こまっていること・つらいことは、AIではなく、先生やおうちの人に話す。</li>
+      </ul>
+    </div>
     <details id="ptDetails"><summary>AIに貼る文を見る</summary>
       <textarea class="pt" id="ptText" readonly></textarea>
     </details>
@@ -233,7 +244,7 @@
     <div id="roadBox" class="hide">
       <div class="path" id="path"></div>
       <div id="steps"></div>
-      <p class="hint">「できた」は自分でおします。アプリは点をつけません。各段のAIも、答えは言いません（道具の使い方や書き方の決まりは、聞けば教えてくれます）。</p>
+      <p class="hint">「できた」は自分でおします。アプリは点をつけません。各段のAIも、答えは言いません（道具の使い方や書き方の決まりは、聞けば教えてくれます）。AIと話すときの約束は、1と同じです。</p>
     </div>
   </div>
 
@@ -260,7 +271,7 @@
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="core.js?v=1223c"></script>
+<script src="core.js?v=1225a"></script>
 <script>
 (function(){
 "use strict";
