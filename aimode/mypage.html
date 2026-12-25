@@ -453,7 +453,7 @@ function gate(){
 const PRES_INBOX="tanqPres_inbox";
 function handToPres(raw, theme){
   try{ lsSet(PRES_INBOX, JSON.stringify({ ts:Date.now(), theme:theme||"", raw:String(raw).slice(0,6000) })); }catch(e){}
-  location.href=(window.SITE?SITE.href(APP_PRES):APP_PRES);
+  var u=(window.SITE?SITE.href(APP_PRES):APP_PRES); if(!window.open(u,"_blank")) location.href=u;   // 発表カルテには戻るリンクが無いので別タブで（2026-12-25 先生の依頼）
 }
 $("btnToPres").addEventListener("click",()=>{
   const raw=$("inRaw").value.trim(); if(!raw) return;

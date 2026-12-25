@@ -392,7 +392,7 @@
       host.appendChild(card);
     });
     host.querySelectorAll("[data-app]").forEach(function(b){
-      b.onclick=function(){ var to=b.getAttribute("data-app"); location.href=(window.SITE?SITE.href(to):to); };
+      b.onclick=function(){ var to=b.getAttribute("data-app"); var u=(window.SITE?SITE.href(to):to); if(!window.open(u,"_blank")) location.href=u; };
     });
     bindCopy(); bindOpen();
   }
@@ -491,7 +491,7 @@
   $("f_num").addEventListener("input",function(){ this.value=han(this.value); lsSet("mado_num",this.value); });
   $("manualLv").addEventListener("change",refresh);
   /* v0.95: 鍵は無くなったので、このボタンは探究カルテへの導線に変えた。 */
-  $("unlockBtn").addEventListener("click",function(){ location.href=(window.SITE?SITE.href(APP_KARTE):APP_KARTE); });
+  $("unlockBtn").addEventListener("click",function(){ var u=(window.SITE?SITE.href(APP_KARTE):APP_KARTE); if(!window.open(u,"_blank")) location.href=u; });
   $("sendBtn").addEventListener("click",send);
 })();
 </script>

@@ -264,7 +264,7 @@
       <div class="row">
         <button class="btn ghost small" id="btnExport" type="button">記録を書き出す</button>
         <button class="btn ghost small" id="btnWipe" type="button">このページの記録を全部消す</button>
-        <a class="btn ghost small" href="../aimode/mypage.html">探究カルテへ</a>
+        <a class="btn ghost small" href="../aimode/mypage.html" target="_blank" rel="noopener">探究カルテへ</a>
         <a class="btn ghost small" href="index.html?mihon=1" id="lnkMihon">見本を見る</a>
       </div>
     </details>
@@ -447,7 +447,7 @@ function renderGoal(){
       +'<input class="memo" data-i="'+i+'" maxlength="80" placeholder="やったこと・決めたことを1行で（自分用のメモ）" value="'+esc(e.memo||"")+'">'
       +'<div class="row"><label class="chk"><input type="checkbox" data-i="'+i+'"'+(e.done?" checked":"")+'> できた</label>'
       +'<button type="button" class="btn ghost small" data-p="'+i+'">📋 この段のAIを開く</button><span class="okmsg" data-m="'+i+'"></span>'
-      +(g.id==="tell"&&i===4?'<a class="btn ghost small" href="../aimode/pres.html">発表カルテへ</a>':'')+'</div></div>';
+      +(g.id==="tell"&&i===4?'<a class="btn ghost small" href="../aimode/pres.html" target="_blank" rel="noopener">発表カルテへ</a>':'')+'</div></div>';
   }).join("");
   Array.prototype.forEach.call($("steps").querySelectorAll("input.memo"),function(inp){ inp.addEventListener("input",function(){ var i=+inp.getAttribute("data-i"); arr[i]=arr[i]||{}; arr[i].memo=inp.value; save(); }); });
   Array.prototype.forEach.call($("steps").querySelectorAll("input[type=checkbox]"),function(cb){ cb.addEventListener("change",function(){ var i=+cb.getAttribute("data-i"); arr[i]=arr[i]||{}; arr[i].done=cb.checked; save(); renderGoal(); }); });

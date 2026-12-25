@@ -65,7 +65,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="crumbs"><a href="../index.html">← トップ（英語学習アプリ）</a></div>
+  <div class="crumbs"><a href="../index.html" target="_blank" rel="noopener">← トップ（英語学習アプリ）</a></div>
   <h1>🛠 先生用 管理ページ</h1>
   <div class="sub">単元テストの受付を、授業中だけ「スタート」できます。生徒は受付中のみ受験・提出できます。</div>
 
@@ -183,7 +183,7 @@
       '<div class="sub" data-r="hint" style="font-size:12px;color:#9aa3b2;margin-top:4px"></div>'+
       '<div class="cmsg" data-r="cmsg"></div>'+
       (ex.note? '<div class="meta" style="color:#7a6a55">'+ex.note+'</div>' : '')+
-      '<div class="link" style="margin-top:8px"><a href="'+(ex.url||('../mogi/exam.html?id='+ex.id))+'" target="_blank">テスト画面を開く（生徒用）↗</a></div>';
+      '<div class="link" style="margin-top:8px"><a href="'+(ex.url||('../mogi/exam.html?id='+ex.id))+'" target="_blank" rel="noopener">テスト画面を開く（生徒用）↗</a></div>';
     box.appendChild(c);
     var refs={rows:{}, cmsg:c.querySelector('[data-r=cmsg]'), hint:c.querySelector('[data-r=hint]')};
     [...c.querySelectorAll("tr[data-cls]")].forEach(function(tr){
