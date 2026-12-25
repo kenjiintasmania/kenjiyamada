@@ -24,6 +24,17 @@ r=G.call({kind:"typing", cls:"", num:"7", rows:[{course:"c1", shape:"daichi", ar
 ok(r.result==="error", "学年が無ければ断る");
 G.call({kind:"typing", cls:"2", num:"7", rows:[{course:"c1", shape:"daichi", area:111, played:1, bars:bars(11), runs:1}]});
 
+console.log("— タイピング：ゴッド最速は速いほうを残す（jigaku-37〜） —");
+{ const T=(o)=>G.call({kind:"typing", cls:"1", num:"5", rows:[Object.assign({course:"c1", shape:"ziggurat", played:5, bars:bars(90), runs:3},o)]});
+  const godOf=()=>{ const l=G.call({action:"overview", cls:"1"}).list.find(x=>String(x.num)==="5"); return l.typing.c1; };
+  T({area:900, god:30.5}); ok(godOf().god===30.5, "はじめの最速が入る "+JSON.stringify(godOf()));
+  T({area:950, god:40});   ok(godOf().god===30.5 && godOf().area===950, "面積が上の別端末がおそい最速でも、前の速いほうが残る "+JSON.stringify(godOf()));
+  T({area:960, god:""});   ok(godOf().god===30.5 && godOf().area===960, "空が来ても数字が残る "+JSON.stringify(godOf()));
+  T({area:100, god:20.2}); ok(godOf().god===20.2 && godOf().area===960, "面積が小さくて残す行でも、速い最速だけは入る "+JSON.stringify(godOf()));
+  T({area:100, god:25});   ok(godOf().god===20.2, "面積が小さく最速もおそいなら何も変わらない");
+  T({area:970, god:12.3}); ok(godOf().god===12.3 && godOf().area===970, "速くなれば入れかわる");
+}
+
 console.log("— 生徒のようす：学年ごと・番号ごと・名前なし —");
 G.call({kind:"summary", cls:"3", num:"7", name:"テスト 太郎", w_all:812, w_katsuyo:120, m_best:78, m_done:5, e_full:4.6, e_full_n:3, e_full_pass:2});
 G.call({kind:"summary", cls:"3", num:"12", name:"テスト 花子", w_all:40});
@@ -37,7 +48,7 @@ G.call({kind:"kaiwa", cls:"3", num:"7", rows:[{t:now-3600000, mode:"bamen", them
 const d=(n)=>{ const x=new Date(now+9*3600000-n*86400000); return x.toISOString().slice(0,10); };
 G.call({kind:"daylog", cls:"3", num:"12", sid:"s1", rows:[{d:d(1), app:"words", q:30, ok:20, nw:5},{d:d(10), app:"words", q:50, ok:40, nw:9}]});
 r=G.call({action:"overview", kind:"admin", cls:"3"});
-ok(r.result==="ok" && r.ver==="jigaku-36" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
+ok(r.result==="ok" && r.ver==="jigaku-37" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
 ok(!/テスト|太郎|花子/.test(JSON.stringify(r)), "★名前は返さない");
 const a=r.list.find(x=>x.num==="7"), b=r.list.find(x=>x.num==="12");
 ok(a.sum.w_all===812 && a.sum.m_best===78 && a.sum.e_full===4.6 && a.sum.e_full_n===3, "成績まとめの数 "+JSON.stringify(a.sum));

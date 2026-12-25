@@ -503,7 +503,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-36";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-37";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1803,6 +1803,8 @@ function race7_(d){
  * タイピングの記録は端末にしか無かったので、先生用の一覧（admin/seito.html）に出すために足した（2026-12-23 先生の依頼）。
  * ・タブ「タイピング」は自動で作られる。ほかのタブには書かない（成績まとめの列は足していない）。
  * ・1人・1コースで1行。届くたびにその行を書きかえる。ただし、別の端末から小さい面積が届いても、大きいほうを残す（記録は下げない）。
+ * ・ゴッド最速の列だけは、行を書きかえるときも残すときも「速いほう（秒の小さいほう）」を残す。空と数字なら数字（jigaku-37〜・2026-12-25 先生の依頼）。
+ *   それまでは、別の端末から届くと前の端末の最速が消え、面積が小さくて残す行に来た速い最速は入らなかった。
  * ・名前の列は無い（「学年＋番号」でつき合わせる）。打った中身は来ない。入るのは形・面積・バーの点・回数だけ。
  * ・バーの点は 0〜100（はやさは 60WPM で100）。面積は10本のバーの合計（満点1000）。 */
 var TYPING_SHEET = "タイピング";
@@ -1842,8 +1844,14 @@ function handleTyping(d){
                  course, shape, clamp(r.area, 1000), clamp(r.played, 5)].concat(bars, [clamp(r.runs, 99999), (isFinite(god) && god > 0) ? Math.round(god*10)/10 : ""]);
       if (at[course] === -1) continue;                                      // 同じコースが2回来たら、先のほうだけ
       if (at[course] !== undefined){
-        var cur = old[at[course]];
-        if ((Number(cur[5])||0) > row[5]) continue;                         // 前のほうが広い＝そのまま残す
+        var cur = old[at[course]], gi = header.length-1;
+        var og = Number(cur[gi]), ng = Number(row[gi]);                     // ゴッド最速：速いほうを残す（空は 0 になるので「無い」あつかい）
+        var best = (og > 0 && ng > 0) ? Math.min(og, ng) : (og > 0 ? og : (ng > 0 ? ng : ""));
+        if ((Number(cur[5])||0) > row[5]){                                  // 前のほうが広い＝行はそのまま残す。最速だけ、速くなっていれば入れる
+          if (best !== "" && !(og > 0 && og <= best)) sh.getRange(at[course]+2, gi+1).setValue(best);
+          continue;
+        }
+        row[gi] = best;
         sh.getRange(at[course]+2, 1, 1, header.length).setValues([row]);
       } else { at[course] = -1; add.push(row); }
       n++;
