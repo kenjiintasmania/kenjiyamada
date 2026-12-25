@@ -134,4 +134,17 @@ ok('安全の決まり：両方のプロンプトに入り、記録の読み取�
   const a = C.parseRecord(rec, round), b = C.parseRecord(S + rec + '\n' + S, round);
   assert.equal(a.turns, 2); assert.deepEqual(b, a);
 });
+ok('ヒント：対話用の文だけに入り、えらんだだけの返事は数えない', () => {
+  const H = C.HINT, round = C.makeRound(['犬'], [], () => 0.3), p = C.buildPrompt(round);
+  ['わからない', 'ヒント', 'もっと他の案', 'テーマを変える', '休憩する', '1つの話題で1回だけ'].forEach(w => assert.ok(H.includes(w), w));
+  assert.ok(p.includes(H) && p.includes(C.SAFETY) && p.includes('答えを教えない'));
+  assert.ok(p.indexOf(H) < p.indexOf('【タネの記録】'));
+  assert.ok(!/そっけないとき（[^）]*わからない/.test(p), 'わからないは、そっけない返事の例から外す');
+  C.GOALS.forEach(g => g.steps.forEach((_, i) => assert.ok(!C.stepPrompt(g.id, i, '犬').includes('【ヒント'))));
+  const q = C.extractQuotes('〈わからない〉〈ヒント〉〈2〉〈３番〉〈2番がいい。〉〈もっと他の案〉〈テーマを変える〉〈休憩する〉〈つづける〉〈ヒント出して！〉〈2ひきいるとどうなるの？〉〈100回ためしたい〉');
+  assert.deepEqual(q, ['わからない', '2ひきいるとどうなるの？', '100回ためしたい']);
+  const rec = '【タネの記録】\n話題1｜' + round.order[0].title + '\n〈わからない〉\n〈2〉\n〈なんで？〉\n【ここまで】';
+  assert.equal(C.parseRecord(rec, round).turns, 2);
+  assert.equal(C.parseRecord(H + C.SAFETY + rec, round).turns, 2);
+});
 console.log(`\n探求のタネさがし：${n} 件すべて通りました`);
