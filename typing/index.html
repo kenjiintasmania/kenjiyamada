@@ -127,6 +127,8 @@
   .tbar{height:6px;background:var(--cell);border:1px solid var(--line);border-radius:3px;margin:8px 0 14px;overflow:hidden}
   .tbar i{display:block;height:100%;width:100%;background:var(--ink)}
   #stage{position:relative;cursor:text}
+  .gram{font-size:13px;color:var(--mute);margin-bottom:4px}
+  .gram b{color:var(--ink,inherit);font-weight:700;margin-left:.5em}
   .prompt{font-size:24px;line-height:1.9;min-height:50px;word-break:break-word}
   .prompt .ch{border-bottom:3px solid transparent;padding-bottom:1px;margin-right:.45em;white-space:nowrap;display:inline-block}
   .prompt .ch.e{font-family:var(--mono)}
@@ -240,6 +242,7 @@
     </div>
     <div class="tbar"><i id="p_bar"></i></div>
     <div id="stage">
+      <div class="gram hide" id="p_gram"></div>
       <div class="prompt" id="p_prompt"></div>
       <div class="typed" id="p_typed"></div>
       <input id="cap" type="text" inputmode="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="ここに打つ">

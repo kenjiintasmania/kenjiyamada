@@ -150,6 +150,8 @@
   function renderPlay(miss) {
     var s = course.sentences[run.si], text = run.texts[run.si], ci = run.ci;
     $("p_prog").textContent = "文 " + (run.si + 1) + " / " + texts.length;
+    var g = $("p_gram"), gu = phase === GOD ? "" : (s.unit || "");   // 文法名はフェイズ1〜5だけ。ゴッドモードは何も出さない
+    g.classList.toggle("hide", !gu); g.innerHTML = gu ? '文法<b>' + esc(gu) + '</b>' : "";
     $("p_prompt").innerHTML = promptHTML(s, C.chunkAt(s, ci));
     var as = C.assisted(run), to = Math.max(run.assistTo, ci);
     var cur = as ? text.charAt(ci) : "";

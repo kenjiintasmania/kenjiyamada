@@ -115,4 +115,10 @@ ok('コース2・3も、区切りをつなぐと英文と同じ。“ ” は " 
   assert.equal(run.done, true); assert.equal(run.first, 4);
 });
 
+ok('3コースとも、どの文にも文法名（unit）がある。コース3はコース1と同じ番号の文法名', () => {
+  const c2 = require('../../typing/data/course2.js'), c3 = require('../../typing/data/course3.js');
+  for (const c of [course, c2, c3]) for (const s of c.sentences) assert.ok(typeof s.unit === 'string' && s.unit.length > 0, s.en);
+  c3.sentences.forEach((s, i) => assert.equal(s.unit, course.sentences[i].unit));
+});
+
 console.log(`typing_core: ${n} 件 OK（17文の合計 ${total} 文字 = ${(total / 5).toFixed(1)} 語）`);
