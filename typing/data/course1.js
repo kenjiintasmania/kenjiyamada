@@ -13,8 +13,11 @@
  * odai・frame・fnote … 「＝ か V か」（えらんでから打つ練習・2026-12-26）で使う。
  *   odai  … 主語を落とした自然な日本語のお題。★本に無いので、作り手が付けた（仮）。
  *   frame … その文の枠。eq＝「＝」（左右でつりあう情報をならべる）／v＝「V」（動作を言う）／both＝どちらをえらんでも合っているあつかい。
- *           ★分け方は仮。both は、進行形・受け身・2つの文が入った文で、先生がまだ決めていないもの（決まったら eq か v に書きかえる）。
- *   fnote … both の文で、えらんだあとに出すひとこと（文のつくり）。
+ *           ★分け方は仮。ただし 9番（進行形）・10番（受け身）・17番は、先生が「＝」と決めた（2026-12-27）。
+ *             先生の考え方：時制を支配するのがメインの動詞（are walking・Are … interested の be）。
+ *             17番は「ベスト ＝ 誰か、すぐ分かる」と捉える（who is the best がメインの文法）。
+ *           both はいまは使っていない（決めていない文が出てきたときのために、画面と計算には残してある）。
+ *   fnote … both の文で、えらんだあとに出すひとこと（文のつくり）。いまは使っていない。
  *
  * コースを足すとき：同じ形のファイルをもう1つ作り、typing/index.html で読みこむ（画面と判定は変えなくてよい）。
  * ------------------------------------------------------------------ */
@@ -50,10 +53,10 @@
         odai: "長いこと、ずっとやってきたんだ。", frame: "v",
         chunks: [["We", "ぼくらは", "s"], ["have", "今までずっと", "a"], ["played", "してきた", "v"], ["for a long time", "長いあいだ", "o"]] },
       { en: "We are walking to the park now.", ja: "今、公園まで歩いてるところさ。", unit: "⑨進行形", end: ".", vEnd: 2,
-        odai: "今、公園まで歩いてるところ。", frame: "both", fnote: "進行形：are ＋ walking",
+        odai: "今、公園まで歩いてるところ。", frame: "eq",
         chunks: [["We", "ぼくらは", "s"], ["are", "＝", "a"], ["walking", "歩いています", "v"], ["to the park", "公園まで", "o"], ["now", "今", "o"]] },
       { en: "Are you interested in tennis?", ja: "テニスに興味ある？", unit: "⑩受け身", end: "?", vEnd: 2,
-        odai: "テニスに興味ある？", frame: "both", fnote: "受け身：Are ＋ interested",
+        odai: "テニスに興味ある？", frame: "eq",
         chunks: [["Are", "～ですか", "a"], ["you", "きみは", "s"], ["interested", "きょうみがある", "v"], ["in tennis", "テニスに", "o"]] },
       { en: "Will you play with us?", ja: "一緒にやるかい？", unit: "⑪疑問文", end: "?", vEnd: 2,
         odai: "一緒にやる？", frame: "v",
@@ -74,7 +77,7 @@
         odai: "だから気楽にやりなよ。", frame: "v",
         chunks: [["So", "だから", "o"], ["take", "やって", "v"], ["it", "それを", "o"], ["easy", "気楽に", "o"]] },
       { en: "We'll know who is the best.", ja: "誰が最強かすぐにわかるよ。", unit: "⑰２つの文をつなぐ接着剤", end: ".", vEnd: 1,
-        odai: "誰が最強か、すぐわかるよ。", frame: "both", fnote: "know（V）の中に who is the best（＝）",
+        odai: "誰が最強か、すぐわかるよ。", frame: "eq",
         chunks: [["We'll", "ぼくらは～だろう", "s"], ["know", "わかる", "v"], ["who", "だれが", "o"], ["is", "＝", "v"], ["the best", "最強", "o"]] }
     ]
   };

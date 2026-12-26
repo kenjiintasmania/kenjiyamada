@@ -19,9 +19,10 @@ ok(S.length === 17 && E.usable(S), "17文とも odai と frame がある");
 ok(S.every(s => !/^(私|わたし|ぼく|僕|おれ|俺|彼|かれ|ぼくら|私たち)(は|が|ら)/.test(s.odai)), "★お題は主語から始まらない（「私は」から入れない）");
 ok(S.every(s => s.frame !== "both" || s.fnote), "どちらでも○の文には、ひとこと（fnote）がある");
 const cnt = { eq: 0, v: 0, both: 0 }; S.forEach(s => cnt[s.frame]++);
-ok(cnt.eq === 3 && cnt.v === 11 && cnt.both === 3, "分け方（仮）：＝3・V11・どちらでも3 " + JSON.stringify(cnt));
-ok(S.filter(s => s.frame === "eq").every(s => / (am|is) /.test(s.en)) && S.filter(s => s.frame === "v").every(s => !/\b(am|is|are)\b/i.test(s.en)),
-  "＝ の文には am/is があり、V の文には be 動詞が無い");
+ok(cnt.eq === 6 && cnt.v === 11 && cnt.both === 0, "分け方：＝6・V11・どちらでも0 " + JSON.stringify(cnt));
+ok([8, 9, 16].every(i => S[i].frame === "eq"), "★9番（進行形）・10番（受け身）・17番は、先生が決めたとおり ＝");
+ok(S.filter(s => s.frame === "eq").every(s => /\b(am|is|are)\b/i.test(s.en)) && S.filter(s => s.frame === "v").every(s => !/\b(am|is|are)\b/i.test(s.en)),
+  "＝ の文には be 動詞（am/is/are）があり、V の文には be 動詞が無い");
 ok(!E.usable(course("course2.js").slice(-1)[0].sentences), "お題の無いコースでは出さない（usable が false）");
 
 console.log("— えらぶ：合っていれば打つ番、ちがっても進まない・引かない —");
