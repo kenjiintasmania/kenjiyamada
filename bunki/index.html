@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<title>分岐1訓練｜言いたいことから ＝ か V か</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
+<!--
+  bunki/index.html ─ 分岐1訓練（v1・2026-12-27）
+
+   先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の第1分岐の訓練。
+     ・「感想・ようすをいいたいとき」のようにジャンルを出す。
+     ・枠 ＝・V から、正しいほうをえらぶ。
+     ・合っていたら ジャンル／文法構造／例文 の順に出す。
+     ・「次の問題へ進む」ボタンで進む。
+   タイピングの「＝ か V か」（typing/・例文を見てえらんでから打つ）はウォーミングアップで、これとは別のもの。ここでは打たない。
+   方針：減点しない。ちがうほうをえらんでも、もう一方が光るだけ。
+
+   ★記録はどこにも残さない・送らない（端末にも残さない）。ほかのページの記録は読まない・変えない。
+   ★出す11本と進めかたは bunki/core.js。仮のもの（分け方・ジャンルの文・出す順・ちがったときの見せ方）もそこに書いてある。
+-->
+<style>
+  :root{
+    --font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono","Roboto Mono",Consolas,"Courier New",monospace;
+    --ink:#16181d; --paper:#f5f4f0; --panel:#ffffff; --cell:#faf9f6; --line:#d6d3ca; --mute:#5a5e66; --off:#c4c1b8;
+    --fill:#16181d; --onfill:#f5f4f0; --amber:#8a6100; --amber-bg:#faf3df; --green:#17663a; --green-bg:#eef6f1;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ink:#e9ebef; --paper:#1a1d22; --panel:#23272e; --cell:#1e2228; --line:#383e49; --mute:#a9b0bd; --off:#565d6a;
+    --fill:#383e49; --onfill:#e9ebef; --amber:#f0b545; --amber-bg:#38301d; --green:#74d6a0; --green-bg:#1e3329;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.65;padding:0 0 60px}
+  .wrap{max-width:720px;margin:0 auto;padding:0 15px}
+  .hero{border-bottom:1px solid var(--line);padding:18px 0 14px;margin-bottom:14px}
+  .hero h1{margin:0;font-size:22px}
+  .hero p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+  .crumbs{font-size:12.5px;margin-bottom:6px}
+  .crumbs a{color:var(--mute);text-decoration:none;font-weight:bold}
+  .hide{display:none!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:17px 17px 19px;margin:14px 0}
+  h2{font-size:16.5px;margin:0 0 10px}
+  .btn{font:inherit;font-size:16px;font-weight:bold;border:1px solid var(--fill);border-radius:4px;padding:11px 20px;cursor:pointer;color:var(--onfill);background:var(--fill)}
+  .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .btn kbd{font-family:var(--mono);font-size:12px;font-weight:normal;opacity:.75;margin-left:8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 0}
+  .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+
+  /* ---- 問題 ---- */
+  .top{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--mute)}
+  .top b{color:var(--ink);font-size:15px}
+  .top .sp{flex:1 1 10px}
+  .ask{font-size:13px;color:var(--mute);margin:14px 0 2px}
+  .genre{font-size:27px;font-weight:bold;line-height:1.45;margin:0 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pick button{font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;
+    background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:14px 8px 12px;min-height:104px}
+  .pick button b{font-size:40px;line-height:1.15}
+  .pick button span{font-size:13px;color:var(--mute)}
+  .pick button kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 7px;color:var(--mute);background:var(--cell);margin-top:4px}
+  .pick button:hover{border-color:var(--ink)}
+  .pick button.want{border-color:var(--green);background:var(--green-bg);animation:nudge .18s}
+  .pick button.right{border-color:var(--green);background:var(--green-bg)}
+  .pick button.right b{color:var(--green)}
+  .pick button.dim{opacity:.35}
+  .pick.lock button{cursor:default}
+  .pick.lock button:hover{border-color:var(--line)}
+  .pick.lock button.right:hover{border-color:var(--green)}
+  @keyframes nudge{30%{transform:translateX(3px)}70%{transform:translateX(-2px)}}
+  .note{font-size:13.5px;color:var(--mute);min-height:23px;margin-top:8px}
+
+  /* ---- 合っていたとき：ジャンル／文法構造／例文 ---- */
+  .ans{margin-top:14px;border:1px solid var(--green);border-radius:6px;background:var(--green-bg);padding:6px 15px}
+  .ans dl{margin:0}
+  .ans .ln{display:grid;grid-template-columns:5.2em 1fr;gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px dashed var(--line)}
+  .ans .ln:first-child{border-top:0}
+  .ans dt{font-size:12px;color:var(--mute);font-weight:bold}
+  .ans dd{margin:0;font-size:20px;font-weight:bold;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .ans dd.en{font-family:var(--mono);font-size:22px}
+  .ans dd.en span{display:block}
+  @media(max-width:480px){ .genre{font-size:23px} .ans .ln{grid-template-columns:1fr;gap:0} .ans dd{font-size:18px} .ans dd.en{font-size:20px} }
+
+  /* ---- ひとまわりのまとめ ---- */
+  .good{font-size:15px;font-weight:bold;color:var(--green);background:var(--green-bg);border-radius:4px;padding:9px 12px;margin-top:4px}
+  .again{font-size:13.5px;margin-top:14px}
+  .again .item{border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin-top:8px;background:var(--cell)}
+  .again .item .g{font-weight:bold;font-size:15px}
+  .again .item .s{font-size:14px}
+  .again .item .e{font-family:var(--mono);font-size:14px;color:var(--mute)}
+  .again .fr{display:inline-block;font-weight:bold;border:1px solid var(--ink);border-radius:4px;padding:0 8px;margin-right:8px}
+  details{font-size:13px;color:var(--mute)}
+  details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
+  details li{margin:3px 0}
+  footer{text-align:center;color:var(--mute);font-size:12px;margin-top:26px}
+</style>
+<!-- このページは明るい版・暗い版の色を自分で持っているので、ページ別の見た目ファイル（assets/skin）は読まない -->
+<script>window.__THEME_PAGE="index";</script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
+  <h1>🔀 分岐1訓練</h1>
+  <p>言いたいことが決まったら、最初に ＝ か V かを決める。</p>
+</div></div>
+
+<div class="wrap">
+
+<!-- ============ 問題 ============ -->
+<div id="quiz">
+  <div class="card">
+    <div class="top"><b id="q_no"></b><span class="sp"></span><span id="q_round"></span></div>
+    <p class="ask">これを英語で言うなら、どっちの枠？</p>
+    <p class="genre" id="q_genre" aria-live="polite"></p>
+    <div class="pick" id="q_pick" role="group" aria-label="枠をえらぶ">
+      <button type="button" data-f="eq"><b>＝</b><span>左右でつりあう</span><kbd>F</kbd></button>
+      <button type="button" data-f="v"><b>V</b><span>動作を言う</span><kbd>J</kbd></button>
+    </div>
+    <div class="note" id="q_note" aria-live="polite"></div>
+    <div class="ans hide" id="q_ans" aria-live="polite">
+      <dl>
+        <div class="ln"><dt>ジャンル</dt><dd id="a_genre"></dd></div>
+        <div class="ln"><dt>文法構造</dt><dd id="a_shape"></dd></div>
+        <div class="ln"><dt>例文</dt><dd class="en" id="a_ex" lang="en"></dd></div>
+      </dl>
+    </div>
+    <div class="row hide" id="q_nextRow">
+      <button class="btn" id="q_next" type="button">次の問題へ進む<kbd>Enter</kbd></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ひとまわりのまとめ ============ -->
+<div id="end" class="hide">
+  <div class="card">
+    <h2 id="e_title"></h2>
+    <div class="good" id="e_good"></div>
+    <div class="again hide" id="e_again"></div>
+    <div class="row">
+      <button class="btn" id="e_more" type="button">もう1周<kbd>Enter</kbd></button>
+      <a class="btn ghost" href="../index.html" style="text-decoration:none">トップへ</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <details>
+    <summary>やりかた</summary>
+    <ul>
+      <li>「〜をいいたいとき」と出ます。英語にするなら <b>＝</b>（左右でつりあう情報をならべる）か <b>V</b>（動作を言う）か、えらびます。</li>
+      <li>ボタンをおすか、キーボードの <b>F</b>（＝）・<b>J</b>（V）でえらべます。</li>
+      <li>合っていると、ジャンル・文法構造・例文が出ます。「次の問題へ進む」（Enterキー）で次へ。</li>
+      <li>ちがうほうをえらんでも、点はへりません。もう一方が光るので、そちらをえらぶと進みます。</li>
+      <li>11本でひとまわりです。順番は毎回かわります。記録は残しません。</li>
+    </ul>
+  </details>
+</div>
+
+<footer>分岐1訓練 v1</footer>
+</div>
+
+<script src="../assets/school.js?v=1224a"></script>
+<script src="../assets/site.js?v=1224a"></script>
+<script src="core.js?v=1227a"></script>
+<script>
+(function(){
+  "use strict";
+  var C=window.BunkiCore, $=function(id){ return document.getElementById(id); };
+  var round=null, rounds=0, lastId="", movedAt=0;
+  var pickBox=$("q_pick"), btns=Array.prototype.slice.call(pickBox.querySelectorAll("button"));
+
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function blur(){ try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){} }
+
+  function startRound(){
+    round=C.createRound(C.order(lastId)); rounds++;
+    $("end").classList.add("hide"); $("quiz").classList.remove("hide");
+    showQuestion();
+  }
+
+  function showQuestion(){
+    var it=C.current(round);
+    $("q_no").textContent=(round.i+1)+" / "+round.order.length;
+    $("q_round").textContent=rounds>1?rounds+"周目":"";
+    $("q_genre").textContent=it.genre;
+    btns.forEach(function(b){ b.className=""; b.disabled=false; });
+    pickBox.classList.remove("lock");
+    $("q_note").textContent="";
+    $("q_ans").classList.add("hide"); $("q_nextRow").classList.add("hide");
+    movedAt=Date.now();
+  }
+
+  function choose(f){
+    if(!round||round.done) return;
+    var res=C.pick(round,f), it=C.current(round);
+    if(res==="miss"){
+      btns.forEach(function(b){ var on=b.getAttribute("data-f")===it.frame; b.classList.toggle("want",on); b.classList.toggle("dim",!on); });
+      $("q_note").textContent="もう一方です。光っているほうをえらぶと進みます。";
+      return;
+    }
+    if(res!=="ok") return;
+    btns.forEach(function(b){ var on=b.getAttribute("data-f")===it.frame; b.className=on?"right":"dim"; });
+    pickBox.classList.add("lock");
+    $("q_note").textContent="";
+    $("a_genre").textContent=it.genre;
+    $("a_shape").textContent=it.shape;
+    $("a_ex").innerHTML=it.ex.map(function(x){ return "<span>"+esc(x)+"</span>"; }).join("");
+    var last=round.i===round.order.length-1;
+    $("q_next").firstChild.nodeValue=last?"まとめを見る":"次の問題へ進む";
+    $("q_ans").classList.remove("hide"); $("q_nextRow").classList.remove("hide");
+    movedAt=Date.now();
+  }
+
+  function goNext(){
+    if(!round||Date.now()-movedAt<200) return;          // 続けて2回おしたときに、1問とばさないため
+    var it=C.current(round), res=C.next(round);
+    if(res==="skip") return;
+    if(it) lastId=it.id;
+    if(res==="end") return showEnd();
+    showQuestion();
+  }
+
+  function showEnd(){
+    var s=C.summary(round);
+    $("quiz").classList.add("hide"); $("end").classList.remove("hide");
+    $("e_title").textContent="11本、ひとまわりしました"+(rounds>1?"（"+rounds+"周目）":"");
+    $("e_good").textContent=s.first===s.total
+      ? "11本ぜんぶ、1回目でえらべました。"
+      : "1回目でえらべた分岐："+s.first+" 本";
+    var box=$("e_again");
+    if(s.again.length){
+      box.innerHTML="つぎの周で、ここを先に思い出すと速くなります。"+s.again.map(function(it){
+        return '<div class="item"><div class="g"><span class="fr">'+C.FRAMES[it.frame]+'</span>'+esc(it.genre)+'</div>'+
+          '<div class="s">'+esc(it.shape)+'</div><div class="e" lang="en">'+it.ex.map(esc).join("　")+'</div></div>'; }).join("");
+      box.classList.remove("hide");
+    } else { box.innerHTML=""; box.classList.add("hide"); }
+    movedAt=Date.now();
+    window.scrollTo(0,0);
+  }
+
+  btns.forEach(function(b){ b.addEventListener("click",function(){ choose(b.getAttribute("data-f")); blur(); }); });
+  $("q_next").addEventListener("click",function(){ goNext(); blur(); });
+  $("e_more").addEventListener("click",function(){ if(Date.now()-movedAt<200) return; startRound(); blur(); });
+
+  /* キーボード：F／＝キー → ＝、J／Vキー → V、Enter・スペース → 次へ。日本語入力のままでも押した場所（code）で受ける。 */
+  function keyOf(e){
+    var k=(e.key||"").toLowerCase(), c=e.code||"";
+    if(k==="f"||c==="KeyF"||k==="="||k==="＝") return "eq";
+    if(k==="j"||c==="KeyJ"||k==="v"||c==="KeyV") return "v";
+    if(k==="enter"||k===" "||c==="Space"||c==="Enter"||c==="NumpadEnter") return "go";
+    return "";
+  }
+  document.addEventListener("keydown",function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+    var k=keyOf(e); if(!k) return;
+    var t=e.target, tag=t&&t.tagName;
+    if(k==="go"&&(tag==="A"||tag==="SUMMARY")) return;            // リンクと「やりかた」は、そのままの動き
+    e.preventDefault(); blur();
+    if(k==="go"){
+      if(!$("end").classList.contains("hide")){ if(Date.now()-movedAt>=200) startRound(); }
+      else goNext();
+    } else if(!$("quiz").classList.contains("hide")) choose(k);
+  });
+  document.addEventListener("keyup",function(e){ if(keyOf(e)==="go"){ var tag=e.target&&e.target.tagName; if(tag!=="A"&&tag!=="SUMMARY") e.preventDefault(); } });
+
+  startRound();
+})();
+</script>
+</body>
+</html>
