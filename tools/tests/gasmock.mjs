@@ -1,7 +1,10 @@
 /* score_gas.gs を Node 上で動かすための最小のスプレッドシート模型 */
 import { readFileSync } from "node:fs";
-export function loadGas(){
-  function Sheet(name){ this.name=name; this.v=[]; }
+/* loadGas()            … いまの tools/score_gas.gs を動かす
+   loadGas({src:文字列}) … 渡した中身を動かす（前の版と見くらべる・列を足した版を試す ときに使う） */
+export function loadGas(opts){
+  opts=opts||{};
+  function Sheet(name){ this.name=name; this.v=[]; this.notes={}; }
   Sheet.prototype._ensure=function(r,c){
     while(this.v.length<r) this.v.push([]);
     for(const row of this.v) while(row.length<c) row.push("");
@@ -13,6 +16,14 @@ export function loadGas(){
   Sheet.prototype.getMaxRows=function(){ return Math.max(this.v.length, 1); };
   Sheet.prototype.getMaxColumns=function(){ return Math.max(...this.v.map(r=>r.length), 1); };
   Sheet.prototype.insertColumnsAfter=function(a,n){ this._ensure(this.v.length||1, a+n); };
+  /* 本物と同じく、pos 列めの左に n 列はさむ（もとの列は右へずれる。セルのメモもいっしょにずれる） */
+  Sheet.prototype.insertColumnsBefore=function(pos,n){
+    this._ensure(this.v.length||1, pos);
+    for(const row of this.v) row.splice(pos-1, 0, ...new Array(n).fill(""));
+    const moved={};
+    for(const k of Object.keys(this.notes)){ const [r,c]=k.split(",").map(Number); moved[r+","+(c>=pos? c+n : c)]=this.notes[k]; }
+    this.notes=moved; this.inserted=(this.inserted||0)+n;
+  };
   Sheet.prototype.setFrozenRows=function(){};
   Sheet.prototype.appendRow=function(arr){ const n=this.getLastRow(); this.v.splice(n, 0, arr.slice()); };   // 本物と同じく、中身のある最後の行のすぐ下
   Sheet.prototype.insertRowsAfter=function(a,n){ const c=this.getMaxColumns(); for(let i=0;i<n;i++) this.v.splice(a, 0, new Array(c).fill("")); };
@@ -30,6 +41,8 @@ export function loadGas(){
       getValue(){ return sh.v[r-1][c-1]; },
       setValues(m){ for(let i=0;i<nr;i++) for(let j=0;j<nc;j++) sh.v[r-1+i][c-1+j]=m[i][j]; return this; },
       setValue(x){ sh.v[r-1][c-1]=x; return this; },
+      getNote(){ return sh.notes[r+","+c] || ""; },
+      setNote(x){ if(x==null||x==="") delete sh.notes[r+","+c]; else sh.notes[r+","+c]=String(x); return this; },
       clearContent(){ for(let i=0;i<nr;i++) for(let j=0;j<nc;j++) sh.v[r-1+i][c-1+j]=""; return this; },
       /* 本物と同じく、その範囲の行だけを並べかえる（[{column,ascending}]） */
       sort(spec){
@@ -71,7 +84,7 @@ export function loadGas(){
     ContentService:{ createTextOutput(t){ return { setMimeType(){ return {__text:t}; }, __text:t }; }, MimeType:{JSON:"json"} },
     console, Date, JSON, String, Number, Math, Object, Array, RegExp, isNaN, parseInt, parseFloat, Error,
   };
-  const src=readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
+  const src=(opts.src!=null) ? String(opts.src) : readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
   const names=Object.keys(g);
   const fn=new Function(...names, src+"\n;return {doPost:doPost, gateStatus:gateStatus, setGate:setGate, rebuildMasteryTotals:rebuildMasteryTotals, rebuildMasteryBoard:rebuildMasteryBoard, rebuildUnitBoard:rebuildUnitBoard, rebuildJigakuUnits:(typeof rebuildJigakuUnits==='function'?rebuildJigakuUnits:null), __SS:SpreadsheetApp.openById()};");
   const api=fn(...names.map(k=>g[k]));

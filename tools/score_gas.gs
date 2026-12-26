@@ -227,6 +227,7 @@ function rebuildJigakuUnits(){
   if (!lock.tryLock(10000)) return 0;   // 取れなければ次の送信でやり直す
   try{
     var sm = getSheet(SUMMARY_SHEET, SUMMARY_COLS.map(function(c){return c.head;}));
+    alignSummaryCols_(sm, true);   // 固定の列が足されていたら、先に空の列をはさむ（jigaku-39〜。ここはロックの中）
 
     var vals = lg.getRange(1,1,lg.getLastRow(), lg.getLastColumn()).getValues();
     var C = {};
@@ -439,7 +440,82 @@ var SUMMARY_COLS = [
    その中身の clearSummaryCols_）を外した。走らせると「成績まとめ」の列の中身が消えるため。
    覚え書き：固定列を末尾に足すと、その位置には前まで「自学_◯◯」が入っていたので、
    見出しは新しくなっても数字が古い自学の値のまま残る（max 列だと古い大きな数が勝ちつづける）。
-   今後 列を足すときに古い値をどう空にするかは未決（2026-12-26 時点）。 */
+   → jigaku-39 で、列を足したときは空の列をはさむ形にした（下の alignSummaryCols_ を参照）。 */
+
+/* ★jigaku-39（2026-12-26）：固定の列を足したときに、古い数字が新しい列の値として残らないようにする。
+ *   「成績まとめ」は、固定の列（SUMMARY_COLS）の右に、自学ログから毎回作りなおす列（自学_◯◯ など）が並ぶ。
+ *   固定の列を末尾に1つ足すと、その位置にはそれまで自学の列があった。前の版は位置だけを見ていたので、
+ *   見出しだけが新しくなり、自学の数字が新しい列の「これまでの値」として残った（最大値の列だと勝ちつづける）。
+ *   手元の模型で再現：送っていない新しい列に 48 が入り、本当の点 30 を送っても 48 のまま。
+ *
+ *   直しかた：
+ *   ・固定の列がいくつあるかを、シート自身に控える（「成績まとめ」A1 のメモに「固定列数=71」）。
+ *   ・コードの列の数が控えより多いとき＝列を足したとき。足したぶんの位置に、新しい見出しとはちがう見出しの列が
+ *     あれば、そこに**空の列をはさむ**。もとの列は見出しごと右へずれるだけで、消さないし上書きもしない
+ *     （ずれた自学の列は、次に自学の記録が届いたとき、これまでどおり自学ログから作りなおされる）。
+ *   ・控えが無いとき（この版を貼って最初の1回・メモを消したとき）は、いまの数を控えるだけで何も動かさない。
+ *   ・控えのほうが多いとき（コードから列を減らしたとき）も、控えを直すだけで何も動かさない。
+ *   ・見出しの文字を変えただけのとき（数は同じ）は、これまでどおり位置で引きつぐ。
+ *   ・迷ったら動かさない：足したぶんの位置に、もう新しい見出しが1つでもあれば、はさまない。
+ *   ・列をはさむのはロックを取れたときだけ。取れなかった送信は、足したぶんの列には今回さわらない
+ *     （見出しも数字も書かない。数字はマイページが毎回送ってくるので、次の送信で入る）。
+ *   ・読むだけの所（先生用ページの「生徒のようす」など）は列をそろえない。列を足して貼ってから、
+ *     最初の送信が届くまでのあいだだけ、足した列に自学の数字が見えることがある（シートは書きかえない）。
+ *   ★列を足すのは、これまでどおり **必ず末尾**。まん中に足すと、この仕組みでも守れない。 */
+var SUMMARY_NOTE_KEY = "固定列数=";
+function summaryPrevWidth_(sh){
+  var m = String(sh.getRange(1,1).getNote() || "").match(/固定列数=(\d+)/);
+  return m ? Number(m[1]) : null;
+}
+function setSummaryWidthNote_(sh, w){
+  var cell = sh.getRange(1,1), cur = String(cell.getNote() || "");
+  var line = SUMMARY_NOTE_KEY + w + "（受け側の控えです。消したり書きかえたりしないでください）";
+  // 先生が A1 に自分のメモを書いていたら、それは残して、控えの行だけを足す／入れかえる
+  var out = /固定列数=\d+[^\n]*/.test(cur) ? cur.replace(/固定列数=\d+[^\n]*/, line)
+                                            : (cur ? cur + "\n" + line : line);
+  cell.setNote(out);
+}
+/* 使ってよい固定列の数を返す（ふつうは SUMMARY_COLS.length）。
+   haveLock=true は、呼ぶ側がもうロックを持っているとき（中で取りなおさない・放さない）。 */
+function alignSummaryCols_(sh, haveLock){
+  var width = SUMMARY_COLS.length;
+  var prev = summaryPrevWidth_(sh);
+  if (prev === width) return width;                                   // いつもはここで終わり
+  if (prev == null){ setSummaryWidthNote_(sh, width); return width; }  // 控えが無い：控えるだけ
+  if (prev > width){ setSummaryWidthNote_(sh, width); return width; } // 列が減った：控えを直すだけで、何も動かさない
+  var lock = null;
+  if (!haveLock){
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(8000)) return prev;                             // 今回は足したぶんにさわらない
+  }
+  try{
+    prev = summaryPrevWidth_(sh);                                     // ロックを取ったあとで読みなおす
+    if (prev == null || prev >= width) return width;                  // ほかの送信がもう済ませた
+    var lastCol = sh.getLastColumn();
+    if (prev >= 4 && lastCol > prev){
+      var n = Math.min(lastCol, width) - prev;
+      var old = sh.getRange(1, prev+1, 1, n).getValues()[0];
+      var other = 0, same = 0;
+      for (var i=0;i<n;i++){
+        var h = String(old[i] == null ? "" : old[i]).trim();
+        if (h === "") continue;
+        if (h === SUMMARY_COLS[prev+i].head) same++; else other++;
+      }
+      if (other > 0 && same === 0) sh.insertColumnsBefore(prev+1, width - prev);
+    }
+    setSummaryWidthNote_(sh, width);
+    return width;
+  } finally { if (lock) lock.releaseLock(); }
+}
+/* 「成績まとめ」を開いて、列をそろえ、見出しを書く。width＝今回 読み書きしてよい固定列の数。 */
+function summarySheet_(haveLock){
+  var header = SUMMARY_COLS.map(function(c){return c.head;});
+  var sh = getSheet(SUMMARY_SHEET, header);
+  var w = alignSummaryCols_(sh, haveLock);
+  // 既存ヘッダが古い場合に備え、毎回ヘッダを最新定義に整える
+  sh.getRange(1,1,1,w).setValues([header.slice(0, w)]);
+  return {sh:sh, width:w, header:header};
+}
 
 /* ===== 単元テスト（先生がゲートを開けた時だけ受験・記録） ===== *
  * 合言葉（PIN）：管理ページ（/admin/）でスタート/ストップを押すときに使います。
@@ -484,7 +560,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-38";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-39";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -602,11 +678,8 @@ function handleEiken(d){
 /* ===== (B) 成績まとめ：1人1行で upsert ===== */
 function handleSummary(d){
   d._ts = new Date();
-  var header = SUMMARY_COLS.map(function(c){return c.head;});
-  var sh = getSheet(SUMMARY_SHEET, header);
-
-  // 既存ヘッダが古い場合に備え、毎回ヘッダを最新定義に整える
-  sh.getRange(1,1,1,header.length).setValues([header]);
+  // 開く・列をそろえる・見出しを書く（jigaku-39〜。列を足したときに古い数字を引きつがないため）
+  var S = summarySheet_(false), sh = S.sh;
 
   var key = String(d.cls||"").trim() + " / " + String(d.num||"").trim();
   var lastRow = sh.getLastRow();
@@ -620,13 +693,13 @@ function handleSummary(d){
     }
   }
 
-  var width = SUMMARY_COLS.length;
+  var width = S.width;   // ふつうは SUMMARY_COLS.length。列を足した直後にロックが取れなかったときだけ、前の数
   if (rowIndex < 0){
     // 新規：そのまま1行追加
-    sh.appendRow(buildRow(d, null));
+    sh.appendRow(buildRow(d, null).slice(0, width));
   } else {
     var cur = sh.getRange(rowIndex,1,1,width).getValues()[0];
-    sh.getRange(rowIndex,1,1,width).setValues([buildRow(d, cur)]);
+    sh.getRange(rowIndex,1,1,width).setValues([buildRow(d, cur).slice(0, width)]);
   }
 }
 
@@ -1006,9 +1079,7 @@ function masteryTotals(cls, num){
 /* その子の合計点を書きなおす。成績まとめに行が無ければ作る
    （マイページから一度も送っていない＝到達度テストしかやっていない子のため）。 */
 function updateMasterySummary(cls, num, name){
-  var header = SUMMARY_COLS.map(function(c){return c.head;});
-  var sh = getSheet(SUMMARY_SHEET, header);
-  sh.getRange(1,1,1,header.length).setValues([header]);
+  var S = summarySheet_(true), sh = S.sh;   // masteryReset のロックの中から呼ばれる
   var key = String(cls).trim() + " / " + String(num).trim();
   var last = sh.getLastRow(), rowIndex = -1;
   if (last >= 2){
@@ -1025,7 +1096,7 @@ function updateMasterySummary(cls, num, name){
   var t = masteryTotals(cls, num);
   MASTERY_SUM_COL.forEach(function(m){
     var i = summaryColIndex_(m.key);
-    if (i >= 0) sh.getRange(rowIndex, i+1).setValue(t[m.exam] || 0);
+    if (i >= 0 && i < S.width) sh.getRange(rowIndex, i+1).setValue(t[m.exam] || 0);
   });
   return t;
 }
@@ -1047,9 +1118,7 @@ function rebuildMasteryTotals(){
     if (v[i][2]) name[k] = String(v[i][2]);
   }
   if (!order.length) return "到達度テストの記録がありません";
-  var header = SUMMARY_COLS.map(function(c){return c.head;});
-  var sh = getSheet(SUMMARY_SHEET, header);
-  sh.getRange(1,1,1,header.length).setValues([header]);
+  var S = summarySheet_(false), sh = S.sh, header = S.header;
   // いまある行（学年/番号 → 行番号）
   var last = sh.getLastRow(), rowOf = {};
   if (last >= 2){
@@ -1069,7 +1138,7 @@ function rebuildMasteryTotals(){
   var n = sh.getLastRow() - 1, totals = {};
   order.forEach(function(k){ totals[k] = masteryTotals(seen[k].cls, seen[k].num); });
   MASTERY_SUM_COL.forEach(function(m){
-    var ci = summaryColIndex_(m.key); if (ci < 0) return;
+    var ci = summaryColIndex_(m.key); if (ci < 0 || ci >= S.width) return;
     var col = sh.getRange(2, ci+1, n, 1).getValues();
     order.forEach(function(k){ col[rowOf[k]-2][0] = totals[k][m.exam] || 0; });
     sh.getRange(2, ci+1, n, 1).setValues(col);
