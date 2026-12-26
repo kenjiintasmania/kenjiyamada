@@ -560,7 +560,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-39";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-40";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1835,20 +1835,25 @@ function race7_(d){
  * ・ゴッド最速の列だけは、行を書きかえるときも残すときも「速いほう（秒の小さいほう）」を残す。空と数字なら数字（jigaku-37〜・2026-12-25 先生の依頼）。
  *   それまでは、別の端末から届くと前の端末の最速が消え、面積が小さくて残す行に来た速い最速は入らなかった。
  * ・名前の列は無い（「学年＋番号」でつき合わせる）。打った中身は来ない。入るのは形・面積・バーの点・回数だけ。
- * ・バーの点は 0〜100（はやさは 60WPM で100）。面積は10本のバーの合計（満点1000）。 */
+ * ・バーの点は 0〜100（はやさは 60WPM で100）。面積は10本のバーの合計（満点1000）。
+ * ・jigaku-40〜（2026-12-26）：「＝ か V か」（えらんでから打つ練習）のぶんを、右はしに3列足した（えらぶはやさの点・正確さの点・回数）。
+ *   行に eqv:{sp, ap, runs} が付いて来たときだけ入れる。来なければ、前の値をそのまま残す（消さない）。
+ *   はやさの点＋正確さの点が大きいほうの組を残し、回数は多いほうを残す（面積の大小で行を残すときも、この3列は別に見る）。
+ *   受けとれる版だと分かるように、返事に eqv:1 を付ける（typing/send.js が見る）。ゴッド最速の列の場所（19列目）は動かしていない。 */
 var TYPING_SHEET = "タイピング";
 var TYPING_SHAPES = { none:"まだ土地だけ", daichi:"台地", tou:"台地に立つ塔", pyramid:"ピラミッド", ziggurat:"ジッグラト" };
 function typingHeader_(){
   var h = ["更新日時","学年","番号","コース","形","面積(1000)","できたフェイズ数"];
   for (var p=1; p<=5; p++) h.push("P"+p+"はやさ", "P"+p+"正確さ");
-  return h.concat(["挑戦回数","ゴッド最速(秒)"]);
+  return h.concat(["挑戦回数","ゴッド最速(秒)","えらぶ(＝V)はやさ","えらぶ(＝V)正確さ","えらぶ(＝V)回数"]);   // ★足すのは必ず右はし（overview_ が列の番号で読む）
 }
+var TYPING_GOD_COL = 18, TYPING_EQV_COL = 19;   // 0から数えた列の番号（ゴッド最速／＝V の3列の先頭）
 function handleTyping(d){
   var header = typingHeader_();
   var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
   if (!cls || !num) return {result:"error", message:"学年と番号がありません"};
   var rows = (d.rows && d.rows.length) ? d.rows : [];
-  if (!rows.length) return {result:"ok", rows:0, typing:1};
+  if (!rows.length) return {result:"ok", rows:0, typing:1, eqv:1};
   var clamp = function(v, hi){ var n = Number(v); return isFinite(n) ? Math.max(0, Math.min(hi, Math.round(n))) : 0; };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
@@ -1869,18 +1874,24 @@ function handleTyping(d){
       var bars = [], b = (r.bars && r.bars.length) ? r.bars : [];
       for (var j=0; j<10; j++) bars.push(clamp(b[j], 100));
       var god = Number(r.god);
+      var ev = (r.eqv && typeof r.eqv === "object") ? [clamp(r.eqv.sp, 100), clamp(r.eqv.ap, 100), clamp(r.eqv.runs, 99999)] : null;   // 「＝ か V か」。来ていなければ null
       var row = [now, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
-                 course, shape, clamp(r.area, 1000), clamp(r.played, 5)].concat(bars, [clamp(r.runs, 99999), (isFinite(god) && god > 0) ? Math.round(god*10)/10 : ""]);
+                 course, shape, clamp(r.area, 1000), clamp(r.played, 5)].concat(bars, [clamp(r.runs, 99999), (isFinite(god) && god > 0) ? Math.round(god*10)/10 : ""], ev || ["","",""]);
       if (at[course] === -1) continue;                                      // 同じコースが2回来たら、先のほうだけ
       if (at[course] !== undefined){
-        var cur = old[at[course]], gi = header.length-1;
+        var cur = old[at[course]], gi = TYPING_GOD_COL, ei = TYPING_EQV_COL;
         var og = Number(cur[gi]), ng = Number(row[gi]);                     // ゴッド最速：速いほうを残す（空は 0 になるので「無い」あつかい）
         var best = (og > 0 && ng > 0) ? Math.min(og, ng) : (og > 0 ? og : (ng > 0 ? ng : ""));
-        if ((Number(cur[5])||0) > row[5]){                                  // 前のほうが広い＝行はそのまま残す。最速だけ、速くなっていれば入れる
+        // ＝V の3列：前の値があれば、点の合計が大きいほうの組を残す。回数は多いほう。今回来ていなければ、前の値のまま。
+        var oe = (cur[ei] === "" && cur[ei+1] === "" && cur[ei+2] === "") ? null : [Number(cur[ei])||0, Number(cur[ei+1])||0, Number(cur[ei+2])||0];
+        var keep = !ev ? oe : !oe ? ev : ((ev[0]+ev[1] >= oe[0]+oe[1]) ? [ev[0], ev[1], Math.max(ev[2], oe[2])] : [oe[0], oe[1], Math.max(ev[2], oe[2])]);
+        var eqvCells = keep || ["","",""];
+        if ((Number(cur[5])||0) > row[5]){                                  // 前のほうが広い＝行はそのまま残す。最速と ＝V だけ、変わっていれば入れる
           if (best !== "" && !(og > 0 && og <= best)) sh.getRange(at[course]+2, gi+1).setValue(best);
+          if (keep && (!oe || keep[0] !== oe[0] || keep[1] !== oe[1] || keep[2] !== oe[2])) sh.getRange(at[course]+2, ei+1, 1, 3).setValues([keep]);
           continue;
         }
-        row[gi] = best;
+        row[gi] = best; row[ei] = eqvCells[0]; row[ei+1] = eqvCells[1]; row[ei+2] = eqvCells[2];
         sh.getRange(at[course]+2, 1, 1, header.length).setValues([row]);
       } else { at[course] = -1; add.push(row); }
       n++;
@@ -1890,7 +1901,7 @@ function handleTyping(d){
       if (sh.getMaxRows() < last + add.length) sh.insertRowsAfter(sh.getMaxRows(), last + add.length - sh.getMaxRows());
       sh.getRange(last+1, 1, add.length, header.length).setValues(add);
     }
-    return {result:"ok", rows:n, typing:1};
+    return {result:"ok", rows:n, typing:1, eqv:1};
   } finally { lock.releaseLock(); }
 }
 
@@ -1977,7 +1988,9 @@ function overview_(d){
     var course = String(rows[r][3]).trim(); if (!course) continue;
     var bars = []; for (var b=0; b<10; b++) bars.push(Number(rows[r][7+b]) || 0);
     s.typing[course] = {shape: shapeId[String(rows[r][4]).trim()] || "none", area: Number(rows[r][5]) || 0, played: Number(rows[r][6]) || 0,
-                        bars: bars, runs: Number(rows[r][17]) || 0, god: Number(rows[r][18]) || 0};
+                        bars: bars, runs: Number(rows[r][17]) || 0, god: Number(rows[r][TYPING_GOD_COL]) || 0,
+                        eqv: (rows[r].length > TYPING_EQV_COL + 2 && rows[r][TYPING_EQV_COL] !== "" && rows[r][TYPING_EQV_COL] != null)   // 「＝ か V か」（jigaku-40〜）。やっていなければ null
+                          ? {sp: Number(rows[r][TYPING_EQV_COL]) || 0, ap: Number(rows[r][TYPING_EQV_COL+1]) || 0, runs: Number(rows[r][TYPING_EQV_COL+2]) || 0} : null};
     seenDay(s, dayOf(rows[r][0]));
   }
 

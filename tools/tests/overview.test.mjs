@@ -35,6 +35,24 @@ console.log("— タイピング：ゴッド最速は速いほうを残す（jig
   T({area:970, god:12.3}); ok(godOf().god===12.3 && godOf().area===970, "速くなれば入れかわる");
 }
 
+console.log("— タイピング：「＝ か V か」の3列（jigaku-40〜） —");
+{ const T=(o)=>G.call({kind:"typing", cls:"1", num:"9", rows:[Object.assign({course:"c1", shape:"daichi", played:1, bars:bars(40), runs:2, area:80},o)]});
+  const of=()=>{ const l=G.call({action:"overview", cls:"1"}).list.find(x=>String(x.num)==="9"); return l.typing.c1; };
+  let q=T({}); ok(q.typing===1 && q.eqv===1 && of().eqv===null, "＝V が来ていなければ空のまま。返事に eqv:1 "+JSON.stringify(of()));
+  const hd=G.dump("タイピング")[0];
+  ok(hd.length===22 && hd[18]==="ゴッド最速(秒)" && hd[19]==="えらぶ(＝V)はやさ" && hd[21]==="えらぶ(＝V)回数", "見出しは右はしに3列足すだけ（ゴッド最速は19列目のまま）"+JSON.stringify(hd.slice(17)));
+  T({eqv:{sp:60, ap:80, runs:1}});            ok(of().eqv.sp===60 && of().eqv.ap===80 && of().eqv.runs===1, "＝V が入る "+JSON.stringify(of().eqv));
+  T({area:90});                               ok(of().area===90 && of().eqv && of().eqv.sp===60, "★＝V 無しで行を書きかえても、前の ＝V は残る "+JSON.stringify(of()));
+  T({eqv:{sp:30, ap:50, runs:4}});            ok(of().eqv.sp===60 && of().eqv.ap===80 && of().eqv.runs===4, "点の合計が小さい組は入れない。回数は多いほう "+JSON.stringify(of().eqv));
+  T({area:10, eqv:{sp:90, ap:100, runs:2}});  ok(of().area===90 && of().eqv.sp===90 && of().eqv.ap===100 && of().eqv.runs===4, "面積が小さくて残す行でも、＝V は広がれば入る "+JSON.stringify(of()));
+  T({area:10, eqv:{sp:999, ap:-5, runs:"x"}});ok(of().eqv.sp===90 && of().eqv.ap===100, "おかしな数は 0〜100 に止めてからくらべる "+JSON.stringify(of().eqv));
+  G.call({kind:"typing", cls:"1", num:"10", rows:[{course:"c1", shape:"none", area:0, played:0, bars:bars(0), runs:0, eqv:{sp:55, ap:60, runs:1}}]});
+  const only=G.call({action:"overview", cls:"1"}).list.find(x=>String(x.num)==="10");
+  ok(only && only.typing.c1.eqv.sp===55 && only.typing.c1.played===0, "＝V だけやった人の行も入る "+JSON.stringify(only&&only.typing.c1));
+  const five=G.call({action:"overview", cls:"1"}).list.find(x=>String(x.num)==="5");
+  ok(five.typing.c1.god===12.3 && five.typing.c1.eqv===null, "前からある行（ゴッド最速）はそのまま "+JSON.stringify(five.typing.c1));
+}
+
 console.log("— 生徒のようす：学年ごと・番号ごと・名前なし —");
 G.call({kind:"summary", cls:"3", num:"7", name:"テスト 太郎", w_all:812, w_katsuyo:120, m_best:78, m_done:5, e_full:4.6, e_full_n:3, e_full_pass:2});
 G.call({kind:"summary", cls:"3", num:"12", name:"テスト 花子", w_all:40});
@@ -48,7 +66,7 @@ G.call({kind:"kaiwa", cls:"3", num:"7", rows:[{t:now-3600000, mode:"bamen", them
 const d=(n)=>{ const x=new Date(now+9*3600000-n*86400000); return x.toISOString().slice(0,10); };
 G.call({kind:"daylog", cls:"3", num:"12", sid:"s1", rows:[{d:d(1), app:"words", q:30, ok:20, nw:5},{d:d(10), app:"words", q:50, ok:40, nw:9}]});
 r=G.call({action:"overview", kind:"admin", cls:"3"});
-ok(r.result==="ok" && r.ver==="jigaku-39" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
+ok(r.result==="ok" && r.ver==="jigaku-40" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
 ok(!/テスト|太郎|花子/.test(JSON.stringify(r)), "★名前は返さない");
 const a=r.list.find(x=>x.num==="7"), b=r.list.find(x=>x.num==="12");
 ok(a.sum.w_all===812 && a.sum.m_best===78 && a.sum.e_full===4.6 && a.sum.e_full_n===3, "成績まとめの数 "+JSON.stringify(a.sum));

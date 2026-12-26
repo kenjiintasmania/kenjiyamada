@@ -18,6 +18,10 @@
 
    ★採点はこのページがやる。生成AIは使わない。記録はこの端末に残す。先生へは「いまの形」のまとめだけを送る（typing/send.js・受け側は jigaku-35〜）。
    ★数えかたと形の決めかたは typing/core.js、文と区切りは typing/data/course1.js。
+
+   「＝ か V か」（2026-12-26）：日本語のお題を見て、先に枠（＝／V）を1キーでえらび、すぐ英文を打つ練習。
+     えらぶ「はやさ」と「正確さ」を同じ2本のバーで出す。減点は無い。ピラミッドの形と面積には入れない。
+     数えかたは typing/eqv_core.js、お題と枠は typing/data/course1.js の odai・frame（どちらも仮）。お題のあるコースでだけ出る。
 -->
 <style>
   :root{
@@ -149,6 +153,28 @@
   .nextline .ch{margin-right:.4em;display:inline-block}
   .nextline .ch.e{font-family:var(--mono)}
   .note{font-size:13px;border-radius:4px;padding:8px 11px;margin-top:10px;background:var(--amber-bg);color:var(--amber)}
+  /* ---- 「＝ か V か」：お題と、枠をえらぶ2つのボタン ---- */
+  .prompt .odai{font-size:26px;font-weight:bold}
+  .prompt .none{font-size:20px}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 2px}
+  .pick button{font:inherit;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+    background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:10px 8px;min-height:58px}
+  .pick button kbd{font-family:var(--mono);font-size:13px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--mute);background:var(--cell)}
+  .pick button b{font-size:27px;line-height:1}
+  .pick button span{font-size:13px;color:var(--mute)}
+  .pick button:hover{border-color:var(--ink)}
+  .pick button.on{border-color:var(--ink);background:var(--cell)}
+  .pick button.want{border-color:var(--green);background:var(--green-bg);animation:nudge .18s}
+  .pick button.dim{opacity:.38}
+  .pick.wait button{opacity:.45;cursor:default}
+  .fnote{font-size:13px;color:var(--mute);min-height:21px;margin-top:5px}
+  .fnote.go{color:var(--green);font-weight:bold}
+  .again{font-size:13.5px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .again ul{margin:6px 0 0;padding-left:1.2em}
+  .again li{margin:4px 0}
+  .again .fr{display:inline-block;font-weight:bold;border:1px solid var(--ink);border-radius:4px;padding:0 7px;margin:0 4px}
+  .again .en{color:var(--mute);font-size:12.5px}
+  #eqBars{margin-top:10px}
   #cap{position:absolute;left:0;bottom:0;width:100%;height:46px;opacity:0;border:0;padding:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent}
 
   /* ---- 結果 ---- */
@@ -213,6 +239,20 @@
     <div class="phases" id="phaseList"></div>
   </div>
 
+  <div class="card hide" id="eqCard">
+    <h2>＝ か V か（えらんでから打つ・1回2分）</h2>
+    <p class="hint" style="margin-top:0">日本語のお題を見て、主語より先に枠を決めます。<b>＝</b>…左右でつりあう情報をならべる／<b>V</b>…動作を言う。えらんだら、すぐ英文を打ちます。</p>
+    <div id="eqBars" class="detail"></div>
+    <div class="legend">
+      <span><i class="la"></i>正確さ（1回目でえらべた割合）</span>
+      <span><i class="ls"></i>えらぶはやさ（1問1.5秒で満点）</span>
+    </div>
+    <div class="row">
+      <button class="btn" id="eqStart" type="button">やってみる</button>
+      <span class="hint" id="eqRec" style="margin:0"></span>
+    </div>
+  </div>
+
   <div class="card">
     <details>
       <summary>やりかた</summary>
@@ -225,6 +265,8 @@
         <li>はやさは「打てた文字÷5」を1語として、1分あたりの語数（WPM）で出します。60WPMで満点です。</li>
         <li>正確さは、うすい文字を見ずに、1回目で打てた文字の割合です。60文字より少ないときは、60文字のうちの割合になります。</li>
         <li>ピラミッドには、フェイズごとに一番広かった回が残ります。あとの回で形がへることはありません。</li>
+        <li>「＝ か V か」は、お題の日本語を見て、先に <b>F</b>（＝）か <b>J</b>（V）で枠をえらび、すぐ英文を打ちます。ちがう枠をえらんでも点はへりません。合っている枠が光るので、そちらをえらぶと進みます。</li>
+        <li>「＝ か V か」のバーは、えらぶはやさ（1問1.5秒で満点）と、1回目でえらべた割合です。5問より少ないときは、5問のうちの割合になります。ピラミッドとは別に、一番広かった回が残ります。</li>
         <li id="keepNote">記録はこの端末にだけ残ります。</li>
       </ul>
     </details>
@@ -244,12 +286,18 @@
     <div id="stage">
       <div class="gram hide" id="p_gram"></div>
       <div class="prompt" id="p_prompt"></div>
+      <div class="pick hide" id="p_pick" role="group" aria-label="枠をえらぶ">
+        <button type="button" data-f="eq"><kbd>F</kbd><b>＝</b><span>左右でつりあう</span></button>
+        <button type="button" data-f="v"><kbd>J</kbd><b>V</b><span>動作を言う</span></button>
+      </div>
+      <div class="fnote hide" id="p_fnote" aria-live="polite"></div>
       <div class="typed" id="p_typed"></div>
       <input id="cap" type="text" inputmode="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="ここに打つ">
     </div>
     <div class="nextline" id="p_next"></div>
     <div class="note hide" id="p_ime">日本語入力になっています。半角英数（直接入力）に切りかえて打ってください。</div>
     <div class="row">
+      <button class="btn hide" id="p_go" type="button">はじめる（スペースキー）</button>
       <button class="btn ghost sm" id="p_hint" type="button">ヒント（Tabキー）</button>
       <span class="sp"></span>
       <button class="btn ghost sm" id="p_quit" type="button">やめる（記録しない）</button>
@@ -279,10 +327,11 @@
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
 <script src="core.js?v=1224a"></script>
-<script src="data/course1.js?v=1224a"></script>
+<script src="eqv_core.js?v=1226a"></script>
+<script src="data/course1.js?v=1226a"></script>
 <script src="data/course2.js?v=1224a"></script>
 <script src="data/course3.js?v=1224a"></script>
-<script src="send.js?v=1224a"></script>
-<script src="typing.js?v=1224a"></script>
+<script src="send.js?v=1226a"></script>
+<script src="typing.js?v=1226a"></script>
 </body>
 </html>
