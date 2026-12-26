@@ -48,7 +48,7 @@ G.call({kind:"kaiwa", cls:"3", num:"7", rows:[{t:now-3600000, mode:"bamen", them
 const d=(n)=>{ const x=new Date(now+9*3600000-n*86400000); return x.toISOString().slice(0,10); };
 G.call({kind:"daylog", cls:"3", num:"12", sid:"s1", rows:[{d:d(1), app:"words", q:30, ok:20, nw:5},{d:d(10), app:"words", q:50, ok:40, nw:9}]});
 r=G.call({action:"overview", kind:"admin", cls:"3"});
-ok(r.result==="ok" && r.ver==="jigaku-37" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
+ok(r.result==="ok" && r.ver==="jigaku-38" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
 ok(!/テスト|太郎|花子/.test(JSON.stringify(r)), "★名前は返さない");
 const a=r.list.find(x=>x.num==="7"), b=r.list.find(x=>x.num==="12");
 ok(a.sum.w_all===812 && a.sum.m_best===78 && a.sum.e_full===4.6 && a.sum.e_full_n===3, "成績まとめの数 "+JSON.stringify(a.sum));

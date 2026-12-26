@@ -124,11 +124,8 @@ console.log("— 合計点が、ほかの書き込みで消えないか —");
   const msg = G.rebuildMasteryTotals ? G.rebuildMasteryTotals() : "(呼べない)";
   ok(col()===195, "★入れなおしても195点のまま（"+col()+"／"+msg+"）");
 
-  // ④ 2列を空にする関数が、その2列だけを空にする
-  const before = G.dump("成績まとめ")[0].length;
-  const r2 = G.clearMasteryTotalCols ? G.clearMasteryTotalCols() : "(呼べない)";
-  ok(col()===0 || col()===null || isNaN(col()), "clearMasteryTotalCols で空になる（"+col()+"／"+r2+"）");
-  ok(G.dump("成績まとめ")[0].length===before, "列の数は変わらない");
+  // ④（2列を空にする clearMasteryTotalCols の検査）は jigaku-38 で関数ごと外した。
+  //    走らせると成績まとめの列の中身が消える関数は、GAS に置かないことにしたため。
 }
 
 

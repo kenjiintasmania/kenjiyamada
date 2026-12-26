@@ -444,35 +444,16 @@ var SUMMARY_COLS = [
   {key:"e_full_pass", head:"英検_フル合格数", max:true},
   {key:"e_full_by",   head:"英検_フル級別",   max:false},
   /* --- jigaku-24 で追加：中2 習熟度テスト対策 232（2学期末・231と同じ範囲）。★必ず末尾。
-     貼ったあとに clearNewMockCol232() を1回だけ実行すること（その位置には前まで「自学_◯◯」が入っているため）。 */
+     （当時は貼ったあとに clearNewMockCol232() を1回だけ実行する約束だった。その関数は jigaku-38 で外した。下の注を参照） */
   {key:"m_c2_232",  head:"模試_232",        max:true}
 ];
 
-/* ★1回だけ実行（GASエディタで関数を選んで▶）。
-   固定列を末尾に足すと、その位置には前まで「自学_◯◯」が入っていたので、
-   見出しは新しくなっても数字が古い自学の値のまま残る。しかも max 列なので
-   Math.max で古い大きな数が勝ちつづける。足した直後に1回だけ空にする。 */
-function clearNewSummaryCols(){ return clearSummaryCols_(["模試_341","模試_342","模試_福岡1"]); }
-/* jigaku-11 で足した2列ぶん。貼ったあとに1回だけ実行する。 */
-function clearMasteryTotalCols(){ return clearSummaryCols_(MASTERY_SUM_COL.map(function(m){ return SUMMARY_COLS[summaryColIndex_(m.key)].head; })); }
-/* jigaku-13 で足した1列ぶん。貼ったあとに1回だけ実行する。 */
-function clearNewMockCol231(){ return clearSummaryCols_(["模試_231"]); }
-/* jigaku-24 で足した1列ぶん。貼ったあとに1回だけ実行する。 */
-function clearNewMockCol232(){ return clearSummaryCols_(["模試_232"]); }
-function clearSummaryCols_(names){
-  var sh = getSS().getSheetByName(SUMMARY_SHEET);
-  if (!sh || sh.getLastRow() < 2) return "対象の行がありません";
-  var head = sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0]
-               .map(function(h){ return String(h).trim(); });
-  var n = 0;
-  names.forEach(function(h){
-    var i = head.indexOf(h);
-    if (i < 0) return;
-    sh.getRange(2, i+1, sh.getLastRow()-1, 1).clearContent();
-    n++;
-  });
-  return n + " 列を空にしました（" + names.join("／") + "）";
-}
+/* ★jigaku-38（2026-12-26）：ここにあった「1回だけ実行」の関数
+   （clearNewSummaryCols / clearMasteryTotalCols / clearNewMockCol231 / clearNewMockCol232 と、
+   その中身の clearSummaryCols_）を外した。走らせると「成績まとめ」の列の中身が消えるため。
+   覚え書き：固定列を末尾に足すと、その位置には前まで「自学_◯◯」が入っていたので、
+   見出しは新しくなっても数字が古い自学の値のまま残る（max 列だと古い大きな数が勝ちつづける）。
+   今後 列を足すときに古い値をどう空にするかは未決（2026-12-26 時点）。 */
 
 /* ===== 単元テスト（先生がゲートを開けた時だけ受験・記録） ===== *
  * 合言葉（PIN）：管理ページ（/admin/）でスタート/ストップを押すときに使います。
@@ -517,7 +498,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "trial-jigaku-37";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "trial-jigaku-38";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1347,29 +1328,8 @@ function handleUnitTest(d){
   } finally { lock.releaseLock(); }
 }
 
-/* ===================== データのリフレッシュ（先生が手動で1回実行） ===================== *
- * Apps Scriptエディタで関数 refreshData を選んで［実行］すると、
- *  ・各タブの見出しを最新（組→学年）にそろえ直し、
- *  ・古い記録（2A/3A混在など）をすべて消去します。
- * ※消したくない記録があるときは、先にシートを複製してから実行してください。     */
-function refreshData(){
-  var ss = getSS();
-  resetSheet(ss, SUMMARY_SHEET, SUMMARY_COLS.map(function(c){return c.head;}));
-  resetSheet(ss, EIKEN_SHEET, ["日時","学年","番号","名前","版","級","モード","得点","満点","正答率","合否"]);
-  resetSheet(ss, UNIT_LOG, ["提出日時","セッション","試験","学年","番号","名前","得点","満点","正答率(%)","版"]);
-  // 単元管理：すべて「閉」・提出数0にリセット
-  var u = ss.getSheetByName(UNIT_SHEET);
-  if (u) u.clear();
-  u = getSheet(UNIT_SHEET, ["試験ID","タイトル","状態","セッション","開始時刻","提出数"]);
-  for (var ex in UNIT_EXAMS) u.appendRow([ex, UNIT_EXAMS[ex], "閉", "", "", 0]);
-  return "リフレッシュ完了：見出しを学年にそろえ、古い記録を消去しました。";
-}
-function resetSheet(ss, name, header){
-  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
-  sh.clear();
-  sh.appendRow(header);
-  sh.setFrozenRows(1);
-}
+/* ★jigaku-38（2026-12-26）：ここにあった refreshData()（と、その中身の resetSheet）を外した。
+   走らせると「成績まとめ」「英検テスト履歴」「単元テスト記録」「単元管理」の記録がすべて消えるため。 */
 
 /* ===================== 学習方針（マイページのコメント用） ===================== *
  * 「設定」シートの A列「学習方針」の行の B列に方針コードを保存。管理ページ(/admin)から設定します。
@@ -1527,7 +1487,7 @@ function listMissingUnit(examId){
 
 /* ===================== AI×成績 相関タブ（成績ツールから1クリックで自動生成） ===================== *
  * 「成績まとめ」（1人1行）に、AImodeログ（学年＋番号で集計）を横付けした「相関」シートを作る。
- * 押すたびに最新化。タブ名（確定「AImodeログ」。log_gas の既定 TAB="AIログ" は本番で揃える）に依存せず、
+ * 押すたびに最新化。タブ名（2026-12-26 時点の本番は「AIログ」＝log_gas の既定 TAB。「AImodeログ」は古い名前）に依存せず、
  * 「AI活用レベル(推定)」列の有無で自動検出するので、改名・二重タブでも追従します。手動の数式入力も不要。
  * ※ log_gas とは「学年・番号・レベル座標・AI活用レベル(推定)」の“列見出し名”で受け渡す契約。       */
 var CORR_SHEET = "相関";

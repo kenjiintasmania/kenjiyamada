@@ -247,7 +247,7 @@
   /* いま置いてある tools/score_gas.gs の版。これ未満だと、
      単元テスト③④が開けない（jigaku-7 で UNIT_EXAMS に入った）か、
      模試341/342・福岡①の列が成績まとめに出ない（jigaku-8 で追加）。 */
-  var ADMIN_NEED = 37;
+  var ADMIN_NEED = 38;
   /* 版ごとに「その版で足したもの」。サーバーがそれより古いときは、足りないものだけを言う
      （以前は差が1つでも「単元テスト③④が開かない…」と古い定型文を出していて、大げさだった）。 */
   var SINCE = {
@@ -270,7 +270,8 @@
     32: "日々の記録が2回入らない（送信ID）・きょうの分もその日のうちに届く・7日間レースにウォーミングアップと例文音読の語数が入る",
     33: "7日間レースの学習が「問題数」になる（生徒の画面の「この7日間」と同じ）",
     35: "高速例文タイピングの形と面積が「タイピング」タブに届く・「生徒のようす」（admin/seito.html）の一覧が読める",
-    37: "タイピングのゴッド最速が、別の端末から送っても速いほうで残る"
+    37: "タイピングのゴッド最速が、別の端末から送っても速いほうで残る",
+    38: "走らせると記録が消える関数（refreshData と「1回だけ実行」の4つ）がサーバーのコードから外れる（生徒の画面と記録の入り方は変わらない）"
   };
   function missingSince(vn){
     var out=[]; for(var v in SINCE) if(Number(v) > vn) out.push("jigaku-"+v+"：" + SINCE[v]);
@@ -293,9 +294,7 @@
         "次に GAS を開いたときに貼りかえてください。足りないもの：<br>・"+missingSince(Number(vn)).join("<br>・")+"<br>"+STALE; }
     else if(st && st.ver){ el.style.display="block"; el.className="card warn";
       el.innerHTML="⚠️ サーバーの版が古いようです（いま "+st.ver+"／想定は jigaku-"+ADMIN_NEED+" 以上）。"+
-        "このままだと 単元テスト③④が開かない・模試341/342・福岡①の列が出ない・到達度テストが開かない、といったことが起きます。<br>"+STALE+
-        "<br>※ jigaku-8 からの更新なら、貼ったあとに GASエディタで <b>clearNewSummaryCols()</b> を1回だけ実行してください"+
-        "（末尾に足した3列に、前の「自学_◯◯」の数字が残っているため）。"; }
+        "このままだと 単元テスト③④が開かない・模試341/342・福岡①の列が出ない・到達度テストが開かない、といったことが起きます。<br>"+STALE; }
     else if(st && st.result==="ok" && gateOK(st)){ el.style.display="none"; }      // 動作OK（旧版でもゲート対応なら警告しない）
     else if(st && st.result==="ok"){ el.style.display="block"; el.className="card warn"; el.innerHTML=STALE; } // ゲート非対応＝本当に旧版
     else if(st && st.result==="error" && st.message){ el.style.display="block"; el.className="card warn"; el.textContent="⚠️ サーバーからのエラー：「"+st.message+"」"; } // 真因をそのまま表示（例：スプレッドシートが見つかりません＝score_gasにIDを直書き＋新バージョンで再デプロイ）
