@@ -912,7 +912,7 @@
     var box=$("e_again");
     if(s.again.length){
       box.innerHTML="つぎの周で、ここを先に思い出すと速くなります。"+s.again.map(function(it){
-        return '<div class="item"><div class="g"><span class="fr">'+C.FRAMES[it.frame||it.half]+'</span>'+esc(it.jp||it.genre)+'</div>'+
+        return '<div class="item"><div class="g"><span class="fr">'+C.FRAMES[it.half||it.frame]+'</span>'+esc(it.jp||it.genre)+'</div>'+
           '<div class="s">'+esc(it.shape)+'</div><div class="e" lang="en">'+it.ex.map(esc).join("　")+'</div></div>'; }).join("");
       show(box,true);
     } else { box.innerHTML=""; show(box,false); }
