@@ -57,6 +57,7 @@
  *     （主張のことば／理由のことば／具体例のことば／資料のことばや数字／3文以上）。書き足して何度でもたしかめられ、へらない。
  *     そのあと見本を横にならべる。書いた文は、どこにも残さない・送らない（AI にも見せない）。
  *   ・実践の記録：クリアの印と、書いた文・段落の本数だけ（bunki_v1 の t）。
+ *   ・実践 第三段階（自分の意見を AIモードに話す・書く）の仮のものは、下の「実践 第三段階」の所にまとめて書いてある。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -114,7 +115,8 @@
     { id: "s8", band: "match", no: "第8分岐", name: "3文から1パラグラフ", lead: "入力練習 → 意見・理由・例の3文 → 1パラグラフに広げる", ask: "" },
     { id: "s9", band: "match", no: "第9分岐", name: "論説文", lead: "入力練習 → キーセンテンスをならべる → 段落に広げる", ask: "" },
     { id: "t1", band: "real", no: "実践 第一段階", name: "パーツで1文を組む", lead: "メモを見て、パーツをならべて1文を組む。＝ でも V でも組める。6問", ask: "言いたいことは、これです。パーツをならべて、1文の英語にしなさい。" },
-    { id: "t2", band: "real", no: "実践 第二段階", name: "カードで1段落を組む", lead: "メモ・表・グラフを見て、主張・理由・具体例のカードをならべる。3問", ask: "" }
+    { id: "t2", band: "real", no: "実践 第二段階", name: "カードで1段落を組む", lead: "メモ・表・グラフを見て、主張・理由・具体例のカードをならべる。3問", ask: "" },
+    { id: "t3", band: "real", no: "実践 第三段階", name: "自分の意見を AI に話す・書く", lead: "答えの決まっていないお題に、自分の意見を言う。AIモードが聞き手", ask: "" }
   ];
 
   /* 第2〜第5分岐の問題。half＝前半（eq）か後半（v）／jp＝言いたいこと／frame＝英文のわく（（　）が入る所）／
@@ -380,7 +382,7 @@
 
   /* 端末から読んだ文字列を、決まった形にそろえる。こわれていたら、何もクリアしていない形にする。 */
   function readProg(text) {
-    var p = { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0 } }, o = null;
+    var p = { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0, full1: 0, full2: 0 } }, o = null;
     try { o = typeof text === "string" ? JSON.parse(text) : text; } catch (e) { o = null; }
     if (o && typeof o === "object") {
       CHAIN.forEach(function (id) { if (o.c && o.c[id]) p.c[id] = 1; });
@@ -390,12 +392,16 @@
       ["one", "para", "oneT", "paraT"].forEach(function (k) {                   // 実践で組めた文・段落の本数と、そのうち見ないで打てた本数
         var n = o.t && Number(o.t[k]); if (n > 0 && isFinite(n)) p.t[k] = Math.floor(n);
       });
+      ["full1", "full2"].forEach(function (k) { if (o.t && o.t[k]) p.t[k] = 1; });   // 第一段階・第二段階を、見本を見ずに1周組めた印（第三段階が開く条件）
     }
     return p;
   }
+  /* 第三段階（自分の意見）が開く条件：第一段階と第二段階を、どちらも見本を見ずに1周組めたこと。 */
+  function realOpen(prog) { return !!(prog && prog.t && prog.t.full1 && prog.t.full2); }
   function isOpen(prog, id) {
     var k = CHAIN.indexOf(id);
     if (k < 0) return false;
+    if (id === "t3") return realOpen(prog);
     return k === 0 || !!(prog && prog.c && prog.c[CHAIN[k - 1]]);
   }
   function isClear(prog, id) { return !!(prog && prog.c && prog.c[id]); }
@@ -404,7 +410,14 @@
     var k = CHAIN.indexOf(id);
     if (k < 0) return { first: false, opened: "" };
     var first = !prog.c[id]; prog.c[id] = 1;
-    return { first: first, opened: first && k + 1 < CHAIN.length ? CHAIN[k + 1] : "" };
+    var nx = first && k + 1 < CHAIN.length ? CHAIN[k + 1] : "";
+    return { first: first, opened: nx && isOpen(prog, nx) ? nx : "" };   // 第三段階は、クリアだけでは開かない（realOpen）
+  }
+  /* 第一段階（which＝1）・第二段階（which＝2）を、見本を見ずに1周組めた印をつける。返り値：これで第三段階が開いたか。 */
+  function setFull(prog, which) {
+    var was = realOpen(prog);
+    prog.t[which === 2 ? "full2" : "full1"] = 1;
+    return !was && realOpen(prog);
   }
   function nextStage(id) { var k = CHAIN.indexOf(id); return k >= 0 && k + 1 < CHAIN.length ? CHAIN[k + 1] : ""; }
 
@@ -1189,6 +1202,288 @@
       ids: t.qs.map(function (q) { return q.task.id; }) };
   }
 
+  /* ============ 実践 第三段階：自分の意見（スピーチ・作文）を AIモードに投げる ============
+   * 先生の依頼（2026-12-27）：
+   *   「答えの決まった文章の並べ替え作文で満点までいけた場合、今度は答えの決まってない自分の意見からのスピーチや作文」
+   *   「ここで初めて AI モードに投げるシステムが有効になる」
+   *   「文法の正確性と文章構造の正確性と主張の強さとか具体性、その3指標ぐらいで AI モードとの音声やタイピング入力の結果を測る」
+   *   「どんな主張をしたかは生徒のマイページにも記録されていくようにする。簡単な要約でいいから」
+   * やり方は AI会話（kaiwa/）と同じ：プロンプトをコピー → AIモードで話す・書く → AIが最後に出すまとまりを貼る → アプリが数える。
+   * AI に点はつけさせない。AI が書き出すのは「分かった文」「入っていた部分」「具体的なもの」だけで、数えるのはアプリ。
+   * ■ 3つの数（どれも足すだけ。引く所は1つも無い）
+   *   文法＝言えた文を足す。正しい形の文 [A]＝1、まちがいがあっても伝わる文 [B]＝0.5。まったく分からない文は書き出されない（＝0）。
+   *         声（スピーチ）は、音声入力の字からは形が分からないので、どの文も 0.5 まで。
+   *   構造＝主張・理由・具体例・しめ の4つのうち、入っていた数。
+   *   主張＝数字 [N]・固有の名前 [P]・自分の体験 [E]・反対側への一言 [O] が入るたびに 1。
+   * ■ 仮のもの（先生の返事で変える所）
+   *   ・段の名前（実践 第三段階）と色（実践の帯と同じ）。
+   *   ・開く条件：第一段階の6問と、第二段階の3問を、どちらも見本を見ずに組めた周があること（先生の「満点までいけた場合」の読み）。
+   *   ・お題8つ（＋自分で決める）、長さの目安（4〜6文くらい）、「That's all.」のあとに AI が反対側からの質問を1つだけすること。
+   *   ・同じ文・同じ具体的なものは、1回ぶんだけ数える。書き出されたものが自分の文に見あたらないときは数えない。
+   *   ・記録：この端末（localStorage の bunki_iken_v1）と、先生のシートの新しいタブ「意見スピーチ・作文」（kind:"iken"・jigaku-41〜）。
+   *     声と打つは、同じ一覧に「入れ方」をつけて残す。前の自分とくらべるのは、同じ入れ方どうし。 */
+  var IKEN_AI_URL = "https://www.google.com/search?udm=50";   // 生徒が使うAIモード（AI会話と同じ）
+  var IKEN_KEEP = 200;
+  var IKEN_TOPICS = [
+    { id: "uniform", ja: "学校に制服は必要か", en: "Do we need school uniforms?" },
+    { id: "phone", ja: "中学生にスマホは必要か", en: "Do junior high school students need smartphones?" },
+    { id: "lunch", ja: "給食と弁当、どちらがよいか", en: "Which is better, school lunch or a lunch box?" },
+    { id: "club", ja: "部活動には全員が入るべきか", en: "Should all students join a club?" },
+    { id: "city", ja: "住むなら都会か、いなかか", en: "Which is better to live in, the city or the countryside?" },
+    { id: "aihw", ja: "宿題にAIを使ってよいか", en: "Is it OK to use AI for homework?" },
+    { id: "book", ja: "本は紙がよいか、電子がよいか", en: "Which is better, paper books or e-books?" },
+    { id: "summer", ja: "夏休みは長いほうがよいか", en: "Should summer vacation be longer?" }
+  ];
+  var IKEN_PARTS = [
+    { id: "op", en: "Opinion", ja: "主張" }, { id: "re", en: "Reason", ja: "理由" },
+    { id: "ex", en: "Example", ja: "具体例" }, { id: "cl", en: "Closing", ja: "しめ" }
+  ];
+  var IKEN_MARKS = { N: "数字", P: "固有の名前", E: "自分の体験", O: "反対側への一言" };
+  var IKEN_INPUT = { voice: "声で話す", type: "打つ" };
+
+  function ikenLine(x, max) { return String(x == null ? "" : x).replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
+  function ikenInput(x) { return x === "voice" ? "voice" : "type"; }
+  /* お題。id が一覧にあればそれ。なければ、自分で決めたお題（free）。 */
+  function ikenTopic(id, free) {
+    for (var i = 0; i < IKEN_TOPICS.length; i++) if (IKEN_TOPICS[i].id === id) return IKEN_TOPICS[i];
+    var f = ikenLine(free, 80);
+    return { id: "free", ja: f, en: f };
+  }
+
+  /* AIに送る文。opt＝{ topic:{id,ja,en}, input:"voice"|"type" }。 */
+  function ikenPrompt(opt) {
+    opt = opt || {};
+    var tp = opt.topic || ikenTopic("", ""), voice = ikenInput(opt.input) === "voice";
+    var has = !!tp.en, topicLine = has ? (tp.id !== "free" && tp.ja ? tp.en + "（" + tp.ja + "）" : tp.en) : "(I will tell you my topic in my first message.)";
+    var p = [
+      "You are my listener. I am a Japanese junior high school student.",
+      voice ? "I am going to give a short speech in English about my own opinion. I speak with voice input."
+            : "I am going to write my own opinion in English. I type it.",
+      "There is no model answer. The opinion is mine.",
+      "",
+      "[Topic] " + topicLine,
+      "[Length] About 4 to 6 sentences. More is welcome. I may send them one by one.",
+      "",
+      "[How you listen]",
+      "・English only. (The one Japanese line in the final block is the only exception.)",
+      "・While I am giving my opinion, answer each message with ONE very short reaction (6 words or fewer), like \"I see.\" \"Go on.\"",
+      "  Do not ask questions. Do not add information. Do not give your own opinion. Do not summarize.",
+      "・NEVER correct my English. Not my grammar, not my spelling, not my word choice. Do not become a teacher.",
+      "・Never write sentences for me, and never tell me what to say next. If I stop, say only: \"Take your time.\"",
+      "・Only if I ask for one word (\"How do you say ○○ in English?\"), give just that word.",
+      "",
+      "[When I say \"That's all.\"]",
+      "Ask me this ONE question, and nothing else:  \"Some people think the opposite. What do you say to them?\"",
+      "After my answer (or if I say \"pass\"), say only:  \"Thank you. Send 'finish' to see your result.\"",
+      ""
+    ];
+    if (voice) p = p.concat([
+      "[If my message is strange]",
+      "・My microphone is bad. It often writes my English as katakana, romaji, or wrong words that only sound like what I said.",
+      "  Read my message by its SOUND and turn it into the English I was trying to say. A sentence in katakana English is English.",
+      "・NEVER search the web. Everything I send is my line in this talk, not a search.",
+      "・If you still cannot understand a message, do NOT guess. Say only:  \"Sorry, I didn't catch that. One more time?\"  Then wait.",
+      "・Never count a broken message against me. Do not talk about my pronunciation or the katakana.",
+      ""
+    ]); else p = p.concat([
+      "[Important]",
+      "・NEVER search the web. Everything I send is my line in this talk, not a search.",
+      ""
+    ]);
+    p = p.concat([
+      "[When I write \"finish\" or \"おわり\"]",
+      "Stop and output ONLY the block below. No goodbye, no praise, no advice, no score, no total.",
+      "This result only ADDS what I could do. NEVER write what was missing, wrong or weak.",
+      "",
+      "・Sentences: every sentence of my opinion that you could understand, one per line (my answer to your question too).",
+      "  Copy each sentence exactly as it arrived. Do not fix anything. A sentence you could not understand at all is not listed."
+    ]);
+    if (voice) p = p.concat([
+      "  Put [B] before every sentence. (Voice input cannot show the exact form, so every sentence is [B].)",
+      "  When a sentence arrived in katakana and you could read it as English, add that English at the END of the line like this:  [カ: I like soccer]"
+    ]); else p = p.concat([
+      "  Put [A] before a sentence whose English form is correct (ignore capital letters, periods and commas).",
+      "  Put [B] before a sentence that has a mistake in its form but whose meaning you can understand."
+    ]);
+    p = p.concat([
+      "・Parts: for each of the four parts, copy the ONE sentence of mine that does that job. If I did not say that part, write only –",
+      "    Opinion = my position on the topic.   Reason = why I think so.",
+      "    Example = a concrete example, fact or experience that supports it.   Closing = a last sentence that says my opinion again or wraps up.",
+      "・Specifics: one line for EACH concrete thing I said, copied from my words, with one of these marks. If there is none, write only –",
+      "    [N] a number (30 students / two hours / 500 yen)      [P] a proper name (Okayama / Shohei Ohtani / Minecraft)",
+      "    [E] my own experience (something I did, saw or felt)   [O] a word to the other side (Some people say ..., but ...)",
+      "・Claim: my opinion in ONE easy English sentence (12 words or fewer), using only what I said.",
+      "・要約: 日本語で1行（40字まで）。わたしがどんな主張をしたかを、わたしが言ったことだけで書く。評価や助言は書かない。",
+      "・Where a sentence has MY OWN name in it, write (name) in place of the name.",
+      "",
+      "===== OPINION RESULT =====",
+      "Topic: [" + (tp.id || "free") + "] " + (has ? tp.en : "(my topic)"),
+      "Input: " + (voice ? "VOICE" : "TYPING"),
+      "Claim: ?",
+      "要約: ?",
+      "Sentences:",
+      "1. [" + (voice ? "B" : "A") + "] (my sentence)",
+      "2. [B] (my sentence)",
+      "Parts:",
+      "Opinion: ?",
+      "Reason: ?",
+      "Example: ?",
+      "Closing: ?",
+      "Specifics:",
+      "- [N] ?",
+      "- [E] ?",
+      "===== END =====",
+      "",
+      "[Start]",
+      has ? "Say only this:  \"Topic: " + tp.en + "  Please start when you are ready.\"  Nothing else."
+          : "Say only this:  \"What is your topic?\"  Nothing else."
+    ]);
+    return p.join("\n");
+  }
+
+  /* 貼られた文 → 1回ぶんの記録。読み取れなければ null。数えるのはアプリ（AI が数字を書いていても使わない）。
+     送った文ごと貼られると、文の中のひな形が先に見つかるので、後ろのまとまりから読む。 */
+  var IKEN_EMPTY = /^(?:[?？]+|[-–—―ー−・.…]+|none|nothing|n\/a|なし|無し|\(.*\)|（.*）)$/i;
+  var IKEN_NUM = /\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|million|half|once|twice|first|second|third)\b/i;
+  function ikenWords(s) { return (String(s).replace(/\(name\)/gi, " ").match(/[A-Za-z][A-Za-z'’-]*/g) || []).map(function (w) { return w.toLowerCase().replace(/[’]/g, "'"); }); }
+  function ikenKey(s) { return String(s).toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]/g, ""); }
+  function ikenMask(s) {   // 自分の名前を残さない（AI にも (name) と書かせている。ここは取りこぼしを拾うだけ）
+    return String(s).replace(/\b(my\s+name\s*(?:is|'s|’s)|(?:please\s+)?call\s+me)\s+([^\s,.!?、。！？()（）\[\]]+)/gi, function (all, lead) { return lead + " (name)"; });
+  }
+  function ikenStrip(x) { return String(x).replace(/^\s*(?:\d+\s*[.)．:：]|[-・*•])\s*/, "").trim(); }
+  function ikenParseOne(b, fallbackInput) {
+    var end = b.search(/^[ \t=]*END[ \t=]*$/im); if (end >= 0) b = b.slice(0, end);
+    var rows = b.split("\n"), sec = "", sents = [], seenS = {}, parts = {}, items = [], seenI = {}, topic = "", tid = "", input = "", claim = "", sum = "", m;
+    for (var i = 0; i < rows.length; i++) {
+      var raw = rows[i].trim(); if (!raw || /^=+$/.test(raw)) continue;
+      if ((m = raw.match(/^Topic\s*[:：]\s*(?:[\[［]\s*([A-Za-z0-9_-]{1,16})\s*[\]］])?\s*(.*)$/i))) { tid = m[1] || ""; topic = IKEN_EMPTY.test(m[2].trim()) ? "" : ikenLine(m[2], 80); sec = ""; continue; }
+      if ((m = raw.match(/^Input\s*[:：]\s*(VOICE|TYPING)/i))) { input = /voice/i.test(m[1]) ? "voice" : "type"; sec = ""; continue; }
+      if ((m = raw.match(/^Claim\s*[:：]\s*(.*)$/i))) { claim = IKEN_EMPTY.test(m[1].trim()) ? "" : ikenMask(ikenLine(m[1], 120)); sec = ""; continue; }
+      if ((m = raw.match(/^(?:要約|Summary|Youyaku)\s*(?:[(（][^)）]*[)）])?\s*[:：]\s*(.*)$/i))) { sum = IKEN_EMPTY.test(m[1].trim()) ? "" : ikenLine(m[1], 60); sec = ""; continue; }
+      if (/^Sentences\s*[:：]?\s*$/i.test(raw)) { sec = "s"; continue; }
+      if (/^Parts\s*[:：]?\s*$/i.test(raw)) { sec = "p"; continue; }
+      if (/^Specifics\s*[:：]?\s*$/i.test(raw)) { sec = "k"; continue; }
+      if ((m = raw.match(/^[-・*•\s]*(Opinion|Reason|Example|Closing)\s*[:：]\s*(.*)$/i))) {   // 「Parts:」の見出しが無くても読む
+        var v = ikenStrip(m[2]).replace(/^[\[［(（]\s*[AB]\s*[\]］)）]\s*/i, "").replace(/^["“「]|["”」]$/g, "").trim();
+        var pid = { opinion: "op", reason: "re", example: "ex", closing: "cl" }[m[1].toLowerCase()];
+        if (v && !IKEN_EMPTY.test(v)) parts[pid] = ikenMask(ikenLine(v, 200));
+        sec = "p"; continue;
+      }
+      var line = ikenStrip(raw);
+      if (sec === "s") {
+        m = line.match(/^[\[［(（]\s*([ABab])\s*[\]］)）]\s*[:：]?\s*(.*)$/);
+        var mark = m ? m[1].toUpperCase() : "B", txt = (m ? m[2] : line).trim();
+        if (!txt || IKEN_EMPTY.test(txt)) continue;
+        txt = ikenMask(ikenLine(txt, 240));
+        var ks = ikenKey(txt.replace(/[\[［]\s*カ\s*[:：][^\]］]*[\]］]/g, ""));
+        if (!ks) continue;
+        if (seenS[ks]) { if (mark === "A") sents[seenS[ks] - 1].m = "A"; continue; }   // 同じ文は1回ぶん。[A] でも届いていたら、そちらを残す
+        if (sents.length < 30) { sents.push({ m: mark, t: txt }); seenS[ks] = sents.length; }
+      } else if (sec === "k") {
+        m = line.match(/^[\[［(（]\s*([NPEOnpeo])\s*[\]］)）]\s*[:：]?\s*(.*)$/);
+        if (!m) continue;
+        var it = m[2].replace(/^["“「]|["”」]$/g, "").trim(), kind = m[1].toUpperCase();
+        if (!it || IKEN_EMPTY.test(it)) continue;
+        it = ikenMask(ikenLine(it, 160));
+        var ki = kind + ":" + ikenKey(it);
+        if (seenI[ki] || items.length >= 20) continue;
+        seenI[ki] = 1; items.push({ k: kind, t: it });
+      }
+    }
+    if (!sents.length) return null;
+    /* 書き出されたものが、自分の文の中にあるかを見る（英語の語が半分以上かさなること）。見あたらないものは数えない。 */
+    var bag = {}; sents.forEach(function (s) { ikenWords(s.t).forEach(function (w) { bag[w] = 1; }); });
+    var mine = function (t) { var ws = ikenWords(t); if (!ws.length) return true; var hit = 0; ws.forEach(function (w) { if (bag[w]) hit++; }); return hit * 2 >= ws.length; };
+    var digits = sents.map(function (s) { return s.t; }).join(" ");
+    items = items.filter(function (x) {
+      if (!mine(x.t)) return false;
+      if (x.k === "N") { if (!IKEN_NUM.test(x.t)) return false; var d = x.t.match(/\d+/g); if (d && !d.every(function (n) { return digits.indexOf(n) >= 0; })) return false; }
+      return true;
+    });
+    IKEN_PARTS.forEach(function (p) { if (parts[p.id] && !mine(parts[p.id])) delete parts[p.id]; });
+    var inp = input || ikenInput(fallbackInput), g = 0, a = 0, w = 0;
+    sents.forEach(function (s) {
+      if (inp === "voice") s.m = "B";                                   // 声は、どの文も 0.5 まで
+      if (s.m === "A") { g += 1; a++; } else g += 0.5;
+      w += ikenWords(s.t.replace(/[\[［]\s*カ\s*[:：]([^\]］]*)[\]］]/g, " $1 ")).length;
+    });
+    var known = tid && tid !== "free" ? ikenTopic(tid, "") : null;
+    if (!claim && parts.op) claim = parts.op.slice(0, 120);
+    return { input: inp, tid: known ? known.id : "free", topic: known ? known.ja : topic, claim: claim, sum: sum,
+      sents: sents, parts: parts, items: items,
+      g: g, a: a, s: IKEN_PARTS.filter(function (p) { return !!parts[p.id]; }).length, k: items.length, n: sents.length, w: w };
+  }
+  function ikenParse(raw, opt) {
+    opt = opt || {};
+    var t = String(raw || "").replace(/\r/g, "").replace(/\*\*|`/g, ""), re = /^[ \t=#>]*OPINION\s*RESULT[ \t=:：]*$/gim, at = [], m;
+    while ((m = re.exec(t))) at.push(m.index);
+    if (!at.length) at = [0];
+    for (var i = at.length - 1; i >= 0; i--) {
+      var e = ikenParseOne(t.slice(at[i]), opt.input);
+      if (e) {
+        if (!e.topic && opt.topic) { e.topic = ikenLine(opt.topic.ja || opt.topic.en, 80); if (opt.topic.id && opt.topic.id !== "free") e.tid = opt.topic.id; }
+        return e;
+      }
+    }
+    return null;
+  }
+  /* マイページと一覧に出す主張の1行。AI の日本語の要約 → なければ英語の1文 → なければ主張の文 → なければ最初の文。 */
+  function ikenSummary(e) { return (e && (e.sum || e.claim || (e.parts && e.parts.op) || (e.sents && e.sents[0] && e.sents[0].t))) || ""; }
+  function ikenNum(x) { return (Math.round(Number(x || 0) * 10) / 10).toString(); }
+  function ikenBrief(e) { return "文法 " + ikenNum(e.g) + "・構造 " + e.s + "・主張 " + e.k; }
+  /* 次の一歩（足せるものを1つだけ言う。足りなさの一覧は出さない）。 */
+  function ikenNext(e) {
+    for (var i = 0; i < IKEN_PARTS.length; i++) if (!e.parts[IKEN_PARTS[i].id]) return "次は「" + IKEN_PARTS[i].ja + "」の1文を足すと、構造がもう1つ光ります。";
+    var has = {}; e.items.forEach(function (x) { has[x.k] = 1; });
+    var order = ["N", "E", "P", "O"];
+    for (var j = 0; j < order.length; j++) if (!has[order[j]]) return "次は「" + IKEN_MARKS[order[j]] + "」を1つ入れると、主張がもう1つ足されます。";
+    return "4つの部分も、4種類の具体的なものも入りました。次は、ちがうお題か、もう一方の入れ方で。";
+  }
+
+  /* 端末の記録（置き場所は画面側。ここは形をそろえるだけ）。こわれていたら、空の一覧にする。 */
+  function ikenRead(text) {
+    var o = null, out = { list: [], lastTry: 0 };
+    try { o = typeof text === "string" ? JSON.parse(text) : text; } catch (e) { o = null; }
+    if (!o || typeof o !== "object" || !Array.isArray(o.list)) return out;
+    out.lastTry = Number(o.lastTry) > 0 ? Number(o.lastTry) : 0;
+    o.list.forEach(function (r) {
+      if (!r || typeof r !== "object" || !(Number(r.t) > 0)) return;
+      var parts = {}, src = r.parts && typeof r.parts === "object" ? r.parts : {};
+      IKEN_PARTS.forEach(function (p) { if (src[p.id]) parts[p.id] = ikenLine(src[p.id], 200); });
+      var items = (Array.isArray(r.items) ? r.items : []).filter(function (x) { return x && IKEN_MARKS[x.k] && x.t; }).slice(0, 20).map(function (x) { return { k: x.k, t: ikenLine(x.t, 160) }; });
+      var sents = (Array.isArray(r.sents) ? r.sents : []).filter(function (x) { return x && x.t; }).slice(0, 30).map(function (x) { return { m: x.m === "A" ? "A" : "B", t: ikenLine(x.t, 240) }; });
+      var num = function (v, max) { v = Number(v); return v > 0 && isFinite(v) ? Math.min(max, v) : 0; };
+      out.list.push({ t: Number(r.t), sig: String(r.sig || ""), sent: r.sent ? 1 : 0, input: ikenInput(r.input), tid: ikenLine(r.tid, 16), topic: ikenLine(r.topic, 80),
+        claim: ikenLine(r.claim, 120), sum: ikenLine(r.sum, 60), sents: sents, parts: parts, items: items,
+        g: num(r.g, 30), a: Math.floor(num(r.a, 30)), s: Math.floor(num(r.s, 4)), k: Math.floor(num(r.k, 20)), n: Math.floor(num(r.n, 30)), w: Math.floor(num(r.w, 2000)) });
+    });
+    if (out.list.length > IKEN_KEEP) out.list = out.list.slice(out.list.length - IKEN_KEEP);
+    return out;
+  }
+  /* 1回ぶんを足す。同じものを2回貼っても1回ぶん（"dup"）。 */
+  function ikenSig(e) { return JSON.stringify([e.input, e.tid, e.topic, e.sents.map(function (s) { return s.t; })]); }
+  function ikenFind(store, e) { var sig = ikenSig(e); for (var i = 0; i < store.list.length; i++) if (store.list[i].sig === sig) return store.list[i]; return null; }
+  function ikenAdd(store, e, now) {
+    var sig = ikenSig(e);
+    if (ikenFind(store, e)) return "dup";
+    e.t = now || Date.now(); e.sig = sig; e.sent = 0;
+    store.list.push(e);
+    if (store.list.length > IKEN_KEEP) store.list = store.list.slice(store.list.length - IKEN_KEEP);
+    return "ok";
+  }
+  /* 同じ入れ方の、1つ前の記録（前の自分）。 */
+  function ikenPrev(store, e) {
+    for (var i = store.list.length - 1; i >= 0; i--) { var r = store.list[i]; if (r !== e && r.t !== e.t && r.input === e.input) return r; }
+    return null;
+  }
+  /* 先生のシートへ送る1行ぶん（kind:"iken" の rows の1つ）。 */
+  function ikenRow(e) {
+    return { t: e.t, input: e.input, topic: e.topic, sum: ikenSummary(e), claim: e.claim, g: e.g, s: e.s, k: e.k, n: e.n, w: e.w,
+      parts: IKEN_PARTS.filter(function (p) { return !!e.parts[p.id]; }).map(function (p) { return p.ja; }).join("・"),
+      items: e.items.map(function (x) { return "[" + IKEN_MARKS[x.k] + "] " + x.t; }),
+      lines: e.sents.map(function (s) { return (e.input === "voice" ? "" : "[" + s.m + "] ") + s.t; }) };
+  }
+
   return { FRAMES: FRAMES, ROUTES: ROUTES, BANDS: BANDS, STAGES: STAGES, QUIZ: QUIZ, JISSEN: JISSEN, JISSEN_PER_DAN: JISSEN_PER_DAN, NEXT: NEXT,
     order: order, makeRound: makeRound, current: current, pick: pick, lastLeft: lastLeft, next: next, summary: summary,
     byId: byId, stage: stage, readProg: readProg, isOpen: isOpen, isClear: isClear, setClear: setClear, nextStage: nextStage,
@@ -1199,5 +1494,8 @@
     makeBuild1: makeBuild1, build1Step: build1Step, build1Put: build1Put, build1Take: build1Take, build1Clear: build1Clear, build1Check: build1Check,
     build1See: build1See, build1Type: build1Type, build1Next: build1Next, build1Summary: build1Summary,
     makeBuild2: makeBuild2, build2Step: build2Step, build2Put: build2Put, build2Take: build2Take, build2Clear: build2Clear, build2Check: build2Check,
-    build2See: build2See, build2Type: build2Type, build2Next: build2Next, build2Summary: build2Summary };
+    build2See: build2See, build2Type: build2Type, build2Next: build2Next, build2Summary: build2Summary,
+    IKEN_AI_URL: IKEN_AI_URL, IKEN_TOPICS: IKEN_TOPICS, IKEN_PARTS: IKEN_PARTS, IKEN_MARKS: IKEN_MARKS, IKEN_INPUT: IKEN_INPUT,
+    ikenTopic: ikenTopic, ikenPrompt: ikenPrompt, ikenParse: ikenParse, ikenSummary: ikenSummary, ikenNum: ikenNum, ikenBrief: ikenBrief, ikenNext: ikenNext,
+    ikenRead: ikenRead, ikenFind: ikenFind, ikenAdd: ikenAdd, ikenPrev: ikenPrev, ikenRow: ikenRow, realOpen: realOpen, setFull: setFull };
 });

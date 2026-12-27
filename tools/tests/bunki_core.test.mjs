@@ -141,12 +141,12 @@ ok('第2〜第5分岐：ちがうものをえらんでも進まない。のこ�
 /* ---------- 開く・クリア ---------- */
 ok('開く順：第1分岐はいつも開いている。前のものをクリアすると次が開く。第5分岐でメモ作文、メモ作文で第6分岐、第9分岐で実践の第一段階、そのあと第二段階', () => {
   const p = C.readProg(null);
-  assert.deepEqual(p, { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0 } });
-  assert.deepEqual(C.STAGES.map(s => s.id), ['s1', 's2', 's3', 's4', 's5', 'jissen', 's6', 's7', 's8', 's9', 't1', 't2']);
-  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true].concat(Array(11).fill(false)));
+  assert.deepEqual(p, { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0, full1: 0, full2: 0 } });
+  assert.deepEqual(C.STAGES.map(s => s.id), ['s1', 's2', 's3', 's4', 's5', 'jissen', 's6', 's7', 's8', 's9', 't1', 't2', 't3']);
+  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true].concat(Array(12).fill(false)));
   assert.deepEqual(C.setClear(p, 's1'), { first: true, opened: 's2' });
   assert.deepEqual(C.setClear(p, 's1'), { first: false, opened: '' }, '2回目のクリアでは、何も新しく開かない');
-  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true, true].concat(Array(10).fill(false)));
+  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true, true].concat(Array(11).fill(false)));
   ['s2', 's3', 's4'].forEach(id => C.setClear(p, id));
   assert.equal(C.isOpen(p, 'jissen'), false);
   assert.deepEqual(C.setClear(p, 's5'), { first: true, opened: 'jissen' });
@@ -160,18 +160,18 @@ ok('開く順：第1分岐はいつも開いている。前のものをクリア
   assert.deepEqual(C.setClear(p, 's9'), { first: true, opened: 't1' });
   assert.equal(C.isOpen(p, 't1'), true); assert.equal(C.isOpen(p, 't2'), false);
   assert.deepEqual(C.setClear(p, 't1'), { first: true, opened: 't2' });
-  assert.deepEqual(C.setClear(p, 't2'), { first: true, opened: '' });
-  assert.ok(C.STAGES.every(s => C.isOpen(p, s.id)));
+  assert.deepEqual(C.setClear(p, 't2'), { first: true, opened: '' }, '第二段階をクリアしただけでは、第三段階は開かない');
+  assert.ok(C.STAGES.every(s => C.isOpen(p, s.id) === (s.id !== 't3')));
   assert.equal(C.isOpen(p, 'zzz'), false);
-  assert.deepEqual([C.nextStage('s1'), C.nextStage('s5'), C.nextStage('jissen'), C.nextStage('s8'), C.nextStage('s9'), C.nextStage('t1'), C.nextStage('t2')], ['s2', 'jissen', 's6', 's9', 't1', 't2', '']);
+  assert.deepEqual([C.nextStage('s1'), C.nextStage('s5'), C.nextStage('jissen'), C.nextStage('s8'), C.nextStage('s9'), C.nextStage('t1'), C.nextStage('t2'), C.nextStage('t3')], ['s2', 'jissen', 's6', 's9', 't1', 't2', 't3', '']);
 });
 ok('端末の記録の読みかた：こわれた中身は「何もクリアしていない」になる。書いたものは同じ形でもどる', () => {
   ['', 'x', '[]', '{"c":5}', 'null', '{"c":{"zz":1},"j":{"plain":-3,"hint":"a"}}'].forEach(t =>
-    assert.deepEqual(C.readProg(t), { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0 } }, t));
+    assert.deepEqual(C.readProg(t), { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0, full1: 0, full2: 0 } }, t));
   const p = C.readProg('{"v":1,"c":{"s1":1,"s2":true,"jissen":1},"j":{"plain":2,"hint":1.9,"own":0}}');
-  assert.deepEqual(p, { c: { s1: 1, s2: 1, jissen: 1 }, j: { plain: 2, hint: 1, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0 } });
-  assert.deepEqual(C.readProg('{"v":1,"c":{"s9":1,"t1":1},"j":{},"t":{"one":7.5,"para":"x","oneT":2}}'), { c: { s9: 1, t1: 1 }, j: { plain: 0, hint: 0, own: 0 }, t: { one: 7, para: 0, oneT: 2, paraT: 0 } });
-  assert.deepEqual(C.readProg('{"v":1,"c":{"s9":1},"j":{"plain":3,"hint":0,"own":0}}').t, { one: 0, para: 0, oneT: 0, paraT: 0 }, 'v3 のときの記録（t が無い）も、そのまま読める');
+  assert.deepEqual(p, { c: { s1: 1, s2: 1, jissen: 1 }, j: { plain: 2, hint: 1, own: 0 }, t: { one: 0, para: 0, oneT: 0, paraT: 0, full1: 0, full2: 0 } });
+  assert.deepEqual(C.readProg('{"v":1,"c":{"s9":1,"t1":1},"j":{},"t":{"one":7.5,"para":"x","oneT":2}}'), { c: { s9: 1, t1: 1 }, j: { plain: 0, hint: 0, own: 0 }, t: { one: 7, para: 0, oneT: 2, paraT: 0, full1: 0, full2: 0 } });
+  assert.deepEqual(C.readProg('{"v":1,"c":{"s9":1},"j":{"plain":3,"hint":0,"own":0}}').t, { one: 0, para: 0, oneT: 0, paraT: 0, full1: 0, full2: 0 }, 'v3 のときの記録（t が無い）も、そのまま読める');
   assert.deepEqual(C.readProg('{"v":1,"c":{"s1":1,"s2":1},"j":{"plain":2,"hint":1,"own":0}}').c, { s1: 1, s2: 1 }, 'v2 のときの記録は、そのまま読める');
   assert.deepEqual(C.readProg(JSON.stringify(p)), p);
 });
@@ -428,11 +428,11 @@ ok('1周の流れ：最後まで進めると「おわり」。お題は、前の
 /* ---------- 3つの帯と、実践（パーツ並べかえの作文・2段階） ---------- */
 ok('帯：訓練＝第1〜第5分岐／練習試合＝メモ作文と第6〜第9分岐／実践＝第一段階・第二段階。メモ作文は記録の印 jissen のまま', () => {
   assert.deepEqual(C.BANDS.map(b => b.name), ['訓練', '練習試合', '実践']);
-  assert.deepEqual(C.STAGES.map(s => s.band), Array(5).fill('train').concat(Array(5).fill('match'), ['real', 'real']));
+  assert.deepEqual(C.STAGES.map(s => s.band), Array(5).fill('train').concat(Array(5).fill('match'), ['real', 'real', 'real']));
   const j = C.stage('jissen');
   assert.equal(j.no, 'メモ作文'); assert.equal(j.band, 'match');
   assert.ok(C.STAGES.filter(s => s.band !== 'real').every(s => !/実践/.test(s.no + s.name + s.lead)), '実践とよぶのは、いちばん下の帯だけ');
-  assert.deepEqual(['t1', 't2'].map(id => C.stage(id).no), ['実践 第一段階', '実践 第二段階']);
+  assert.deepEqual(['t1', 't2', 't3'].map(id => C.stage(id).no), ['実践 第一段階', '実践 第二段階', '実践 第三段階']);
 });
 
 /* パーツの順列をぜんぶ作る（山のパーツを1回ずつ、何まいでも）。 */
@@ -636,5 +636,147 @@ ok('第二段階の流れ：カードは空いている上の枠に入る。合�
   const s = C.build2Summary(T);
   assert.deepEqual([s.total, s.built, s.seen, s.typed, s.max], [3, 2, 1, 3, 9]);
   assert.deepEqual(s.rows.map(x => x.route + x.typed), ['v3', 'seen0', 'eq0']);
+});
+/* ---------- 実践 第三段階：自分の意見を AIモードに話す・書く ---------- */
+const RES = `===== OPINION RESULT =====
+Topic: [uniform] Do we need school uniforms?
+Input: TYPING
+Claim: We need school uniforms.
+要約: 制服は朝の時間を節約できるので必要だ。
+Sentences:
+1. [A] I think we need school uniforms.
+2. [B] I have two reason.
+3. [A] First, I can save time in the morning.
+4. [B] I choosed clothes for 20 minutes last Sunday.
+5. [A] Some people say uniforms are expensive, but we wear them for three years.
+6. [A] So I think uniforms are good for us.
+Parts:
+Opinion: I think we need school uniforms.
+Reason: First, I can save time in the morning.
+Example: I choosed clothes for 20 minutes last Sunday.
+Closing: So I think uniforms are good for us.
+Specifics:
+- [N] 20 minutes
+- [N] three years
+- [E] I choosed clothes for 20 minutes last Sunday.
+- [O] Some people say uniforms are expensive, but we wear them for three years.
+===== END =====`;
+ok('第三段階が開くのは、第一段階と第二段階を、どちらも見本を見ずに1周組めたとき', () => {
+  const p = C.readProg(null);
+  C.STAGES.forEach(s => { if (s.id !== 't3') C.setClear(p, s.id); });
+  assert.equal(C.isOpen(p, 't3'), false); assert.equal(C.realOpen(p), false);
+  assert.equal(C.setFull(p, 1), false, '片方だけでは開かない'); assert.equal(C.isOpen(p, 't3'), false);
+  assert.equal(C.setFull(p, 1), false);
+  assert.equal(C.setFull(p, 2), true, 'そろったときに1回だけ「開いた」と返す'); assert.equal(C.isOpen(p, 't3'), true);
+  assert.equal(C.setFull(p, 2), false);
+  assert.deepEqual(C.readProg(JSON.stringify(p)).t, { one: 0, para: 0, oneT: 0, paraT: 0, full1: 1, full2: 1 });
+  assert.deepEqual(C.setClear(p, 't3'), { first: true, opened: '' });
+  const q = C.readProg('{"c":{"t1":1},"t":{"full1":1,"full2":1}}');
+  assert.equal(C.isOpen(q, 't3'), true, '開く条件は、2つの印だけ');
+  const st = C.stage('t3'); assert.equal(st.band, 'real'); assert.equal(st.no, '実践 第三段階');
+});
+ok('第三段階のお題と、AIに送る文：打つ・声で中身が変わる。点や助言を書かせない', () => {
+  assert.equal(C.IKEN_TOPICS.length, 8);
+  assert.equal(new Set(C.IKEN_TOPICS.map(t => t.id)).size, 8);
+  C.IKEN_TOPICS.forEach(t => { assert.match(t.en, /^[A-Z].*\?$/, t.id); assert.ok(t.ja.length >= 6 && t.ja.length <= 20, t.id); });
+  const ty = C.ikenPrompt({ topic: C.ikenTopic('uniform'), input: 'type' }), vo = C.ikenPrompt({ topic: C.ikenTopic('uniform'), input: 'voice' });
+  [ty, vo].forEach(p => {
+    assert.match(p, /===== OPINION RESULT =====[\s\S]*===== END =====/);
+    assert.match(p, /NEVER correct my English/); assert.match(p, /NEVER search the web/);
+    assert.match(p, /This result only ADDS what I could do\. NEVER write what was missing, wrong or weak\./);
+    assert.match(p, /No goodbye, no praise, no advice, no score, no total\./);
+    assert.match(p, /Topic: \[uniform\] Do we need school uniforms\?/);
+    assert.match(p, /\(name\)/);
+    assert.equal(C.ikenParse(p, { input: 'type' }), null, '送る文だけを貼っても、記録にならない');
+  });
+  assert.match(ty, /Input: TYPING/); assert.match(ty, /Put \[A\] before a sentence whose English form is correct/);
+  assert.match(vo, /Input: VOICE/); assert.match(vo, /Put \[B\] before every sentence/); assert.match(vo, /katakana/); assert.match(vo, /\[カ: I like soccer\]/);
+  assert.ok(!/\[A\]/.test(vo), '声の送る文には [A] を出さない');
+  const fr = C.ikenPrompt({ topic: C.ikenTopic('free', ' ゲームは1日1時間まで？ '), input: 'type' });
+  assert.match(fr, /\[Topic\] ゲームは1日1時間まで？/); assert.match(fr, /Topic: \[free\] ゲームは1日1時間まで？/);
+  const none = C.ikenPrompt({ topic: C.ikenTopic('free', ''), input: 'type' });
+  assert.match(none, /I will tell you my topic in my first message/); assert.match(none, /"What is your topic\?"/);
+  assert.equal(C.IKEN_AI_URL, 'https://www.google.com/search?udm=50');
+});
+ok('第三段階の数えかた：文法＝正しい形 1・伝わる 0.5、構造＝入っていた部分、主張＝具体的なもの。どれも足すだけ', () => {
+  const e = C.ikenParse('Here is your result!\n\n' + RES + '\nGood job!', { input: 'type' });
+  assert.deepEqual([e.input, e.tid, e.topic], ['type', 'uniform', '学校に制服は必要か']);
+  assert.deepEqual([e.n, e.a, e.g, e.s, e.k], [6, 4, 5, 4, 4]);
+  assert.equal(e.w, 46);
+  assert.equal(e.sum, '制服は朝の時間を節約できるので必要だ。'); assert.equal(e.claim, 'We need school uniforms.');
+  assert.deepEqual(e.items.map(x => x.k), ['N', 'N', 'E', 'O']);
+  assert.equal(C.ikenSummary(e), e.sum); assert.equal(C.ikenBrief(e), '文法 5・構造 4・主張 4');
+  assert.match(C.ikenNext(e), /固有の名前/);
+  assert.ok(!('total' in e) && !('score' in e), '合計や掛け算は作らない');
+  // 送った文ごと貼られても、後ろの結果を読む
+  const p = C.ikenPrompt({ topic: C.ikenTopic('uniform'), input: 'type' });
+  assert.deepEqual(C.ikenParse(p + '\n\n' + RES, {}).g, 5);
+  // 太字やコードの枠がついていても読む
+  assert.equal(C.ikenParse('```\n' + RES.replace('Sentences:', '**Sentences:**').replace('Parts:', '**Parts:**') + '\n```', {}).s, 4);
+  // 足りない部分は「次の一歩」に1つだけ
+  const e2 = C.ikenParse(RES.replace('Closing: So I think uniforms are good for us.', 'Closing: –').replace(/^- \[N\].*\n/gm, ''), {});
+  assert.deepEqual([e2.s, e2.k], [3, 2]); assert.equal(C.ikenNext(e2), '次は「しめ」の1文を足すと、構造がもう1つ光ります。');
+});
+ok('第三段階：AIが書いた数は使わない。自分の文に見あたらないものや、同じものの2回目は数えない', () => {
+  const e = C.ikenParse(RES.replace('Specifics:', 'Score: 100\nGrammar: 9\nSpecifics:\n- [P] Tokyo Disneyland\n- [N] 500 yen\n- [N] 20 minutes\n- [X] something')
+    .replace('6. [A] So I think uniforms are good for us.', '6. [A] So I think uniforms are good for us.\n7. [A] So I think uniforms are good for us.\n8. [A] (my sentence)\n9. ?'), {});
+  assert.equal(e.n, 6, '同じ文・ひな形の行は足さない'); assert.equal(e.g, 5);
+  assert.deepEqual(e.items.map(x => x.t), ['20 minutes', 'three years', 'I choosed clothes for 20 minutes last Sunday.', 'Some people say uniforms are expensive, but we wear them for three years.']);
+  const e2 = C.ikenParse(RES.replace('Example: I choosed clothes for 20 minutes last Sunday.', 'Example: Uniforms cost about 30,000 yen in Japan.'), {});
+  assert.equal(e2.s, 3, '自分の文に無い「具体例」は、入っていたことにしない');
+  assert.equal(C.ikenParse('===== OPINION RESULT =====\nTopic: x\nSentences:\n- ?\nParts:\nOpinion: –\n===== END =====', {}), null, '文が1つも無ければ記録にしない');
+  assert.equal(C.ikenParse('', {}), null); assert.equal(C.ikenParse(null, {}), null);
+});
+ok('第三段階：声は、どの文も 0.5 まで。カタカナで届いた文の英語は語数に入る。自分の名前は (name) にする', () => {
+  const v = `===== OPINION RESULT =====
+Topic: [city] Which is better to live in, the city or the countryside?
+Input: VOICE
+Claim: I like the countryside.
+要約: いなかは静かなので好きだ。
+Sentences:
+1. [A] My name is Taro.
+2. [B] アイ ライク ザ カントリーサイド [カ: I like the countryside]
+3. [B] It is quiet.
+Parts:
+Opinion: I like the countryside
+Reason: It is quiet.
+Example: –
+Closing: –
+Specifics:
+- –
+===== END =====`;
+  const e = C.ikenParse(v, { input: 'type' });
+  assert.equal(e.input, 'voice', '入れ方は、結果に書いてあるほうを使う');
+  assert.deepEqual([e.n, e.a, e.g, e.s, e.k], [3, 0, 1.5, 2, 0]);
+  assert.equal(e.sents[0].t, 'My name is (name).'); assert.equal(e.w, 3 + 4 + 3);
+  assert.equal(e.topic, '住むなら都会か、いなかか');
+  const noIn = C.ikenParse(v.replace('Input: VOICE\n', ''), { input: 'voice' });
+  assert.equal(noIn.input, 'voice', '結果に入れ方が無ければ、画面でえらんだほう');
+  const fr = C.ikenParse(v.replace('[city] Which is better to live in, the city or the countryside?', '[free] ゲームは1日1時間まで？'), {});
+  assert.deepEqual([fr.tid, fr.topic], ['free', 'ゲームは1日1時間まで？']);
+  const fb = C.ikenParse(v.replace(/^Topic:.*\n/m, ''), { topic: C.ikenTopic('lunch') });
+  assert.deepEqual([fb.tid, fb.topic], ['lunch', '給食と弁当、どちらがよいか'], 'お題が結果に無ければ、画面でえらんだお題');
+  const noSum = C.ikenParse(v.replace(/^要約:.*\n/m, '').replace(/^Claim:.*\n/m, ''), {});
+  assert.equal(C.ikenSummary(noSum), 'I like the countryside', '要約が無ければ、主張の文を1行に使う');
+});
+ok('第三段階の記録：同じものは1回ぶん。前の自分は、同じ入れ方どうし。こわれた記録は空の一覧になる', () => {
+  ['', 'x', '[]', '{"list":5}', 'null'].forEach(t => assert.deepEqual(C.ikenRead(t), { list: [], lastTry: 0 }, t));
+  const st = C.ikenRead(null), e1 = C.ikenParse(RES, {});
+  assert.equal(C.ikenAdd(st, e1, 1000), 'ok'); assert.equal(C.ikenAdd(st, C.ikenParse(RES, {}), 2000), 'dup'); assert.equal(st.list.length, 1);
+  assert.equal(C.ikenFind(st, C.ikenParse(RES, {})), st.list[0]);
+  const e2 = C.ikenParse(RES.replace('Input: TYPING', 'Input: VOICE'), {});
+  assert.equal(C.ikenAdd(st, e2, 3000), 'ok'); assert.equal(e2.g, 3);
+  const e3 = C.ikenParse(RES.replace('6. [A] So I think uniforms are good for us.\n', '').replace('Closing: So I think uniforms are good for us.', 'Closing: –'), {});
+  assert.equal(C.ikenAdd(st, e3, 4000), 'ok');
+  assert.equal(C.ikenPrev(st, e3), e1, '打つの前の自分は、打つの記録'); assert.equal(C.ikenPrev(st, e2), null); assert.equal(C.ikenPrev(st, e1), e3);
+  const back = C.ikenRead(JSON.stringify({ v: 1, lastTry: 5, list: st.list }));
+  assert.deepEqual(back.list, st.list); assert.equal(back.lastTry, 5);
+  const row = C.ikenRow(e1);
+  assert.deepEqual(Object.keys(row), ['t', 'input', 'topic', 'sum', 'claim', 'g', 's', 'k', 'n', 'w', 'parts', 'items', 'lines']);
+  assert.equal(row.parts, '主張・理由・具体例・しめ'); assert.equal(row.items[0], '[数字] 20 minutes'); assert.equal(row.lines[1], '[B] I have two reason.');
+  assert.equal(C.ikenRow(e2).lines[0], 'I think we need school uniforms.', '声の文には印をつけない');
+  const many = C.ikenRead(null);
+  for (let i = 0; i < 230; i++) C.ikenAdd(many, C.ikenParse(RES.replace('I have two reason.', 'I have ' + i + ' reasons.'), {}), i + 1);
+  assert.equal(many.list.length, 200); assert.equal(many.list[0].t, 31);
 });
 console.log(`bunki_core: ${n} 件 OK`);

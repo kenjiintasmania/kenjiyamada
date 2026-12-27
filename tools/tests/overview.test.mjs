@@ -66,7 +66,7 @@ G.call({kind:"kaiwa", cls:"3", num:"7", rows:[{t:now-3600000, mode:"bamen", them
 const d=(n)=>{ const x=new Date(now+9*3600000-n*86400000); return x.toISOString().slice(0,10); };
 G.call({kind:"daylog", cls:"3", num:"12", sid:"s1", rows:[{d:d(1), app:"words", q:30, ok:20, nw:5},{d:d(10), app:"words", q:50, ok:40, nw:9}]});
 r=G.call({action:"overview", kind:"admin", cls:"3"});
-ok(r.result==="ok" && r.ver==="jigaku-40" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
+ok(r.result==="ok" && r.ver==="jigaku-41" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
 ok(!/テスト|太郎|花子/.test(JSON.stringify(r)), "★名前は返さない");
 const a=r.list.find(x=>x.num==="7"), b=r.list.find(x=>x.num==="12");
 ok(a.sum.w_all===812 && a.sum.m_best===78 && a.sum.e_full===4.6 && a.sum.e_full_n===3, "成績まとめの数 "+JSON.stringify(a.sum));
@@ -75,6 +75,32 @@ ok(a.talk7===78, "この7日の会話の語数（20日前は入れない）："+
 ok(a.typing.c1.area===520 && a.typing.c1.shape==="tou" && a.typing.c3.shape==="ziggurat" && a.typing.c1.bars.length===10, "タイピング：コースごと "+JSON.stringify(a.typing.c1));
 ok(b.study7===30 && b.last>=d(1), "日々の記録：この7日の問題数 "+b.study7+"／さいごの日 "+b.last);
 ok(b.kaiwa.n===0 && Object.keys(b.typing).length===0, "やっていないものは 0 と空");
+console.log("— 意見スピーチ・作文：1回＝1行。同じ回は足さない。ほかのタブに書かない（jigaku-41〜） —");
+{ const row=(o)=>Object.assign({t:1798360000000, input:"type", topic:"学校に制服は必要か", sum:"制服は朝の時間を節約できるので必要だ。", claim:"We need school uniforms.",
+    g:5, s:4, k:4, n:6, w:46, parts:"主張・理由・具体例・しめ", items:["[数字] 20 minutes","[自分の体験] I choosed clothes for 20 minutes last Sunday."],
+    lines:["[A] I think we need school uniforms.","[B] I have two reason."]},o||{});
+  const others=()=>JSON.stringify(G.sheets().filter(n=>n!=="意見スピーチ・作文").map(n=>[n,G.dump(n)]));
+  const b4=others();
+  let q=G.call({kind:"iken", cls:"3", num:"7", rows:[row()]});
+  ok(q.result==="ok" && q.rows===1 && JSON.stringify(q.got)==='["1798360000000"]', "1行入って、記録IDが got で返る "+JSON.stringify(q));
+  let s=G.dump("意見スピーチ・作文");
+  ok(s.length===2 && s[0].join("|")==="日時|学年|番号|入れ方|お題|主張の要約|文法|構造|主張|文の数|英語の語数|構造の内わけ|具体の内わけ|主張の文|自分の文|記録ID|受信日時", "見出し17列 "+JSON.stringify(s[0]));
+  ok(s[1][1]===3 && s[1][2]===7 && s[1][3]==="打つ" && s[1][4]==="学校に制服は必要か" && s[1][5]==="制服は朝の時間を節約できるので必要だ。" && s[1][6]===5 && s[1][7]===4 && s[1][8]===4 && s[1][9]===6 && s[1][10]===46, "数は、そのまま入る "+JSON.stringify(s[1].slice(1,11)));
+  ok(s[1][11]==="主張・理由・具体例・しめ" && /20 minutes\n\[自分の体験\]/.test(s[1][12]) && s[1][13]==="We need school uniforms." && s[1][14]==="1. [A] I think we need school uniforms.\n2. [B] I have two reason." && s[1][15]==="'1798360000000", "内わけと自分の文 "+JSON.stringify(s[1].slice(11,16)));
+  q=G.call({kind:"iken", cls:"3", num:"7", rows:[row(), row({t:1798360100000, input:"voice", g:1.5, s:2, k:0, n:3, w:10})]});
+  s=G.dump("意見スピーチ・作文");
+  ok(q.rows===1 && q.got.length===2 && s.length===3 && s[2][3]==="声" && s[2][6]===1.5, "同じ回は足さず、新しい回だけ足す。声は「声」、0.5 きざみも入る "+JSON.stringify(q));
+  q=G.call({kind:"iken", cls:"3", num:"8", rows:[row()]});
+  ok(q.rows===1 && G.dump("意見スピーチ・作文").length===4, "別の人の同じ記録IDは、別の行");
+  q=G.call({kind:"iken", cls:"3", num:"7", rows:[row({t:1798360200000, input:"なぞ"}), row({t:"", input:"type"}), row({t:1798360300000, topic:"=HACK()", sum:"+1", g:999, s:9, k:-1, lines:["=X()"]})]});
+  s=G.dump("意見スピーチ・作文");
+  ok(q.rows===1 && s.length===5 && s[4][4]==="'=HACK()" && s[4][5]==="'+1" && s[4][6]==="" && s[4][7]==="" && s[4][8]==="" && s[4][14]==="1. =X()", "形のおかしい行は入れない。式は文字にする。はみ出た数は空にする "+JSON.stringify(s[4].slice(3,9)));
+  ok(G.call({kind:"iken", cls:"", num:"7", rows:[row()]}).result==="error", "学年が無ければ断る");
+  q=G.call({kind:"iken", cls:"3", num:"7", rows:[]});
+  ok(q.result==="ok" && q.rows===0 && q.got.length===0, "空で来たら、何もしない");
+  ok(b4===others(), "★ほかのタブは、どれも変わらない");
+}
+
 r=G.call({action:"overview", kind:"admin", cls:""});
 ok(r.result==="error", "学年が無ければ断る");
 const before=JSON.stringify(G.sheets().map(n=>G.dump(n)));
