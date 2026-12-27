@@ -30,9 +30,9 @@
  *     かな・漢字が入っているときは、日本語入力の案内を出す。
  *   ・一度通った感想は、そのまま残す（書きなおしはできない）。通らなかった入力は、どこにも残さない。
  *   ・「読んだ本」＝日本語か英語のどちらかの感想が通った本。「読破」＝両方が通った本。
- *   ・記録はこの端末の中だけ（localStorage の yomimono_v1）。いまは、どこにも送らない。
- *     先生のシートへの送信は、本がぜんぶそろってから GAS といっしょに入れる（そのとき、ここまでの記録をまとめて送る）。
- *     そのために、感想には通った時刻を付けてある（rows() が送る形の下ごしらえ）。
+ *   ・記録はこの端末に残す（localStorage の yomimono_v1）。感想には、通った時刻を付けてある。
+ *     先生のシートへは、send.js が rows() の形で送る（受け側は tools/score_gas.gs の kind:"yomimono"・jigaku-42〜・タブ「読み物」）。
+ *     受け側が前の版のうちは送らず、新しくなったら、ここまでの記録をまとめて送る。
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -178,7 +178,7 @@
   function nfkc(s) { s = String(s == null ? "" : s); try { return s.normalize("NFKC"); } catch (e) { return s; } }
   function hira(s) { return s.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
   /* 日本語をくらべる形に：全角半角をそろえ、カタカナをひらがなにし、空白と記号を取る。 */
-  function normJa(s) { return hira(nfkc(s)).toLowerCase().replace(/[\s\u3000、。，．,.!?！？「」『』（）()・…ー〜~\-—:：;；'"’”“]/g, ""); }
+  function normJa(s) { return hira(nfkc(s)).toLowerCase().replace(/[\s\u3000、。，．,.!?！？「」『』（）()・…〜~\-—:：;；'"’”“]/g, ""); }
   function hasJa(s) { return /[\u3041-\u3096\u30a1-\u30fa\u4e00-\u9fff々]/.test(String(s || "")); }
   /* 英語をくらべる形に：小文字にし、記号を空白にする（' はのこす）。 */
   function normEn(s) { return nfkc(s).toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9']+/g, " ").trim(); }

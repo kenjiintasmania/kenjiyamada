@@ -560,7 +560,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-41";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-42";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -621,6 +621,7 @@ function doPost(e){
     if (data.kind === "vote")     return json(handleVote(data));    // ディベート投票（vote/）
     if (data.kind === "typing")   return json(handleTyping(data));  // 高速例文タイピングの「いまの形」（typing/send.js・jigaku-35〜）
     if (data.kind === "iken")     return json(handleIken(data));    // 意見スピーチ・作文（bunki/ の実践 第三段階・jigaku-41〜）
+    if (data.kind === "yomimono") return json(handleYomimono(data));   // 読み物の本だな（yomimono/send.js・jigaku-42〜）
     if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
@@ -1729,6 +1730,87 @@ function handleIken(d){
     if (sh.getMaxRows() < last + out.length) sh.insertRowsAfter(sh.getMaxRows(), last + out.length - sh.getMaxRows());
     sh.getRange(last+1, 1, out.length, header.length).setValues(out);
     return {result:"ok", rows:out.length, got:got};
+  } finally { lock.releaseLock(); }
+}
+
+/* ===== 読み物の本だな：yomimono/（英検の級に合わせた26冊・jigaku-42〜） =====
+ * 生徒が本を読んで、日本語と英語でひとこと感想を打つ。通った感想を、アプリ（yomimono/send.js）が送る。
+ * ・タブ「読み物」は自動で作られる。ほかのタブには書かない・読まない。名前の列は無い（「学年＋番号」でつき合わせる）。
+ * ・1人・1冊で1行。日本語だけ言えた本は、あとで英語が届いたときに、同じ行の空いているらんへ入れる（逆も同じ）。
+ *   ★もう入っている感想と日時は、書きかえない（空いているらんにだけ入れる）。点・減点の列は無い。
+ * ・アプリは、端末にたまっている記録をまとめて送る。受け側がこの版になる前に読んだぶんも、ここで入る。
+ *   同じものがもう一度来ても、何も足さない。
+ * ・このタブに入っている感想を、「本のしるし:ja」「本のしるし:en」（7-1:ja など）の形で got に返す。
+ *   アプリは got にあるものだけを送信ずみにする（意見スピーチ・作文と同じ作法）。
+ * ・本のしるしは 級-巻（7-1、p2-3、p2p-1、p1-1、1-1 など）。形のおかしい行は入れない。級の名前は、ここで付ける。 */
+var YOMI_SHEET = "読み物";
+var YOMI_GRADES = { "7":"7級", "6":"6級", "5":"5級", "4":"4級", "3":"3級", "p2":"準2級", "p2p":"準2級プラス", "2":"2級", "p1":"準1級", "1":"1級" };
+function handleYomimono(d){
+  var header = ["更新日時","学年","番号","級","巻","題","本文の語数","日本語の感想","日本語の日時","英語の感想","英語の日時","英語の語数","読破"];
+  var JA = 7, EN = 9;   // 0から数えた列の番号（日本語の感想／英語の感想）
+  var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
+  if (!cls || !num) return {result:"error", message:"学年と番号を入れてね"};
+  var rows = (d.rows && d.rows.length) ? d.rows : [];
+  if (!rows.length) return {result:"ok", rows:0, yomimono:1, got:[]};
+  // ★先頭が = + - @ の文字列は式として動いてしまうので、' を付けて文字のまま入れる。
+  var txt = function(v, n){ var s = String(v==null?"":v).replace(/^\s+|\s+$/g, "").slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
+  var n0 = function(v, max){ var x = numOrBlank(v); return (x === "" || x < 0 || x > max) ? "" : x; };
+  var filled = function(v){ return v !== "" && v != null; };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
+  try{
+    var sh = getSheet(YOMI_SHEET, header);
+    sh.getRange(1,1,1,header.length).setValues([header]);
+    // この生徒の、もう入っている行（級と巻で見分ける）
+    var last = sh.getLastRow(), at = {}, old = [];
+    if (last >= 2){
+      old = sh.getRange(2, 1, last-1, header.length).getValues();
+      for (var i=0; i<old.length; i++){
+        if (String(old[i][1]).trim() === cls && String(old[i][2]).trim() === num){
+          var ok0 = String(old[i][3]).trim() + "|" + String(old[i][4]).trim();
+          if (at[ok0] === undefined) at[ok0] = i;   // 同じ本の行が2つあったら、上のほうだけを見る
+        }
+      }
+    }
+    var now = new Date(), add = [], got = [], n = 0;
+    var when = function(v){ var t = new Date(Number(v)); return (!v || isNaN(t.getTime()) || t.getFullYear() < 2024) ? now : t; };
+    for (var k=0; k<rows.length && k<40; k++){
+      var r = rows[k] || {}, m = /^(7|6|5|4|3|p2p|p2|2|p1|1)-([1-3])$/.exec(String(r.id||""));
+      if (!m) continue;
+      var vol = Number(m[2]);
+      if ((m[1] === "p1" || m[1] === "1") && vol !== 1) continue;        // 準1級と1級は、1冊だけ
+      var id = m[0], gname = YOMI_GRADES[m[1]], key = gname + "|" + vol;
+      var ja = txt(r.ja, 400), en = txt(r.en, 400);
+      if (!ja && !en) continue;
+      if (at[key] === -1) continue;                                        // 同じ本が2回来たら、先のほうだけ
+      if (at[key] !== undefined){
+        var cur = old[at[key]], rowNo = at[key] + 2, hasJa = filled(cur[JA]), hasEn = filled(cur[EN]), ch = false;
+        if (ja && !hasJa){ sh.getRange(rowNo, JA+1, 1, 2).setValues([[ja, when(r.jaAt)]]); cur[JA] = ja; hasJa = true; ch = true; }
+        if (en && !hasEn){ sh.getRange(rowNo, EN+1, 1, 3).setValues([[en, when(r.enAt), n0(r.enWords, 400)]]); cur[EN] = en; hasEn = true; ch = true; }
+        if (ch){
+          sh.getRange(rowNo, 1).setValue(now);
+          if (hasJa && hasEn) sh.getRange(rowNo, header.length).setValue("✓");
+          n++;
+        }
+        if (hasJa) got.push(id + ":ja");
+        if (hasEn) got.push(id + ":en");
+        at[key] = -1;
+      } else {
+        at[key] = -1;
+        add.push([now, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
+          gname, vol, txt(r.title, 80), n0(r.words, 5000),
+          ja, ja ? when(r.jaAt) : "", en, en ? when(r.enAt) : "", en ? n0(r.enWords, 400) : "", (ja && en) ? "✓" : ""]);
+        if (ja) got.push(id + ":ja");
+        if (en) got.push(id + ":en");
+        n++;
+      }
+    }
+    if (add.length){
+      last = sh.getLastRow();
+      if (sh.getMaxRows() < last + add.length) sh.insertRowsAfter(sh.getMaxRows(), last + add.length - sh.getMaxRows());
+      sh.getRange(last+1, 1, add.length, header.length).setValues(add);
+    }
+    return {result:"ok", rows:n, yomimono:1, got:got};
   } finally { lock.releaseLock(); }
 }
 

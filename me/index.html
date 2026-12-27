@@ -243,10 +243,12 @@
     <p class="hint">分岐訓練の「実力診断モード」と「実践 第三段階」で記録した主張が、新しい順に1回1行で出ます。3つの数は、できたことを足した数です（文法＝正しい形の文 1・伝わった文 0.5、構造＝主張・理由・具体例・しめのうち入っていた数、主張＝数字や体験などの具体的なものの数）。声と打つは、分けて残ります。 <a href="../bunki/index.html">分岐訓練をひらく ▶</a></p>
   </div>
 
-  <!-- 読み物の本だな：読んだ本と、自分の感想（日本語・英語）。この端末の記録を読むだけ（yomimono_v1）。ここからは書かない・送らない -->
+  <!-- 読み物の本だな：読んだ本と、自分の感想（日本語・英語）。この端末の記録を読むだけ（yomimono_v1）。ここからは記録を書かない。
+       学年と番号が入っていれば、まだ届いていない感想を先生のシートへ送る（yomimono/send.js・受け側 jigaku-42〜） -->
   <div class="card" id="yomiCard">
     <h2><span class="emoji">📚</span>読み物の本だな<span class="tag">読んだ本と、自分の感想</span></h2>
     <div id="yomiBox"></div>
+    <p class="hint" id="yomiSend" aria-live="polite" style="margin:6px 0 0"></p>
     <p class="hint">読み物の本だなで、日本語か英語でひとこと言えた本が、新しい順に出ます。「読破」は、日本語と英語の両方で言えた本です。点はつきません。 <a href="../yomimono/index.html">読み物の本だなをひらく →</a></p>
   </div>
 
@@ -365,8 +367,9 @@
 <script src="../typing/send.js?v=1226a"></script>
 <script src="../hyoka/core.js?v=1223a"></script>
 <script src="../bunki/core.js?v=1227m"></script>
-<script src="../yomimono/core.js?v=1227a"></script>
-<script src="../yomimono/books.js?v=1227b"></script>
+<script src="../yomimono/core.js?v=1227c"></script>
+<script src="../yomimono/books.js?v=1227c"></script>
+<script src="../yomimono/send.js?v=1227c"></script>
 <script>
 (function(){
   "use strict";
@@ -962,6 +965,7 @@
      $("f_cls").value.trim() && $("f_num").value.trim()){
     setTimeout(function(){ send(true); }, 400);
   }
+  if(window.YomiSend) setTimeout(function(){ YomiSend.flush(); }, 1100);   // 読み物の本だなの記録も届ける（yomimono/send.js。受け側が jigaku-42 より前のうちは、感想を送らない。実証モードでは送らない）
   if(window.TypingSend) setTimeout(function(){ TypingSend.flush(); }, 900);   // タイピングの「いまの形」も届ける（typing/send.js。実証モードでは送らない）
 })();
 </script>

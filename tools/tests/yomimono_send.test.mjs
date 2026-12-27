@@ -1,0 +1,145 @@
+/* tools/tests/yomimono_send.test.mjs ─ 読み物の本だなの送信（yomimono/send.js）を、受け側の模型（gasmock）につないで確かめる。
+   ・前の版の受け側（kind:"yomimono" を知らない版）には、感想を1つも送らない（版を聞くだけ）。
+   ・新しい版になったら、端末にたまっているぶんが、まとめて届く。届いたものは送りなおさない。
+   ブラウザは使わない（localStorage・fetch・location をここで用意する）。本物の受け側には何も送らない。
+   使い方: node tools/tests/yomimono_send.test.mjs                                     */
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { loadGas } from "./gasmock.mjs";
+const require = createRequire(import.meta.url);
+const C = require("../../yomimono/core.js"), BOOKS = require("../../yomimono/books.js");
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : (fail++, console.log("  ✗ " + m)); };
+
+const NOW_SRC = readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
+const OLD_SRC = NOW_SRC.replace(/var GAS_VERSION = "jigaku-\d+";/, 'var GAS_VERSION = "jigaku-41";')
+  .replace(/^.*data\.kind === "yomimono".*\n/m, "");            // 1つ前の版＝この kind を知らない受け側
+ok(/jigaku-41/.test(OLD_SRC) && !/data\.kind === "yomimono"/.test(OLD_SRC), "前の版の模型が作れている");
+const SEND_SRC = readFileSync(new URL("../../yomimono/send.js", import.meta.url), "utf8");
+
+/* 端末1台ぶんの世界を作る。gas＝いまつながっている受け側の模型（あとで取りかえられる）。 */
+function device(opts) {
+  opts = opts || {};
+  const store = Object.assign({}, opts.ls || {}), sentLog = [];
+  const world = { gas: opts.gas, down: false };
+  const win = {
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    location: { search: opts.search || "" },
+    document: { readyState: "complete", getElementById: () => null, addEventListener() {} },
+    SITE: { isTrial: !!opts.trial, gasFor: () => "https://gas.test/exec", tag: p => { if (opts.trial) p.site = "aso"; return p; } },
+    YomiCore: C, YOMI_BOOKS: BOOKS,
+    fetch: (url, o) => {
+      const body = JSON.parse(o.body); sentLog.push(body);
+      if (world.down) return Promise.reject(new Error("offline"));
+      return Promise.resolve({ text: () => Promise.resolve(JSON.stringify(world.gas.call(body))) });
+    },
+    Promise, JSON, Date, String, Number, Object, RegExp
+  };
+  win.window = win;
+  new Function("window", "localStorage", "location", "document", "fetch", "SITE", SEND_SRC)(win, win.localStorage, win.location, win.document, win.fetch, win.SITE);
+  return { S: win.YomiSend, store, sentLog, world, win };
+}
+/* 端末の記録（yomimono_v1）を、本物の決まり（core.js）で作る。 */
+function records(list) {
+  const st = C.readStore(null);
+  list.forEach(([id, ja, en], i) => { const b = C.find(BOOKS, id);
+    if (ja) C.setDone(st, b, "ja", ja, 1798370000000 + i * 1000);
+    if (en) C.setDone(st, b, "en", en, 1798370500000 + i * 1000); });
+  return C.writeStore(st);
+}
+const tabs = G => JSON.stringify(G.sheets().map(n => [n, G.dump(n)]));
+const kinds = d => d.sentLog.map(b => b.kind || ("action:" + b.action));
+
+console.log("— 前の版の受け側には、感想を送らない —");
+{ const OLD = loadGas({ src: OLD_SRC }), before = tabs(OLD);
+  const d = device({ gas: OLD, ls: { mado_year: "3", mado_num: "７", yomimono_v1: records([["7-1", "オオカミが本を読むのがおもしろい", "The wolf likes books."], ["6-1", "カメがおそいのがおもしろい", ""]]) } });
+  ok(d.S.status() === "yet", "送る前は「まだ」 " + d.S.status());
+  let r = await d.S.flush();
+  ok(r === "old" && JSON.stringify(kinds(d)) === '["action:policy"]', "版を聞いただけで、感想は送っていない " + JSON.stringify(kinds(d)));
+  ok(!JSON.stringify(d.sentLog).includes("オオカミ") && !JSON.stringify(d.sentLog).includes('"cls"'), "聞くときに、感想も学年・番号も付けていない");
+  ok(before === tabs(OLD) && !OLD.sheets().includes("読み物"), "★受け側のタブは、どれも変わらない");
+  ok(d.S.status() === "old" && !d.store.yomimono_sent_v1, "様子は「準備ができたら届く」。届いた控えは作らない");
+  r = await d.S.flush();
+  ok(r === "old" && d.sentLog.length === 1, "開いたままのあいだは、すぐには聞きなおさない");
+
+  console.log("— 受け側が新しくなったら、たまっているぶんが、まとめて届く —");
+  const NEW = loadGas({ src: NOW_SRC });
+  const d2 = device({ gas: NEW, ls: d.store });                       // 同じ端末で、ページを開きなおした
+  const keep = d2.store.yomimono_v1;
+  r = await d2.S.flush();
+  ok(r === "ok" && JSON.stringify(kinds(d2)) === '["action:policy","yomimono"]', "版を聞いてから、1回で送る " + JSON.stringify(kinds(d2)));
+  const p = d2.sentLog[1];
+  ok(p.cls === "3" && p.num === "7" && p.rows.length === 2 && !("name" in p) && !("site" in p), "学年・番号（半角）と、本2冊。名前は付けない " + JSON.stringify([p.cls, p.num, p.rows.map(x => x.id)]));
+  const s = NEW.dump("読み物");
+  ok(s.length === 3 && s.some(x => x[3] === "7級" && x[7] === "オオカミが本を読むのがおもしろい" && x[9] === "The wolf likes books." && x[12] === "✓") && s.some(x => x[3] === "6級" && x[9] === ""), "シートに2行 " + JSON.stringify(s.slice(1).map(x => [x[3], x[4], x[12]])));
+  ok(d2.S.status() === "ok" && d2.store.yomimono_v1 === keep, "様子は「届いている」。端末の記録は書きかえない");
+  r = await d2.S.flush();
+  ok(r === "ok" && d2.sentLog.length === 2, "届いたものは、送りなおさない");
+
+  console.log("— あとから言えた感想だけが、足されて届く —");
+  const st = C.readStore(d2.store.yomimono_v1);
+  C.setDone(st, C.find(BOOKS, "6-1"), "en", "The turtle is very slow.", 1798379000000);
+  C.setDone(st, C.find(BOOKS, "5-1"), "ja", "カラスがまっ黒な布をおるのがおもしろい", 1798379100000);
+  d2.store.yomimono_v1 = C.writeStore(st);
+  ok(d2.S.status() === "yet", "新しい感想があると「まだ」");
+  r = await d2.S.flush();
+  const q = d2.sentLog[d2.sentLog.length - 1];
+  ok(r === "ok" && d2.sentLog.length === 3 && q.kind === "yomimono" && q.rows.map(x => x.id).sort().join() === "5-1,6-1", "版は聞きなおさず、届いていない本だけ送る " + JSON.stringify(kinds(d2)));
+  const s2 = NEW.dump("読み物");
+  ok(s2.length === 4 && s2.some(x => x[3] === "6級" && x[9] === "The turtle is very slow." && x[12] === "✓"), "6級の行に英語が入って読破 " + JSON.stringify(s2.slice(1).map(x => [x[3], x[4], x[12]])));
+
+  console.log("— 届かなかったときは、次の機会にまた送る —");
+  const st2 = C.readStore(d2.store.yomimono_v1);
+  C.setDone(st2, C.find(BOOKS, "5-1"), "en", "The crow makes black cloth.", 1798379200000);
+  d2.store.yomimono_v1 = C.writeStore(st2);
+  d2.world.down = true; r = await d2.S.flush();
+  ok(r === "fail" && d2.S.status() === "yet", "つながらない → 届いたことにしない " + r);
+  d2.world.down = false; NEW.setBusy(true); r = await d2.S.flush(); NEW.setBusy(false);
+  ok(r === "fail" && d2.S.status() === "yet", "受け側が混んでいる → 届いたことにしない " + r);
+  r = await d2.S.flush();
+  ok(r === "ok" && d2.S.status() === "ok" && NEW.dump("読み物").length === 4, "次の機会に届く。行は増えない");
+
+  console.log("— 受け側が前の版にもどっていたら、止まる —");
+  const st3 = C.readStore(d2.store.yomimono_v1);
+  C.setDone(st3, C.find(BOOKS, "4-1"), "ja", "メロンは足がおそいのがおもしろい", 1798379300000);
+  d2.store.yomimono_v1 = C.writeStore(st3);
+  d2.world.gas = OLD; r = await d2.S.flush();
+  ok(r === "old" && before === tabs(OLD), "「未知の kind」が返ったら、届いたことにしない。前の版のタブは変わらない " + r);
+  const d3 = device({ gas: OLD, ls: d2.store }); r = await d3.S.flush();
+  ok(r === "old" && JSON.stringify(kinds(d3)) === '["action:policy"]', "次に開いたときは、また版から聞く " + JSON.stringify(kinds(d3)));
+}
+
+console.log("— 送らないとき —");
+{ const NEW = loadGas({ src: NOW_SRC });
+  const rec = records([["7-1", "オオカミが本を読むのがおもしろい", ""]]);
+  let d = device({ gas: NEW, ls: { yomimono_v1: rec } });
+  ok(await d.S.flush() === "noid" && d.S.status() === "noid" && d.sentLog.length === 0, "学年と番号が無い端末は、何も送らない");
+  d = device({ gas: NEW, ls: { mado_year: "3", yomimono_v1: rec } });
+  ok(await d.S.flush() === "noid" && d.sentLog.length === 0, "番号だけ無くても、送らない");
+  d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "7" } });
+  ok(await d.S.flush() === "none" && d.S.status() === "none" && d.sentLog.length === 0, "記録が無ければ、版も聞かない");
+  d = device({ gas: NEW, trial: true, ls: { mado_year: "3", mado_num: "7", yomimono_v1: rec } });
+  ok(await d.S.flush() === "trial" && d.S.status() === "trial" && d.sentLog.length === 0, "実証モードでは送らない");
+  d = device({ gas: NEW, search: "?open=all", ls: { mado_year: "3", mado_num: "7", yomimono_v1: rec } });
+  ok(await d.S.flush() === "preview" && d.sentLog.length === 0, "ためし読み（?open=all）では送らない");
+  ok(!NEW.sheets().includes("読み物"), "ここまで、タブ「読み物」は作られていない");
+
+  console.log("— 番号を変えたら、前の人の「届いた」を引きつがない —");
+  d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "7", yomimono_v1: rec } });
+  ok(await d.S.flush() === "ok" && d.S.status() === "ok", "7番で届く");
+  d.store.mado_num = "8";
+  ok(d.S.status() === "yet", "8番にすると「まだ」");
+  ok(await d.S.flush() === "ok" && NEW.dump("読み物").length === 3, "8番の行として届く");
+}
+
+console.log("— 26冊ぜんぶ読破した端末 —");
+{ const NEW = loadGas({ src: NOW_SRC });
+  const st = C.readStore(null);
+  BOOKS.forEach((b, i) => { C.setDone(st, b, "ja", "感想" + i, 1798370000000 + i); C.setDone(st, b, "en", "I like it " + i, 1798371000000 + i); });
+  const d = device({ gas: NEW, ls: { mado_year: "2", mado_num: "15", yomimono_v1: C.writeStore(st) } });
+  const r = await d.S.flush(), s = NEW.dump("読み物");
+  ok(r === "ok" && s.length === 27 && s.slice(1).every(x => x[12] === "✓") && d.sentLog.length === 2, "1回で26行。ぜんぶ読破の印 " + r + " " + s.length);
+  ok(new Set(s.slice(1).map(x => x[3] + "|" + x[4])).size === 26, "級と巻の組は、26とおり");
+}
+
+console.log(`\n${fail ? "✗" : "✓"} yomimono_send: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

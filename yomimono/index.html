@@ -18,14 +18,17 @@
      ・減点方式にしない。通らないときは、聞き返すだけ（赤い印や × は出さない）。
 
    このページの中身
-     ・本だな：8段×3冊と、準1級・1級の2冊。まだ書いていない本は「準備中」。
+     ・本だな：8段×3冊と、準1級・1級の2冊（26冊そろっている）。
      ・本：題／物語の言葉（級をこえる語を絵文字つきで）／英語の本文／（開いたら）段落ごとの日本語訳／感想のらん2つ。
      ・決まり（開く順・感想の見かた・記録の形）は core.js、本の中身は books.js。
 
    記録と送信
-     ・この端末の localStorage「yomimono_v1」だけを読み書きする。ほかのページの記録は読まない・変えない。
-     ・いまは、どこにも送らない（先生のシートへの送信は、本がぜんぶそろってから GAS といっしょに入れる）。
-     ・?open=all をつけると、書いてある本をぜんぶ開けて訳も出す（先生のためし読み用）。そのあいだは、端末に何も書かない。
+     ・読んだ本と感想は、この端末の localStorage「yomimono_v1」に残す。ほかのページの記録は読まない・変えない。
+     ・学年と番号（ほかのページと同じ保存キー mado_year・mado_num）が入っていれば、通った感想を先生のシートにも送る（send.js）。
+       受け側は tools/score_gas.gs の kind:"yomimono"（jigaku-42〜・タブ「読み物」）。受け側が前の版のうちは、感想を1つも送らない
+       （先に版だけを聞く）。新しくなったら、端末にたまっているぶんが、まとめて届く。
+     ・実証モード（?site=…）では送らない。
+     ・?open=all をつけると、書いてある本をぜんぶ開けて訳も出す（先生のためし読み用）。そのあいだは、端末に何も書かない・どこにも送らない。
 
    仮のもの（先生が見てから変える所）
      ・英語の感想のらんは、はりつけ・ドロップを受けない（自分で打つ練習のため）。
@@ -65,6 +68,13 @@
   .note b{color:var(--ink)}
 
   /* ---- 使い方と、いまの数 ---- */
+  .who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+  .who label{display:flex;gap:6px;align-items:center;color:var(--mute);font-weight:bold}
+  .who select,.who input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--cell);color:var(--ink)}
+  .who input{width:5em}
+  .who .state{flex:1 1 220px;color:var(--mute)}
+  .who .state[data-s="ok"]{color:var(--green);font-weight:bold}
+  .who .state[data-s="ask"]{color:var(--amber);font-weight:bold}
   .how{margin:0;padding:0;list-style:none;font-size:14px}
   .how li{margin:5px 0;padding-left:1.9em;text-indent:-1.9em}
   .how li b{font-weight:bold}
@@ -167,11 +177,16 @@
         <li>💬 感想は、うまく書かなくて大丈夫。話に出てきたことを、ひとこと。</li>
       </ul>
       <p class="sum" id="sum"></p>
+      <div class="who" id="yomiWho">
+        <label>学年<select id="f_cls"><option value="">学年</option></select></label>
+        <label>番号<input id="f_num" inputmode="numeric" pattern="[0-9]*" placeholder="5" autocomplete="off"></label>
+        <span class="state" id="yomiSend" aria-live="polite"></span>
+      </div>
     </div>
     <div id="finalTop"></div>
     <div id="shelves"></div>
     <div id="finals"></div>
-    <p class="hint">読んだ本と自分の感想は、この端末に残ります。<a href="../me/index.html">マイページ</a>で見られます。</p>
+    <p class="hint">読んだ本と自分の感想は、この端末に残ります。<a href="../me/index.html">マイページ</a>で見られます。学年と番号が入っていると、先生にも届きます（点はつきません）。</p>
   </section>
 
   <!-- 本 -->
@@ -179,8 +194,9 @@
 </div>
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227a"></script>
-<script src="books.js?v=1227b"></script>
+<script src="core.js?v=1227c"></script>
+<script src="books.js?v=1227c"></script>
+<script src="send.js?v=1227c"></script>
 <script>
 (function(){
   "use strict";
@@ -311,6 +327,7 @@
     var hadTrans=C.state(BOOKS,st,cur,openAll).trans;
     C.setDone(st,b,lang,text,Date.now());
     var saved=save(); $("saveNote").classList.toggle("hide",saved);
+    if(saved&&window.YomiSend) YomiSend.flush();   // 通った感想を先生へ（send.js。受け側が前の版のうちは送らない）
     draft[lang]=""; ask[lang]="";
     var s=C.state(BOOKS,st,cur,openAll), nid=C.nextId(cur), m="";
     if(lang==="ja"){
@@ -380,6 +397,24 @@
       '<br>1級の本を読破したときに出る、最後のひとこと：「'+esc(C.FINAL_MESSAGE)+'」';
   }
   route();
+
+  /* 学年・番号：ほかのページと同じ保存キー（mado_year・mado_num）。入れたらすぐ、たまっている記録を先生へ送る。
+     ためし読み（?open=all）と実証モードでは、らんごと出さない（send.js の note()）。 */
+  (function(){
+    var fc=$("f_cls"), fn=$("f_num"), t=null;
+    if(!fc||!fn||openAll) return;
+    function han(x){ return String(x||"").replace(/[０-９]/g,function(d){ return String.fromCharCode(d.charCodeAt(0)-65248); }).replace(/[^0-9]/g,""); }
+    function get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+    function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+    function go(){ clearTimeout(t); t=setTimeout(function(){ if(window.YomiSend){ YomiSend.note(); YomiSend.flush(); } },700); }
+    var list=(window.SITE&&SITE.classes&&SITE.classes.length)?SITE.classes:((window.SCHOOL&&SCHOOL.classes&&SCHOOL.classes.length)?SCHOOL.classes:["1","2","3"]);
+    list.forEach(function(v){ var o=document.createElement("option"); o.value=String(v); o.textContent=/^\d+$/.test(String(v))?v+"年":String(v); fc.appendChild(o); });
+    fc.value=get("mado_year"); if(fc.value!==get("mado_year")) fc.value="";
+    fn.value=han(get("mado_num"));
+    fc.addEventListener("change",function(){ if(fc.value) set("mado_year",fc.value); go(); });
+    fn.addEventListener("input",function(){ fn.value=han(fn.value); if(fn.value) set("mado_num",fn.value); go(); });
+  })();
+  if(window.YomiSend) setTimeout(function(){ YomiSend.flush(); },900);
 })();
 </script>
 </body>
