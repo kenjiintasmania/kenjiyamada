@@ -7,7 +7,7 @@
 <title>分岐訓練｜言いたいことを英語の形にする順番</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
 <!--
-  bunki/index.html ─ 分岐訓練（v2・2026-12-27）
+  bunki/index.html ─ 分岐訓練（v3・2026-12-27）
 
    先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の分岐の訓練。
      ・ウォーミングアップ＝タイピング例文の ＝ V 分析（typing/ の「＝ か V か」。ここからは入口を出すだけ）。
@@ -16,6 +16,8 @@
      ・第2分岐＝主語（前半 ＝・後半 V）／第3分岐＝助動詞・時制（前半・後半はそのまま）／第4分岐＝目的語・補語／第5分岐＝動詞の前や文末の副詞・場所・時間。
      ・実践：日本語のメモや短文を見て、英語で打つ。＝ か V かを先にえらぶ → ヒントは自分で開ける（主語 → 動詞の形 → 右側の語）→
        点は足すだけ（ヒントなしで打てた文は別の色で上に積む）→ お題は 単語のメモ → 短文 → 自分で書いたメモ。
+     ・実践のつぎ（先生の「これで作る」）：第6分岐＝たずねる・打ち消す／第7分岐＝2文をつなぐ／第8分岐＝3文から1パラグラフ／第9分岐＝論説文。
+       どの段も、入力練習（決まった語句を見て打つ）→ 使い分け（状況を見て、えらんで打つ）の順。
    方針：減点しない。ちがうものをえらんでも、進まないだけ。
 
    ★記録：開いた分岐と、実践で積んだ本数だけを、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
@@ -152,6 +154,26 @@
   .legend i.plain{border-color:var(--amber);background:var(--amber-bg)}
   .legend i.own{border-color:var(--green);background:var(--green-bg)}
 
+  /* ---- つづきの4段（第6〜第9分岐）：入力練習 → 使い分け ---- */
+  .topic{font-size:13px;font-weight:bold;margin:12px 0 -8px}
+  .topic small{font-size:12px;color:var(--mute);font-weight:normal;margin-right:8px}
+  .showbig{font-family:var(--mono);font-size:36px;font-weight:bold;line-height:1.3;margin:0 0 12px;overflow-wrap:anywhere}
+  .frame span{display:block}
+  .frame .plus{color:var(--amber);font-size:16px}
+  .frame mark{background:var(--amber-bg);color:var(--amber);border-radius:3px;padding:0 3px}
+  .pal{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .pal span{font-family:var(--mono);font-size:15px;font-weight:bold;border:1px solid var(--line);border-radius:4px;padding:2px 9px;background:var(--cell)}
+  .pal span.dim{opacity:.35}
+  .pal span.want{border-color:var(--green);background:var(--green-bg);color:var(--green);animation:nudge .18s}
+  .pal.ref span{font-size:13px;font-weight:normal;color:var(--mute)}
+  .slots.col{grid-template-columns:1fr;margin-top:4px}
+  .slots.col .slot{min-height:0;display:grid;grid-template-columns:7.6em 1fr;gap:8px;align-items:baseline}
+  @media(max-width:480px){ .slots.col .slot{grid-template-columns:1fr;gap:0} .showbig{font-size:30px} }
+  .para p{font-family:var(--mono);font-size:15.5px;line-height:1.75;margin:0 0 10px;text-indent:1em}
+  .para .sen{border-radius:3px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .para .sen.plain{background:var(--amber-bg);font-weight:bold}
+  .para .sen.own{background:var(--green-bg)}
+
   details{font-size:13px;color:var(--mute)}
   details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
   details li{margin:3px 0}
@@ -223,6 +245,44 @@
   </div>
 </div>
 
+<!-- ============ つづきの4段（第6〜第9分岐）：入力練習 → 使い分け ============ -->
+<div id="les" class="hide">
+  <div class="card">
+    <div class="top"><b id="l_no"></b><span class="chip hide" id="l_half"></span><span class="sp"></span><span id="l_stage"></span>
+      <button class="back" type="button" data-home="1">分岐一覧へ</button></div>
+    <p class="topic hide" id="l_topic"></p>
+    <p class="ask" id="l_ask"></p>
+    <p class="showbig hide" id="l_show" lang="en"></p>
+    <p class="genre" id="l_jp" aria-live="polite"></p>
+    <div class="frame hide" id="l_ctx" lang="en"></div>
+    <div class="pal hide" id="l_pal" lang="en" aria-label="えらぶ語句"></div>
+    <div id="l_hintBox">
+      <div class="slots col" id="l_slots"></div>
+      <div class="row tight"><button class="btn ghost sm" id="l_hint" type="button"></button>
+        <span class="hint" style="margin:0">ヒントを開けても、点はへりません。</span></div>
+    </div>
+    <p class="ask" id="l_typeAsk">英語で打つ（半角の英字。Enter でたしかめる）</p>
+    <input class="type" id="l_in" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="160">
+    <div class="row tight"><button class="btn" id="l_ok" type="button">たしかめる<kbd>Enter</kbd></button>
+      <button class="btn ghost sm hide" id="l_own" type="button">自分の言い方で進む</button></div>
+    <div class="note" id="l_msg" aria-live="polite"></div>
+    <div class="ans hide" id="l_ans" aria-live="polite"><dl id="l_ansList"></dl></div>
+    <div class="row hide" id="l_nextRow">
+      <button class="btn" id="l_next" type="button">次へ進む<kbd>Enter</kbd></button>
+    </div>
+  </div>
+</div>
+
+<div id="l_paraCard" class="card hide">
+  <h2 id="l_paraTitle"></h2>
+  <div class="para" id="l_para" lang="en"></div>
+  <div class="legend">
+    <span><i class="plain"></i>ヒントなしで打てた文</span>
+    <span><i></i>ヒントを開けて打てた文</span>
+    <span><i class="own"></i>自分の言い方で進んだ文（正誤は見ていません）</span>
+  </div>
+</div>
+
 <!-- ============ 実践 ============ -->
 <div id="jis" class="hide">
   <div class="card">
@@ -274,7 +334,9 @@
     <h2>実践、ここまで</h2>
     <div class="good" id="je_good"></div>
     <p class="hint" id="je_total"></p>
+    <div class="opened hide" id="je_open"></div>
     <div class="row">
+      <button class="btn hide" id="je_go" type="button"></button>
       <button class="btn" id="je_more" type="button">もう1周<kbd>Enter</kbd></button>
       <button class="btn ghost" type="button" data-home="1">分岐一覧へ</button>
     </div>
@@ -302,27 +364,31 @@
       <li>合っていると、ジャンル・文法構造・例文が出ます。「次の問題へ進む」（Enterキー）で次へ。</li>
       <li>ちがうものをえらんでも、点はへりません。えらんだものがうすくなるので、のこりからえらぶと進みます。</li>
       <li><b>実践</b>：日本語のメモや短文を見て、まず ＝ か V かをえらび、英語で打ちます（半角の英字）。つまったら、ヒントを 主語 → 動詞の形 → 右側の語 の順に自分で開けられます。打てた文は下に積まれます。</li>
+      <li><b>第6〜第9分岐</b>：実践のお題を最後まで進めると開きます。どの分岐も、はじめに<b>入力練習</b>（出ている語句を見て、同じに打つ）、そのあと<b>使い分け</b>（日本語を見て、下の語句からえらんで打つ）です。</li>
+      <li>使い分けでつまったら、ヒントを自分で開けられます。目標の文と合わなかったあとは、「自分の言い方で進む」もえらべます（正誤は見ません。見本とならべて出ます）。</li>
+      <li><b>第8分岐</b>は、意見・理由・例の3文を打ってから、1パラグラフに広げます。<b>第9分岐</b>は、キーセンテンスをならべてから、段落に広げます。打った文は下にまとまります。</li>
       <li>開いた分岐と、実践で積んだ本数は、この端末の中にだけ残ります。どこにも送りません。</li>
     </ul>
   </details>
 </div>
 
-<footer>分岐訓練 v2</footer>
+<footer>分岐訓練 v3</footer>
 </div>
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227b"></script>
+<script src="core.js?v=1227c"></script>
 <script>
 (function(){
   "use strict";
   var C=window.BunkiCore, $=function(id){ return document.getElementById(id); };
   var KEY="bunki_v1";                                   // この端末の中だけの記録（開いた分岐・実践で積んだ本数）
-  var VIEWS=["home","quiz","end","jis","jend"];
+  var VIEWS=["home","quiz","end","les","jis","jend"];
   var openAll=/[?&]open=all(&|$)/.test(location.search); // 先生のためし用：記録を変えずに全部開ける
   var prog=null, saveOK=true, view="home", movedAt=0;
   var round=null, stageId="", rounds={}, lastId="";
   var J=null;
+  var L=null, lesTopic={};                               // つづきの4段（第6〜第9分岐）の1周ぶんと、前の周のお題
 
   function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function blur(){ try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){} }
@@ -337,6 +403,7 @@
     view=v;
     VIEWS.forEach(function(x){ show($(x),x===v); });
     show($("j_stackCard"),v==="jis"||v==="jend");
+    show($("l_paraCard"),(v==="les"||v==="end")&&!!L&&C.paragraphs(L.built).length>0);
     movedAt=Date.now();
     window.scrollTo(0,0);
   }
@@ -346,7 +413,7 @@
     var html="", prev=null;
     C.STAGES.forEach(function(s){
       var op=opened(s.id), cl=C.isClear(prog,s.id), sub=s.lead, st="ひらく";
-      if(!op){ sub=prev.no+"をクリアすると開きます"; st="🔒"; }
+      if(!op){ sub=prev.id==="jissen"?"実践のお題を最後まで進めると開きます":prev.no+"をクリアすると開きます"; st="🔒"; }
       else if(cl) st="クリア ✓";
       if(s.id==="jissen"&&op){
         var n=prog.j.plain+prog.j.hint+prog.j.own;
@@ -370,7 +437,7 @@
     var id=b.getAttribute("data-s");
     if(!opened(id)) return;
     blur();
-    if(id==="jissen") startJ(); else startRound(id);
+    startStage(id);
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-home]"),function(b){
     b.addEventListener("click",function(){ blur(); showHome(); });
@@ -379,7 +446,12 @@
   /* ============ 第1〜第5分岐 ============ */
   var pickBox=$("q_pick");
 
+  function startStage(id){
+    if(id==="jissen") startJ(); else if(C.NEXT[id]) startLesson(id); else startRound(id);
+  }
+
   function startRound(id){
+    L=null;
     if(id!==stageId) lastId="";
     stageId=id; rounds[id]=(rounds[id]||0)+1;
     round=C.makeRound(id,{lastId:lastId});
@@ -465,12 +537,12 @@
     } else { box.innerHTML=""; show(box,false); }
     go("end");
   }
-  function endMore(){ if(view==="end"&&settled()) startRound(stageId); }
+  function endMore(){ if(view==="end"&&settled()) startStage(stageId); }
   function endGo(){
     if(view!=="end"||!settled()) return;
     var to=$("e_go").getAttribute("data-to");
     if(!to||!opened(to)) return;
-    if(to==="jissen") startJ(); else startRound(to);
+    startStage(to);
   }
 
   pickBox.addEventListener("click",function(e){
@@ -481,6 +553,158 @@
   $("q_next").addEventListener("click",function(){ goNext(); blur(); });
   $("e_more").addEventListener("click",function(){ endMore(); blur(); });
   $("e_go").addEventListener("click",function(){ endGo(); blur(); });
+
+  /* ============ つづきの4段（第6〜第9分岐）：入力練習 → 使い分け ============ */
+  var lIn=$("l_in");
+
+  function startLesson(id){
+    stageId=id; rounds[id]=(rounds[id]||0)+1;
+    L=C.makeLesson(id,{lastTopic:lesTopic[id]||""});
+    lesTopic[id]=L.topic;
+    go("les");
+    showStep(null);
+  }
+
+  function ctxHtml(s){
+    return s.ctx.map(function(line,k){
+      var h=esc(line);
+      if(s.kind==="drill"){
+        var at=line.indexOf(s.show);
+        if(at>=0) h=esc(line.slice(0,at))+"<mark>"+esc(s.show)+"</mark>"+esc(line.slice(at+s.show.length));
+      }
+      return '<span'+(line.charAt(0)==="＋"?' class="plus" lang="ja"':'')+'>'+h+'</span>';
+    }).join("");
+  }
+
+  function drawHints(){
+    var s=C.lessonStep(L);
+    $("l_slots").innerHTML=s.hints.slice(0,L.opened).map(function(h){
+      return '<div class="slot'+(h.en?"":" ja")+'"><div class="l">'+esc(h.l)+'</div><div class="t"'+(h.en?' lang="en"':'')+'>'+esc(h.t)+'</div></div>';
+    }).join("");
+    var left=L.opened<s.hints.length;
+    show($("l_hint"),left);
+    if(left) $("l_hint").textContent="ヒントを開ける："+s.hints[L.opened].l;
+  }
+
+  function drawPara(){
+    var ps=L?C.paragraphs(L.built):[];
+    $("l_paraTitle").textContent=L?L.paraTitle+(L.title?"（お題："+L.title+"）":""):"";
+    $("l_para").innerHTML=ps.map(function(p){
+      return "<p>"+p.map(function(x){ return '<span class="sen '+x.kind+'">'+esc(x.text)+'</span>'; }).join(" ")+"</p>"; }).join("");
+    show($("l_paraCard"),(view==="les"||view==="end")&&ps.length>0);
+  }
+
+  /* prev＝ひとつ前の手順（入力練習から使い分けに入った所で、ひとこと出すため） */
+  function showStep(prev){
+    var s=C.lessonStep(L), st=C.stage(stageId), drill=s.kind==="drill";
+    $("l_no").textContent=s.part+" "+s.k+" / "+s.of;
+    show($("l_half"),!!s.chip); $("l_half").textContent=s.chip||"";
+    $("l_stage").textContent=st.no+"　"+st.name+(rounds[stageId]>1?"（"+rounds[stageId]+"周目）":"");
+    show($("l_topic"),!drill&&!!L.title);
+    $("l_topic").innerHTML=L.title?"<small>お題</small>"+esc(L.title):"";
+    $("l_ask").textContent=s.ask;
+    show($("l_show"),drill); $("l_show").textContent=s.show;
+    $("l_jp").textContent=s.jp;
+    show($("l_ctx"),s.ctx.length>0); $("l_ctx").innerHTML=ctxHtml(s);
+    show($("l_pal"),!!s.pal);
+    $("l_pal").className="pal"+(s.pal?"":" hide")+(s.palCheck?"":" ref");
+    $("l_pal").innerHTML=(s.pal||[]).map(function(t){ return "<span>"+esc(t)+"</span>"; }).join("");
+    show($("l_hintBox"),s.hints.length>0);
+    drawHints();
+    $("l_typeAsk").textContent=drill ? "同じに打つ（半角の英字。打てたら、つぎが出る）" : "英語で打つ（半角の英字。Enter でたしかめる）";
+    lIn.disabled=false; lIn.value="";
+    show($("l_ok"),true); show($("l_own"),false);
+    $("l_msg").textContent=s.intro||"";
+    show($("l_ans"),false); show($("l_nextRow"),false);
+    drawPara();
+    movedAt=Date.now();
+    try{ lIn.focus(); }catch(e){}
+  }
+
+  function lCheck(){
+    if(view!=="les"||!L||L.phase!=="type") return;
+    var s=C.lessonStep(L), r=C.lessonTry(L,lIn.value);
+    if(r.res==="skip"||r.res==="empty") return;
+    if(r.res==="ok"){
+      if(s.kind==="drill") return lNext();
+      return lDone(s,r.kind,r.hit);
+    }
+    if(s.kind==="drill"){ $("l_msg").textContent="見本と同じに打つと、つぎが出ます。"; }
+    else if(r.res==="pal"){
+      var chips=$("l_pal").querySelectorAll("span");
+      chips[r.k].classList.add("dim"); chips[r.k].classList.remove("want");
+      if(r.left>=0) chips[r.left].classList.add("want");
+      $("l_msg").textContent="「"+s.pal[r.k]+"」ではありません。"+(r.left>=0?"のこりは1つです。光っているものを打つと進みます。":"のこりからえらんで打つと進みます。");
+    } else if(s.route.full.indexOf(" ")<0||s.kind==="use"&&stageId==="s6"){
+      $("l_msg").textContent="目標の語句とちがいます。下の語句からえらぶか、ヒントを開けてみよう。";
+    } else {
+      $("l_msg").textContent=r.lead>0
+        ? "はじめの "+r.lead+" 語は、目標の文と同じです。そのつぎを見直すか、ヒントを開けてみよう。"
+        : "目標の文とは、出だしがちがいます。ヒントを開けると、出だしが見えます。";
+    }
+    show($("l_own"),!!s.own);
+    try{ lIn.focus(); }catch(e){}
+  }
+
+  function lOwn(){
+    if(view!=="les"||!L||L.phase!=="type") return;
+    var s=C.lessonStep(L), text=lIn.value.replace(/^\s+|\s+$/g,"");
+    if(C.lessonOwn(L,text)) lDone(s,"own",text);
+  }
+
+  function lDone(s,kind,text){
+    lIn.disabled=true; show($("l_hintBox"),false); show($("l_ok"),false); show($("l_own"),false);
+    $("l_ansList").innerHTML=C.lessonRows(s,kind,text).map(function(r){
+      return '<div class="ln"><dt>'+esc(r[0])+'</dt><dd'+(r[2]?' class="en" lang="en"':'')+'>'+esc(r[1])+'</dd></div>'; }).join("");
+    show($("l_ans"),true);
+    $("l_msg").textContent=kind==="plain" ? "ヒントなしで打てました。"
+      : kind==="hint" ? "打てました。"
+      : "自分の言い方で進みます。正誤は見ていません。見本とくらべてみよう。";
+    $("l_next").firstChild.nodeValue=L.i===L.steps.length-1?"まとめを見る":"次へ進む";
+    show($("l_nextRow"),true);
+    drawPara();
+    blur();
+    movedAt=Date.now();
+  }
+
+  function lNext(){
+    if(view!=="les"||!L) return;
+    var prev=C.lessonStep(L);
+    if(prev&&prev.kind!=="drill"&&!settled()) return;
+    var res=C.lessonNext(L);
+    if(res==="skip") return;
+    if(res==="end") return showLesEnd();
+    showStep(prev);
+  }
+
+  function showLesEnd(){
+    var s=C.lessonSummary(L), st=C.stage(stageId);
+    var r=C.setClear(prog,stageId); save();
+    $("e_title").textContent=st.no+"、ひとまわりしました"+(rounds[stageId]>1?"（"+rounds[stageId]+"周目）":"");
+    $("e_good").textContent=(s.plain===s.total ? s.total+"問ぜんぶ、ヒントなしで打てました。" : "ヒントなしで打てた数："+s.plain+" / "+s.total)+
+      (s.own?"　自分の言い方で進んだ数："+s.own:"");
+    var nx=C.nextStage(stageId), nst=nx?C.stage(nx):null;
+    show($("e_open"),r.first);
+    if(r.first) $("e_open").textContent=nst ? "🔓 "+st.no+"クリア。"+nst.no+"が開きました。" : "🔓 "+st.no+"クリア。ここまでの分岐を、ぜんぶ通りました。";
+    var canGo=!!(nst&&opened(nx));
+    show($("e_go"),canGo);
+    if(canGo){ $("e_go").innerHTML=esc(nst.no)+"へ進む<kbd>Enter</kbd>"; $("e_go").setAttribute("data-to",nx); }
+    $("e_more").className=canGo?"btn ghost":"btn";
+    $("e_more").innerHTML="もう1周"+(canGo?"":"<kbd>Enter</kbd>");
+    $("e_again").innerHTML=""; show($("e_again"),false);
+    go("end");
+    drawPara();
+  }
+
+  $("l_ok").addEventListener("click",lCheck);
+  $("l_own").addEventListener("click",lOwn);
+  $("l_hint").addEventListener("click",function(){ if(view==="les"&&L&&C.lessonHint(L)){ drawHints(); try{ lIn.focus(); }catch(e){} } });
+  $("l_next").addEventListener("click",function(){ lNext(); });
+  lIn.addEventListener("input",function(){
+    if(view!=="les"||!L||L.phase!=="type") return;
+    var s=C.lessonStep(L);
+    if(s&&s.kind==="drill"&&C.drillExact(s,lIn.value)) lCheck();   // 入力練習は、見本と同じになったら、つぎを出す
+  });
 
   /* ============ 実践 ============ */
   var jBtns=Array.prototype.slice.call($("j_pick").querySelectorAll("button"));
@@ -612,6 +836,10 @@
     rows.push([C.FRAMES[J.frame]+" で言うと",res.hit,"en"]);
     if(other) rows.push([C.FRAMES[of]+" で言うと",other.full,"en"]);
     $("j_msg").textContent=J.opened ? "打てました。下に積みます。" : "ヒントなしで打てました。いちばん上に積みます。";
+    if(J.i===J.tasks.length-1){                             // お題（単語のメモ・短文）を最後まで進めた＝実践クリア
+      var cl=C.setClear(prog,"jissen"), nx=C.nextStage("jissen");
+      if(cl.first&&nx) $("j_msg").textContent+=" 🔓 実践のお題を最後まで進めました。"+C.stage(nx).no+"が開きました。";
+    }
     jDone(J.opened?"hint":"plain",res.hit,rows);
   }
 
@@ -655,8 +883,20 @@
     if(n.own) parts.push("自分のメモから "+n.own+" 本");
     $("je_good").textContent="この周で積んだ文："+J.bars.length+" 本（"+parts.join("・")+"）";
     $("je_total").textContent="この端末でこれまでに積んだ文："+(prog.j.plain+prog.j.hint+prog.j.own)+" 本"+(saveOK?"":"（この端末では記録を残せない設定です）");
+    var nx=C.nextStage("jissen"), canGo=!!nx&&opened(nx), cleared=C.isClear(prog,"jissen");
+    show($("je_open"),cleared&&!!nx);
+    if(nx) $("je_open").textContent="🔓 実践のお題を最後まで進めました。"+C.stage(nx).no+"が開いています。";
+    show($("je_go"),canGo);
+    if(canGo) $("je_go").innerHTML=esc(C.stage(nx).no)+"へ進む<kbd>Enter</kbd>";
+    $("je_more").className=canGo?"btn ghost":"btn";
+    $("je_more").innerHTML="もう1周"+(canGo?"":"<kbd>Enter</kbd>");
     go("jend");
     drawStack();
+  }
+  function jendGo(){
+    var nx=C.nextStage("jissen");
+    if(view!=="jend"||!settled()||!nx||!opened(nx)) return;
+    startStage(nx);
   }
 
   jBtns.forEach(function(b){ b.addEventListener("click",function(){ jFrame(b.getAttribute("data-f")); if(!J||J.phase!=="type") blur(); }); });
@@ -670,6 +910,7 @@
   $("j_fin").addEventListener("click",function(){ if(settled()) showJEnd(); });
   $("j_quit").addEventListener("click",function(){ blur(); showJEnd(); });
   $("je_more").addEventListener("click",function(){ if(view==="jend"&&settled()) startJ(); });
+  $("je_go").addEventListener("click",jendGo);
 
   /* ============ キーボード ============
      F／＝キー → ＝、J／Vキー → V（第1分岐と、実践の枠えらび）。1〜4 → その番号（第2〜第5分岐）。Enter・スペース → 次へ。
@@ -691,6 +932,7 @@
       if(k!=="enter"||e.isComposing||e.keyCode===229) return;   // 変換を決める Enter は、そのまま
       e.preventDefault();
       if(t.id==="j_in") jCheck();
+      else if(t.id==="l_in") lCheck();
       return;
     }
     if(!k) return;
@@ -705,11 +947,13 @@
       if(!goKey) return;
       e.preventDefault();
       if(!$("e_go").classList.contains("hide")) endGo(); else endMore();
+    } else if(view==="les"){
+      if(L&&L.phase==="done"&&goKey){ e.preventDefault(); lNext(); }
     } else if(view==="jis"){
       if(J&&J.phase==="frame"&&(k==="eq"||k==="v")){ e.preventDefault(); jFrame(k); }
       else if(J&&J.phase==="done"&&goKey){ e.preventDefault(); jNext(); }
     } else if(view==="jend"){
-      if(goKey&&settled()){ e.preventDefault(); startJ(); }
+      if(goKey&&settled()){ e.preventDefault(); if(!$("je_go").classList.contains("hide")) jendGo(); else startJ(); }
     }
   });
   document.addEventListener("keyup",function(e){

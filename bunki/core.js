@@ -19,6 +19,11 @@
  *       3 点は足すだけ。ヒントを開けても引かない。ヒントなしで打てた文は、別の色のバーで上に積む
  *       4 お題は、単語のメモ → 短文 → 生徒が自分で書いたメモ の順
  *   ・減点はしない（2026-12-22）。
+ *   ・実践のつぎ（2026-12-27「これで作る」）：1 否定・疑問 → 2 2文 → 3 3文から1パラグラフ（1つの流れで一気に）→ 4 論説文。
+ *     どの段も、先に入力練習（Are you / Do you / Can you だけ、don't / doesn't / won't だけ、because / for example / but、
+ *     first / second / third）をしてから、どの状況でどれを使うかの使い分けに入る。
+ *     語句の一覧と、論説文の出だし（I think that 〜、Some people say 〜, but 〜、For these reasons, など10個ほど）は、チャットで出した案を先生が見て決めた。
+ *     1文を長くする練習（後置修飾、that 〜）は、今回は作らない。
  *
  * ■ 仮のもの（先生の返事で変える所）
  *   ・第1分岐の11本の分け方・文法構造の書き方・例文（1本目「感想・ようす／主語 ＝ 形容詞／It is fun.」だけは先生が例に使った）。
@@ -31,6 +36,11 @@
  *   ・実践の合わせ方：大文字小文字・文末の . ! ?・コンマ・空白の数は区別しない。it's などの短い形は is などにひらいて比べる。
  *     目標の文のほかに、同じ意味のよくある言い方（alt）も通す。一覧にない言い方は、正しくても「合った」にならない。
  *   ・実践の3段目（自分で書いたメモ）：正誤は出さない。形の確認（大文字で始まる・文末の記号・＝ なら be動詞）だけして、別の色で積む。
+ *   ・つづきの4段を「第6〜第9分岐」とよぶこと。第6分岐が開く条件＝実践のお題（単語のメモ・短文）を最後まで進めたこと。
+ *   ・つづきの4段の問題・お題の中身と数、入力練習の回数（第6〜第8は2回ずつ、第9は1回ずつ）、「I have two reasons.」を出だしに入れたこと。
+ *   ・because / but / so は前の文につなげて書き、For example, / Also, は新しい文で始める形にしたこと。
+ *   ・文を打つ所のヒント＝出だし → 語の頭文字 → 全文（自分で開ける。点は引かない）。
+ *   ・目標の文と合わなかったあとは「自分の言い方で進む」をえらべる（正誤は見ない。見本とならべて出す）。第6分岐の（　）にはない。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -74,7 +84,11 @@
     { id: "s3", no: "第3分岐", name: "動詞の形をえらぶ", lead: "前半は ＝、後半は V。助動詞・時制を使い分ける", ask: "（　）に入る形は？" },
     { id: "s4", no: "第4分岐", name: "右側に置くもの", lead: "補語・目的語を使い分ける", ask: "（　）に入るのは？" },
     { id: "s5", no: "第5分岐", name: "足すもの", lead: "動詞の前や文末に、副詞・場所・時間を足す", ask: "足したあとの文は、どれ？" },
-    { id: "jissen", no: "実践", name: "メモから英語で打つ", lead: "日本語のメモや短文を見て、英語で打つ", ask: "" }
+    { id: "jissen", no: "実践", name: "メモから英語で打つ", lead: "日本語のメモや短文を見て、英語で打つ", ask: "" },
+    { id: "s6", no: "第6分岐", name: "たずねる・打ち消す", lead: "入力練習 → 使い分け。Are you / Do you … と isn't / don't …", ask: "" },
+    { id: "s7", no: "第7分岐", name: "2文をつなぐ", lead: "入力練習 → 使い分け。because / but / so / For example, / Also,", ask: "" },
+    { id: "s8", no: "第8分岐", name: "3文から1パラグラフ", lead: "入力練習 → 意見・理由・例の3文 → 1パラグラフに広げる", ask: "" },
+    { id: "s9", no: "第9分岐", name: "論説文", lead: "入力練習 → キーセンテンスをならべる → 段落に広げる", ask: "" }
   ];
 
   /* 第2〜第5分岐の問題。half＝前半（eq）か後半（v）／jp＝言いたいこと／frame＝英文のわく（（　）が入る所）／
@@ -343,7 +357,7 @@
     var p = { c: {}, j: { plain: 0, hint: 0, own: 0 } }, o = null;
     try { o = typeof text === "string" ? JSON.parse(text) : text; } catch (e) { o = null; }
     if (o && typeof o === "object") {
-      CHAIN.forEach(function (id) { if (id !== "jissen" && o.c && o.c[id]) p.c[id] = 1; });
+      CHAIN.forEach(function (id) { if (o.c && o.c[id]) p.c[id] = 1; });
       ["plain", "hint", "own"].forEach(function (k) {
         var n = o.j && Number(o.j[k]); if (n > 0 && isFinite(n)) p.j[k] = Math.floor(n);
       });
@@ -359,7 +373,7 @@
   /* クリアを書く。返り値：{ first＝はじめてのクリアか, opened＝これで開いた分岐の id（なければ ""） }。 */
   function setClear(prog, id) {
     var k = CHAIN.indexOf(id);
-    if (k < 0 || id === "jissen") return { first: false, opened: "" };
+    if (k < 0) return { first: false, opened: "" };
     var first = !prog.c[id]; prog.c[id] = 1;
     return { first: first, opened: first && k + 1 < CHAIN.length ? CHAIN[k + 1] : "" };
   }
@@ -414,8 +428,429 @@
       .map(function (x) { return x.b; });
   }
 
-  return { FRAMES: FRAMES, ROUTES: ROUTES, STAGES: STAGES, QUIZ: QUIZ, JISSEN: JISSEN, JISSEN_PER_DAN: JISSEN_PER_DAN,
+  /* ==================================================================
+     つづきの4段（第6〜第9分岐）。先生の依頼 2026-12-27「これで作る」。
+     どの段も 入力練習（決まった語句を見て打つ）→ 使い分け（状況を見て、えらんで打つ）の順。
+       第6分岐＝たずねる・打ち消す／第7分岐＝2文をつなぐ／第8分岐＝3文から1パラグラフ／第9分岐＝論説文。
+     t＝見て打つ語句／jp＝その語句のはたらき、または言いたいこと／ex＝例文／full＝目標の文／
+     alt＝同じ意味で通すほかの言い方。（a|b）と書くと、a の形と b の形の両方を通す。
+     ================================================================== */
+  var NEXT = {
+    s6: {
+      laps: 2,
+      drill: [
+        { t: "Are you", jp: "＝ の文をたずねる", ex: "Are you free?" },
+        { t: "Do you", jp: "V の文をたずねる（ふだんの話）", ex: "Do you like dogs?" },
+        { t: "Did you", jp: "V の文をたずねる（すんだ話）", ex: "Did you play tennis yesterday?" },
+        { t: "Can you", jp: "できるかをたずねる", ex: "Can you swim?" },
+        { t: "Will you", jp: "これからのことをたずねる", ex: "Will you come tomorrow?" },
+        { t: "isn't", jp: "＝ の文を打ち消す", ex: "He isn't busy." },
+        { t: "don't", jp: "V の文を打ち消す（I / you / we / they）", ex: "I don't like coffee." },
+        { t: "doesn't", jp: "V の文を打ち消す（he / she / it）", ex: "She doesn't play tennis." },
+        { t: "didn't", jp: "V の文を打ち消す（すんだ話）", ex: "We didn't go." },
+        { t: "won't", jp: "これからのことを打ち消す", ex: "I won't go." },
+        { t: "can't", jp: "できないと言う", ex: "I can't swim." }
+      ],
+      pal: { q: ["Are you", "Do you", "Did you", "Can you", "Will you"], n: ["isn't", "don't", "doesn't", "didn't", "won't", "can't"] },
+      use: [
+        { id: "6q1", half: "q", jp: "相手に、いまひまか聞きたい", frame: "（　）free now?", a: "Are you", k: "＝ の文（ひま＝形容詞）",
+          genre: "＝ の文をたずねたいとき", shape: "＝ を前に出す（Are you 〜?）", ex: "Are you free now?" },
+        { id: "6q2", half: "q", jp: "相手に、犬が好きか聞きたい", frame: "（　）like dogs?", a: "Do you", k: "V の文・ふだんの話",
+          genre: "V の文をたずねたいとき（ふだんの話）", shape: "do を呼んで前に置く（Do you ＋ 原形 〜?）", ex: "Do you like dogs?" },
+        { id: "6q3", half: "q", jp: "相手に、きのうテニスをしたか聞きたい", frame: "（　）play tennis yesterday?", a: "Did you", k: "V の文・すんだ話",
+          genre: "V の文をたずねたいとき（すんだ話）", shape: "did を呼んで前に置く（Did you ＋ 原形 〜?）", ex: "Did you play tennis yesterday?" },
+        { id: "6q4", half: "q", jp: "相手に、ピアノがひけるか聞きたい", frame: "（　）play the piano?", a: "Can you", k: "「できる」の文",
+          genre: "できるかをたずねたいとき", shape: "can を前に出す（Can you ＋ 原形 〜?）", ex: "Can you play the piano?" },
+        { id: "6q5", half: "q", jp: "相手に、あしたのパーティーに来るか聞きたい", frame: "（　）come to the party tomorrow?", a: "Will you", k: "これからの話",
+          genre: "これからのことをたずねたいとき", shape: "will を前に出す（Will you ＋ 原形 〜?）", ex: "Will you come to the party tomorrow?" },
+        { id: "6q6", half: "q", jp: "相手に、おなかがすいているか聞きたい", frame: "（　）hungry?", a: "Are you", k: "＝ の文（おなかがすいた＝形容詞）",
+          genre: "＝ の文をたずねたいとき", shape: "＝ を前に出す（Are you 〜?）", ex: "Are you hungry?" },
+        { id: "6n1", half: "n", jp: "かれは、いまいそがしくない", frame: "He （　）busy now.", a: "isn't", alt: ["is not"], k: "＝ の文",
+          genre: "＝ の文を打ち消したいとき", shape: "＝ のあとに not（is not → isn't）", ex: "He isn't busy now." },
+        { id: "6n2", half: "n", jp: "わたしはコーヒーを飲まない", frame: "I （　）drink coffee.", a: "don't", alt: ["do not"], k: "V の文・主語は I",
+          genre: "V の文を打ち消したいとき（I / you / we / they）", shape: "do を呼んで not（don't ＋ 原形）", ex: "I don't drink coffee." },
+        { id: "6n3", half: "n", jp: "姉はテレビを見ない", frame: "My sister （　）watch TV.", a: "doesn't", alt: ["does not"], k: "V の文・主語は My sister（ひとり）",
+          genre: "V の文を打ち消したいとき（he / she / it）", shape: "does を呼んで not（doesn't ＋ 原形。s は does が持っていく）", ex: "My sister doesn't watch TV." },
+        { id: "6n4", half: "n", jp: "わたしたちは、きのう学校に行かなかった", frame: "We （　）go to school yesterday.", a: "didn't", alt: ["did not"], k: "V の文・すんだ話",
+          genre: "すんだ話を打ち消したいとき", shape: "did を呼んで not（didn't ＋ 原形）", ex: "We didn't go to school yesterday." },
+        { id: "6n5", half: "n", jp: "わたしは、あしたは行かない", frame: "I （　）go tomorrow.", a: "won't", alt: ["will not"], k: "これからの話",
+          genre: "これからのことを打ち消したいとき", shape: "will のあとに not（will not → won't ＋ 原形）", ex: "I won't go tomorrow." },
+        { id: "6n6", half: "n", jp: "わたしは泳げない", frame: "I （　）swim.", a: "can't", alt: ["cannot", "can not"], k: "「できる」の文",
+          genre: "できないと言いたいとき", shape: "can のあとに not（can't ＋ 原形）", ex: "I can't swim." }
+      ]
+    },
+    s7: {
+      laps: 2,
+      drill: [
+        { t: "because", jp: "理由を足す", ex: "I like summer because I can swim." },
+        { t: "but", jp: "逆のことを足す", ex: "I like dogs, but I don't like cats." },
+        { t: "so", jp: "結果を足す", ex: "It was rainy, so I stayed home." },
+        { t: "For example,", jp: "例を足す", ex: "I like sports. For example, I play tennis." },
+        { t: "Also,", jp: "つけ足す", ex: "I like music. Also, I like movies." }
+      ],
+      pal: ["because", "but", "so", "For example,", "Also,"],
+      con: {
+        because: { genre: "理由を足したいとき", shape: "1文目 ＋ because ＋ 理由の文（前の文に、そのままつなげる）" },
+        but: { genre: "逆のことを足したいとき", shape: "1文目, but ＋ 逆の文（コンマでつなげる）" },
+        so: { genre: "結果を足したいとき", shape: "1文目, so ＋ 結果の文（コンマでつなげる）" },
+        "For example,": { genre: "例を足したいとき", shape: "1文目. For example, ＋ 例の文（新しい文で始める）" },
+        "Also,": { genre: "つけ足したいとき", shape: "1文目. Also, ＋ つけ足す文（新しい文で始める）" }
+      },
+      use: [
+        { id: "7a1", con: "because", s1: "I like summer.", jp: "泳げるから。", full: "because I can swim.", alt: [],
+          join: "I like summer because I can swim." },
+        { id: "7a2", con: "because", s1: "I was late for school.", jp: "おそく起きたから。", full: "because I got up late.",
+          alt: ["because I (woke up|got up) late.", "because I overslept."], join: "I was late for school because I got up late." },
+        { id: "7b1", con: "but", s1: "I like dogs.", jp: "でも、ねこは好きじゃない。", full: "but I don't like cats.",
+          alt: ["but I do not like cats."], join: "I like dogs, but I don't like cats." },
+        { id: "7b2", con: "but", s1: "This bag is nice.", jp: "でも、高い。", full: "but it is expensive.",
+          alt: ["but it is (very |too |)expensive."], join: "This bag is nice, but it is expensive." },
+        { id: "7c1", con: "so", s1: "It was rainy yesterday.", jp: "だから、家にいた。", full: "so I stayed home.",
+          alt: ["so I stayed (at home|home).", "so I was (at home|home)."], join: "It was rainy yesterday, so I stayed home." },
+        { id: "7c2", con: "so", s1: "I am hungry.", jp: "だから、何か食べたい。", full: "so I want to eat something.",
+          alt: ["so I want something to eat."], join: "I am hungry, so I want to eat something." },
+        { id: "7d1", con: "For example,", s1: "I like sports.", jp: "たとえば、テニスをする。", full: "For example, I play tennis.",
+          alt: [], join: "I like sports. For example, I play tennis." },
+        { id: "7d2", con: "For example,", s1: "I like Japanese food.", jp: "たとえば、すしをよく食べる。", full: "For example, I often eat sushi.",
+          alt: ["For example, I eat sushi (often|a lot)."], join: "I like Japanese food. For example, I often eat sushi." },
+        { id: "7e1", con: "Also,", s1: "I like music.", jp: "それに、映画も好き。", full: "Also, I like movies.",
+          alt: ["I also like movies.", "Also, I like movies too.", "I like movies too."], join: "I like music. Also, I like movies." },
+        { id: "7e2", con: "Also,", s1: "My brother plays soccer.", jp: "それに、野球もする。", full: "Also, he plays baseball.",
+          alt: ["He also plays baseball.", "Also, he plays baseball too.", "He plays baseball too."], join: "My brother plays soccer. Also, he plays baseball." }
+      ]
+    },
+    s8: {
+      laps: 2, paraTitle: "書いているパラグラフ", bridge: "3文そろいました。ここからは、同じお題で、1パラグラフに広げます。",
+      drill: [
+        { t: "First,", jp: "1つ目の理由を言う", ex: "First, it is fun." },
+        { t: "Second,", jp: "2つ目の理由を言う", ex: "Second, it is easy." },
+        { t: "Third,", jp: "3つ目の理由を言う", ex: "Third, it is cheap." }
+      ],
+      pal: ["First,", "Second,", "Third,", "For example,", "So"],
+      topics: [
+        { id: "8t1", title: "好きな季節", lines: [
+          { part: "3文", role: "意見", jp: "わたしは夏が好き。", full: "I like summer.", alt: ["I love summer."], slot: 10 },
+          { part: "3文", role: "理由", jp: "海で泳げる。", full: "I can swim in the sea.", alt: ["(I|We|You) can swim in the (sea|ocean)."], slot: 20 },
+          { part: "3文", role: "例", jp: "たとえば、毎年、家族とビーチに行く。", full: "For example, I go to the beach with my family every year.",
+            alt: ["For example, I go to the beach every year with my family.", "For example, every year I go to the beach with my family."], slot: 30 },
+          { part: "1パラグラフ", role: "1つ目の理由", ask: "理由の文に First, をつけて、打ち直す", jp: "1つ目に、海で泳げる。", full: "First, I can swim in the sea.",
+            alt: ["First, (I|we|you) can swim in the (sea|ocean)."], slot: 20 },
+          { part: "1パラグラフ", role: "2つ目の理由", jp: "2つ目に、夏休みが長い。", full: "Second, the summer vacation is long.",
+            alt: ["Second, (the |)summer vacation is long.", "Second, (we|I) have a long summer vacation."], slot: 40 },
+          { part: "1パラグラフ", role: "3つ目の理由", jp: "3つ目に、スイカがおいしい。", full: "Third, watermelon is delicious.",
+            alt: ["Third, (watermelon is|watermelons are) (delicious|good|tasty|yummy).", "Third, (watermelon tastes|watermelons taste) (good|delicious)."], slot: 50 },
+          { part: "1パラグラフ", role: "しめの文", jp: "だから、夏はわたしのいちばん好きな季節だ。", full: "So summer is my favorite season.",
+            alt: ["So summer is my favourite season.", "So I like summer (the |)best.", "That is why summer is my (favorite|favourite) season."], slot: 60 }
+        ] },
+        { id: "8t2", title: "ペットにするなら", lines: [
+          { part: "3文", role: "意見", jp: "犬はいいペットだ。", full: "Dogs are good pets.", alt: ["A dog is a good pet.", "Dogs are (great|nice) pets."], slot: 10 },
+          { part: "3文", role: "理由", jp: "犬は人なつこい。", full: "Dogs are friendly.", alt: ["Dogs are very friendly.", "A dog is friendly."], slot: 20 },
+          { part: "3文", role: "例", jp: "たとえば、うちの犬はいつもわたしと遊ぶ。", full: "For example, my dog always plays with me.", alt: [], slot: 30 },
+          { part: "1パラグラフ", role: "1つ目の理由", ask: "理由の文に First, をつけて、打ち直す", jp: "1つ目に、犬は人なつこい。", full: "First, dogs are friendly.",
+            alt: ["First, dogs are very friendly.", "First, a dog is friendly."], slot: 20 },
+          { part: "1パラグラフ", role: "2つ目の理由", jp: "2つ目に、犬はかしこい。", full: "Second, dogs are smart.",
+            alt: ["Second, dogs are (clever|very smart|very clever|intelligent)."], slot: 40 },
+          { part: "1パラグラフ", role: "3つ目の理由", jp: "3つ目に、犬といっしょに散歩できる。", full: "Third, I can walk with my dog.",
+            alt: ["Third, (I|we|you) can (walk|take a walk|go for a walk) with (my dog|our dog|your dog|a dog|dogs)."], slot: 50 },
+          { part: "1パラグラフ", role: "しめの文", jp: "だから、わたしは犬がほしい。", full: "So I want a dog.",
+            alt: ["So I want to have a dog.", "That is why I want a dog."], slot: 60 }
+        ] },
+        { id: "8t3", title: "読書", lines: [
+          { part: "3文", role: "意見", jp: "読書は楽しい。", full: "Reading is fun.", alt: ["Reading (books|a book) is fun."], slot: 10 },
+          { part: "3文", role: "理由", jp: "新しいことを学べる。", full: "I can learn new things.",
+            alt: ["(I|We|You) can learn (new things|many new things|a lot of new things)."], slot: 20 },
+          { part: "3文", role: "例", jp: "たとえば、先週、歴史の本を読んだ。", full: "For example, I read a history book last week.",
+            alt: ["For example, last week I read a history book.", "For example, I read a book about history last week.", "For example, last week I read a book about history."], slot: 30 },
+          { part: "1パラグラフ", role: "1つ目の理由", ask: "理由の文に First, をつけて、打ち直す", jp: "1つ目に、新しいことを学べる。", full: "First, I can learn new things.",
+            alt: ["First, (I|we|you) can learn (new things|many new things|a lot of new things)."], slot: 20 },
+          { part: "1パラグラフ", role: "2つ目の理由", jp: "2つ目に、本はどこでも読める。", full: "Second, I can read books anywhere.",
+            alt: ["Second, (I|we|you) can read (books|a book) (anywhere|everywhere)."], slot: 40 },
+          { part: "1パラグラフ", role: "3つ目の理由", jp: "3つ目に、図書館の本は無料だ。", full: "Third, library books are free.",
+            alt: ["Third, (the |)books (in|at) the library are free."], slot: 50 },
+          { part: "1パラグラフ", role: "しめの文", jp: "だから、わたしは毎日、本を読む。", full: "So I read books every day.",
+            alt: ["So I read a book every day.", "So I read every day.", "That is why I read books every day."], slot: 60 }
+        ] }
+      ]
+    },
+    s9: {
+      laps: 1, paraTitle: "書いている論説文", bridge: "キーセンテンスがそろいました。ここからは、段落に1文ずつ足して広げます。",
+      drill: [
+        { t: "I think that", jp: "意見を言う", ex: "I think that school uniforms are good." },
+        { t: "In my opinion,", jp: "意見を言う", ex: "In my opinion, students need smartphones." },
+        { t: "I agree with", jp: "賛成する", ex: "I agree with this idea." },
+        { t: "I disagree with", jp: "反対する", ex: "I disagree with this idea." },
+        { t: "I have two reasons.", jp: "理由の数を先に言う", ex: "I have two reasons." },
+        { t: "Some people say", jp: "反対側の意見を出す", ex: "Some people say uniforms are expensive, but we can wear them for three years." },
+        { t: "It is true that", jp: "反対側の意見を、いったんみとめる", ex: "It is true that homework is hard, but it is important." },
+        { t: "For these reasons,", jp: "理由をまとめて、しめる", ex: "For these reasons, I think that school uniforms are good." },
+        { t: "In conclusion,", jp: "結論を言って、しめる", ex: "In conclusion, students need smartphones." },
+        { t: "That is why", jp: "「だから〜だ」としめる", ex: "That is why we need homework." }
+      ],
+      pal: ["I think that", "In my opinion,", "I agree with", "I disagree with", "I have two reasons.", "Some people say",
+        "It is true that", "For these reasons,", "In conclusion,", "That is why", "First,", "Second,", "For example,", "So"],
+      topics: [
+        { id: "9t1", title: "制服はあったほうがいい？", lines: [
+          { part: "キーセンテンス", role: "意見", jp: "わたしは、制服はよいと思う。", full: "I think that school uniforms are good.",
+            alt: ["I think (that |)(school |)uniforms are good.", "In my opinion, (school |)uniforms are good."], p: 1, slot: 10 },
+          { part: "キーセンテンス", role: "理由1", jp: "1つ目に、朝の時間を節約できる。", full: "First, we can save time in the morning.",
+            alt: ["First, (we|I|you|students) can save time (in the morning|every morning)."], p: 2, slot: 30 },
+          { part: "キーセンテンス", role: "理由2", jp: "2つ目に、みんなが同じ服を着る。", full: "Second, everyone wears the same clothes.",
+            alt: ["Second, (everyone|everybody) wears the same clothes.", "Second, (all students|we all|we) wear the same clothes."], p: 3, slot: 50 },
+          { part: "キーセンテンス", role: "反対側への一言", jp: "制服は高い、と言う人もいる。でも、3年間着られる。",
+            full: "Some people say uniforms are expensive, but we can wear them for three years.",
+            alt: ["Some people say (that |)(school |)uniforms are expensive, but (we|I|you|students) can wear them for (three|3) years."], p: 4, slot: 70 },
+          { part: "キーセンテンス", role: "しめの文", jp: "これらの理由で、わたしは、制服はよいと思う。", full: "For these reasons, I think that school uniforms are good.",
+            alt: ["For these reasons, I think (that |)(school |)uniforms are good.", "For these reasons, (school |)uniforms are good."], p: 4, slot: 80 },
+          { part: "段落に広げる", role: "意見の段落に足す文", jp: "理由は2つある。", full: "I have two reasons.",
+            alt: ["I have 2 reasons.", "There are (two|2) reasons."], p: 1, slot: 20 },
+          { part: "段落に広げる", role: "理由1の段落に足す文（例）", jp: "たとえば、わたしは5分で着がえられる。", full: "For example, I can change clothes in five minutes.",
+            alt: ["For example, I can change (my |)clothes in (five|5) minutes.", "For example, I can get dressed in (five|5) minutes."], p: 2, slot: 40 },
+          { part: "段落に広げる", role: "理由2の段落に足す文（結果）", jp: "だから、だれも服の心配をしない。", full: "So no one worries about clothes.",
+            alt: ["So (no one|nobody) worries about (their |)clothes.", "So (we|students) (don't|do not) worry about clothes."], p: 3, slot: 60 }
+        ] },
+        { id: "9t2", title: "中学生にスマホは必要？", lines: [
+          { part: "キーセンテンス", role: "意見", jp: "わたしの意見では、中学生にはスマホが必要だ。", full: "In my opinion, junior high school students need smartphones.",
+            alt: ["In my opinion, (junior high school |)students need (smartphones|a smartphone).",
+              "I think (that |)(junior high school |)students need (smartphones|a smartphone)."], p: 1, slot: 10 },
+          { part: "キーセンテンス", role: "理由1", jp: "1つ目に、いつでも家族に電話できる。", full: "First, we can call our family anytime.",
+            alt: ["First, (we can call our|I can call my|students can call their|they can call their|you can call your) family (anytime|any time|at any time)."], p: 2, slot: 30 },
+          { part: "キーセンテンス", role: "理由2", jp: "2つ目に、スマホで勉強できる。", full: "Second, we can study with smartphones.",
+            alt: ["Second, (we|I|students|they|you) can study (with|on) (smartphones|a smartphone)."], p: 3, slot: 50 },
+          { part: "キーセンテンス", role: "反対側への一言", jp: "スマホは目に悪い、というのは本当だ。でも、ルールを作れる。",
+            full: "It is true that smartphones are bad for our eyes, but we can make rules.",
+            alt: ["It is true (that |)smartphones are bad for (our|the|your) eyes, but (we|you|students) can make (rules|some rules|a rule)."], p: 4, slot: 70 },
+          { part: "キーセンテンス", role: "しめの文", jp: "結論として、中学生にはスマホが必要だ。", full: "In conclusion, junior high school students need smartphones.",
+            alt: ["In conclusion, (junior high school |)students need (smartphones|a smartphone).",
+              "For these reasons, (junior high school |)students need (smartphones|a smartphone)."], p: 4, slot: 80 },
+          { part: "段落に広げる", role: "意見の段落に足す文", jp: "理由は2つある。", full: "I have two reasons.",
+            alt: ["I have 2 reasons.", "There are (two|2) reasons."], p: 1, slot: 20 },
+          { part: "段落に広げる", role: "理由1の段落に足す文（例）", jp: "たとえば、わたしは部活のあとで母に電話する。", full: "For example, I call my mother after club activities.",
+            alt: ["For example, I call my (mother|mom) after (club activities|my club activities|club|my club|the club)."], p: 2, slot: 40 },
+          { part: "段落に広げる", role: "理由2の段落に足す文（例）", jp: "たとえば、わたしは英語の動画を見る。", full: "For example, I watch English videos.",
+            alt: ["For example, I watch videos in English."], p: 3, slot: 60 }
+        ] },
+        { id: "9t3", title: "「中学生に宿題はいらない」という意見", lines: [
+          { part: "キーセンテンス", role: "意見", jp: "わたしは、この意見に反対だ。", full: "I disagree with this idea.",
+            alt: ["I disagree with (this|the|that) (idea|opinion).", "I (don't|do not) agree with (this|the|that) (idea|opinion)."], p: 1, slot: 10 },
+          { part: "キーセンテンス", role: "理由1", jp: "1つ目に、宿題は役に立つ。", full: "First, homework is useful.",
+            alt: ["First, homework is (helpful|very useful)."], p: 2, slot: 30 },
+          { part: "キーセンテンス", role: "理由2", jp: "2つ目に、宿題がないと、わたしは家で勉強しない。", full: "Second, I don't study at home without homework.",
+            alt: ["Second, I (don't|do not) study at home without homework.", "Second, without homework, I (don't|do not) study at home."], p: 3, slot: 50 },
+          { part: "キーセンテンス", role: "反対側への一言", jp: "宿題は大変だ、というのは本当だ。でも、それは大切だ。",
+            full: "It is true that homework is hard, but it is important.",
+            alt: ["It is true (that |)homework is (hard|tough|difficult), but it is important."], p: 4, slot: 70 },
+          { part: "キーセンテンス", role: "しめの文", jp: "だから、わたしたちには宿題が必要だ。", full: "That is why we need homework.",
+            alt: ["That is why (we|students|junior high school students) need homework.", "(For these reasons|In conclusion), (we|students) need homework."], p: 4, slot: 80 },
+          { part: "段落に広げる", role: "意見の段落に足す文", jp: "理由は2つある。", full: "I have two reasons.",
+            alt: ["I have 2 reasons.", "There are (two|2) reasons."], p: 1, slot: 20 },
+          { part: "段落に広げる", role: "理由1の段落に足す文（例）", jp: "たとえば、わたしは宿題で新しい単語を覚える。", full: "For example, I learn new words from homework.",
+            alt: ["For example, I (learn|remember) new words (from|with|through|by doing) (homework|my homework)."], p: 2, slot: 40 },
+          { part: "段落に広げる", role: "理由2の段落に足す文（結果）", jp: "だから、宿題はわたしの助けになる。", full: "So homework helps me.",
+            alt: ["So homework helps me a lot.", "So homework is helpful for me."], p: 3, slot: 60 }
+        ] },
+        { id: "9t4", title: "「中学生は毎日、本を読むべきだ」という意見", lines: [
+          { part: "キーセンテンス", role: "意見", jp: "わたしは、この意見に賛成だ。", full: "I agree with this idea.",
+            alt: ["I agree with (this|the|that) (idea|opinion)."], p: 1, slot: 10 },
+          { part: "キーセンテンス", role: "理由1", jp: "1つ目に、本から新しい単語を学べる。", full: "First, we can learn new words from books.",
+            alt: ["First, (we|I|you|students) can learn (many |)new words from (books|a book)."], p: 2, slot: 30 },
+          { part: "キーセンテンス", role: "理由2", jp: "2つ目に、読書は楽しい。", full: "Second, reading is fun.",
+            alt: ["Second, reading (books |)is (fun|interesting)."], p: 3, slot: 50 },
+          { part: "キーセンテンス", role: "反対側への一言", jp: "時間がない、と言う人もいる。でも、10分なら読める。",
+            full: "Some people say we don't have time, but we can read for ten minutes.",
+            alt: ["Some people say (that |)(we|they|students) (don't|do not) have time, but (we|they|students) can read for (ten|10) minutes."], p: 4, slot: 70 },
+          { part: "キーセンテンス", role: "しめの文", jp: "これらの理由で、わたしたちは毎日、本を読むべきだ。", full: "For these reasons, we should read books every day.",
+            alt: ["For these reasons, (we|students|junior high school students) should read (books|a book) every day.",
+              "For these reasons, I agree with (this|the|that) (idea|opinion)."], p: 4, slot: 80 },
+          { part: "段落に広げる", role: "意見の段落に足す文", jp: "理由は2つある。", full: "I have two reasons.",
+            alt: ["I have 2 reasons.", "There are (two|2) reasons."], p: 1, slot: 20 },
+          { part: "段落に広げる", role: "理由1の段落に足す文（例）", jp: "たとえば、わたしは本の中で、よく新しい単語を見つける。", full: "For example, I often find new words in books.",
+            alt: ["For example, I (often |)find new words in (books|a book)."], p: 2, slot: 40 },
+          { part: "段落に広げる", role: "理由2の段落に足す文（例）", jp: "たとえば、わたしはミステリーが好きだ。", full: "For example, I like mystery stories.",
+            alt: ["For example, I like (mystery stories|mysteries|mystery books|mystery novels)."], p: 3, slot: 60 }
+        ] }
+      ]
+    }
+  };
+
+  /* （a|b）を、a の形と b の形にひらく。（that |）のように空を入れると、あってもなくてもよい語になる。 */
+  function expand(p) {
+    var m = /\(([^()]*)\)/.exec(p), out = [];
+    if (!m) return [p.replace(/\s+/g, " ").replace(/^ | $/g, "")];
+    m[1].split("|").forEach(function (o) { out = out.concat(expand(p.slice(0, m.index) + o + p.slice(m.index + m[0].length))); });
+    return out;
+  }
+  function expandAll(list) {
+    var out = [], seen = {};
+    (list || []).forEach(function (p) { expand(p).forEach(function (s) { var k = norm(s); if (k && !seen[k]) { seen[k] = 1; out.push(s); } }); });
+    return out;
+  }
+  /* 語の頭文字だけを残す：First, we can … → F____, w_ c__ … */
+  function initials(full) {
+    return String(full).replace(/[A-Za-z0-9][A-Za-z0-9']*/g, function (w) { return w.charAt(0) + new Array(w.length).join("_"); });
+  }
+  /* 文を打つ所のヒント（自分で開ける。開けても点は引かない）。出だし → 語の頭文字 → 全文。 */
+  function lineHints(full, first) {
+    return [first || { l: "出だしの2語", t: full.split(" ").slice(0, 2).join(" "), en: true },
+      { l: "語の頭文字", t: initials(full), en: true }, { l: "全文（見て打つ）", t: full, en: true }];
+  }
+
+  /* 1周ぶんの手順をつくる。どの段も 入力練習 → 使い分け の順。
+     手順1つ＝{ kind（drill 見て打つ／use えらんで打つ／line 文を打つ）, part, k, of, ask, jp, show, ctx, pal, right, palCheck,
+       route:{full, alt}, hints, rows, own（自分の言い方で進めるか）, slot・p（文章のどこに入るか） }。
+     opt.keep＝ならべかえない（テスト用）／opt.topic＝お題を決める（テスト用）／opt.lastTopic＝前の周のお題（同じものは続けない）。 */
+  function makeLesson(stageId, opt) {
+    opt = opt || {};
+    var d = NEXT[stageId]; if (!d) return null;
+    var rnd = opt.rnd, steps = [], dr = [], lap, part, topic = null;
+    for (lap = 0; lap < d.laps; lap++) {
+      part = lap === 0 || opt.keep ? d.drill.slice() : shuffle(d.drill, rnd);
+      if (dr.length && part.length > 1 && part[0] === dr[dr.length - 1]) { part.push(part.shift()); }
+      dr = dr.concat(part);
+    }
+    dr.forEach(function (x, k) {
+      steps.push({ kind: "drill", id: stageId + "d" + (k + 1), part: "入力練習", k: k + 1, of: dr.length, ask: "見て、同じに打つ", jp: x.jp, show: x.t, ctx: [x.ex],
+        pal: null, right: -1, palCheck: false, route: { full: x.t, alt: [x.ex] }, hints: [], rows: [], own: false });
+    });
+    if (stageId === "s6") {
+      var n6 = 0;
+      ["q", "n"].forEach(function (h) {
+        var list = d.use.filter(function (it) { return it.half === h; });
+        (opt.keep ? list : shuffle(list, rnd)).forEach(function (it) {
+          var forms = [it.a].concat(it.alt || []), alt = (it.alt || []).slice();
+          forms.forEach(function (f) { alt.push(it.frame.replace("（　）", f + " ")); });
+          steps.push({ kind: "use", id: it.id, part: "使い分け", k: ++n6, of: d.use.length, chip: h === "q" ? "前半 たずねる" : "後半 打ち消す",
+            ask: "（　）に入るものを、下からえらんで打つ", jp: it.jp, show: "", ctx: [it.frame], pal: d.pal[h], right: d.pal[h].indexOf(it.a), palCheck: true,
+            route: { full: it.a, alt: expandAll(alt) }, hints: [{ l: "どの文か", t: it.k, en: false }, { l: "入る語", t: it.a, en: true }],
+            rows: [["ジャンル", it.genre, ""], ["文法構造", it.shape, ""], ["例文", it.ex, "en"]], own: false });
+        });
+      });
+    } else if (stageId === "s7") {
+      (opt.keep ? d.use : shuffle(d.use, rnd)).forEach(function (it, k) {
+        var c = d.con[it.con], forms = [it.full].concat(expandAll(it.alt)), alt7 = forms.slice(1);
+        var sep = it.con === "because" ? " " : it.con === "but" || it.con === "so" ? ", " : ". ";
+        forms.forEach(function (f) { alt7.push(it.s1.replace(/\.$/, "") + sep + f); });   // 1文目から打ち直した形も通す
+        steps.push({ kind: "use", id: it.id, part: "使い分け", k: k + 1, of: d.use.length,
+          ask: "1文目に、これを足したい。つなぎ言葉を下からえらんで、つづきを打つ", jp: it.jp, show: "", ctx: [it.s1, "＋（つづきを打つ）"],
+          pal: d.pal, right: d.pal.indexOf(it.con), palCheck: true, route: { full: it.full, alt: alt7 },
+          hints: lineHints(it.full, { l: "つなぎ言葉", t: it.con, en: true }),
+          rows: [["足したいこと", c.genre, ""], ["文法構造", c.shape, ""], ["例文", it.join, "en"]], own: true });
+      });
+    } else {
+      var pool = d.topics.filter(function (t) { return t.id !== opt.lastTopic; });
+      if (!pool.length) pool = d.topics;
+      topic = opt.topic ? d.topics.filter(function (t) { return t.id === opt.topic; })[0] : shuffle(pool, rnd)[0];
+      var count = {}, seen = {};
+      topic.lines.forEach(function (ln) { count[ln.part] = (count[ln.part] || 0) + 1; });
+      topic.lines.forEach(function (ln, k) {
+        seen[ln.part] = (seen[ln.part] || 0) + 1;
+        steps.push({ kind: "line", id: topic.id + "-" + (k + 1), part: ln.part, k: seen[ln.part], of: count[ln.part], ask: ln.ask || ln.role + "を打つ", role: ln.role,
+          jp: ln.jp, show: "", ctx: [], pal: d.pal, right: -1, palCheck: false, route: { full: ln.full, alt: expandAll(ln.alt) },
+          hints: lineHints(ln.full), rows: [], own: true, slot: ln.slot, p: ln.p || 1 });
+      });
+    }
+    steps.forEach(function (st, k) {                                           // 段のかわり目で出す、ひとこと
+      var pv = steps[k - 1];
+      if (!pv || st.kind === "drill") return;
+      if (pv.kind === "drill") st.intro = "入力練習はここまで。ここからは、日本語を見て、下の語句を使って打ちます。";
+      else if (pv.part !== st.part && d.bridge) st.intro = d.bridge;
+    });
+    var total = steps.filter(function (s) { return s.kind !== "drill"; }).length;
+    return { stage: stageId, steps: steps, i: 0, phase: "type", opened: 0, misses: 0, tried: [], done: false,
+      total: total, plain: 0, hint: 0, own: 0, drilled: 0, built: [],
+      topic: topic ? topic.id : "", title: topic ? topic.title : "", paraTitle: d.paraTitle || "" };
+  }
+  function lessonStep(les) { return les.done ? null : les.steps[les.i]; }
+
+  /* 入力練習で、打った字が見本とぴったり同じか（大文字小文字だけは区別しない。コンマやピリオドも打つ）。 */
+  function drillExact(step, text) {
+    var s = String(text == null ? "" : text); if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'").replace(/\s+/g, " ").replace(/^ | $/g, "").toLowerCase();
+    return !!step && step.kind === "drill" && s === step.show.toLowerCase();
+  }
+
+  function finish(les, st, kind, text) {
+    les.phase = "done";
+    if (kind === "drill") les.drilled++; else les[kind]++;
+    if (st.slot != null) {
+      les.built = les.built.filter(function (b) { return b.slot !== st.slot; });
+      les.built.push({ slot: st.slot, p: st.p, text: text, kind: kind });
+    }
+  }
+  /* ヒントを1つ開ける。 */
+  function lessonHint(les) {
+    var st = lessonStep(les);
+    if (!st || les.phase !== "type" || les.opened >= st.hints.length) return false;
+    les.opened++; return true;
+  }
+  /* 打ったものをたしかめる。返り値の res：
+       "ok" 合った（kind＝drill／plain ヒントなし／hint ヒントを開けて、hit＝合った文）
+       "pal" 下にならんだ語句のうち、ちがうものから始めた（k＝その番号、left＝のこり1つならその番号、そうでなければ -1）
+       "miss" それ以外で合わない（lead＝目標の文と頭から何語同じか）／"empty" 何も打っていない／"skip" いまは受けない。 */
+  function lessonTry(les, text) {
+    var st = lessonStep(les);
+    if (!st || les.phase !== "type") return { res: "skip" };
+    var r = judge(st.route, text), kind, t, k, c, left = [];
+    if (r.empty) return { res: "empty" };
+    if (r.ok) {
+      kind = st.kind === "drill" ? "drill" : les.opened ? "hint" : "plain";
+      finish(les, st, kind, r.hit);
+      return { res: "ok", kind: kind, hit: r.hit };
+    }
+    les.misses++;
+    if (st.palCheck) {
+      t = norm(text);
+      for (k = 0; k < st.pal.length; k++) {
+        c = norm(st.pal[k]);
+        if (k !== st.right && (t === c || t.indexOf(c + " ") === 0)) {
+          if (les.tried.indexOf(k) < 0) les.tried.push(k);
+          for (c = 0; c < st.pal.length; c++) if (les.tried.indexOf(c) < 0) left.push(c);
+          return { res: "pal", k: k, left: left.length === 1 ? left[0] : -1 };
+        }
+      }
+    }
+    return { res: "miss", lead: r.lead, total: r.total };
+  }
+  /* 目標の文と合わなかったあと、自分の言い方のまま進む（正誤は見ない）。 */
+  function lessonOwn(les, text) {
+    var st = lessonStep(les), s = String(text == null ? "" : text).replace(/^\s+|\s+$/g, "");
+    if (!st || les.phase !== "type" || !st.own || les.misses < 1 || !norm(s)) return false;
+    finish(les, st, "own", s);
+    return true;
+  }
+  /* 次へ。返り値："next" 次が出た／"end" 1周おわった／"skip" いまは受けない。 */
+  function lessonNext(les) {
+    if (les.done || les.phase !== "done") return "skip";
+    les.i++; les.opened = 0; les.misses = 0; les.tried = [];
+    if (les.i >= les.steps.length) { les.done = true; les.phase = "end"; return "end"; }
+    les.phase = "type";
+    return "next";
+  }
+  /* 合ったあとに出す行。 */
+  function lessonRows(st, kind, text) {
+    var rows = [];
+    if (st.kind === "line") {
+      rows.push([st.role, text, "en"]);
+      if (kind === "own") rows.push(["見本", st.route.full, "en"]);
+      return rows;
+    }
+    if (kind === "own") rows.push(["書いた文", text, "en"]);
+    else if (st.own && norm(text) !== norm(st.route.full)) rows.push(["打った文", text, "en"]);
+    return rows.concat(st.rows);
+  }
+  /* 書いた文を、段落ごとにまとめる：[[{text, kind}, …], …]。 */
+  function paragraphs(built) {
+    var list = (built || []).slice().sort(function (a, b) { return a.slot - b.slot; }), out = [], cur = null, p = null;
+    list.forEach(function (b) { if (b.p !== p) { cur = []; out.push(cur); p = b.p; } cur.push({ text: b.text, kind: b.kind }); });
+    return out;
+  }
+  function lessonSummary(les) {
+    return { total: les.total, plain: les.plain, hint: les.hint, own: les.own, drilled: les.drilled, paras: paragraphs(les.built) };
+  }
+
+  return { FRAMES: FRAMES, ROUTES: ROUTES, STAGES: STAGES, QUIZ: QUIZ, JISSEN: JISSEN, JISSEN_PER_DAN: JISSEN_PER_DAN, NEXT: NEXT,
     order: order, makeRound: makeRound, current: current, pick: pick, lastLeft: lastLeft, next: next, summary: summary,
     byId: byId, stage: stage, readProg: readProg, isOpen: isOpen, isClear: isClear, setClear: setClear, nextStage: nextStage,
-    jissenSet: jissenSet, routeOf: routeOf, norm: norm, judge: judge, formCheck: formCheck, stackOrder: stackOrder };
+    jissenSet: jissenSet, routeOf: routeOf, norm: norm, judge: judge, formCheck: formCheck, stackOrder: stackOrder,
+    expand: expand, initials: initials, makeLesson: makeLesson, lessonStep: lessonStep, drillExact: drillExact, lessonHint: lessonHint,
+    lessonTry: lessonTry, lessonOwn: lessonOwn, lessonNext: lessonNext, lessonRows: lessonRows, paragraphs: paragraphs, lessonSummary: lessonSummary };
 });
