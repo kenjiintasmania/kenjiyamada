@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<title>読み物の本だな｜英語で物語を楽しむ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>📚</text></svg>">
+<!--
+  yomimono/index.html ─ 読み物の本だな（v1・2026-12-27）
+
+   先生の依頼（2026-12-27）：楽しむための読み物。英検や入試の採点用ではない。
+     ・読んだかどうかの確認は「日本語と英語で感想が言えたか」だけ。感想の質は問わない。関係のあるコメントならクリア。
+     ・日本語で感想が言えたら日本語訳が開く。英語で感想が言えたら次の1冊が開く。
+     ・感想は文字で打つだけ（声・マイク・AIモードなし）。アプリだけで見る。
+     ・むずかしさは英検の級に連動（7級〜2級の8段）。どの級も1冊目だけ最初から開いている。好きな所から。
+     ・7級〜2級をぜんぶ読破（日本語と英語の感想を言いおえる）→ 準1級の1冊 → 1級の1冊 →「次はあなたが英語で本を書く番です。」
+     ・減点方式にしない。通らないときは、聞き返すだけ（赤い印や × は出さない）。
+
+   このページの中身
+     ・本だな：8段×3冊と、準1級・1級の2冊。まだ書いていない本は「準備中」。
+     ・本：題／物語の言葉（級をこえる語を絵文字つきで）／英語の本文／（開いたら）段落ごとの日本語訳／感想のらん2つ。
+     ・決まり（開く順・感想の見かた・記録の形）は core.js、本の中身は books.js。
+
+   記録と送信
+     ・この端末の localStorage「yomimono_v1」だけを読み書きする。ほかのページの記録は読まない・変えない。
+     ・いまは、どこにも送らない（先生のシートへの送信は、本がぜんぶそろってから GAS といっしょに入れる）。
+     ・?open=all をつけると、書いてある本をぜんぶ開けて訳も出す（先生のためし読み用）。そのあいだは、端末に何も書かない。
+
+   仮のもの（先生が見てから変える所）
+     ・英語の感想のらんは、はりつけ・ドロップを受けない（自分で打つ練習のため）。
+     ・通った感想は、書きなおせない。
+-->
+<style>
+  :root{
+    --font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+    --read:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;
+    --ink:#16181d; --paper:#f5f4f0; --panel:#ffffff; --cell:#faf9f6; --line:#d6d3ca; --mute:#5a5e66; --off:#c4c1b8;
+    --fill:#16181d; --onfill:#f5f4f0; --amber:#8a6100; --amber-bg:#faf3df; --green:#17663a; --green-bg:#eef6f1;
+    --gl:40%; --gs:58%; --wood:#b9a27c; --gold:#a97800; --gold-bg:#fff3c2;
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{
+    --ink:#e9ebef; --paper:#1a1d22; --panel:#23272e; --cell:#1e2228; --line:#383e49; --mute:#a9b0bd; --off:#565d6a;
+    --fill:#383e49; --onfill:#e9ebef; --amber:#f0b545; --amber-bg:#38301d; --green:#74d6a0; --green-bg:#1e3329;
+    --gl:66%; --gs:55%; --wood:#5b4f3c; --gold:#f0c24a; --gold-bg:#3a3013;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.65;padding:0 0 60px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 15px}
+  .hero{border-bottom:1px solid var(--line);padding:18px 0 14px;margin-bottom:14px}
+  .hero h1{margin:0;font-size:22px}
+  .hero p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+  .crumbs{font-size:12.5px;margin-bottom:6px}
+  .crumbs a{color:var(--mute);text-decoration:none;font-weight:bold}
+  .hide{display:none!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:15px 16px 16px;margin:14px 0}
+  h2{font-size:16.5px;margin:0 0 8px}
+  .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+  .btn{display:inline-block;font:inherit;font-size:15.5px;font-weight:bold;border:1px solid var(--fill);border-radius:4px;padding:10px 18px;cursor:pointer;color:var(--onfill);background:var(--fill);text-decoration:none}
+  .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+  .btn.sm{font-size:13.5px;padding:6px 12px}
+  .note{border:1px dashed var(--line);border-radius:6px;background:var(--cell);padding:9px 12px;margin:12px 0;font-size:13px;color:var(--mute)}
+  .note b{color:var(--ink)}
+
+  /* ---- 使い方と、いまの数 ---- */
+  .how{margin:0;padding:0;list-style:none;font-size:14px}
+  .how li{margin:5px 0;padding-left:1.9em;text-indent:-1.9em}
+  .how li b{font-weight:bold}
+  .sum{font-size:14px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+  .sum b{font-size:17px}
+
+  /* ---- 本だな ---- */
+  .shelf{margin:16px 0 0;--c:hsl(var(--h) var(--gs) var(--gl))}
+  .shelf .sh{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline;margin:0 0 6px}
+  .shelf .sh b{font-size:16px;border-left:7px solid var(--c);padding-left:8px}
+  .shelf .sh span{font-size:12.5px;color:var(--mute)}
+  .books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:7px;border-bottom:5px solid var(--wood);border-radius:0 0 3px 3px}
+  .books.one{grid-template-columns:minmax(0,1fr)}
+  .book{position:relative;display:flex;flex-direction:column;gap:2px;min-height:118px;padding:10px 11px 10px 16px;border:2px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);text-decoration:none;overflow:hidden}
+  .book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--c)}
+  .book .vol{font-size:12px;font-weight:bold;color:var(--mute)}
+  .book .bt{font-family:var(--read);font-size:16px;font-weight:bold;line-height:1.3}
+  .book .bj{font-size:12.5px;color:var(--mute)}
+  .book .cond{font-size:12.5px;color:var(--mute);margin-top:auto}
+  .book .foot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
+  .lamps{display:flex;gap:5px}
+  .lamps i{font-style:normal;font-size:11.5px;font-weight:bold;border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--mute);background:var(--cell);white-space:nowrap}
+  .lamps i.on{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+  .book .go{font-size:13px;font-weight:bold;white-space:nowrap}
+  a.book{cursor:pointer}
+  @media (hover:hover) and (pointer:fine){ a.book:hover{border-color:var(--ink)} }
+  a.book:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+  .book.both{border-color:var(--green)}
+  .book.both .go{color:var(--green)}
+  .book.locked{background:var(--cell);border-style:solid;opacity:.78}
+  .book.locked::before{background:var(--off)}
+  .book.soon{background:transparent;border-style:dashed;min-height:76px}
+  .book.soon::before{background:var(--off);opacity:.6}
+  .book.soon .bt{font-family:var(--font);font-size:14px;color:var(--mute);font-weight:bold}
+  @media(max-width:600px){ .books{grid-template-columns:minmax(0,1fr)} .book{min-height:0} .book.soon{min-height:0;flex-direction:row;gap:10px;align-items:baseline} .book .cond{margin-top:4px} }
+  .lasttag{margin:26px 0 0;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+  .lasttag b{color:var(--ink);font-size:15px}
+
+  /* ---- 本 ---- */
+  .back{font-size:13.5px;font-weight:bold;color:var(--mute);text-decoration:none}
+  .bhead{--c:hsl(var(--h) var(--gs) var(--gl));border-left:8px solid var(--c);padding:2px 0 2px 12px;margin:14px 0 12px}
+  .bhead .tags{font-size:12.5px;font-weight:bold;color:var(--mute)}
+  .bhead h2{font-family:var(--read);font-size:25px;line-height:1.25;margin:2px 0 0}
+  .bhead .tj{font-size:14px;color:var(--mute);margin:2px 0 0}
+  .words{margin:0 0 12px}
+  .words b{font-size:13px;color:var(--mute)}
+  .words small{font-size:12px;color:var(--mute);font-weight:normal;margin-left:6px}
+  .words ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .words li{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);border-radius:99px;background:var(--cell);padding:2px 11px 2px 8px;font-size:13.5px}
+  .words li .w{font-weight:bold}
+  .words li .j{font-size:12px;color:var(--mute)}
+  .story{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 18px 12px}
+  .para{margin:14px 0}
+  .para .en{font-family:var(--read);font-size:19.5px;line-height:1.75;margin:0}
+  .para .ja{font-size:14px;line-height:1.7;color:var(--mute);margin:4px 0 0;padding-left:10px;border-left:3px solid var(--line)}
+  .lockline{font-size:13px;color:var(--mute);margin:10px 0 0}
+  .yay{border:1px solid var(--green);border-left-width:6px;border-radius:6px;background:var(--green-bg);color:var(--ink);padding:10px 13px;margin:14px 0 0;font-size:14.5px}
+  .yay b{color:var(--green)}
+  .yay .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .cm{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:13px 15px 14px;margin:12px 0 0}
+  .cm h3{font-size:15.5px;margin:0;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:baseline}
+  .cm h3 small{font-size:12.5px;font-weight:normal;color:var(--mute)}
+  .cm h3 .okm{font-size:12.5px;color:var(--green);border:1px solid var(--green);background:var(--green-bg);border-radius:99px;padding:0 9px}
+  .cm textarea{display:block;width:100%;font:inherit;font-size:16.5px;line-height:1.5;color:var(--ink);background:var(--cell);border:2px solid var(--line);border-radius:5px;padding:8px 10px;margin:9px 0 0;resize:vertical;min-height:62px}
+  .cm textarea:focus{outline:none;border-color:var(--ink)}
+  .cm textarea[lang="en"]{font-family:var(--read);font-size:18px}
+  .cm .bar{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-top:9px}
+  .cm .cnt{font-size:12.5px;color:var(--mute)}
+  .cm .mine{font-size:16px;margin:8px 0 0;padding:7px 11px;background:var(--cell);border-radius:5px;border-left:4px solid var(--green);white-space:pre-wrap;overflow-wrap:anywhere}
+  .cm .mine[lang="en"]{font-family:var(--read);font-size:18px}
+  .ask{border-radius:5px;background:var(--amber-bg);color:var(--ink);padding:8px 11px;margin:9px 0 0;font-size:14px}
+  .ask:empty{display:none}
+  .frames{font-size:13px;color:var(--mute);margin:7px 0 0}
+  .frames span{font-family:var(--read);font-size:14.5px;color:var(--ink);white-space:nowrap;margin-right:12px}
+  .after{margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .final{margin:22px 0 0;border:2px solid var(--gold);border-radius:8px;background:var(--gold-bg);padding:26px 16px;text-align:center}
+  .final p{margin:0;font-size:22px;font-weight:bold;line-height:1.5}
+  .final small{display:block;margin-top:8px;font-size:12.5px;color:var(--mute);font-weight:normal}
+</style>
+<script>window.__THEME_PAGE="index";</script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
+    <h1>📚 読み物の本だな</h1>
+    <p>楽しむための読み物です。点はつきません。読んで、ひとこと言えたら、次が開きます。</p>
+  </div>
+  <div class="note hide" id="previewNote"></div>
+  <div class="note hide" id="saveNote">この端末に記録を残せませんでした。ページを閉じるまでは、開いたままで読めます。</div>
+
+  <!-- 本だな -->
+  <section id="viewShelf">
+    <div class="card">
+      <ul class="how">
+        <li>📖 <b>読む</b> → 日本語でひとこと言えたら、<b>日本語訳</b>が開く。</li>
+        <li>✍️ 英語でひとこと言えたら、<b>次の1冊</b>が開く（英語が先でも大丈夫。訳も開く）。</li>
+        <li>🔓 どの級も、1冊目は最初から開いています。好きな級から、好きな順に。</li>
+        <li>💬 感想は、うまく書かなくて大丈夫。話に出てきたことを、ひとこと。</li>
+      </ul>
+      <p class="sum" id="sum"></p>
+    </div>
+    <div id="finalTop"></div>
+    <div id="shelves"></div>
+    <div id="finals"></div>
+    <p class="hint">読んだ本と自分の感想は、この端末に残ります。<a href="../me/index.html">マイページ</a>で見られます。</p>
+  </section>
+
+  <!-- 本 -->
+  <section id="viewBook" class="hide"></section>
+</div>
+<script src="../assets/school.js?v=1224a"></script>
+<script src="../assets/site.js?v=1224a"></script>
+<script src="core.js?v=1227a"></script>
+<script src="books.js?v=1227a"></script>
+<script>
+(function(){
+  "use strict";
+  var C=window.YomiCore, BOOKS=window.YOMI_BOOKS||[];
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var openAll=/[?&]open=all(&|$)/.test(location.search);   // 先生のためし読み：ぜんぶ開けて、端末には何も書かない
+  var HUE={"7":28,"6":50,"5":96,"4":152,"3":190,"p2":214,"p2p":262,"2":322,"p1":0,"1":44};
+  var st=C.readStore(null), cur="", draft={ja:"",en:""}, ask={ja:"",en:""}, yay="";
+
+  /* ---------- 記録（yomimono_v1 だけ） ---------- */
+  function readRaw(){ try{ return localStorage.getItem(C.KEY); }catch(e){ return null; } }
+  function load(){ st=C.readStore(readRaw()); }
+  /* 書く前に、いま端末にある記録を読みなおして合わせる（別のタブで言えた感想を消さない）。 */
+  function save(){
+    if(openAll) return true;
+    try{
+      var now=C.readStore(readRaw());
+      Object.keys(now.books).forEach(function(id){
+        var a=now.books[id], b=st.books[id]=st.books[id]||{};
+        ["ja","en"].forEach(function(k){ if(a[k]&&!b[k]) b[k]=a[k]; });
+        if(!b.ti) b.ti=a.ti||""; if(!b.w) b.w=a.w||0;
+      });
+      localStorage.setItem(C.KEY, C.writeStore(st));
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- 本だな ---------- */
+  function volLabel(p){ return (p.grade==="p1"||p.grade==="1")?"1冊で完結":p.vol+"冊目"; }
+  function whyText(s,p,pr){
+    if(s.why==="prev") return (p.vol-1)+"冊目に英語でひとこと言えたら開く";
+    if(s.why==="shelves") return "7級〜2級の"+pr.shelfTotal+"冊を読破すると開く（いま "+pr.shelf+"／"+pr.shelfTotal+"冊）";
+    if(s.why==="p1") return "準1級の1冊を読破すると開く";
+    return "";
+  }
+  function tile(id,pr){
+    var s=C.state(BOOKS,st,id,openAll), b=C.find(BOOKS,id), p=C.parseId(id);
+    if(!s.exists){
+      var cond=p.grade==="p1"?"7級〜2級の"+pr.shelfTotal+"冊を読破すると開く（いま "+pr.shelf+"／"+pr.shelfTotal+"冊）":(p.grade==="1"?"準1級の1冊を読破すると開く":"");
+      return '<div class="book soon"><span class="vol">'+volLabel(p)+'</span><span class="bt">準備中</span>'+(cond?'<span class="cond">'+cond+'</span>':'')+'</div>';
+    }
+    if(!s.open) return '<div class="book locked"><span class="vol">🔒 '+volLabel(p)+'</span><span class="bt" lang="en">'+esc(b.title)+'</span><span class="cond">'+whyText(s,p,pr)+'</span></div>';
+    var go=s.both?"読破 ✓":((s.ja||s.en)?"つづきへ →":"読む →");
+    return '<a class="book'+(s.both?' both':'')+'" href="#b='+id+'"><span class="vol">'+volLabel(p)+'・'+C.wordCount(b)+'語</span>'+
+      '<span class="bt" lang="en">'+esc(b.title)+'</span><span class="bj">'+esc(b.titleJa)+'</span>'+
+      '<span class="foot"><span class="lamps"><i class="'+(s.ja?"on":"")+'">日本語'+(s.ja?" ✓":"")+'</i><i class="'+(s.en?"on":"")+'">英語'+(s.en?" ✓":"")+'</i></span><span class="go">'+go+'</span></span></a>';
+  }
+  function finalPanel(){ return '<div class="final"><p>'+esc(C.FINAL_MESSAGE)+'</p></div>'; }
+  function renderShelf(){
+    var pr=C.progress(BOOKS,st), h="";
+    $("sum").innerHTML=pr.read
+      ? '読んだ本 <b>'+pr.read+'</b>冊　読破 <b>'+pr.both+'</b>冊　読んだ英語 <b>'+pr.words+'</b>語'+(pr.typed?'　自分で打った英語 <b>'+pr.typed+'</b>語':'')
+      : 'まずは、気になる級の1冊目から。';
+    $("finalTop").innerHTML=C.finished(st)?finalPanel():"";
+    C.SHELVES.forEach(function(sh){
+      h+='<div class="shelf" style="--h:'+HUE[sh.id]+'"><div class="sh"><b>'+esc(sh.name)+'</b><span>'+esc(sh.sub)+'</span></div><div class="books">';
+      for(var v=1;v<=C.VOLS;v++) h+=tile(C.bookId(sh.id,v),pr);
+      h+='</div></div>';
+    });
+    $("shelves").innerHTML=h;
+    var f='<p class="lasttag"><b>読破のあとに開く2冊</b>　どちらも1冊で完結です。</p>';
+    C.FINALS.forEach(function(sh){
+      f+='<div class="shelf" style="--h:'+HUE[sh.id]+'"><div class="sh"><b>'+esc(sh.name)+'</b></div><div class="books one">'+tile(C.bookId(sh.id,1),pr)+'</div></div>';
+    });
+    $("finals").innerHTML=f;
+  }
+
+  /* ---------- 本 ---------- */
+  function doneBox(lang,title,text){
+    return '<div class="cm"><h3>'+title+' <span class="okm">✓ 言えた</span></h3><p class="mine"'+(lang==="en"?' lang="en"':'')+'>'+esc(text)+'</p></div>';
+  }
+  function afterBlock(id,s,p){
+    var h='', nid=C.nextId(id);
+    if(s.en&&nid){
+      var nb=C.find(BOOKS,nid);
+      h+=nb?'<a class="btn" href="#b='+nid+'">次の本へ：'+esc(nb.title)+' →</a>':'<span class="hint" style="margin:0">次の本は準備中です。書けたら、ここから読めます。</span>';
+    }
+    if(s.both&&p.grade==="p1"){
+      var g1=C.find(BOOKS,C.bookId("1",1));
+      h+=g1?'<a class="btn" href="#b='+g1.id+'">1級の1冊へ →</a>':'<span class="hint" style="margin:0">1級の1冊は準備中です。</span>';
+    }
+    h+='<a class="btn ghost" href="#">本だなへもどる</a>';
+    return '<div class="after">'+h+'</div>'+((s.both&&p.grade==="1")?finalPanel():"");
+  }
+  function renderBook(id){
+    var b=C.find(BOOKS,id), s=C.state(BOOKS,st,id,openAll), p=C.parseId(id), r=st.books[id]||{};
+    var h='<a class="back" href="#">← 本だなへ</a>';
+    h+='<div class="bhead" style="--h:'+HUE[p.grade]+'"><div class="tags">'+esc(C.gradeName(p.grade))+'・'+volLabel(p)+'・'+C.wordCount(b)+'語</div>'+
+       '<h2 lang="en">'+esc(b.title)+'</h2><p class="tj">'+esc(b.titleJa)+'</p></div>';
+    if(b.words&&b.words.length){
+      h+='<div class="words"><b>物語の言葉</b><small>この話に出てくる、少しむずかしい言葉</small><ul>';
+      b.words.forEach(function(w){ h+='<li><span aria-hidden="true">'+esc(w[1])+'</span><span class="w" lang="en">'+esc(w[0])+'</span><span class="j">'+esc(w[2])+'</span></li>'; });
+      h+='</ul></div>';
+    }
+    h+='<div class="story" id="story">';
+    b.paras.forEach(function(pa){ h+='<div class="para"><p class="en" lang="en">'+esc(pa[0])+'</p>'+(s.trans?'<p class="ja">'+esc(pa[1])+'</p>':'')+'</div>'; });
+    h+='</div>';
+    if(!s.trans) h+='<p class="lockline">🔒 日本語訳は、下でひとこと言えたら開きます。</p>';
+    h+='<div id="yay">'+(yay?'<div class="yay" role="status">'+yay+'</div>':'')+'</div>';
+    /* 日本語のらん */
+    if(s.ja) h+=doneBox("ja","日本語でひとこと",r.ja.t);
+    else h+='<div class="cm"><h3>日本語でひとこと <small>→ 言えたら、日本語訳が開く</small></h3>'+
+      '<textarea id="taJa" rows="2" maxlength="'+C.MAX_LEN+'" placeholder="思ったことを、ひとこと。">'+esc(draft.ja)+'</textarea>'+
+      '<div class="ask" id="askJa" role="status" aria-live="polite">'+(ask.ja?'💬 '+esc(ask.ja):'')+'</div>'+
+      '<div class="bar"><button class="btn" type="button" data-say="ja">日本語で言う</button></div></div>';
+    /* 英語のらん */
+    if(s.en) h+=doneBox("en","英語でひとこと",r.en.t);
+    else h+='<div class="cm"><h3>英語でひとこと <small>→ 言えたら、'+(C.nextId(id)?'次の1冊が開く':'この本は読破')+'</small></h3>'+
+      '<textarea id="taEn" rows="2" lang="en" maxlength="'+C.MAX_LEN+'" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" placeholder="3 words or more.">'+esc(draft.en)+'</textarea>'+
+      '<p class="frames">書き出しの例　<span lang="en">I like ___.</span><span lang="en">___ is funny.</span><span lang="en">___ can\'t ___.</span></p>'+
+      '<div class="ask" id="askEn" role="status" aria-live="polite">'+(ask.en?'💬 '+esc(ask.en):'')+'</div>'+
+      '<div class="bar"><button class="btn" type="button" data-say="en">英語で言う</button><span class="cnt" id="cntEn"></span></div></div>';
+    h+=afterBlock(id,s,p);
+    $("viewBook").innerHTML=h;
+    countEn();
+  }
+  function countEn(){ var ta=$("taEn"), c=$("cntEn"); if(ta&&c){ var n=C.countWords(ta.value); c.textContent=n?"いま "+n+"語":""; } }
+  function setAsk(lang,msg){ ask[lang]=msg; var el=$(lang==="ja"?"askJa":"askEn"); if(el) el.textContent=msg?"💬 "+msg:""; }
+
+  function say(lang){
+    var b=C.find(BOOKS,cur), ta=$(lang==="ja"?"taJa":"taEn"); if(!b||!ta) return;
+    var text=ta.value, r=lang==="ja"?C.judgeJa(b,text):C.judgeEn(b,text);
+    if(!r.ok){ draft[lang]=text; setAsk(lang,r.ask); ta.focus(); return; }   // 聞き返すだけ。入力はそのまま残す
+    var other=lang==="ja"?"en":"ja", keep=$(other==="ja"?"taJa":"taEn");
+    if(keep) draft[other]=keep.value;
+    var hadTrans=C.state(BOOKS,st,cur,openAll).trans;
+    C.setDone(st,b,lang,text,Date.now());
+    var saved=save(); $("saveNote").classList.toggle("hide",saved);
+    draft[lang]=""; ask[lang]="";
+    var s=C.state(BOOKS,st,cur,openAll), nid=C.nextId(cur), m="";
+    if(lang==="ja"){
+      m='<b>✓ 日本語で言えた！</b> '+(hadTrans?'':'日本語訳が開いたよ。英語の下に出ているよ。');
+      if(!s.en) m+=' 英語でもひとこと言えたら、'+(nid?'次の1冊が開くよ。':'この本は読破だよ。');
+    }else{
+      m='<b>✓ 英語で言えた！</b>（'+r.words+'語）';
+      if(nid) m+=C.find(BOOKS,nid)?' 次の1冊が開いたよ。':' 次の本は準備中。書けたら読めるよ。';
+      if(!hadTrans) m+=' 日本語訳も開いたよ。';
+      if(!s.ja) m+=' 日本語でもひとこと言えたら、この本は読破だよ。';
+    }
+    if(s.both) m+=' <b>🎉 この本は読破！</b>';
+    if(!hadTrans) m+='<div class="row"><button class="btn sm ghost" type="button" data-top="1">訳を見る ↑</button></div>';
+    yay=m;
+    renderBook(cur);
+    var y=$("yay"); if(y&&y.scrollIntoView) y.scrollIntoView({block:"center"});
+  }
+
+  /* ---------- 行き先（#b=7-1 で本、それ以外は本だな） ---------- */
+  function route(){
+    var m=/^#b=([a-z0-9]+-\d+)$/.exec(location.hash||""), id=m?m[1]:"";
+    var s=id?C.state(BOOKS,st,id,openAll):null;
+    if(id!==cur){ draft={ja:"",en:""}; ask={ja:"",en:""}; yay=""; }
+    if(s&&s.exists&&s.open){
+      cur=id; renderBook(id);
+      $("viewShelf").classList.add("hide"); $("viewBook").classList.remove("hide");
+    }else{
+      cur=""; renderShelf();
+      $("viewBook").classList.add("hide"); $("viewShelf").classList.remove("hide");
+    }
+    window.scrollTo(0,0);
+  }
+
+  $("viewBook").addEventListener("click",function(e){
+    var t=e.target;
+    if(t&&t.getAttribute){
+      if(t.getAttribute("data-say")) say(t.getAttribute("data-say"));
+      else if(t.getAttribute("data-top")){ var el=$("story"); if(el&&el.scrollIntoView) el.scrollIntoView({block:"start"}); }
+    }
+  });
+  $("viewBook").addEventListener("input",function(e){
+    var t=e.target; if(!t) return;
+    if(t.id==="taEn"){ draft.en=t.value; countEn(); if(ask.en) setAsk("en",""); }
+    if(t.id==="taJa"){ draft.ja=t.value; if(ask.ja) setAsk("ja",""); }
+  });
+  /* 英語のらんは、自分で打つ練習。はりつけとドロップは受けない（責めない。ひとこと出すだけ）。 */
+  ["paste","drop"].forEach(function(ev){
+    $("viewBook").addEventListener(ev,function(e){
+      if(e.target&&e.target.id==="taEn"){ e.preventDefault(); setAsk("en","ここは、自分で打つらんだよ。はりつけは使えないので、ゆっくり打ってみよう。"); }
+    });
+  });
+  /* Ctrl（⌘）＋Enter でも言える。日本語の変換中の Enter は、そのまま変換に使う。 */
+  $("viewBook").addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing&&e.target){
+      if(e.target.id==="taJa"){ e.preventDefault(); say("ja"); }
+      if(e.target.id==="taEn"){ e.preventDefault(); say("en"); }
+    }
+  });
+  window.addEventListener("hashchange",route);
+  /* 別のタブで記録が変わったら、本だなを開いているときだけ読みなおす（打っている途中の本は、そのまま）。 */
+  window.addEventListener("storage",function(e){ if(!openAll&&e.key===C.KEY&&!cur){ load(); renderShelf(); } });
+
+  load();
+  if(openAll){
+    var n=$("previewNote"); n.classList.remove("hide");
+    n.innerHTML='<b>ためし読み</b>　書いてある本をぜんぶ開けて、日本語訳も出しています。感想を打って試せますが、この端末には何も残しません。'+
+      '<br>1級の本を読破したときに出る、最後のひとこと：「'+esc(C.FINAL_MESSAGE)+'」';
+  }
+  route();
+})();
+</script>
+</body>
+</html>

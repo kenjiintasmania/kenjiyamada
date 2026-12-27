@@ -243,6 +243,13 @@
     <p class="hint">分岐訓練の「実力診断モード」と「実践 第三段階」で記録した主張が、新しい順に1回1行で出ます。3つの数は、できたことを足した数です（文法＝正しい形の文 1・伝わった文 0.5、構造＝主張・理由・具体例・しめのうち入っていた数、主張＝数字や体験などの具体的なものの数）。声と打つは、分けて残ります。 <a href="../bunki/index.html">分岐訓練をひらく ▶</a></p>
   </div>
 
+  <!-- 読み物の本だな：読んだ本と、自分の感想（日本語・英語）。この端末の記録を読むだけ（yomimono_v1）。ここからは書かない・送らない -->
+  <div class="card" id="yomiCard">
+    <h2><span class="emoji">📚</span>読み物の本だな<span class="tag">読んだ本と、自分の感想</span></h2>
+    <div id="yomiBox"></div>
+    <p class="hint">読み物の本だなで、日本語か英語でひとこと言えた本が、新しい順に出ます。「読破」は、日本語と英語の両方で言えた本です。点はつきません。 <a href="../yomimono/index.html">読み物の本だなをひらく →</a></p>
+  </div>
+
   <!-- くわしい記録：単語・活用・模試・習熟度・英検。中身は前と同じで、たたんであるだけ（ひらいたかどうかは端末がおぼえる） -->
   <details class="more" id="moreBox">
   <summary>📚 くわしい記録をひらく<small>単語・活用編・模擬テスト・習熟度・英検アプリ</small></summary>
@@ -358,6 +365,8 @@
 <script src="../typing/send.js?v=1226a"></script>
 <script src="../hyoka/core.js?v=1223a"></script>
 <script src="../bunki/core.js?v=1227m"></script>
+<script src="../yomimono/core.js?v=1227a"></script>
+<script src="../yomimono/books.js?v=1227a"></script>
 <script>
 (function(){
   "use strict";
@@ -783,10 +792,28 @@
     box.innerHTML=top.map(row).join("")+(rest.length?'<details class="ikmore"><summary>前の記録もひらく（あと '+rest.length+' 回）</summary>'+rest.map(row).join("")+'</details>':"");
   }
 
+  /* ---------- 読み物の本だな（読んだ本と、自分の感想。yomimono_v1 を読むだけ） ---------- */
+  function renderYomi(){
+    var box=$("yomiBox"), YC=window.YomiCore, YB=window.YOMI_BOOKS||[]; if(!box) return;
+    if(!YC||!YC.readStore){ box.innerHTML='<p class="hint">読みこめませんでした。</p>'; return; }
+    var st=YC.readStore(lsGet(YC.KEY)), list=YC.list(YB,st), pr=YC.progress(YB,st);
+    if(!list.length){ box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。読み物の本だなで本を読んで、ひとこと言えると、ここに本と自分の感想がならびます。</p>'; return; }
+    function z(n){ return (n<10?"0":"")+n; }
+    function row(e){ var d=new Date(e.at||0), when=isNaN(d.getTime())||!e.at?"":(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+z(d.getMinutes());
+      return '<div class="ikrow"><div class="h1"><span>'+gEsc(when)+'</span><span>'+gEsc(e.gradeName)+'</span><span>'+gEsc(e.words)+'語</span>'+(e.ja&&e.en?'<span>読破 ✓</span>':'')+'</div>'+
+        '<div class="h2" lang="en">'+gEsc(e.title)+'</div>'+
+        (e.ja?'<div class="h3">日本語　<b>'+gEsc(e.ja)+'</b></div>':'')+
+        (e.en?'<div class="h3">英語　<b lang="en">'+gEsc(e.en)+'</b></div>':'')+'</div>'; }
+    var top=list.slice(0,10), rest=list.slice(10);
+    box.innerHTML='<p style="margin:0 0 4px;font-size:14px">読んだ本 <b>'+pr.read+'</b>冊　読破 <b>'+pr.both+'</b>冊　読んだ英語 <b>'+pr.words+'</b>語'+(pr.typed?'　自分で打った英語 <b>'+pr.typed+'</b>語':'')+'</p>'+
+      top.map(row).join("")+(rest.length?'<details class="ikmore"><summary>前の本もひらく（あと '+rest.length+' 冊）</summary>'+rest.map(row).join("")+'</details>':"");
+  }
+
   function renderAll(){
     renderGlance();
     renderDays();
     renderIken();
+    renderYomi();
     collect(); renderWords(DATA.w); renderKatsuyo(DATA.k); renderMogi(DATA.m); renderEiken(DATA.e); renderShuku(DATA.s);
     renderComment();
   }
