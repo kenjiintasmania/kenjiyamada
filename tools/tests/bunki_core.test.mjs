@@ -851,6 +851,30 @@ ok('第三段階：AIが書いた数は使わない。自分の文に見あた�
   assert.equal(C.ikenParse('===== OPINION RESULT =====\nTopic: x\nSentences:\n- ?\nParts:\nOpinion: –\n===== END =====', {}), null, '文が1つも無ければ記録にしない');
   assert.equal(C.ikenParse('', {}), null); assert.equal(C.ikenParse(null, {}), null);
 });
+ok('第三段階：印のある結果の中の、番号も印もない行（AI のひとこと・折り返し）は、新しい文に数えない。言葉は前の文に残す', () => {
+  const base = C.ikenParse(RES, {});
+  const note = C.ikenParse(RES.replace('2. [B] I have two reason.', '2. [B] I have two reason.\nNote: one sentence was not understood.'), {});
+  assert.equal(note.n, base.n, 'AI のひとことは、文の数に入らない'); assert.equal(note.g, base.g, '0.5 は足されない');
+  assert.equal(note.sents[1].t, 'I have two reason. Note: one sentence was not understood.', '言葉は捨てず、前の文のつづきに残す');
+  const wrap = C.ikenParse(RES.replace('5. [A] Some people say uniforms are expensive, but we wear them for three years.', '5. [A] Some people say uniforms are expensive,\nbut we wear them for three years.'), {});
+  assert.equal(wrap.n, base.n); assert.equal(wrap.g, base.g);
+  assert.equal(wrap.sents[4].t, 'Some people say uniforms are expensive, but we wear them for three years.', '折り返された文は、1文にもどる');
+  assert.equal(wrap.k, base.k, '折り返しのあとの言葉も、自分の文として見てもらえる');
+  const head = C.ikenParse(RES.replace('Sentences:\n', 'Sentences:\nHere are your sentences.\n'), {});
+  assert.equal(head.n, base.n, '最初の文より前のひとことは、読みとばす'); assert.equal(head.sents[0].t, 'I think we need school uniforms.');
+  const one = C.ikenParse(RES.replace('2. [B] I have two reason.', '2. I have two reason.'), {});
+  assert.equal(one.n, base.n, '番号つきの行は、印が無くても「伝わる文」として数える（本人の文を落とさない）'); assert.equal(one.g, base.g);
+  const none = C.ikenParse(RES.replace(/^\d\. \[[AB]\] /gm, ''), {});
+  assert.equal(none.n, base.n, '印がどこにも無い結果は、どの行も「伝わる文」として数える'); assert.equal(none.g, base.n * 0.5);
+});
+ok('第三段階：言えた文が1つも無い結果は、ひな形や読めない文と見分けられる（記録は作らない）', () => {
+  const zero = '===== OPINION RESULT =====\nTopic: [clean] Should students clean their school?\nInput: VOICE\nClaim: –\n要約: –\nSentences:\n–\nParts:\nOpinion: –\nReason: –\nExample: –\nClosing: –\nSpecifics:\n–\n===== END =====';
+  const p = C.ikenPrompt({ topic: C.ikenTopic('clean'), input: 'voice' });
+  assert.equal(C.ikenParse(zero, {}), null); assert.equal(C.ikenNoSentence(zero), true);
+  assert.equal(C.ikenNoSentence(p + '\n\n' + zero), true, '送った文ごと貼っても、最後のまとまりで見る');
+  assert.equal(C.ikenNoSentence(p), false, '送った文のひな形だけなら、ちがう');
+  assert.equal(C.ikenNoSentence(RES), false); assert.equal(C.ikenNoSentence('hello'), false); assert.equal(C.ikenNoSentence(''), false); assert.equal(C.ikenNoSentence(null), false);
+});
 ok('第三段階：声は、どの文も 0.5 まで。カタカナで届いた文の英語は語数に入る。自分の名前は (name) にする', () => {
   const v = `===== OPINION RESULT =====
 Topic: [city] Which is better to live in, the city or the countryside?

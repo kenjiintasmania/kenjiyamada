@@ -7,7 +7,7 @@
 <title>分岐訓練｜言いたいことを英語の形にする順番</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
 <!--
-  bunki/index.html ─ 分岐訓練（v8・2026-12-27）
+  bunki/index.html ─ 分岐訓練（v9・2026-12-27）
 
    先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の分岐の訓練。
      ・ウォーミングアップ＝タイピング例文の ＝ V 分析（typing/ の「＝ か V か」。ここからは入口を出すだけ）。
@@ -39,6 +39,10 @@
        （第三段階の回も同じならびに入る）。v8 から、構造は棒に積まずランプで見せる（長く話した回でも、構造ののびが見えるように）。
        ねらい：棒がのびなければ、左の列をウォーミングアップから順に開けていけばいい、と生徒が自分で分かること。
    方針：減点しない。ちがうものをえらんでも、進まないだけ。
+   v9（先生の「6つとも直す」2026-12-27）：動きの直し6つ。①貼りつけで、印のある結果の中の番号も印もない行を、新しい文に数えない。
+       ②言えた文が1つも無い結果に、貼りなおしを求めない。③記録を残せない端末でも、開いているあいだは右の列に棒を出す。
+       ④打ちこみに かな・漢字 が入っているときは、日本語入力の案内を出す。⑤せまい画面で棒が5本までのことわりを出す。
+       ⑥右の列の「◯ 回」（診断だけ）と棒の本数（実践 第三段階もふくむ）の内わけを書く。減点は足していない。記録の形と GAS は変えていない。
 
    ★記録：開いた分岐と、メモ作文で積んだ本数、実践で組めた本数・見ないで打てた本数は、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
      第三段階と実力診断モードの記録だけは別（localStorage の bunki_iken_v1。どちらの回かは mode で分ける）。学年・番号（ほかのアプリと同じ mado_year・mado_num）が入っていれば、先生のシートへ送る（kind:"iken"）。
@@ -148,11 +152,13 @@
   .drow.now .dn{color:var(--ink)}
   .dtag{display:inline-block;padding:0 6px;border:1px solid var(--line);border-radius:99px;font-size:11px;font-weight:bold;white-space:nowrap}
   .card.diagc{border-top:5px solid var(--ink)}
+  .nnarrow{display:none}
   @media(max-width:860px){
     .wrap.wide{max-width:720px}
     .cols{grid-template-columns:1fr}
     .cols .colR{order:-1}                                   /* せまい画面は1列。診断を上、訓練の列を下に置く（仮） */
     .cols .colR .drow:nth-last-child(n+6){display:none}     /* せまい画面では、新しい5回ぶんの棒だけ */
+    .cols .colR .nwide{display:none} .cols .colR .nnarrow{display:inline}   /* ことわりの文も、せまい画面用に切りかえる */
   }
 
   /* ---- 問題 ---- */
@@ -713,12 +719,12 @@
   </details>
 </div>
 
-<footer>分岐訓練 v8</footer>
+<footer>分岐訓練 v9</footer>
 </div>
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227j"></script>
+<script src="core.js?v=1227k"></script>
 <script>
 (function(){
   "use strict";
@@ -793,7 +799,7 @@
   }
   /* 右の列：実力診断の入口、前の回の見立て、回ごとのランプと棒（古い回が上、新しい回が下）。数は足した数だけで、合計の数字は作らない。
      構造は4つのランプ（入っていた部分がつく）。棒に積むのは文法と主張。 */
-  var D_KEEP=12;
+  var D_KEEP=12, D_KEEP_NARROW=5;   // せまい画面の5本は、CSS の .drow:nth-last-child(n+6) と同じ数にしておく
   function aimWhere(adv,aim){
     if(!adv||!adv.main||!aim) return "";
     var st=C.stage(aim), nm=st.no+"「"+st.name+"」", rg=adv.main.range?adv.main.range+"。":"";
@@ -823,9 +829,13 @@
           return '<span'+(l.on?' class="on"':'')+'><i></i>'+esc(l.ja)+'</span>'; }).join("")+'</span>'+
         '<span class="dbar"><i class="g" style="width:'+r.g+'%"></i><i class="k" style="width:'+r.k+'%"></i></span></span>'+
         '<span class="dm"><b>'+esc(C.ikenBrief(e))+'</b>　'+esc(ikWhen(e.t))+' '+(e.input==="voice"?"🎤":"⌨️")+' <span class="dtag">'+(e.mode==="d"?"診断":"実践")+'</span></span></div>'; }).join("");
-    $("d_note").textContent=bars.total
-      ? (bars.hidden?"新しい "+bars.rows.length+" 回ぶんです（ぜんぶで "+bars.total+" 回）。":"")+"棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。"
-      : "まだ記録がありません。まず1回はかると、ここに1本めの棒が出ます。うまく言えなくてかまいません。そこが始まりです。";
+    /* 棒の本数のことわり。広い画面は D_KEEP 本、せまい画面は D_KEEP_NARROW 本まで（CSS がそこで切る）。どちらの文を出すかも CSS が決める。
+       棒は診断の回と実践 第三段階の回を合わせたもの。上の「◯ 回」は診断の回だけなので、両方あるときは内わけを書く。 */
+    var np=bars.total-nd, mix=nd&&np?"診断 "+nd+" 回と、実践 第三段階 "+np+" 回":"";
+    var cut=function(n){ return bars.total>n?"新しい "+n+" 回ぶんです（ぜんぶで "+bars.total+" 回"+(mix?"。"+mix:"")+"）。":(mix?"棒は、"+mix+"を合わせた "+bars.total+" 回ぶんです。":""); };
+    $("d_note").innerHTML=bars.total
+      ? '<span class="nwide">'+esc(cut(D_KEEP))+'</span><span class="nnarrow">'+esc(cut(D_KEEP_NARROW))+'</span>'+esc("棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。")
+      : esc("まだ記録がありません。まず1回はかると、ここに1本めの棒が出ます。うまく言えなくてかまいません。そこが始まりです。");
   }
   $("d_go").addEventListener("click",function(){ startIken("d"); });
 
@@ -1020,6 +1030,11 @@
     try{ lIn.focus(); }catch(e){}
   }
 
+  /* 打ちこみのらんに、かな・漢字が入っているとき（日本語入力のまま打ったとき）の案内。合わない理由がこれだと分かるように出す。
+     全角の英数字は、そろえてから比べるので、そのまま通る。正誤や記録には使わない。 */
+  var JP_NOTE="日本語入力になっているようです。キーボードを英語（半角英数）に切りかえると、そのまま打てます。";
+  function jpNote(text){ return /[\u3041-\u30FA\u30FC-\u30FF\u3400-\u9FFF\uFF66-\uFF9F]/.test(String(text||""))?JP_NOTE:""; }
+
   function lCheck(){
     if(view!=="les"||!L||L.phase!=="type") return;
     var s=C.lessonStep(L), r=C.lessonTry(L,lIn.value);
@@ -1041,6 +1056,7 @@
         ? "はじめの "+r.lead+" 語は、目標の文と同じです。そのつぎを見直すか、ヒントを開けてみよう。"
         : "目標の文とは、出だしがちがいます。ヒントを開けると、出だしが見えます。";
     }
+    if(r.res!=="pal"&&jpNote(lIn.value)) $("l_msg").textContent=JP_NOTE;
     show($("l_own"),!!s.own);
     try{ lIn.focus(); }catch(e){}
   }
@@ -1227,6 +1243,7 @@
       $("j_msg").textContent=res.lead>0
         ? "はじめの "+res.lead+" 語は、目標の文と同じです。そのつぎを見直すか、ヒントを開けてみよう。"
         : "目標の文とは、出だしがちがいます。ヒントを開けると、主語が見えます。";
+      if(jpNote(text)) $("j_msg").textContent=JP_NOTE;
       try{ $("j_in").focus(); }catch(e){}
       return;
     }
@@ -1437,7 +1454,7 @@
     var was=T1.cur.typed, r=C.build1Type(T1,oIn.value);
     if(r.res==="skip"||r.res==="empty") return;
     if(r.res==="miss"){
-      $("o_msg").textContent="まだ合いません。打ち直すか、「もう一度見る」で見てから、また打てます。";
+      $("o_msg").textContent=jpNote(oIn.value)||"まだ合いません。打ち直すか、「もう一度見る」で見てから、また打てます。";
       try{ oIn.focus(); }catch(e){}
       return;
     }
@@ -1652,7 +1669,7 @@
     if(r.res==="empty"){ $("p_msg").textContent="英語で1文でも打つと、たしかめられます。"; try{ pIn.focus(); }catch(e){} return; }
     $("p_marks").innerHTML=marksHtml(r.hit); show($("p_marks"),true);
     if(r.best<r.all){
-      $("p_msg").textContent="見ないで打てた文 "+r.best+" / "+r.all+"。書き足して、もう一度たしかめられます。印がへることはありません。";
+      $("p_msg").textContent="見ないで打てた文 "+r.best+" / "+r.all+"。書き足して、もう一度たしかめられます。印がへることはありません。"+(jpNote(pIn.value)?" "+JP_NOTE:"");
       try{ pIn.focus(); }catch(e){}
       return;
     }
@@ -1712,8 +1729,14 @@
     fail:"先生への送信はまだです（次にこのページをひらいたとき、自動で送ります）。",
     wait:"先生への送信はまだです（次にこのページをひらいたとき、自動で送ります）。", none:""};
 
-  function ikLoad(){ var t=null; try{ t=window.localStorage.getItem(IKEY); }catch(e){} return C.ikenRead(t); }
-  function ikStore(o){ try{ window.localStorage.setItem(IKEY,JSON.stringify({v:1,lastTry:o.lastTry,list:o.list})); return true; }catch(e){ return false; } }
+  /* 記録を残せない端末では、ページを開いているあいだだけ ikMem に持つ（右の列の棒と「これまでの記録」に出すため）。閉じると消える。
+     ikMem にある記録は、先生へは送らない（v8 までと同じ。送った印を残せないので）。 */
+  var ikMem=null;
+  function ikLoad(){ var t=null; try{ t=window.localStorage.getItem(IKEY); }catch(e){} if(ikMem!==null) t=ikMem; return C.ikenRead(t); }
+  function ikStore(o){
+    var s=JSON.stringify({v:1,lastTry:o.lastTry,list:o.list});
+    try{ window.localStorage.setItem(IKEY,s); ikMem=null; return true; }catch(e){ ikMem=s; return false; }
+  }
   function ident(k){ try{ return String(window.localStorage.getItem("mado_"+k)||"").trim(); }catch(e){ return ""; } }
   function identSet(k,v){ try{ window.localStorage.setItem("mado_"+k,v); }catch(e){} }
   function han(x){ return String(x||"").replace(/[０-９]/g,function(d){ return String.fromCharCode(d.charCodeAt(0)-65248); }).replace(/[^0-9]/g,""); }
@@ -1729,6 +1752,7 @@
   function ikFlush(force){
     var P=function(v){ return Promise.resolve(v); };
     try{
+      if(ikMem!==null) return P("none");
       var site=ikSite(), o=ikLoad(), pend=o.list.filter(function(x){ return !x.sent&&(x.site||"")===site; }).slice(0,40);   // 実証モードで作った記録は実証用へ、ふだんの記録は生徒用へ。まぜない
       if(!pend.length) return P("none");
       var cls=ident("year"), num=han(ident("num"));
@@ -1820,7 +1844,9 @@
     if(!raw.trim()){ msg.textContent="AIが最後に出した結果を、上のらんに貼ってください。"; return; }
     var e=C.ikenParse(raw,{input:ik.input,topic:ikTopicNow()});
     if(!e){
-      msg.textContent=/OPINION\s*RESULT/i.test(raw)
+      msg.textContent=C.ikenNoSentence(raw)   // AI の結果は貼れている。言えた文がまだ書かれていないだけ（貼りなおしは求めない。記録は足さない）
+        ? "結果は読み取れました。この回は、AIに届いた文がまだ無かったようです。記録は足していません。もう一度やってみると、届いた文がここに足されます。"
+        : /OPINION\s*RESULT/i.test(raw)
         ? "貼られたのは、送った文のひな形だけのようです。AIが finish のあとに出した結果を、貼ってください。"
         : "読み取れませんでした。AIの最後のまとまり（===== OPINION RESULT ===== から ===== END ===== まで）を、そのまま貼ってください。";
       return;

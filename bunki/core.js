@@ -1396,7 +1396,7 @@
   function ikenStrip(x) { return String(x).replace(/^\s*(?:\d+\s*[.)．:：]|[-・*•])\s*/, "").trim(); }
   function ikenParseOne(b, fallbackInput) {
     var end = b.search(/^[ \t=]*END[ \t=]*$/im); if (end >= 0) b = b.slice(0, end);
-    var rows = b.split("\n"), sec = "", sents = [], seenS = {}, parts = {}, items = [], seenI = {}, topic = "", tid = "", input = "", claim = "", sum = "", m;
+    var rows = b.split("\n"), sec = "", sents = [], srows = [], seenS = {}, parts = {}, items = [], seenI = {}, topic = "", tid = "", input = "", claim = "", sum = "", m;
     for (var i = 0; i < rows.length; i++) {
       var raw = rows[i].trim(); if (!raw || /^=+$/.test(raw)) continue;
       if ((m = raw.match(/^Topic\s*[:：]\s*(?:[\[［]\s*([A-Za-z0-9_-]{1,16})\s*[\]］])?\s*(.*)$/i))) { tid = m[1] || ""; topic = IKEN_EMPTY.test(m[2].trim()) ? "" : ikenLine(m[2], 80); sec = ""; continue; }
@@ -1415,13 +1415,9 @@
       var line = ikenStrip(raw);
       if (sec === "s") {
         m = line.match(/^[\[［(（]\s*([ABab])\s*[\]］)）]\s*[:：]?\s*(.*)$/);
-        var mark = m ? m[1].toUpperCase() : "B", txt = (m ? m[2] : line).trim();
+        var txt = (m ? m[2] : line).trim();
         if (!txt || IKEN_EMPTY.test(txt)) continue;
-        txt = ikenMask(ikenLine(txt, 240));
-        var ks = ikenKey(txt.replace(/[\[［]\s*カ\s*[:：][^\]］]*[\]］]/g, ""));
-        if (!ks) continue;
-        if (seenS[ks]) { if (mark === "A") sents[seenS[ks] - 1].m = "A"; continue; }   // 同じ文は1回ぶん。[A] でも届いていたら、そちらを残す
-        if (sents.length < 30) { sents.push({ m: mark, t: txt }); seenS[ks] = sents.length; }
+        srows.push({ m: m ? m[1].toUpperCase() : "", t: txt, listed: line !== raw });   // listed＝行の頭に番号か「・」がついていた
       } else if (sec === "k") {
         m = line.match(/^[\[［(（]\s*([NPEOnpeo])\s*[\]］)）]\s*[:：]?\s*(.*)$/);
         if (!m) continue;
@@ -1433,6 +1429,27 @@
         seenI[ki] = 1; items.push({ k: kind, t: it });
       }
     }
+    /* Sentences の行を文にする。[A]／[B] の印がある行は、1文。
+       印のない行は、（1）印がどこにも無い結果（AI が印をつけ忘れた）なら、これまでどおり「伝わる文」として数える。
+       （2）頭に番号か「・」がついた行も、文の一覧の1行なので「伝わる文」として数える。
+       （3）印のある結果の中の、番号も印もない行（AI のひとこと・長い文の折り返し）は、新しい文には数えない。
+            言葉は捨てずに、前の文のつづきとして残す（前の文が無ければ、読みとばす）。v9 より前は、この行にも 0.5 が足されていた。 */
+    var anyMark = srows.some(function (x) { return !!x.m; });
+    srows.forEach(function (x) {
+      var mark = x.m;
+      if (!mark) {
+        if (!anyMark || x.listed) mark = "B";
+        else {
+          if (sents.length) { var lastS = sents[sents.length - 1]; lastS.t = ikenMask(ikenLine(lastS.t + " " + x.t, 240)); }
+          return;
+        }
+      }
+      var txt = ikenMask(ikenLine(x.t, 240));
+      var ks = ikenKey(txt.replace(/[\[［]\s*カ\s*[:：][^\]］]*[\]］]/g, ""));
+      if (!ks) return;
+      if (seenS[ks]) { if (mark === "A") sents[seenS[ks] - 1].m = "A"; return; }   // 同じ文は1回ぶん。[A] でも届いていたら、そちらを残す
+      if (sents.length < 30) { sents.push({ m: mark, t: txt }); seenS[ks] = sents.length; }
+    });
     if (!sents.length) return null;
     /* 書き出されたものが、自分の文の中にあるかを見る（英語の語が半分以上かさなること）。見あたらないものは数えない。 */
     var bag = {}; sents.forEach(function (s) { ikenWords(s.t).forEach(function (w) { bag[w] = 1; }); });
@@ -1469,6 +1486,17 @@
       }
     }
     return null;
+  }
+  /* 貼られた文の最後のまとまりが「AI の結果ではあるが、言えた文が1つも書かれていない」ものか。
+     送った文のひな形（(my sentence) のまま）や、結果のまとまりが無い文は、ちがう（false）。
+     画面で、貼りなおしを求める案内と分けるためだけに使う。記録は作らない。 */
+  function ikenNoSentence(raw) {
+    var t = String(raw || "").replace(/\r/g, "").replace(/\*\*|`/g, ""), re = /^[ \t=#>]*OPINION\s*RESULT[ \t=:：]*$/gim, at = -1, m;
+    while ((m = re.exec(t))) at = m.index;
+    if (at < 0) return false;
+    var b = t.slice(at);
+    if (/[(（]\s*my sentence\s*[)）]/i.test(b)) return false;
+    return /^[ \t#>]*Sentences\s*[:：]?\s*$/im.test(b) && !ikenParseOne(b, "");
   }
   /* マイページと一覧に出す主張の1行。AI の日本語の要約 → なければ英語の1文 → なければ主張の文 → なければ最初の文。 */
   function ikenSummary(e) { return (e && (e.sum || e.claim || (e.parts && e.parts.op) || (e.sents && e.sents[0] && e.sents[0].t))) || ""; }
@@ -1612,7 +1640,7 @@
     makeBuild2: makeBuild2, build2Step: build2Step, build2Put: build2Put, build2Take: build2Take, build2Clear: build2Clear, build2Check: build2Check,
     build2See: build2See, build2Type: build2Type, build2Next: build2Next, build2Summary: build2Summary,
     IKEN_AI_URL: IKEN_AI_URL, IKEN_TOPICS: IKEN_TOPICS, IKEN_TOPICS_OLD: IKEN_TOPICS_OLD, IKEN_PARTS: IKEN_PARTS, IKEN_MARKS: IKEN_MARKS, IKEN_INPUT: IKEN_INPUT,
-    ikenTopic: ikenTopic, ikenPrompt: ikenPrompt, ikenParse: ikenParse, ikenSummary: ikenSummary, ikenNum: ikenNum, ikenBrief: ikenBrief, ikenNext: ikenNext,
+    ikenTopic: ikenTopic, ikenPrompt: ikenPrompt, ikenParse: ikenParse, ikenNoSentence: ikenNoSentence, ikenSummary: ikenSummary, ikenNum: ikenNum, ikenBrief: ikenBrief, ikenNext: ikenNext,
     ikenRead: ikenRead, ikenFind: ikenFind, ikenAdd: ikenAdd, ikenPrev: ikenPrev, ikenRow: ikenRow, realOpen: realOpen, setFull: setFull,
     IKEN_DIAG_MARK: IKEN_DIAG_MARK, ikenMissing: ikenMissing, ikenAdvice: ikenAdvice, ikenAdviceStage: ikenAdviceStage, ikenBars: ikenBars, ikenLamps: ikenLamps };
 });
