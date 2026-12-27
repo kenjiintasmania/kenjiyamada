@@ -783,4 +783,95 @@ ok('第三段階の記録：同じものは1回ぶん。前の自分は、同じ
   for (let i = 0; i < 230; i++) C.ikenAdd(many, C.ikenParse(RES.replace('I have two reason.', 'I have ' + i + ' reasons.'), {}), i + 1);
   assert.equal(many.list.length, 200); assert.equal(many.list[0].t, 31);
 });
+/* ---------- 実力診断モード（分岐一覧の右の列） ---------- */
+const mk = (text, opt) => C.ikenParse(text, opt || {});
+const SHORT = `===== OPINION RESULT =====
+Topic: [uniform] Do we need school uniforms?
+Input: TYPING
+Claim: –
+要約: 制服が好きだ。
+Sentences:
+1. [B] I like uniform.
+2. [B] It good.
+Parts:
+Opinion: I like uniform.
+Reason: –
+Example: –
+Closing: –
+Specifics:
+===== END =====`;
+ok('診断の記録：どちらの回かを持つ。読み直しても残る。送る行は、お題の頭に印がつくだけで、項目は同じ', () => {
+  const st = C.ikenRead(null), d = mk(RES), t = mk(SHORT);
+  assert.equal(C.ikenAdd(st, d, 1000, '', 'd'), 'ok'); assert.equal(d.mode, 'd');
+  assert.equal(C.ikenAdd(st, t, 2000, ''), 'ok'); assert.equal(t.mode, '');
+  const back = C.ikenRead(JSON.stringify(st));
+  assert.deepEqual(back.list.map(x => x.mode), ['d', '']);
+  assert.equal(C.ikenRead(JSON.stringify({ list: [Object.assign({}, d, { mode: 'x' })] })).list[0].mode, '', '知らない印は、第三段階の回として読む');
+  const row = C.ikenRow(d);
+  assert.deepEqual(Object.keys(row), ['t', 'input', 'topic', 'sum', 'claim', 'g', 's', 'k', 'n', 'w', 'parts', 'items', 'lines'], '受け側（jigaku-41）に送る項目は変えない');
+  assert.equal(row.topic, C.IKEN_DIAG_MARK + d.topic); assert.equal(C.ikenRow(t).topic, t.topic);
+  assert.ok(row.topic.length <= 80, 'お題は受け側で 80 字まで');
+  assert.equal(row.g, d.g); assert.equal(row.s, d.s); assert.equal(row.k, d.k);
+});
+ok('診断の見立て：文の数 → 文の形 → 構造 → 主張の具体、の順に1つ。どれも左の列の分岐を指す。数は変えない', () => {
+  const sh = mk(SHORT), a1 = C.ikenAdvice(sh);
+  assert.equal(a1.main.what, '文の数'); assert.equal(a1.main.stage, 's1'); assert.match(a1.main.range, /第1〜第5分岐/);
+  assert.equal(a1.rows.length, 3); assert.deepEqual(a1.rows.map(r => r.k), ['g', 's', 'k']);
+  assert.match(a1.rows[1].text, /理由・具体例・しめ/); assert.match(a1.rows[2].text, /数字/);
+  // 形：3文より多く、正しい形が半分に届かない
+  const form = mk(RES.replace(/\[A\]/g, '[B]'));
+  assert.equal(C.ikenAdvice(form).main.what, '文の形'); assert.equal(C.ikenAdvice(form).main.stage, 's2');
+  // 声は、形を見立てにしない（音声入力の字からは形が分からない）
+  const voice = mk(RES.replace('Input: TYPING', 'Input: VOICE'));
+  assert.equal(C.ikenAdvice(voice).main, null); assert.match(C.ikenAdvice(voice).rows[0].text, /声では形までは見ません/);
+  // 構造：入っていない部分の、いちばん上
+  const noRe = mk(RES.replace('Reason: First, I can save time in the morning.', 'Reason: –'));
+  assert.equal(C.ikenAdvice(noRe).main.what, '「理由」の1文'); assert.equal(C.ikenAdvice(noRe).main.stage, 's7');
+  const noCl = mk(RES.replace('Closing: So I think uniforms are good for us.', 'Closing: –'));
+  assert.equal(C.ikenAdvice(noCl).main.stage, 's9');
+  const noEx = mk(RES.replace('Example: I choosed clothes for 20 minutes last Sunday.', 'Example: –'));
+  assert.equal(C.ikenAdvice(noEx).main.stage, 's8');
+  // 主張の具体：数字も体験も無い → 実践 第二段階。反対側への一言が無い → 第9分岐
+  const noNE = mk(RES.replace('- [N] 20 minutes\n', '').replace('- [N] three years\n', '').replace(/- \[E\].*\n/, ''));
+  assert.equal(C.ikenAdvice(noNE).main.what, '数字か、自分の体験'); assert.equal(C.ikenAdvice(noNE).main.stage, 't2');
+  const noO = mk(RES.replace(/- \[O\].*\n/, ''));
+  assert.equal(C.ikenAdvice(noO).main.what, '反対側への一言'); assert.equal(C.ikenAdvice(noO).main.stage, 's9');
+  // ぜんぶ入っていれば、足りないものは言わない
+  const full = mk(RES), af = C.ikenAdvice(full);
+  assert.equal(af.main, null); assert.ok(af.none.length > 0);
+  // 見立ては読むだけ。記録の数は変わらない。引く言葉を使わない
+  const before = JSON.stringify(sh); C.ikenAdvice(sh); assert.equal(JSON.stringify(sh), before);
+  [sh, form, voice, noRe, noCl, noEx, noNE, noO, full].forEach(e => {
+    const a = C.ikenAdvice(e), all = (a.main ? a.main.text + a.main.what : a.none) + a.rows.map(r => r.text).join('');
+    assert.ok(!/減|マイナス|引[きかく]|ダメ|だめ|まちがいが多|下手|できていません/.test(all), all);
+  });
+  [a1, C.ikenAdvice(form), C.ikenAdvice(noRe), C.ikenAdvice(noCl), C.ikenAdvice(noEx), C.ikenAdvice(noNE), C.ikenAdvice(noO)].forEach(a => assert.ok(C.stage(a.main.stage), a.main.stage));
+});
+ok('診断の見立てが指す分岐：訓練の帯は、まだクリアしていない最初の分岐。ぜんぶクリアなら次の帯の入口', () => {
+  const p = C.readProg(null), a = C.ikenAdvice(mk(SHORT));
+  assert.equal(C.ikenAdviceStage(a, p), 's1');
+  C.setClear(p, 's1'); C.setClear(p, 's2'); assert.equal(C.ikenAdviceStage(a, p), 's3');
+  ['s3', 's4', 's5'].forEach(id => C.setClear(p, id)); assert.equal(C.ikenAdviceStage(a, p), 'jissen');
+  const f = C.ikenAdvice(mk(RES.replace(/\[A\]/g, '[B]')));
+  assert.equal(C.ikenAdviceStage(f, C.readProg(null)), 's2'); assert.equal(C.ikenAdviceStage(f, p), 's6');
+  const r = C.ikenAdvice(mk(RES.replace('Reason: First, I can save time in the morning.', 'Reason: –')));
+  assert.equal(C.ikenAdviceStage(r, C.readProg(null)), 's7', '構造の見立ては、開いていなくてもその分岐を指す');
+  assert.equal(C.ikenAdviceStage(C.ikenAdvice(mk(RES)), p), ''); assert.equal(C.ikenAdviceStage(null, p), '');
+});
+ok('右の列の棒：回数の順（古い回が上）。3つの数を同じめもりで横に積む。合計の数字は作らない', () => {
+  assert.deepEqual(C.ikenBars([], 12), { rows: [], hidden: 0, total: 0, top: 10 });
+  const st = C.ikenRead(null), a = mk(SHORT), b = mk(RES);
+  C.ikenAdd(st, b, 2000, '', 'd'); C.ikenAdd(st, a, 1000, '', 'd');
+  const bars = C.ikenBars(st.list, 12);
+  assert.deepEqual(bars.rows.map(r => r.no), [1, 2]); assert.equal(bars.rows[0].e, a); assert.equal(bars.rows[1].e, b);
+  assert.equal(bars.top, Math.max(10, b.g + b.s + b.k));
+  const r2 = bars.rows[1];
+  assert.ok(Math.abs(r2.g + r2.s + r2.k - (b.g + b.s + b.k) / bars.top * 100) < 0.2, '棒の長さは、3つの数を足した長さ');
+  assert.ok(r2.g + r2.s + r2.k <= 100.2);
+  assert.deepEqual(Object.keys(r2).sort(), ['e', 'g', 'k', 'no', 's'], '合計の数字は持たない');
+  const many = C.ikenRead(null);
+  for (let i = 0; i < 15; i++) C.ikenAdd(many, mk(RES.replace('I have two reason.', 'I have ' + i + ' reasons.')), i + 1, '', i % 2 ? 'd' : '');
+  const cut = C.ikenBars(many.list, 12);
+  assert.equal(cut.rows.length, 12); assert.equal(cut.hidden, 3); assert.equal(cut.total, 15); assert.equal(cut.rows[0].no, 4); assert.equal(cut.rows[11].no, 15);
+});
 console.log(`bunki_core: ${n} 件 OK`);

@@ -236,11 +236,11 @@
     <p class="hint">この端末でやった分だけが出ます。きょうの分もすぐ出ます。「新しくできた」は、初めて正しく答えられた数や、最高点からのびた分です。AI会話の「話した語の数」は、英語として届いた語の数です。</p>
   </div>
 
-  <!-- わたしの主張：分岐訓練の「実践 第三段階」（自分の意見を AI に話す・書く）の記録。この端末の記録を読むだけ（bunki_iken_v1） -->
+  <!-- わたしの主張：分岐訓練の「実力診断モード」と「実践 第三段階」（自分の意見を AI に話す・書く）の記録。この端末の記録を読むだけ（bunki_iken_v1） -->
   <div class="card" id="ikenCard">
     <h2><span class="emoji">🎤</span>わたしの主張<span class="tag">自分の意見を話す・書く</span></h2>
     <div id="ikenBox"></div>
-    <p class="hint">分岐訓練の「実践 第三段階」で記録した主張が、新しい順に1回1行で出ます。3つの数は、できたことを足した数です（文法＝正しい形の文 1・伝わった文 0.5、構造＝主張・理由・具体例・しめのうち入っていた数、主張＝数字や体験などの具体的なものの数）。声と打つは、分けて残ります。 <a href="../bunki/index.html">分岐訓練をひらく ▶</a></p>
+    <p class="hint">分岐訓練の「実力診断モード」と「実践 第三段階」で記録した主張が、新しい順に1回1行で出ます。3つの数は、できたことを足した数です（文法＝正しい形の文 1・伝わった文 0.5、構造＝主張・理由・具体例・しめのうち入っていた数、主張＝数字や体験などの具体的なものの数）。声と打つは、分けて残ります。 <a href="../bunki/index.html">分岐訓練をひらく ▶</a></p>
   </div>
 
   <!-- くわしい記録：単語・活用・模試・習熟度・英検。中身は前と同じで、たたんであるだけ（ひらいたかどうかは端末がおぼえる） -->
@@ -357,7 +357,7 @@
 <script src="../typing/data/course3.js?v=1223a"></script>
 <script src="../typing/send.js?v=1226a"></script>
 <script src="../hyoka/core.js?v=1223a"></script>
-<script src="../bunki/core.js?v=1227h"></script>
+<script src="../bunki/core.js?v=1227i"></script>
 <script>
 (function(){
   "use strict";
@@ -767,16 +767,16 @@
     m.addEventListener("toggle",function(){ try{ localStorage.setItem("me_more_open", m.open?"1":"0"); }catch(e){} }); })();
 
   /* ---------- わたしの主張（2026-12-27 先生の依頼） ----------
-   * 分岐訓練の「実践 第三段階」で、生徒が自分で記録した主張を1回1行でならべる。この端末の記録（bunki_iken_v1）を読むだけで、
+   * 分岐訓練の「実力診断モード」と「実践 第三段階」で、生徒が自分で記録した主張を1回1行でならべる（どちらの回かは1語で出す）。この端末の記録（bunki_iken_v1）を読むだけで、
    * ここからは何も書かない・送らない（先生への送信は分岐訓練のページがする）。数は足した数だけ。順位や足りない分は出さない。 */
   function renderIken(){
     var box=$("ikenBox"), BC=window.BunkiCore; if(!box) return;
     if(!BC||!BC.ikenRead){ box.innerHTML='<p class="hint">読みこめませんでした。</p>'; return; }
     var list=BC.ikenRead(lsGet("bunki_iken_v1")).list.slice().reverse();
-    if(!list.length){ box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。分岐訓練の「実践 第三段階」で自分の意見を AI に話すか書くと、ここに主張の1行がならびます。</p>'; return; }
+    if(!list.length){ box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。分岐訓練の「実力診断モード」か「実践 第三段階」で自分の意見を AI に話すか書くと、ここに主張の1行がならびます。</p>'; return; }
     function z(n){ return (n<10?"0":"")+n; }
     function row(e){ var d=new Date(e.t||0), when=isNaN(d.getTime())||!e.t?"":(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+z(d.getMinutes());
-      return '<div class="ikrow"><div class="h1"><span>'+gEsc(when)+'</span><span>'+(e.input==="voice"?"🎤 声":"⌨️ 打つ")+'</span><span>'+gEsc(e.topic||"自分で決めたお題")+'</span></div>'+
+      return '<div class="ikrow"><div class="h1"><span>'+gEsc(when)+'</span><span>'+(e.mode==="d"?"診断":"実践")+'</span><span>'+(e.input==="voice"?"🎤 声":"⌨️ 打つ")+'</span><span>'+gEsc(e.topic||"自分で決めたお題")+'</span></div>'+
         '<div class="h2">'+gEsc(BC.ikenSummary(e))+'</div>'+
         '<div class="h3">文法 <b>'+gEsc(BC.ikenNum(e.g))+'</b>　構造 <b>'+gEsc(e.s)+'</b>　主張 <b>'+gEsc(e.k)+'</b>　<small>（'+gEsc(e.n)+'文・'+gEsc(e.w)+'語）</small></div></div>'; }
     var top=list.slice(0,10), rest=list.slice(10);

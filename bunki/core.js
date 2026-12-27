@@ -1440,6 +1440,68 @@
     return "4つの部分も、4種類の具体的なものも入りました。次は、ちがうお題か、もう一方の入れ方で。";
   }
 
+  /* ===== 実力診断モード（分岐一覧の右の列）=====
+   * 先生の依頼（2026-12-27）：「ウォーミングアップの右側にも第三段階と同じだけど、今何が足りないかのアドバイスをしてくれる実力診断モードを置いて」
+   *   「実力診断モードの得点が、回数とともに上がっていくのが記録されるようにしたい」「全然スコアが上がらないんだったら、ウォーミングアップから順番に訓練しよう」。
+   * 測り方は第三段階と同じ（ikenPrompt・ikenParse）。ここで足すのは、いま足りないものの見立てと、左の列のどの分岐で練習できるか。
+   * 点は引かない。見立ては、まだ入っていないものを言って、練習できる分岐を指すだけ。
+   *
+   * ■ 仮のもの（先生の返事で変える所）
+   *   ・見立ての順（左の列の上から）：文の数 → 文の形（打つときだけ）→ 構造（主張・理由・具体例・しめ）→ 主張の具体（数字か体験 → 反対側への一言）。
+   *   ・「文の数が少ない」は 2文まで。「形」は、正しい形の文が半分に届かないとき。
+   *   ・指す分岐：文の数・形 → 訓練（第1〜第5分岐。たずねる・打ち消すは第6分岐）／主張・具体例 → 第8分岐／理由 → 第7分岐／しめ・反対側への一言 → 第9分岐／数字・体験 → 実践 第二段階。
+   *   ・棒は、文法・構造・主張の3つを横に積む（合計の数字は出さない）。長さのめもりは、これまでの回でいちばん長い棒（少ないうちは 10）。 */
+  var IKEN_DIAG_MARK = "［診断］";
+  var IKEN_TRAIN = ["s1", "s2", "s3", "s4", "s5"];
+  function ikenMissing(e) {
+    var has = {}; (e.items || []).forEach(function (x) { has[x.k] = 1; });
+    return { parts: IKEN_PARTS.filter(function (p) { return !e.parts[p.id]; }), marks: ["N", "E", "P", "O"].filter(function (k) { return !has[k]; }), has: has };
+  }
+  /* 見立て。main ＝ いちばん先に足すもの（無ければ null）、rows ＝ 3つの数それぞれの1行、stage ＝ 左の列で指す分岐の id。 */
+  function ikenAdvice(e) {
+    var miss = ikenMissing(e), type = e.input !== "voice", main = null, rows = [];
+    var partTo = { op: "s8", re: "s7", ex: "s8", cl: "s9" };
+    var partHow = { op: "I think that 〜 のように、自分の立場を1文で言う", re: "because 〜 で、そう思うわけを1文足す",
+      ex: "For example, 〜 で、理由をささえる例を1文足す", cl: "For these reasons, 〜 や That is why 〜 で、最後にもう一度主張を言う" };
+    if (e.n <= 2) main = { what: "文の数", text: "言えた文が " + e.n + " 文です。まず、1文を形にする速さをつけると、文が増えます。", stage: "s1", range: "訓練（第1〜第5分岐）" };
+    else if (type && e.a * 2 < e.n) main = { what: "文の形", text: e.n + " 文のうち、正しい形の文が " + e.a + " 文です。主語・動詞の形・右側の順に形を決める練習で、形のそろった文が増えます。", stage: "s2", range: "訓練（第2〜第5分岐）。たずねる・打ち消す文は第6分岐" };
+    else if (miss.parts.length) { var p = miss.parts[0]; main = { what: "「" + p.ja + "」の1文", text: "「" + p.ja + "」がまだ入っていません。" + partHow[p.id] + "と、構造が1つ足されます。", stage: partTo[p.id], range: "" }; }
+    else if (!miss.has.N && !miss.has.E) main = { what: "数字か、自分の体験", text: "数字も自分の体験も、まだ入っていません。「何人」「何時間」や「わたしは〜した」を1つ入れると、主張が具体的になります。", stage: "t2", range: "" };
+    else if (!miss.has.O) main = { what: "反対側への一言", text: "反対側への一言が、まだ入っていません。Some people say 〜, but 〜 を1文足すと、主張が強くなります。", stage: "s9", range: "" };
+    rows.push({ k: "g", name: "文法", text: type
+      ? (e.a >= e.n ? e.n + " 文とも、正しい形で言えています。" : e.n + " 文のうち、正しい形 " + e.a + " 文・伝わる " + (e.n - e.a) + " 文。形は、訓練（第1〜第5分岐）と第6分岐で練習できます。")
+      : e.n + " 文。声では形までは見ません。「打つ」で診断すると、形も分かります。" });
+    rows.push({ k: "s", name: "構造", text: miss.parts.length
+      ? "まだ入っていないのは、" + miss.parts.map(function (p) { return p.ja; }).join("・") + "。第7〜第9分岐で練習できます。"
+      : "主張・理由・具体例・しめ の4つとも入っています。" });
+    rows.push({ k: "k", name: "主張", text: miss.marks.length
+      ? "まだ入っていないのは、" + miss.marks.map(function (k) { return IKEN_MARKS[k]; }).join("・") + "。数字と体験は実践 第二段階、反対側への一言は第9分岐で練習できます。"
+      : "数字・固有の名前・自分の体験・反対側への一言 の4種類とも入っています。" });
+    return { main: main, rows: rows,
+      none: main ? "" : "この測り方では、足りないものは見あたりません。次は、文を増やすか、ちがうお題か、もう一方の入れ方で。" };
+  }
+  /* 見立てが指す分岐（訓練の帯を指すときは、まだクリアしていない最初の分岐）。 */
+  function ikenAdviceStage(adv, prog) {
+    if (!adv || !adv.main) return "";
+    var id = adv.main.stage;
+    if (IKEN_TRAIN.indexOf(id) >= 0 && prog) {
+      for (var i = IKEN_TRAIN.indexOf(id); i < IKEN_TRAIN.length; i++) if (!isClear(prog, IKEN_TRAIN[i])) return IKEN_TRAIN[i];
+      return id === "s1" ? "jissen" : "s6";   // 訓練をぜんぶクリアしていたら、次の帯の入口
+    }
+    return id;
+  }
+  /* 右の列の棒。回数の順（古い → 新しい）。keep 回より多ければ、新しいほうから keep 回。合計の数字は作らない（長さだけ）。 */
+  function ikenBars(list, keep) {
+    var all = (list || []).slice().sort(function (a, b) { return a.t - b.t; }), top = 10, rows;
+    all.forEach(function (e) { top = Math.max(top, e.g + e.s + e.k); });
+    rows = all.map(function (e, i) {
+      var pc = function (v) { return Math.round(v / top * 1000) / 10; };
+      return { no: i + 1, e: e, g: pc(e.g), s: pc(e.s), k: pc(e.k) };
+    });
+    var cut = keep > 0 && rows.length > keep ? rows.length - keep : 0;
+    return { rows: rows.slice(cut), hidden: cut, total: rows.length, top: top };
+  }
+
   /* 端末の記録（置き場所は画面側。ここは形をそろえるだけ）。こわれていたら、空の一覧にする。 */
   function ikenRead(text) {
     var o = null, out = { list: [], lastTry: 0 };
@@ -1453,7 +1515,7 @@
       var items = (Array.isArray(r.items) ? r.items : []).filter(function (x) { return x && IKEN_MARKS[x.k] && x.t; }).slice(0, 20).map(function (x) { return { k: x.k, t: ikenLine(x.t, 160) }; });
       var sents = (Array.isArray(r.sents) ? r.sents : []).filter(function (x) { return x && x.t; }).slice(0, 30).map(function (x) { return { m: x.m === "A" ? "A" : "B", t: ikenLine(x.t, 240) }; });
       var num = function (v, max) { v = Number(v); return v > 0 && isFinite(v) ? Math.min(max, v) : 0; };
-      out.list.push({ t: Number(r.t), sig: String(r.sig || ""), sent: r.sent ? 1 : 0, site: ikenLine(r.site, 12), input: ikenInput(r.input), tid: ikenLine(r.tid, 16), topic: ikenLine(r.topic, 80),
+      out.list.push({ t: Number(r.t), sig: String(r.sig || ""), sent: r.sent ? 1 : 0, site: ikenLine(r.site, 12), mode: r.mode === "d" ? "d" : "", input: ikenInput(r.input), tid: ikenLine(r.tid, 16), topic: ikenLine(r.topic, 80),
         claim: ikenLine(r.claim, 120), sum: ikenLine(r.sum, 60), sents: sents, parts: parts, items: items,
         g: num(r.g, 30), a: Math.floor(num(r.a, 30)), s: Math.floor(num(r.s, 4)), k: Math.floor(num(r.k, 20)), n: Math.floor(num(r.n, 30)), w: Math.floor(num(r.w, 2000)) });
     });
@@ -1461,13 +1523,14 @@
     return out;
   }
   /* 1回ぶんを足す。同じものを2回貼っても1回ぶん（"dup"）。
-     site は、記録したときのモード（ふだんは ""、実証モードはその名前）。実証モードで作った記録を、生徒用の受け側へ送らないために持つ。 */
+     site は、記録したときのモード（ふだんは ""、実証モードはその名前）。実証モードで作った記録を、生徒用の受け側へ送らないために持つ。
+     mode は、どこで記録したか（"" ＝ 実践 第三段階、"d" ＝ 実力診断モード）。数え方は同じ。 */
   function ikenSig(e) { return JSON.stringify([e.input, e.tid, e.topic, e.sents.map(function (s) { return s.t; })]); }
   function ikenFind(store, e) { var sig = ikenSig(e); for (var i = 0; i < store.list.length; i++) if (store.list[i].sig === sig) return store.list[i]; return null; }
-  function ikenAdd(store, e, now, site) {
+  function ikenAdd(store, e, now, site, mode) {
     var sig = ikenSig(e);
     if (ikenFind(store, e)) return "dup";
-    e.t = now || Date.now(); e.sig = sig; e.sent = 0; e.site = ikenLine(site, 12);
+    e.t = now || Date.now(); e.sig = sig; e.sent = 0; e.site = ikenLine(site, 12); e.mode = mode === "d" ? "d" : "";
     store.list.push(e);
     if (store.list.length > IKEN_KEEP) store.list = store.list.slice(store.list.length - IKEN_KEEP);
     return "ok";
@@ -1477,9 +1540,10 @@
     for (var i = store.list.length - 1; i >= 0; i--) { var r = store.list[i]; if (r !== e && r.t !== e.t && r.input === e.input) return r; }
     return null;
   }
-  /* 先生のシートへ送る1行ぶん（kind:"iken" の rows の1つ）。 */
+  /* 先生のシートへ送る1行ぶん（kind:"iken" の rows の1つ）。
+     実力診断モードの回は、お題の頭に印（IKEN_DIAG_MARK）をつける。受け側（jigaku-41）を変えずに、シートで見分けられるようにするため（仮）。 */
   function ikenRow(e) {
-    return { t: e.t, input: e.input, topic: e.topic, sum: ikenSummary(e), claim: e.claim, g: e.g, s: e.s, k: e.k, n: e.n, w: e.w,
+    return { t: e.t, input: e.input, topic: (e.mode === "d" ? IKEN_DIAG_MARK : "") + e.topic, sum: ikenSummary(e), claim: e.claim, g: e.g, s: e.s, k: e.k, n: e.n, w: e.w,
       parts: IKEN_PARTS.filter(function (p) { return !!e.parts[p.id]; }).map(function (p) { return p.ja; }).join("・"),
       items: e.items.map(function (x) { return "[" + IKEN_MARKS[x.k] + "] " + x.t; }),
       lines: e.sents.map(function (s) { return (e.input === "voice" ? "" : "[" + s.m + "] ") + s.t; }) };
@@ -1498,5 +1562,6 @@
     build2See: build2See, build2Type: build2Type, build2Next: build2Next, build2Summary: build2Summary,
     IKEN_AI_URL: IKEN_AI_URL, IKEN_TOPICS: IKEN_TOPICS, IKEN_PARTS: IKEN_PARTS, IKEN_MARKS: IKEN_MARKS, IKEN_INPUT: IKEN_INPUT,
     ikenTopic: ikenTopic, ikenPrompt: ikenPrompt, ikenParse: ikenParse, ikenSummary: ikenSummary, ikenNum: ikenNum, ikenBrief: ikenBrief, ikenNext: ikenNext,
-    ikenRead: ikenRead, ikenFind: ikenFind, ikenAdd: ikenAdd, ikenPrev: ikenPrev, ikenRow: ikenRow, realOpen: realOpen, setFull: setFull };
+    ikenRead: ikenRead, ikenFind: ikenFind, ikenAdd: ikenAdd, ikenPrev: ikenPrev, ikenRow: ikenRow, realOpen: realOpen, setFull: setFull,
+    IKEN_DIAG_MARK: IKEN_DIAG_MARK, ikenMissing: ikenMissing, ikenAdvice: ikenAdvice, ikenAdviceStage: ikenAdviceStage, ikenBars: ikenBars };
 });

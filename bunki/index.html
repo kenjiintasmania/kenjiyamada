@@ -7,7 +7,7 @@
 <title>分岐訓練｜言いたいことを英語の形にする順番</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
 <!--
-  bunki/index.html ─ 分岐訓練（v6・2026-12-27）
+  bunki/index.html ─ 分岐訓練（v7・2026-12-27）
 
    先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の分岐の訓練。
      ・ウォーミングアップ＝タイピング例文の ＝ V 分析（typing/ の「＝ か V か」。ここからは入口を出すだけ）。
@@ -29,10 +29,16 @@
        お題と入れ方（打つ・声で話す）をえらぶ → 送る文をコピーして AIモードで話す・書く → AIが最後に出すまとまりを貼る → このページが数える。
        数は3つで、どれも足すだけ：文法（言えた文）／構造（主張・理由・具体例・しめ）／主張（数字・固有の名前・自分の体験・反対側への一言）。
        どんな主張をしたかは、要約の1行で残す（この端末とマイページ。学年・番号があれば先生のシートの「意見スピーチ・作文」タブにも）。
+     ・2列と実力診断モード（先生の依頼「ウォーミングアップの右側にも第三段階と同じだけど、今何が足りないかのアドバイスをしてくれる実力診断モードを置いて」
+       「実力診断モードの得点が、回数とともに上がっていくのが記録されるようにしたい。つまり、二列になっている」）。
+       左の列＝ウォーミングアップから始まって、訓練をこなすごとに下へ開く（これまでの並び）。
+       右の列＝実力診断モード。最初から使える。測り方は第三段階と同じで、記録のあとに「いま足りないもの」と、それを練習できる左の分岐を出す。
+       右の列には、記録した回ごとに、文法・構造・主張を横に積んだ棒を、回数の順に上からならべる（第三段階の回も同じならびに入る）。
+       ねらい：棒がのびなければ、左の列をウォーミングアップから順に開けていけばいい、と生徒が自分で分かること。
    方針：減点しない。ちがうものをえらんでも、進まないだけ。
 
    ★記録：開いた分岐と、メモ作文で積んだ本数、実践で組めた本数・見ないで打てた本数は、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
-     第三段階の記録だけは別（localStorage の bunki_iken_v1）。学年・番号（ほかのアプリと同じ mado_year・mado_num）が入っていれば、先生のシートへ送る（kind:"iken"）。
+     第三段階と実力診断モードの記録だけは別（localStorage の bunki_iken_v1。どちらの回かは mode で分ける）。学年・番号（ほかのアプリと同じ mado_year・mado_num）が入っていれば、先生のシートへ送る（kind:"iken"）。
      そのほかの、ほかのページの記録は読まない・変えない。?open=all をつけると、記録を変えずに全部の分岐を開けて見られる（先生のためし用）。
    ★問題・進めかた・合わせ方は bunki/core.js。仮のもの（問題の中身と数・クリアの条件・合わせ方など）もそこに書いてある。
 -->
@@ -47,6 +53,8 @@
     --r-bg:linear-gradient(135deg,#fff3ae 0%,#f6cf4a 55%,#e6b422 100%); --r-line:#a97800; --r-ink:#2e2200; --r-mute:#5e4500; --r-solid:#e6b422; --r-soft:#fff3c2;
     /* t＝実践で、見ないで打てた文の色 */
     --t-line:#6d28d9; --t-soft:#ece2ff;
+    /* d＝実力診断の棒の3色（文法・構造・主張）。色は名前の代わりではなく、棒の下に数も書く */
+    --d-g:#257de0; --d-s:#f47230; --d-k:#00b894;
     color-scheme:light;
   }
   html[data-theme="dark"]{
@@ -56,6 +64,7 @@
     --m-bg:#2a1f45; --m-line:#5d4a94; --m-ink:#e8e0ff; --m-mute:#b6a8e0;
     --r-bg:linear-gradient(135deg,#8b3dff 0%,#6d28d9 100%); --r-line:#c4a5ff; --r-ink:#ffffff; --r-mute:#e6d9ff; --r-solid:#8b3dff; --r-soft:#33215e;
     --t-line:#e6b422; --t-soft:#4a3a0c;
+    --d-g:#338ced; --d-s:#e76624; --d-k:#00a888;
     color-scheme:dark;
   }
   *{box-sizing:border-box}
@@ -100,6 +109,41 @@
   .stage.b-match.locked:hover{border-color:var(--m-line)}
   .stage.b-real.locked:hover{border-color:var(--r-line)}
   @media(max-width:480px){ .stage{grid-template-columns:1fr auto} .stage .no{grid-column:1 / -1} }
+
+  /* ---- 2列：左＝訓練の列（ウォーミングアップから下へ）／右＝実力診断の列（回ごとの棒が下へ） ---- */
+  .wrap.wide{max-width:1120px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,370px);gap:0 16px;align-items:start}
+  .cols>.card{min-width:0}
+  .stage.diag{grid-template-columns:1fr auto;border-width:2px;border-color:var(--ink)}
+  .stage.diag .no{grid-column:1 / -1;color:var(--ink)}
+  .stage.aim{outline:3px solid var(--d-g);outline-offset:2px}
+  .aimtag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:99px;background:var(--fill);color:var(--onfill);font-size:11px;font-weight:bold;white-space:nowrap}
+  .dadv{border:1px solid var(--line);border-left:6px solid var(--d-g);border-radius:6px;background:var(--cell);padding:9px 12px 10px;margin-top:10px;font-size:13.5px;line-height:1.6}
+  .dadv b.t{display:block;font-size:12px;color:var(--mute)}
+  .dadv .w{font-size:16px;font-weight:bold}
+  .dadv p{margin:2px 0 0}
+  .dadv .to{margin-top:6px;font-weight:bold}
+  .dadv ul{margin:8px 0 0;padding-left:1.2em;font-size:13px}
+  .dadv li{margin:3px 0}
+  .dleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;font-size:12.5px;color:var(--mute)}
+  .dleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .dleg i.g,.dbar i.g{background:var(--d-g)} .dleg i.s,.dbar i.s{background:var(--d-s)} .dleg i.k,.dbar i.k{background:var(--d-k)}
+  .drow{display:grid;grid-template-columns:2.2em 1fr;gap:1px 8px;align-items:center;margin-top:9px}
+  .drow .dn{font-family:var(--mono);font-size:13px;font-weight:bold;color:var(--mute);text-align:right}
+  .dbar{display:flex;gap:2px;height:18px;min-width:0}
+  .dbar i{display:block;height:100%;min-width:0}
+  .dbar i:last-child{border-radius:0 4px 4px 0}
+  .drow .dm{grid-column:2;font-size:12px;color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
+  .drow .dm b{color:var(--ink);font-family:var(--mono);font-weight:normal}
+  .drow.now .dn{color:var(--ink)}
+  .dtag{display:inline-block;padding:0 6px;border:1px solid var(--line);border-radius:99px;font-size:11px;font-weight:bold;white-space:nowrap}
+  .card.diagc{border-top:5px solid var(--ink)}
+  @media(max-width:860px){
+    .wrap.wide{max-width:720px}
+    .cols{grid-template-columns:1fr}
+    .cols .colR{order:-1}                                   /* せまい画面は1列。診断を上、訓練の列を下に置く（仮） */
+    .cols .colR .drow:nth-last-child(n+6){display:none}     /* せまい画面では、新しい5回ぶんの棒だけ */
+  }
 
   /* ---- 問題 ---- */
   .top{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--mute);flex-wrap:wrap}
@@ -304,7 +348,8 @@
 
 <!-- ============ 分岐一覧 ============ -->
 <div id="home">
-  <div class="card">
+ <div class="cols">
+  <div class="card colL">
     <h2>分岐をえらぶ</h2>
     <a class="stage warm" href="../typing/index.html">
       <span class="no">ウォーミングアップ</span>
@@ -314,6 +359,21 @@
     <div id="stageList"></div>
     <p class="hint" id="h_note"></p>
   </div>
+  <!-- 右の列：実力診断モード。最初から使える。記録した回ごとに、3つの数を横に積んだ棒が上から下へならぶ -->
+  <div class="card colR">
+    <h2>実力をはかる</h2>
+    <button type="button" class="stage diag" id="d_go">
+      <span class="no">実力診断モード</span>
+      <span class="nm">自分の意見を AI に話す・書く<small>いつでも使えます。3つの数と、いま足りないものが分かります</small></span>
+      <span class="st" id="d_st">はかる</span>
+    </button>
+    <div class="dadv hide" id="d_adv"></div>
+    <div class="band"><b>記録</b><span>1回ごとに、3つの数を横に積みます</span></div>
+    <div class="dleg" aria-hidden="true"><span><i class="g"></i>文法</span><span><i class="s"></i>構造</span><span><i class="k"></i>主張</span></div>
+    <div id="d_bars" role="list" aria-label="診断の記録"></div>
+    <p class="hint" id="d_note"></p>
+  </div>
+ </div>
 </div>
 
 <!-- ============ 問題（第1〜第5分岐） ============ -->
@@ -548,9 +608,9 @@
 <!-- ============ 実践 第三段階：自分の意見を AIモードに話す・書く（答えの決まっていないスピーチ・作文） ============ -->
 <div id="iken" class="hide">
   <div class="card real">
-    <div class="top"><b>自分の意見</b><span class="sp"></span><span id="i_stage"></span>
+    <div class="top"><b id="i_head">自分の意見</b><span class="sp"></span><span id="i_stage"></span>
       <button class="back" type="button" data-home="1">分岐一覧へ</button></div>
-    <p class="ask">ここからは、答えの決まっていないお題です。自分の意見を、英語で 4〜6文くらい。AIモードが聞き手になります。</p>
+    <p class="ask" id="i_ask">ここからは、答えの決まっていないお題です。自分の意見を、英語で 4〜6文くらい。AIモードが聞き手になります。</p>
     <h3 class="ih">① お題をえらぶ</h3>
     <div class="chips" id="i_topics" role="group" aria-label="お題"></div>
     <input class="type jp hide" id="i_free" type="text" maxlength="80" autocomplete="off" placeholder="自分で決めたお題（日本語でも英語でも）" aria-label="自分で決めたお題">
@@ -596,6 +656,7 @@
       <div class="marks" id="i_parts"></div>
       <p class="ilab" id="i_itemsLab">主張：具体的に言えたもの</p>
       <div class="marks" id="i_items"></div>
+      <div class="dadv hide" id="i_adv" style="margin-top:14px"></div>
       <div class="good" id="i_next" style="margin-top:14px"></div>
       <p class="hint" id="i_prev"></p>
       <p class="hint" id="i_send"></p>
@@ -614,7 +675,11 @@
   <details>
     <summary>やりかた</summary>
     <ul>
-      <li>第1分岐から始めます。最後の問題まで進むとクリアで、次の分岐が開きます。</li>
+      <li>ページは2列です。<b>左の列</b>は、ウォーミングアップから始まって、進めるごとに下の分岐が開きます。<b>右の列</b>は、実力診断モードです。</li>
+      <li><b>実力診断モード</b>：いつでも使えます。やり方は実践 第三段階と同じで、自分の意見を AIモードに話すか書いて、最後の結果を貼ります。うまく言えなくてかまいません。言えたところまでが、その回の記録です。</li>
+      <li>診断のあとに、<b>いま足りないもの</b>が1つと、それを練習できる左の分岐が出ます。分岐一覧では、その分岐に「診断の見立て」の印がつきます。</li>
+      <li>右の列には、記録した回ごとに、文法・構造・主張を横に積んだ棒が、回数の順に上からならびます。点は足すだけで、引きません。棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。</li>
+      <li>左の列は、第1分岐から始めます。最後の問題まで進むとクリアで、次の分岐が開きます。</li>
       <li><b>第1分岐</b>：「〜をいいたいとき」を見て、<b>＝</b>（左右でつりあう情報をならべる）か <b>V</b>（動作を言う）かをえらびます。キーボードは <b>F</b>（＝）・<b>J</b>（V）。</li>
       <li><b>第2〜第5分岐</b>：前半は ＝ の文、後半は V の文です。日本語を見て、（　）に入るものをえらびます。キーボードは <b>1</b>〜<b>4</b>。</li>
       <li>合っていると、ジャンル・文法構造・例文が出ます。「次の問題へ進む」（Enterキー）で次へ。</li>
@@ -631,18 +696,18 @@
       <li>実践の第一段階・第二段階で組んだ文や、打った文は、ページを閉じると消えます。どこにも残さず、送りません。</li>
       <li><b>実践 第三段階</b>：第一段階の6問と、第二段階の3問を、どちらも見本を見ずに組めると開きます。答えの決まっていないお題に、自分の意見を英語で言います。聞き手は AIモードです。打つ（作文）か、声で話す（スピーチ）かをえらべます。</li>
       <li>第三段階の数は3つで、どれも足すだけです。<b>文法</b>＝言えた文（正しい形の文は 1、まちがいがあっても伝わる文は 0.5。声は 0.5 ずつ）。<b>構造</b>＝主張・理由・具体例・しめ のうち入っていた数。<b>主張</b>＝数字・固有の名前・自分の体験・反対側への一言 が入るたびに 1。</li>
-      <li>第三段階の記録（日づけ・お題・主張の要約・3つの数・自分の文）は、この端末に残り、マイページに出ます。学年と番号が入っていれば、先生にも送られます。</li>
+      <li>第三段階と実力診断モードの記録（日づけ・お題・主張の要約・3つの数・自分の文）は、この端末に残り、マイページに出ます。学年と番号が入っていれば、先生にも送られます（診断の回は、お題の頭に［診断］がつきます）。</li>
       <li>開いた分岐と、メモ作文で積んだ本数、実践で組めた本数と見ないで打てた本数は、この端末の中にだけ残ります。どこにも送りません。</li>
     </ul>
   </details>
 </div>
 
-<footer>分岐訓練 v6</footer>
+<footer>分岐訓練 v7</footer>
 </div>
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227h"></script>
+<script src="core.js?v=1227i"></script>
 <script>
 (function(){
   "use strict";
@@ -668,6 +733,7 @@
   function go(v){
     view=v;
     VIEWS.forEach(function(x){ show($(x),x===v); });
+    var wr=$("home").parentNode; if(wr&&wr.classList) wr.classList.toggle("wide",v==="home");   // 分岐一覧だけ、2列ぶんの幅にする
     show($("j_stackCard"),v==="jis"||v==="jend");
     show($("o_stackCard"),v==="one"||(v==="end"&&stageId==="t1"&&!!T1));
     show($("l_paraCard"),(v==="les"||v==="end")&&!!L&&C.paragraphs(L.built).length>0);
@@ -678,6 +744,8 @@
   /* ============ 分岐一覧 ============ */
   function showHome(){
     var html="", prev=null, band="";
+    var iko=ikLoad(), last=iko.list.length?iko.list.slice().sort(function(a,b){ return a.t-b.t; })[iko.list.length-1]:null;
+    var adv=last?C.ikenAdvice(last):null, aim=adv?C.ikenAdviceStage(adv,prog):"";
     C.STAGES.forEach(function(s){
       var op=opened(s.id), cl=C.isClear(prog,s.id), sub=s.lead, st="ひらく";
       if(s.band!==band){                                   // 帯のかわり目に、帯の名前を出す（訓練／練習試合／実践）
@@ -696,21 +764,53 @@
         st=n?"積んだ文 "+n+" 本":"ひらく";
       }
       if(s.id==="t3"&&op){
-        var ni=ikLoad().list.length;
+        var ni=iko.list.filter(function(x){ return x.mode!=="d"; }).length;
         st=ni?"記録 "+ni+" 回":"ひらく";
       }
-      html+='<button type="button" class="stage b-'+s.band+(op?"":" locked")+(cl?" clear":"")+'" data-s="'+s.id+'"'+(op?"":" disabled")+'>'+
-        '<span class="no">'+esc(s.no)+'</span><span class="nm">'+esc(s.name)+'<small>'+esc(sub)+'</small></span>'+
+      html+='<button type="button" class="stage b-'+s.band+(op?"":" locked")+(cl?" clear":"")+(s.id===aim?" aim":"")+'" data-s="'+s.id+'"'+(op?"":" disabled")+'>'+
+        '<span class="no">'+esc(s.no)+(s.id===aim?'<span class="aimtag">診断の見立て</span>':"")+'</span><span class="nm">'+esc(s.name)+'<small>'+esc(sub)+'</small></span>'+
         '<span class="st">'+esc(st)+'</span></button>';
       prev=s;
     });
     $("stageList").innerHTML=html;
+    drawDiag(iko,last,adv,aim);
     var note=[];
     if(openAll) note.push("ためし表示：ぜんぶの分岐を開けています。");
     if(!saveOK) note.push("この端末では記録を残せない設定です。ページを閉じると、開いた分岐はもとにもどります。");
     $("h_note").textContent=note.join(" ");
     go("home");
   }
+  /* 右の列：実力診断の入口、前の回の見立て、回ごとの棒（古い回が上、新しい回が下）。数は足した数だけで、合計の数字は作らない。 */
+  var D_KEEP=12;
+  function aimWhere(adv,aim){
+    if(!adv||!adv.main||!aim) return "";
+    var st=C.stage(aim), nm=st.no+"「"+st.name+"」", rg=adv.main.range?adv.main.range+"。":"";
+    if(opened(aim)) return "練習できる所："+rg+(rg?"いまは ":"")+nm;
+    var nx=null; C.STAGES.forEach(function(s){ if(!nx&&opened(s.id)&&!C.isClear(prog,s.id)) nx=s; });
+    return "練習できる所："+rg+nm+"（左の列を上から進めると開きます"+(nx?"。いまは "+nx.no+" から":"")+"）";
+  }
+  function drawDiag(o,last,adv,aim){
+    var nd=o.list.filter(function(x){ return x.mode==="d"; }).length;
+    $("d_st").textContent=nd?nd+" 回":"はかる";
+    var box=$("d_adv");
+    if(adv){
+      box.innerHTML='<b class="t">前の回（'+esc(ikWhen(last.t))+'）の見立て</b>'+(adv.main
+        ? '<span class="w">いま足りないもの：'+esc(adv.main.what)+'</span><p>'+esc(adv.main.text)+'</p><p class="to">'+esc(aimWhere(adv,aim))+'</p>'
+        : '<p>'+esc(adv.none)+'</p>');
+    }
+    show(box,!!adv);
+    var bars=C.ikenBars(o.list,D_KEEP);
+    $("d_bars").innerHTML=bars.rows.map(function(r,i){
+      var e=r.e, tip=r.no+"回め　"+C.ikenBrief(e);
+      return '<div class="drow'+(i===bars.rows.length-1?" now":"")+'" role="listitem" title="'+esc(tip)+'"><span class="dn">'+r.no+'</span>'+
+        '<span class="dbar"><i class="g" style="width:'+r.g+'%"></i><i class="s" style="width:'+r.s+'%"></i><i class="k" style="width:'+r.k+'%"></i></span>'+
+        '<span class="dm"><b>'+esc(C.ikenBrief(e))+'</b>　'+esc(ikWhen(e.t))+' '+(e.input==="voice"?"🎤":"⌨️")+' <span class="dtag">'+(e.mode==="d"?"診断":"実践")+'</span></span></div>'; }).join("");
+    $("d_note").textContent=bars.total
+      ? (bars.hidden?"新しい "+bars.rows.length+" 回ぶんです（ぜんぶで "+bars.total+" 回）。":"")+"棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。"
+      : "まだ記録がありません。まず1回はかると、ここに1本めの棒が出ます。うまく言えなくてかまいません。そこが始まりです。";
+  }
+  $("d_go").addEventListener("click",function(){ startIken("d"); });
+
   $("stageList").addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest("button[data-s]"):null;
     if(!b||b.disabled) return;
@@ -1585,7 +1685,7 @@
      記録：この端末（IKEY）。学年・番号（ほかのアプリと同じ mado_year・mado_num）が入っていれば、先生のシートへも送る（kind:"iken"）。
      受け側が新しい版（jigaku-41〜）になるまでは「未知の kind」が返るので、送信ずみにせず、次にひらいたときにもう一度送る。 */
   var IKEY="bunki_iken_v1", IK_RETRY_MIN=10;
-  var ik={topic:C.IKEN_TOPICS[0].id, input:"type", shown:null};
+  var ik={topic:C.IKEN_TOPICS[0].id, input:"type", shown:null, mode:""};   // mode："" ＝ 実践 第三段階、"d" ＝ 実力診断モード（右の列）
   var IK_SEND={sent:"先生にも送りました ✓", noid:"学年と番号を入れると、先生にも送れます。",
     old:"先生への送信はまだです（先生のシートの準備ができたら、自動で送ります）。",
     fail:"先生への送信はまだです（次にこのページをひらいたとき、自動で送ります）。",
@@ -1656,7 +1756,7 @@
   function ikHist(){
     var o=ikLoad(), list=o.list.slice().reverse(), top=list.slice(0,8);
     $("i_hist").innerHTML=top.map(function(e){
-      return '<div class="hrow"><div class="h1"><span>'+esc(ikWhen(e.t))+'</span><span>'+(e.input==="voice"?"🎤 声":"⌨️ 打つ")+'</span><span>'+esc(e.topic||"自分で決めたお題")+'</span></div>'+
+      return '<div class="hrow"><div class="h1"><span>'+esc(ikWhen(e.t))+'</span><span class="dtag">'+(e.mode==="d"?"診断":"実践")+'</span><span>'+(e.input==="voice"?"🎤 声":"⌨️ 打つ")+'</span><span>'+esc(e.topic||"自分で決めたお題")+'</span></div>'+
         '<div class="h2">'+esc(C.ikenSummary(e))+'</div><div class="h3">'+esc(C.ikenBrief(e))+'</div></div>'; }).join("");
     $("i_histNote").innerHTML=list.length
       ? (list.length>top.length?"新しい "+top.length+" 回ぶんです（ぜんぶで "+list.length+" 回）。":"")+'記録は<a href="'+esc(window.SITE&&SITE.href?SITE.href("../me/index.html"):"../me/index.html")+'">マイページ</a>にも出ます。'
@@ -1677,6 +1777,16 @@
     $("i_items").innerHTML=e.items.map(function(x){ return '<span class="on it" lang="en"><b>'+esc(C.IKEN_MARKS[x.k])+'</b>'+esc(x.t)+'</span>'; }).join("");
     show($("i_itemsLab"),e.items.length>0); show($("i_items"),e.items.length>0);
     $("i_next").textContent=C.ikenNext(e);
+    var diag=e.mode==="d";                                   // 診断の回は、「次の一歩」の代わりに、いま足りないものと練習できる分岐を出す
+    if(diag){
+      var adv=C.ikenAdvice(e), aim=C.ikenAdviceStage(adv,prog), can=!!aim&&opened(aim);
+      $("i_adv").innerHTML='<b class="t">いま足りないもの</b>'+(adv.main
+        ? '<span class="w">'+esc(adv.main.what)+'</span><p>'+esc(adv.main.text)+'</p><p class="to">'+esc(aimWhere(adv,aim))+'</p>'+
+          (can?'<div class="row tight"><button class="btn sm" type="button" data-aim="'+esc(aim)+'">'+esc(C.stage(aim).no)+'へ進む</button></div>':"")
+        : '<p>'+esc(adv.none)+'</p>')+
+        '<ul>'+adv.rows.map(function(r){ return '<li><b>'+esc(r.name)+'</b>：'+esc(r.text)+'</li>'; }).join("")+'</ul>';
+    }
+    show($("i_adv"),diag); show($("i_next"),!diag);
     var pv=C.ikenPrev(store,e);
     $("i_prev").textContent=pv?"前の自分（"+C.IKEN_INPUT[e.input]+"・"+ikWhen(pv.t)+"）："+C.ikenBrief(pv):"";
     show($("i_prev"),!!pv);
@@ -1694,7 +1804,7 @@
         : "読み取れませんでした。AIの最後のまとまり（===== OPINION RESULT ===== から ===== END ===== まで）を、そのまま貼ってください。";
       return;
     }
-    var o=ikLoad(), r=C.ikenAdd(o,e,Date.now(),ikSite());
+    var o=ikLoad(), r=C.ikenAdd(o,e,Date.now(),ikSite(),ik.mode);
     if(r==="dup"){
       var same=C.ikenFind(o,e);
       msg.textContent="同じ記録が、もう入っています。";
@@ -1702,17 +1812,25 @@
       return;
     }
     var kept=ikStore(o);
-    var c=C.setClear(prog,"t3"); save();
-    msg.textContent="記録しました："+C.ikenBrief(e)+(kept?"":"（この端末では記録を残せない設定です。ページを閉じると消えます）")+(c.first?"　🔓 "+C.stage("t3").no+"クリア。":"");
+    var c={first:false};
+    if(ik.mode!=="d"){ c=C.setClear(prog,"t3"); save(); }     // 診断の回は、左の列のクリアにはしない
+    msg.textContent="記録しました："+C.ikenBrief(e)+(kept?"":"（この端末では記録を残せない設定です。ページを閉じると消えます）")+(c.first?"　🔓 "+C.stage("t3").no+"クリア。":"")+
+      (ik.mode==="d"?"　分岐一覧の右の列に、棒が1本足されました。":"");
     $("i_paste").value="";
     ikShow(e,o); ikHist();
     $("i_send").textContent=kept?"先生に送っています…":"";
     if(kept) ikFlush(true).then(function(st){ if(ik.shown&&ik.shown.t===e.t) $("i_send").textContent=IK_SEND[st]||""; ikHist(); });
   }
-  function startIken(){
+  function startIken(mode){
     L=null; stageId="t3";
     var st=C.stage("t3");
-    $("i_stage").textContent=st.no+"　"+st.name;
+    ik.mode=mode==="d"?"d":"";
+    $("i_head").textContent=ik.mode==="d"?"実力診断モード":"自分の意見";
+    $("i_stage").textContent=ik.mode==="d"?"いまの実力を、3つの数ではかる":st.no+"　"+st.name;
+    $("i_ask").textContent=ik.mode==="d"
+      ? "いまの実力をはかります。うまく言えなくてかまいません。言えたところまでが、この回の記録です。自分の意見を、英語で言えるだけ（めやすは 4〜6文）。AIモードが聞き手になります。"
+      : "ここからは、答えの決まっていないお題です。自分の意見を、英語で 4〜6文くらい。AIモードが聞き手になります。";
+    $("i_paste").value="";
     $("i_cls").value=ident("year"); if($("i_cls").value!==ident("year")) $("i_cls").value="";
     $("i_num").value=han(ident("num"));
     $("i_msg").textContent=""; $("i_goMsg").textContent="";
@@ -1745,6 +1863,10 @@
   $("i_cls").addEventListener("change",function(){ identSet("year",this.value); });
   $("i_num").addEventListener("input",function(){ this.value=han(this.value); identSet("num",this.value); });
   $("i_save").addEventListener("click",function(){ ikSave(); blur(); });
+  $("i_adv").addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button[data-aim]"):null; if(!b) return;
+    var id=b.getAttribute("data-aim"); if(opened(id)) startStage(id);
+  });
 
   /* ============ キーボード ============
      F／＝キー → ＝、J／Vキー → V（第1分岐と、実践の枠えらび）。1〜4 → その番号（第2〜第5分岐）。Enter・スペース → 次へ。
