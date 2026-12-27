@@ -1036,4 +1036,18 @@ ok('右の列の棒：回数の順（古い回が上）。棒に積むのは文�
   const cut = C.ikenBars(many.list, 12);
   assert.equal(cut.rows.length, 12); assert.equal(cut.hidden, 3); assert.equal(cut.total, 15); assert.equal(cut.rows[0].no, 4); assert.equal(cut.rows[11].no, 15);
 });
+ok('実践 第一段階：見ないで打つ所は、短い形と開いた形のどちらも通す。読書とカレーのお題の形', () => {
+  const at = (last) => { const T = C.makeBuild1({ keep: true, last }); T.i = 4; assert.ok(C.build1See(T)); return T; };
+  assert.equal(at([]).qs[4].item.id, 'q5a'); assert.equal(at(['q5a']).qs[4].item.id, 'q5b');
+  for (const s of ["I don't play tennis.", 'I do not play tennis', 'I am not a tennis player', "I'm not a tennis player."]) assert.equal(C.build1Type(at([]), s).res, 'ok', s);
+  for (const s of ["My brother doesn't have free time.", 'My brother does not have free time', 'my brother is not free', "My brother isn't free."]) assert.equal(C.build1Type(at(['q5a']), s).res, 'ok', s);
+  assert.deepEqual(C.build1Type(at([]), 'I do not play tennis'), { res: 'ok', hit: "I don't play tennis." });   // 合った文は、お題に書いてある形で残す
+  assert.equal(C.build1Type(at([]), 'I do not play').res, 'miss');                                             // メモの中身が足りない文は、開いた形でも合わない
+  assert.equal(C.build1Type(at(['q5a']), 'My brother does not has free time').res, 'miss');
+  assert.equal(C.build1Type(at(['q5a']), 'My brother not free').res, 'miss');
+  const p1b = C.PARTS2.find(p => p.id === 'p1b');
+  assert.ok(p1b.cards.every(c => !/\ba reading time\b/i.test(c.t)));
+  assert.deepEqual(p1b.cards.slice(0, 2).map(c => c.t), ['Reading time at school is necessary for us.', 'We need reading time at school.']);
+  assert.equal(C.PARTS1.find(q => q.id === 'q1b').jp, 'このカレー／おいしい（大好き）');
+});
 console.log(`bunki_core: ${n} 件 OK`);

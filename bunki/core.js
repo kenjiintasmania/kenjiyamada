@@ -913,7 +913,7 @@
   var PARTS1 = [
     { id: "q1a", kind: 1, jp: "この歌／大好き", tiles: ["this song", "I", "is", "am", "love", "loves", "my favorite"],
       eq: ["this song is my favorite", "my favorite is this song"], v: ["I love this song"] },
-    { id: "q1b", kind: 1, jp: "このカレー／おいしくて大好き", tiles: ["this curry", "I", "is", "am", "love", "loves", "delicious"],
+    { id: "q1b", kind: 1, jp: "このカレー／おいしい（大好き）", tiles: ["this curry", "I", "is", "am", "love", "loves", "delicious"],
       eq: ["this curry is delicious"], v: ["I love this curry"] },
     { id: "q2a", kind: 2, jp: "兄／いつも／いそがしい（やることが多い）", tiles: ["my brother", "is", "has", "have", "always", "busy", "a lot of things to do"],
       eq: ["my brother is always busy"], v: ["my brother always has a lot of things to do"],
@@ -1031,10 +1031,10 @@
   function build1Type(t, text) {
     var q = build1Step(t);
     if (!q || t.phase !== "built" || !t.cur) return { res: "skip" };
-    var s = norm(text), all = partsAnswers(q.item), k;
+    var s = loose(text), all = partsAnswers(q.item), k;   // 短い形（don't・isn't）と開いた形（do not・is not）は、どちらで打っても同じに見る
     if (!s) return { res: "empty" };
     for (k = 0; k < all.length; k++) {
-      if (norm(all[k]) === s) { t.cur.typed = true; t.cur.typedText = sentenceOf(all[k], q.item.end); return { res: "ok", hit: t.cur.typedText }; }
+      if (loose(all[k]) === s) { t.cur.typed = true; t.cur.typedText = sentenceOf(all[k], q.item.end); return { res: "ok", hit: t.cur.typedText }; }
     }
     return { res: "miss" };
   }
@@ -1082,8 +1082,8 @@
     { id: "p1b", src: { kind: "memo", lines: ["主張：学校に読書の時間がほしい", "理由：家では本を読む時間がとれない", "例：先月は部活と宿題で、1冊も読めなかった", "しめ：だから、学校で読む時間が必要"] },
       cap: "言いたいことのメモ", ask: "このメモの内容を、カードをならべて1段落で主張しなさい。",
       cards: [
-        { r: "eq", t: "A reading time at school is necessary for us." },
-        { r: "v", t: "We need a reading time at school." },
+        { r: "eq", t: "Reading time at school is necessary for us." },
+        { r: "v", t: "We need reading time at school." },
         { r: "reason", t: "We do not have enough time to read books at home." },
         { r: "example", t: "For example, I could not read any books last month because of club activities and homework." },
         { r: "close", t: "That is why we need time to read at school." },
@@ -1214,7 +1214,8 @@
     t.cur.typed = t.cur.hit.filter(Boolean).length;
     return { res: "ok", now: now.filter(Boolean).length, hit: t.cur.hit.slice(), best: t.cur.typed, all: SLOTS2.length };
   }
-  /* 見ないで打つときだけの、ゆるいそろえ方：norm に加えて、don't などの短い打ち消しをひらく（did not と didn't を同じに見る）。 */
+  /* 見ないで打つときだけの、ゆるいそろえ方：norm に加えて、don't などの短い打ち消しをひらく（did not と didn't を同じに見る）。
+     第一段階（build1Type）と第二段階（build2Type）の両方で使う。 */
   function loose(text) {
     return norm(text).replace(/\bcan't\b/g, "can not").replace(/\bcannot\b/g, "can not").replace(/\bwon't\b/g, "will not")
       .replace(/\b(do|does|did|could|should|is|are|was|were|have|has)n't\b/g, "$1 not");
@@ -1636,7 +1637,7 @@
     lessonTry: lessonTry, lessonOwn: lessonOwn, lessonNext: lessonNext, lessonRows: lessonRows, paragraphs: paragraphs, lessonSummary: lessonSummary,
     PARTS1: PARTS1, PARTS2: PARTS2, SLOTS2: SLOTS2, sentenceOf: sentenceOf, partsAnswers: partsAnswers, partsRoute: partsRoute, partsNear: partsNear, partsMixed: partsMixed, PARTS1_BE: PARTS1_BE, PARTS1_VB: PARTS1_VB,
     makeBuild1: makeBuild1, build1Step: build1Step, build1Put: build1Put, build1Take: build1Take, build1Clear: build1Clear, build1Check: build1Check,
-    build1See: build1See, build1Type: build1Type, build1Next: build1Next, build1Summary: build1Summary,
+    build1See: build1See, build1Type: build1Type, loose: loose, build1Next: build1Next, build1Summary: build1Summary,
     makeBuild2: makeBuild2, build2Step: build2Step, build2Put: build2Put, build2Take: build2Take, build2Clear: build2Clear, build2Check: build2Check,
     build2See: build2See, build2Type: build2Type, build2Next: build2Next, build2Summary: build2Summary,
     IKEN_AI_URL: IKEN_AI_URL, IKEN_TOPICS: IKEN_TOPICS, IKEN_TOPICS_OLD: IKEN_TOPICS_OLD, IKEN_PARTS: IKEN_PARTS, IKEN_MARKS: IKEN_MARKS, IKEN_INPUT: IKEN_INPUT,

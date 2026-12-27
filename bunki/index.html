@@ -7,7 +7,7 @@
 <title>分岐訓練｜言いたいことを英語の形にする順番</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
 <!--
-  bunki/index.html ─ 分岐訓練（v9・2026-12-27）
+  bunki/index.html ─ 分岐訓練（v10・2026-12-27）
 
    先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の分岐の訓練。
      ・ウォーミングアップ＝タイピング例文の ＝ V 分析（typing/ の「＝ か V か」。ここからは入口を出すだけ）。
@@ -43,10 +43,13 @@
        ②言えた文が1つも無い結果に、貼りなおしを求めない。③記録を残せない端末でも、開いているあいだは右の列に棒を出す。
        ④打ちこみに かな・漢字 が入っているときは、日本語入力の案内を出す。⑤せまい画面で棒が5本までのことわりを出す。
        ⑥右の列の「◯ 回」（診断だけ）と棒の本数（実践 第三段階もふくむ）の内わけを書く。減点は足していない。記録の形と GAS は変えていない。
+   v10（先生の「4つとも直す」2026-12-27）：問題の作りの直し4つ。①実践 第一段階の見ないで打つ所で、短い形と開いた形（don't と do not、isn't と is not）を
+       どちらも通す。②実践 第二段階の読書のお題の英文から a を取る（reading time）。③実践 第一段階のカレーのメモを、＝ でも V でも言いきれる形にする。
+       ④?open=all のあいだは、クリアの印と第三段階が開く印を端末に書かない（もとからある印はそのまま）。減点は足していない。記録の形と GAS は変えていない。
 
    ★記録：開いた分岐と、メモ作文で積んだ本数、実践で組めた本数・見ないで打てた本数は、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
      第三段階と実力診断モードの記録だけは別（localStorage の bunki_iken_v1。どちらの回かは mode で分ける）。学年・番号（ほかのアプリと同じ mado_year・mado_num）が入っていれば、先生のシートへ送る（kind:"iken"）。
-     そのほかの、ほかのページの記録は読まない・変えない。?open=all をつけると、記録を変えずに全部の分岐を開けて見られる（先生のためし用）。
+     そのほかの、ほかのページの記録は読まない・変えない。?open=all をつけると、クリアの印を端末に書かずに全部の分岐を開けて見られる（先生のためし用）。
    ★問題・進めかた・合わせ方は bunki/core.js。仮のもの（問題の中身と数・クリアの条件・合わせ方など）もそこに書いてある。
 -->
 <style>
@@ -719,19 +722,20 @@
   </details>
 </div>
 
-<footer>分岐訓練 v9</footer>
+<footer>分岐訓練 v10</footer>
 </div>
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227k"></script>
+<script src="core.js?v=1227m"></script>
 <script>
 (function(){
   "use strict";
   var C=window.BunkiCore, $=function(id){ return document.getElementById(id); };
   var KEY="bunki_v1";                                   // この端末の中だけの記録（開いた分岐・メモ作文で積んだ本数・実践で組めた本数と見ないで打てた本数）
   var VIEWS=["home","quiz","end","les","jis","jend","one","par","iken"];
-  var openAll=/[?&]open=all(&|$)/.test(location.search); // 先生のためし用：記録を変えずに全部開ける
+  var openAll=/[?&]open=all(&|$)/.test(location.search); // 先生のためし用：クリアの印を端末に書かずに、全部開ける
+  var keptMarks=null;                                     // ためし表示のあいだ、端末にもともとあった印（クリアと、第三段階が開く印）。書くときはこれをそのまま書きもどす
   var prog=null, saveOK=true, view="home", movedAt=0;
   var round=null, stageId="", rounds={}, lastId="";
   var J=null;
@@ -743,8 +747,17 @@
   function show(el,on){ el.classList.toggle("hide",!on); }
   function settled(){ return Date.now()-movedAt>=200; }   // 続けて2回おしたときに、1つとばさないため
 
-  function load(){ var t=null; try{ t=window.localStorage.getItem(KEY); }catch(e){ saveOK=false; } prog=C.readProg(t); }
-  function save(){ try{ window.localStorage.setItem(KEY,JSON.stringify({v:1,c:prog.c,j:prog.j,t:prog.t})); saveOK=true; }catch(e){ saveOK=false; } }
+  function load(){
+    var t=null; try{ t=window.localStorage.getItem(KEY); }catch(e){ saveOK=false; } prog=C.readProg(t);
+    if(openAll){ var k0=C.readProg(t); keptMarks={c:k0.c,full1:k0.t.full1,full2:k0.t.full2}; }
+  }
+  /* ためし表示（?open=all）のあいだは、この回でついたクリアの印と、第三段階が開く印を端末に書かない（画面の上では、ページを閉じるまで ✓ が出る）。
+     もともと端末にあった印は、そのまま書きもどす（消さない・変えない）。積んだ本数は、これまでどおり残す。 */
+  function save(){
+    var c=prog.c, t=prog.t;
+    if(openAll&&keptMarks){ c=keptMarks.c; t={}; Object.keys(prog.t).forEach(function(k){ t[k]=prog.t[k]; }); t.full1=keptMarks.full1; t.full2=keptMarks.full2; }
+    try{ window.localStorage.setItem(KEY,JSON.stringify({v:1,c:c,j:prog.j,t:t})); saveOK=true; }catch(e){ saveOK=false; }
+  }
   function opened(id){ return openAll||C.isOpen(prog,id); }
 
   function go(v){
@@ -792,7 +805,7 @@
     $("stageList").innerHTML=html;
     drawDiag(iko,last,adv,aim);
     var note=[];
-    if(openAll) note.push("ためし表示：ぜんぶの分岐を開けています。");
+    if(openAll) note.push("ためし表示：ぜんぶの分岐を開けています。このあいだについたクリアの印は、この端末に残しません。");
     if(!saveOK) note.push("この端末では記録を残せない設定です。ページを閉じると、開いた分岐はもとにもどります。");
     $("h_note").textContent=note.join(" ");
     go("home");
