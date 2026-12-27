@@ -642,7 +642,7 @@
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227g"></script>
+<script src="core.js?v=1227h"></script>
 <script>
 (function(){
   "use strict";
@@ -1604,10 +1604,11 @@
   function ikWhen(t){ var d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate(); }
 
   /* まだ送れていない記録を、先生のシートへ送る。学年・番号が無ければ、何も送らない。 */
+  function ikSite(){ return (window.SITE&&SITE.isTrial)?String(SITE.id||"trial"):""; }
   function ikFlush(force){
     var P=function(v){ return Promise.resolve(v); };
     try{
-      var o=ikLoad(), pend=o.list.filter(function(x){ return !x.sent; }).slice(0,40);
+      var site=ikSite(), o=ikLoad(), pend=o.list.filter(function(x){ return !x.sent&&(x.site||"")===site; }).slice(0,40);   // 実証モードで作った記録は実証用へ、ふだんの記録は生徒用へ。まぜない
       if(!pend.length) return P("none");
       var cls=ident("year"), num=han(ident("num"));
       if(!cls||!num) return P("noid");
@@ -1693,7 +1694,7 @@
         : "読み取れませんでした。AIの最後のまとまり（===== OPINION RESULT ===== から ===== END ===== まで）を、そのまま貼ってください。";
       return;
     }
-    var o=ikLoad(), r=C.ikenAdd(o,e,Date.now());
+    var o=ikLoad(), r=C.ikenAdd(o,e,Date.now(),ikSite());
     if(r==="dup"){
       var same=C.ikenFind(o,e);
       msg.textContent="同じ記録が、もう入っています。";

@@ -775,6 +775,10 @@ ok('第三段階の記録：同じものは1回ぶん。前の自分は、同じ
   assert.deepEqual(Object.keys(row), ['t', 'input', 'topic', 'sum', 'claim', 'g', 's', 'k', 'n', 'w', 'parts', 'items', 'lines']);
   assert.equal(row.parts, '主張・理由・具体例・しめ'); assert.equal(row.items[0], '[数字] 20 minutes'); assert.equal(row.lines[1], '[B] I have two reason.');
   assert.equal(C.ikenRow(e2).lines[0], 'I think we need school uniforms.', '声の文には印をつけない');
+  const tr = C.ikenRead(null), e4 = C.ikenParse(RES, {});
+  assert.equal(C.ikenAdd(tr, e4, 9000, 'aso'), 'ok'); assert.equal(e4.site, 'aso'); assert.equal(e1.site, '', 'ふだんの記録は site が空');
+  assert.equal(C.ikenRead(JSON.stringify(tr)).list[0].site, 'aso', '記録したときのモードは、読み直しても残る');
+  assert.ok(!('site' in C.ikenRow(e4)), '送る行には入れない');
   const many = C.ikenRead(null);
   for (let i = 0; i < 230; i++) C.ikenAdd(many, C.ikenParse(RES.replace('I have two reason.', 'I have ' + i + ' reasons.'), {}), i + 1);
   assert.equal(many.list.length, 200); assert.equal(many.list[0].t, 31);

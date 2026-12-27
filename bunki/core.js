@@ -1453,20 +1453,21 @@
       var items = (Array.isArray(r.items) ? r.items : []).filter(function (x) { return x && IKEN_MARKS[x.k] && x.t; }).slice(0, 20).map(function (x) { return { k: x.k, t: ikenLine(x.t, 160) }; });
       var sents = (Array.isArray(r.sents) ? r.sents : []).filter(function (x) { return x && x.t; }).slice(0, 30).map(function (x) { return { m: x.m === "A" ? "A" : "B", t: ikenLine(x.t, 240) }; });
       var num = function (v, max) { v = Number(v); return v > 0 && isFinite(v) ? Math.min(max, v) : 0; };
-      out.list.push({ t: Number(r.t), sig: String(r.sig || ""), sent: r.sent ? 1 : 0, input: ikenInput(r.input), tid: ikenLine(r.tid, 16), topic: ikenLine(r.topic, 80),
+      out.list.push({ t: Number(r.t), sig: String(r.sig || ""), sent: r.sent ? 1 : 0, site: ikenLine(r.site, 12), input: ikenInput(r.input), tid: ikenLine(r.tid, 16), topic: ikenLine(r.topic, 80),
         claim: ikenLine(r.claim, 120), sum: ikenLine(r.sum, 60), sents: sents, parts: parts, items: items,
         g: num(r.g, 30), a: Math.floor(num(r.a, 30)), s: Math.floor(num(r.s, 4)), k: Math.floor(num(r.k, 20)), n: Math.floor(num(r.n, 30)), w: Math.floor(num(r.w, 2000)) });
     });
     if (out.list.length > IKEN_KEEP) out.list = out.list.slice(out.list.length - IKEN_KEEP);
     return out;
   }
-  /* 1回ぶんを足す。同じものを2回貼っても1回ぶん（"dup"）。 */
+  /* 1回ぶんを足す。同じものを2回貼っても1回ぶん（"dup"）。
+     site は、記録したときのモード（ふだんは ""、実証モードはその名前）。実証モードで作った記録を、生徒用の受け側へ送らないために持つ。 */
   function ikenSig(e) { return JSON.stringify([e.input, e.tid, e.topic, e.sents.map(function (s) { return s.t; })]); }
   function ikenFind(store, e) { var sig = ikenSig(e); for (var i = 0; i < store.list.length; i++) if (store.list[i].sig === sig) return store.list[i]; return null; }
-  function ikenAdd(store, e, now) {
+  function ikenAdd(store, e, now, site) {
     var sig = ikenSig(e);
     if (ikenFind(store, e)) return "dup";
-    e.t = now || Date.now(); e.sig = sig; e.sent = 0;
+    e.t = now || Date.now(); e.sig = sig; e.sent = 0; e.site = ikenLine(site, 12);
     store.list.push(e);
     if (store.list.length > IKEN_KEEP) store.list = store.list.slice(store.list.length - IKEN_KEEP);
     return "ok";
