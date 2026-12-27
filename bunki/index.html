@@ -135,6 +135,8 @@
   .ans dl{margin:0}
   .ans .ln{display:grid;grid-template-columns:5.2em 1fr;gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px dashed var(--line)}
   .ans .ln:first-child{border-top:0}
+  #o_ansList .ln{grid-template-columns:6.8em 1fr}
+  #o_stackCard.mask .bar,#o_stackCard.mask .bar .rt{color:transparent;user-select:none}
   .ans dt{font-size:12px;color:var(--mute);font-weight:bold}
   .ans dd{margin:0;font-size:20px;font-weight:bold;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
   .ans dd.en{font-family:var(--mono);font-size:22px}
@@ -539,7 +541,7 @@
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227e"></script>
+<script src="core.js?v=1227f"></script>
 <script>
 (function(){
   "use strict";
@@ -1118,6 +1120,7 @@
 
   function showOne(){
     var q=C.build1Step(T1), st=C.stage("t1");
+    $("o_stackCard").classList.remove("mask");
     $("o_no").textContent=(T1.i+1)+" / "+T1.qs.length;
     $("o_stage").textContent=st.no+"　"+st.name+(rounds.t1>1?"（"+rounds.t1+"周目）":"");
     $("o_ask").textContent=st.ask;
@@ -1188,6 +1191,7 @@
   function oHide(){
     if(view!=="one"||!T1||T1.phase!=="built") return;
     show($("o_ans"),false); show($("o_typeStart"),false); show($("o_typeArea"),true);
+    $("o_stackCard").classList.add("mask");   /* 打っているあいだは、下に積んだ文の字もかくす */
     oIn.value="";
     $("o_msg").textContent="見ないで、1文を打とう。＝ のルートでも V のルートでも合います。";
     try{ oIn.focus(); }catch(e){}
@@ -1195,6 +1199,7 @@
   function oPeek(){
     if(view!=="one"||!oTyping()) return;
     show($("o_ans"),true); show($("o_typeArea"),false); show($("o_typeStart"),true);
+    $("o_stackCard").classList.remove("mask");
     $("o_msg").textContent="";
     blur();
   }
@@ -1209,6 +1214,7 @@
     }
     if(!was){ prog.t.oneT=(prog.t.oneT||0)+1; save(); }
     show($("o_typeBox"),false);
+    $("o_stackCard").classList.remove("mask");
     $("o_ansList").innerHTML=rowsHtml(oRows.concat([["見ないで打てた文",r.hit,"en"]]));
     show($("o_ans"),true);
     $("o_msg").textContent="見ないで打てました。色が変わって積まれます。";
@@ -1226,6 +1232,7 @@
   }
 
   function drawOneStack(){
+    if(!oTyping()) $("o_stackCard").classList.remove("mask");
     var bars=T1?C.build1Summary(T1).bars:[];
     $("o_stack").innerHTML=bars.map(function(b){
       return '<div class="bar '+(b.kind==="typed"?"typed":"gold")+'" lang="en">'+
@@ -1251,6 +1258,7 @@
   }
 
   function showOneEnd(){
+    $("o_stackCard").classList.remove("mask");
     var s=C.build1Summary(T1), built=s.eq+s.v;
     realLast.t1=s.ids;
     var good=built===s.total ? s.total+"問ぜんぶ、パーツで組めました（＝ のルート "+s.eq+" 本・V のルート "+s.v+" 本）。"
