@@ -7,7 +7,7 @@
 <title>分岐訓練｜言いたいことを英語の形にする順番</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
 <!--
-  bunki/index.html ─ 分岐訓練（v4・2026-12-27）
+  bunki/index.html ─ 分岐訓練（v5・2026-12-27）
 
    先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の分岐の訓練。
      ・ウォーミングアップ＝タイピング例文の ＝ V 分析（typing/ の「＝ か V か」。ここからは入口を出すだけ）。
@@ -20,11 +20,14 @@
        どの段も、入力練習（決まった語句を見て打つ）→ 使い分け（状況を見て、えらんで打つ）の順。
      ・3つの帯（先生の依頼）：訓練（第1〜第5分岐）→ 練習試合（メモ作文＝v3 までの「実践」と、第6〜第9分岐）→ 実践。
        練習試合の行は、明るい版はアンバー、暗い版はダークパープル。実践の行は、明るい版はゴールド、暗い版はビビッドパープル。
-     ・実践＝一から作文する2段階。第一段階：メモを見て1文（小テストのくり返し）。第二段階：メモ・表・グラフを見て、理由と具体例つきの1段落。
+     ・実践＝パーツ並べかえの作文・2段階（先生の依頼「＝ と V、どっちにも文章が成立するような、間違った選択肢付きのパーツ並べかえ作文」）。
+       第一段階：メモを見て、山のパーツをならべて1文を組む（＝ のルートでも V のルートでも組める。ルートを混ぜた組み立てだけが通らない）。
+       第二段階：メモ・表・グラフを見て、主張・理由・具体例のカードをならべて1段落を組む（資料と合わないカードがまざっている）。
+       合わないときは、パーツが山にもどるだけ。組めた文は、見ないで打てると別の色になる。v4 の打ちこみ式の実践は、この形に置きかえた（履歴に残っている）。
        書いた文や段落は、どこにも残さない・送らない（AI にも見せない）。見るのは形だけで、点は足すだけ。
    方針：減点しない。ちがうものをえらんでも、進まないだけ。
 
-   ★記録：開いた分岐と、メモ作文で積んだ本数、実践で書いた本数だけを、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
+   ★記録：開いた分岐と、メモ作文で積んだ本数、実践で組めた本数・見ないで打てた本数だけを、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
      ほかのページの記録は読まない・変えない。?open=all をつけると、記録を変えずに全部の分岐を開けて見られる（先生のためし用）。
    ★問題・進めかた・合わせ方は bunki/core.js。仮のもの（問題の中身と数・クリアの条件・合わせ方など）もそこに書いてある。
 -->
@@ -37,6 +40,8 @@
     /* 帯の色。m＝練習試合（明るい版はアンバー）／r＝実践（明るい版はゴールド） */
     --m-bg:#fde3ae; --m-line:#d98e12; --m-ink:#3d2a00; --m-mute:#7a5200;
     --r-bg:linear-gradient(135deg,#fff3ae 0%,#f6cf4a 55%,#e6b422 100%); --r-line:#a97800; --r-ink:#2e2200; --r-mute:#5e4500; --r-solid:#e6b422; --r-soft:#fff3c2;
+    /* t＝実践で、見ないで打てた文の色 */
+    --t-line:#6d28d9; --t-soft:#ece2ff;
     color-scheme:light;
   }
   html[data-theme="dark"]{
@@ -45,6 +50,7 @@
     /* 帯の色。m＝練習試合（暗い版はダークパープル）／r＝実践（暗い版はビビッドパープル） */
     --m-bg:#2a1f45; --m-line:#5d4a94; --m-ink:#e8e0ff; --m-mute:#b6a8e0;
     --r-bg:linear-gradient(135deg,#8b3dff 0%,#6d28d9 100%); --r-line:#c4a5ff; --r-ink:#ffffff; --r-mute:#e6d9ff; --r-solid:#8b3dff; --r-soft:#33215e;
+    --t-line:#e6b422; --t-soft:#4a3a0c;
     color-scheme:dark;
   }
   *{box-sizing:border-box}
@@ -194,7 +200,7 @@
   .para .sen.plain{background:var(--amber-bg);font-weight:bold}
   .para .sen.own{background:var(--green-bg)}
 
-  /* ---- 実践（一から作文する2段階） ---- */
+  /* ---- 実践（パーツ並べかえの作文・2段階） ---- */
   .card.real{border-top:5px solid var(--r-solid)}
   .bar.gold{border-color:var(--r-line);background:var(--r-soft);font-weight:bold}
   .legend i.gold{border-color:var(--r-line);background:var(--r-soft)}
@@ -213,12 +219,34 @@
   .marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .marks span{font-size:13px;border:1px dashed var(--line);border-radius:4px;padding:3px 9px;color:var(--mute);background:var(--cell)}
   .marks span.on{border:1px solid var(--r-line);background:var(--r-soft);color:var(--ink);font-weight:bold}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .pair>div{border:1px solid var(--line);border-radius:6px;padding:8px 12px 10px;background:var(--cell);min-width:0}
-  .pair>div.model{border-color:var(--r-line);background:var(--r-soft)}
-  .pair h3{font-size:12px;color:var(--mute);margin:0 0 4px}
-  .pair p{font-family:var(--mono);font-size:15px;line-height:1.7;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-  @media(max-width:560px){ .pair{grid-template-columns:1fr} .want2{font-size:17px} }
+  /* パーツ（第一段階）：上がならべる所、下が山。山のパーツは、使うとうすくなる。 */
+  .lineBox{min-height:62px;border:2px dashed var(--r-line);border-radius:8px;background:var(--cell);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 0}
+  .lineBox .ph{color:var(--mute);font-size:13px;line-height:1.5}
+  .pile{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  .tile{font:inherit;font-family:var(--mono);font-size:17px;line-height:1.3;min-height:44px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer;overflow-wrap:anywhere;text-align:left}
+  .tile.used{opacity:.28;border-style:dashed;cursor:default}
+  .lineBox .tile{border-color:var(--r-line);background:var(--r-soft);font-weight:bold}
+  /* カード（第二段階）：主張・理由・具体例の3つの枠と、カードの山。 */
+  .bslots{display:flex;flex-direction:column;gap:6px;margin:4px 0 0}
+  .bslot{display:grid;grid-template-columns:4.2em 1fr;gap:8px;align-items:stretch}
+  .bslot .lab{font-size:13px;font-weight:bold;color:var(--mute);display:flex;align-items:center}
+  .bslot .hole{font:inherit;min-height:50px;width:100%;border:2px dashed var(--r-line);border-radius:8px;background:var(--cell);padding:8px 10px;font-size:13px;color:var(--mute);display:flex;align-items:center;text-align:left}
+  .bslot .hole.on{border-style:solid;background:var(--r-soft);color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}
+  .cards{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  .cardt{font:inherit;font-family:var(--mono);font-size:15px;line-height:1.5;min-height:44px;width:100%;text-align:left;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+  .cardt.used{opacity:.28;border-style:dashed;cursor:default}
+  .pbox{border:1px solid var(--r-line);border-radius:6px;background:var(--r-soft);padding:8px 12px 10px;margin-top:12px}
+  .pbox h3{font-size:12px;color:var(--mute);margin:0 0 4px}
+  .pbox p{font-family:var(--mono);font-size:15px;line-height:1.7;margin:0;overflow-wrap:anywhere}
+  .pbox p.alt{font-family:var(--font);font-size:13px;color:var(--mute);margin-top:8px}
+  .tbox{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .tbox .hint{margin:0 0 6px}
+  /* 見ないで打てた文・段落の色（明るい版はパープル、暗い版はゴールド） */
+  .bar.typed{border-color:var(--t-line);background:var(--t-soft);font-weight:bold}
+  .legend i.typed{border-color:var(--t-line);background:var(--t-soft)}
+  .pbox.typed{border-color:var(--t-line);background:var(--t-soft)}
+  .bar .rt{display:inline-block;min-width:1.3em;margin-right:8px;font-family:var(--font);font-size:12px;font-weight:bold;color:var(--mute)}
+  @media(max-width:560px){ .want2{font-size:17px} .tile{font-size:16px} .bslot{grid-template-columns:1fr;gap:2px} }
 
   details{font-size:13px;color:var(--mute)}
   details summary{cursor:pointer;font-weight:bold;color:var(--ink)}
@@ -400,20 +428,33 @@
   </div>
 </div>
 
-<!-- ============ 実践 第一段階：メモを見て、一から1文 ============ -->
+<!-- ============ 実践 第一段階：メモを見て、パーツをならべて1文を組む ============ -->
 <div id="one" class="hide">
   <div class="card real">
     <div class="top"><b id="o_no"></b><span class="sp"></span><span id="o_stage"></span>
       <button class="back" type="button" data-home="1">分岐一覧へ</button></div>
     <p class="ask" id="o_ask"></p>
     <p class="genre" id="o_jp" aria-live="polite"></p>
-    <input class="type" id="o_in" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="160">
-    <div class="row tight"><button class="btn" id="o_ok" type="button">たしかめる<kbd>Enter</kbd></button>
-      <button class="btn ghost sm hide" id="o_own" type="button">この文で進む</button>
-      <button class="btn ghost sm" id="o_see" type="button">見本を見て進む</button></div>
+    <div id="o_build">
+      <div class="lineBox" id="o_line" lang="en" aria-label="組んでいる文"></div>
+      <div class="pile" id="o_pile" lang="en" aria-label="パーツの山"></div>
+      <div class="row tight"><button class="btn" id="o_ok" type="button">たしかめる<kbd>Enter</kbd></button>
+        <button class="btn ghost sm" id="o_clear" type="button">ぜんぶ山にもどす</button>
+        <button class="btn ghost sm" id="o_see" type="button">見本を見て進む</button></div>
+    </div>
     <div class="note" id="o_msg" aria-live="polite"></div>
-    <div class="checks hide" id="o_checks"></div>
     <div class="ans hide" id="o_ans" aria-live="polite"><dl id="o_ansList"></dl></div>
+    <div class="tbox hide" id="o_typeBox">
+      <div id="o_typeStart">
+        <p class="hint">この文を見ないで打てると、色が変わって積まれます。やらなくても進めます。</p>
+        <div class="row tight"><button class="btn ghost" id="o_hide" type="button">見ないで打つ</button></div>
+      </div>
+      <div class="hide" id="o_typeArea">
+        <input class="type" id="o_in" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="160" aria-label="見ないで1文を打つ">
+        <div class="row tight"><button class="btn" id="o_typeOk" type="button">打った文をたしかめる<kbd>Enter</kbd></button>
+          <button class="btn ghost sm" id="o_peek" type="button">もう一度見る</button></div>
+      </div>
+    </div>
     <div class="row hide" id="o_nextRow">
       <button class="btn" id="o_next" type="button">次の問題へ進む<kbd>Enter</kbd></button>
     </div>
@@ -421,16 +462,16 @@
 </div>
 
 <div id="o_stackCard" class="card hide">
-  <h2>書いた文</h2>
+  <h2>組んだ文</h2>
   <div class="stack" id="o_stack"></div>
-  <p class="hint hide" id="o_stackEmpty">まだありません。1文書けると、ここに積まれます。</p>
+  <p class="hint hide" id="o_stackEmpty">まだありません。1文組めると、ここに積まれます。</p>
   <div class="legend">
-    <span><i class="gold"></i>見本の言い方と合った文</span>
-    <span><i class="own"></i>自分の言い方で進んだ文（正誤は見ていません）</span>
+    <span><i class="gold"></i>パーツで組めた文</span>
+    <span><i class="typed"></i>見ないで打てた文</span>
   </div>
 </div>
 
-<!-- ============ 実践 第二段階：メモ・表・グラフを見て、1段落 ============ -->
+<!-- ============ 実践 第二段階：メモ・表・グラフを見て、カードをならべて1段落を組む ============ -->
 <div id="par" class="hide">
   <div class="card real">
     <div class="top"><b id="p_no"></b><span class="sp"></span><span id="p_stage"></span>
@@ -438,16 +479,30 @@
     <p class="ask" id="p_cap"></p>
     <div class="src" id="p_src"></div>
     <p class="want2" id="p_ask" aria-live="polite"></p>
-    <div id="p_write">
-      <textarea class="type area" id="p_in" lang="en" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="1200" aria-label="英語で1段落を書く"></textarea>
-      <div class="row tight"><button class="btn" id="p_ok" type="button">たしかめる</button>
-        <button class="btn ghost sm" id="p_see" type="button">見本とならべる</button></div>
+    <div id="p_build">
+      <div class="bslots" id="p_slots" aria-label="組んでいる段落"></div>
+      <div class="cards" id="p_pile" lang="en" aria-label="カードの山"></div>
+      <div class="row tight"><button class="btn" id="p_ok" type="button">たしかめる<kbd>Enter</kbd></button>
+        <button class="btn ghost sm" id="p_clear" type="button">ぜんぶ山にもどす</button>
+        <button class="btn ghost sm" id="p_see" type="button">見本を見て進む</button></div>
     </div>
     <div class="note" id="p_msg" aria-live="polite"></div>
+    <div class="pbox hide" id="p_done">
+      <h3 id="p_doneH"></h3>
+      <p id="p_para" lang="en"></p>
+      <p class="alt" id="p_other"></p>
+    </div>
     <div class="marks hide" id="p_marks"></div>
-    <div class="pair hide" id="p_pair">
-      <div><h3>書いた段落</h3><p id="p_mine" lang="en"></p></div>
-      <div class="model"><h3>見本（言い方の1つ）</h3><p id="p_model" lang="en"></p></div>
+    <div class="tbox hide" id="p_typeBox">
+      <div id="p_typeStart">
+        <p class="hint">この段落を見ないで打てると、色が変わります。やらなくても進めます。</p>
+        <div class="row tight"><button class="btn ghost" id="p_hide" type="button">見ないで打つ</button></div>
+      </div>
+      <div class="hide" id="p_typeArea">
+        <textarea class="type area" id="p_in" lang="en" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="1200" aria-label="見ないで1段落を打つ"></textarea>
+        <div class="row tight"><button class="btn" id="p_typeOk" type="button">打った段落をたしかめる</button>
+          <button class="btn ghost sm" id="p_peek" type="button">もう一度見る</button></div>
+      </div>
     </div>
     <div class="row hide" id="p_nextRow">
       <button class="btn" id="p_next" type="button">次のお題へ進む<kbd>Enter</kbd></button>
@@ -469,25 +524,27 @@
       <li><b>第6〜第9分岐</b>：メモ作文のお題を最後まで進めると開きます。どの分岐も、はじめに<b>入力練習</b>（出ている語句を見て、同じに打つ）、そのあと<b>使い分け</b>（日本語を見て、下の語句からえらんで打つ）です。</li>
       <li>使い分けでつまったら、ヒントを自分で開けられます。目標の文と合わなかったあとは、「自分の言い方で進む」もえらべます（正誤は見ません。見本とならべて出ます）。</li>
       <li><b>第8分岐</b>は、意見・理由・例の3文を打ってから、1パラグラフに広げます。<b>第9分岐</b>は、キーセンテンスをならべてから、段落に広げます。打った文は下にまとまります。</li>
-      <li><b>実践 第一段階</b>：第9分岐をクリアすると開きます。メモを見て、一から1文の英語を書く小テストが10問です。ヒントは出ません。見本の言い方と合うと、その文が積まれます。合わなかったあとは「この文で進む」（正誤は見ません。見本とならべて出ます）もえらべます。</li>
-      <li><b>実践 第二段階</b>：メモ・表・グラフを見て、主張を1段落の英語で書きます（3問）。理由と具体例を入れます。「たしかめる」をおすと、そろったもの（主張・理由・具体例のことば、資料のことばや数字、3文以上）に印がつきます。書き足して何度でもたしかめられ、印はへりません。「見本とならべる」で、見本が横に出ます。正誤は見ていません。</li>
-      <li>実践で書いた文や段落は、ページを閉じると消えます。どこにも残さず、送りません。</li>
-      <li>開いた分岐と、メモ作文で積んだ本数、実践で書いた本数は、この端末の中にだけ残ります。どこにも送りません。</li>
+      <li><b>実践 第一段階</b>：第9分岐をクリアすると開きます。メモを見て、山のパーツをならべて1文の英語を組みます（6問）。＝ のルートでも V のルートでも組めます。パーツをおすと上にならび、ならんだパーツをおすと山にもどります。</li>
+      <li>「たしかめる」をおして合わなかったときは、パーツが山にもどるだけです。点はへりません。何度でも組み直せます。「見本を見て進む」もえらべます。</li>
+      <li><b>実践 第二段階</b>：メモ・表・グラフを見て、主張 → 理由 → 具体例 の3つの枠に、文のカードをならべて1段落を組みます（3問）。山には、メモ・表・グラフと合わないカードもまざっています。主張のカードは、＝ の言い方と V の言い方のどちらでも合います。</li>
+      <li>組めた文や段落は、「見ないで打つ」で打てると、色が変わります。やらなくても次へ進めます。</li>
+      <li>実践で組んだ文や、打った文は、ページを閉じると消えます。どこにも残さず、送りません。</li>
+      <li>開いた分岐と、メモ作文で積んだ本数、実践で組めた本数と見ないで打てた本数は、この端末の中にだけ残ります。どこにも送りません。</li>
     </ul>
   </details>
 </div>
 
-<footer>分岐訓練 v4</footer>
+<footer>分岐訓練 v5</footer>
 </div>
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227d"></script>
+<script src="core.js?v=1227e"></script>
 <script>
 (function(){
   "use strict";
   var C=window.BunkiCore, $=function(id){ return document.getElementById(id); };
-  var KEY="bunki_v1";                                   // この端末の中だけの記録（開いた分岐・メモ作文で積んだ本数・実践で書いた本数）
+  var KEY="bunki_v1";                                   // この端末の中だけの記録（開いた分岐・メモ作文で積んだ本数・実践で組めた本数と見ないで打てた本数）
   var VIEWS=["home","quiz","end","les","jis","jend","one","par"];
   var openAll=/[?&]open=all(&|$)/.test(location.search); // 先生のためし用：記録を変えずに全部開ける
   var prog=null, saveOK=true, view="home", movedAt=0;
@@ -1025,55 +1082,78 @@
   $("je_more").addEventListener("click",function(){ if(view==="jend"&&settled()) startJ(); });
   $("je_go").addEventListener("click",jendGo);
 
-  /* ============ 実践 第一段階：メモを見て、一から1文（小テストのくり返し） ============
-     ヒントも枠えらびも出さない。一覧の言い方と合えば積む。合わなかったあとは「この文で進む」（正誤は見ない）。
-     「見本を見て進む」は、何も足さない・引かない。 */
-  var oIn=$("o_in");
+  /* ============ 実践 第一段階：メモを見て、パーツをならべて1文を組む ============
+     ＝ のルートでも V のルートでも組める。合わないときは、パーツが山にもどるだけ（点は引かない）。
+     「見本を見て進む」は、何も足さない・引かない。組めた文は、見ないで打てると色が変わる（やらなくても進める）。 */
+  var oIn=$("o_in"), oRows=[];
 
   function rowsHtml(rows){
     return rows.map(function(r){
       return '<div class="ln"><dt>'+esc(r[0])+'</dt><dd'+(r[2]?' class="en" lang="en"':'')+'>'+esc(r[1])+'</dd></div>'; }).join("");
   }
+  /* 山やならびの中の、おされたボタンの番号（data-put／data-take）。 */
+  function tileOf(e,attr){
+    var t=e.target;
+    while(t&&t!==e.currentTarget){ if(t.getAttribute&&t.getAttribute(attr)!==null) return Number(t.getAttribute(attr)); t=t.parentNode; }
+    return -1;
+  }
 
   function startOne(){
     L=null; stageId="t1"; rounds.t1=(rounds.t1||0)+1;
-    T1=C.makeTest1({last:realLast.t1});
+    T1=C.makeBuild1({last:realLast.t1});
     go("one");
     drawOneStack();
     showOne();
   }
 
+  function drawTiles(){
+    var q=C.build1Step(T1), tiles=q.item.tiles;
+    $("o_line").innerHTML=T1.line.length ? T1.line.map(function(k){
+        return '<button class="tile" type="button" data-take="'+k+'">'+esc(tiles[k])+'</button>'; }).join("")
+      : '<span class="ph" lang="ja">下のパーツをおすと、ここにならびます。ならんだパーツをおすと、山にもどります。</span>';
+    $("o_pile").innerHTML=q.pile.map(function(k){
+      var used=T1.line.indexOf(k)>=0;
+      return '<button class="tile'+(used?' used':'')+'" type="button" data-put="'+k+'"'+(used?' disabled':'')+'>'+esc(tiles[k])+'</button>'; }).join("");
+  }
+
   function showOne(){
-    var q=C.test1Step(T1), st=C.stage("t1");
+    var q=C.build1Step(T1), st=C.stage("t1");
     $("o_no").textContent=(T1.i+1)+" / "+T1.qs.length;
     $("o_stage").textContent=st.no+"　"+st.name+(rounds.t1>1?"（"+rounds.t1+"周目）":"");
     $("o_ask").textContent=st.ask;
     $("o_jp").textContent=q.item.jp;
-    oIn.disabled=false; oIn.value="";
-    show($("o_ok"),true); show($("o_own"),false); show($("o_see"),true);
+    show($("o_build"),true);
+    drawTiles();
     $("o_msg").textContent="";
-    show($("o_checks"),false); show($("o_ans"),false); show($("o_nextRow"),false);
+    show($("o_ans"),false); show($("o_typeBox"),false); show($("o_nextRow"),false);
     movedAt=Date.now();
-    try{ oIn.focus(); }catch(e){}
   }
 
-  function oDone(kind,text,checks){
-    var q=C.test1Step(T1), rows=[["メモ",q.item.jp,""]];
-    if(kind==="plain"){ rows.push(["書いた文",text,"en"]); }
-    else if(kind==="own"){ rows.push(["書いた文",text,"en"]); rows.push(["見本",q.item.full,"en"]); }
-    else rows.push(["見本",q.item.full,"en"]);
-    if(kind!=="seen"){ prog.t.one=(prog.t.one||0)+1; save(); }
-    oIn.disabled=true; show($("o_ok"),false); show($("o_own"),false); show($("o_see"),false);
+  function oPut(k){
+    if(view!=="one"||!T1||k<0) return;
+    if(C.build1Put(T1,k)){ $("o_msg").textContent=""; drawTiles(); }
+    blur();
+  }
+  function oTake(k){
+    if(view!=="one"||!T1||k<0) return;
+    if(C.build1Take(T1,k)){ $("o_msg").textContent=""; drawTiles(); }
+    blur();
+  }
+  function oClear(){
+    if(view!=="one"||!T1) return;
+    if(C.build1Clear(T1)){ $("o_msg").textContent=""; drawTiles(); }
+    blur();
+  }
+
+  /* 組めた・見本を見た あとの画面：文を見せて、「見ないで打つ」と「次へ」を出す。 */
+  function oBuilt(rows,msg){
+    oRows=rows;
+    show($("o_build"),false);
     $("o_ansList").innerHTML=rowsHtml(rows);
     show($("o_ans"),true);
-    if(checks){
-      $("o_checks").innerHTML="形の確認（正しいかどうかは見ていません）"+checks.map(function(c){
-        return '<div'+(c.ok?' class="y"':'')+'>'+(c.ok?"✓ ":"□ ")+esc(c.label)+'</div>'; }).join("");
-    }
-    show($("o_checks"),!!checks);
-    $("o_msg").textContent=kind==="plain" ? "見本の言い方と合いました。下に積みます。"
-      : kind==="own" ? "自分の言い方で進みます。正誤は見ていません。見本とくらべてみよう。"
-      : "見本です。声に出して読んでから、次へ進もう。";
+    $("o_msg").textContent=msg;
+    oIn.value="";
+    show($("o_typeStart"),true); show($("o_typeArea"),false); show($("o_typeBox"),true);
     $("o_next").firstChild.nodeValue=T1.i===T1.qs.length-1?"まとめを見る":"次の問題へ進む";
     show($("o_nextRow"),true);
     drawOneStack();
@@ -1082,34 +1162,74 @@
   }
 
   function oCheck(){
-    if(view!=="one"||!T1||T1.phase!=="type") return;
-    var r=C.test1Try(T1,oIn.value);
-    if(r.res==="skip"||r.res==="empty") return;
-    if(r.res==="ok") return oDone("plain",r.hit,null);
-    $("o_msg").textContent="用意した言い方とは合いませんでした。打ち直すか、「この文で進む」をえらべます（一覧にない言い方は、正しくても合いません）。";
-    show($("o_own"),true);
-    try{ oIn.focus(); }catch(e){}
-  }
-  function oOwn(){
-    if(view!=="one"||!T1||T1.phase!=="type") return;
-    var text=oIn.value.replace(/^\s+|\s+$/g,""), ch=C.test1Own(T1,text);
-    if(ch) oDone("own",text,ch);
+    if(view!=="one"||!T1||T1.phase!=="build") return;
+    var q=C.build1Step(T1), r=C.build1Check(T1);
+    if(r.res==="skip") return;
+    if(r.res==="empty"){ $("o_msg").textContent="パーツを1つでもならべると、たしかめられます。"; return; }
+    if(r.res==="near"){ $("o_msg").textContent="文の形は合っています。メモの中身がぜんぶ入ると積めます。"; return; }
+    if(r.res==="back"){
+      drawTiles();
+      $("o_msg").textContent="パーツが山にもどりました。もう一度、組んでみよう。"+(T1.tries>=2?"＝ のルートか V のルートか、どちらか1つにしぼると組めます。":"");
+      return;
+    }
+    prog.t.one=(prog.t.one||0)+1; save();
+    oBuilt([["メモ",q.item.jp,""],["組んだ文",r.text,"en"],[r.route==="eq"?"V のルートなら":"＝ のルートなら",r.other,"en"]],
+      (r.route==="eq"?"＝":"V")+" のルートで組めました。下に積みます。");
   }
   function oSee(){
-    if(view!=="one"||!T1||T1.phase!=="type") return;
-    if(C.test1See(T1)) oDone("seen","",null);
+    if(view!=="one"||!T1||T1.phase!=="build") return;
+    var q=C.build1Step(T1), r=C.build1See(T1);
+    if(!r) return;
+    oBuilt([["メモ",q.item.jp,""],["＝ のルート",r.eq,"en"],["V のルート",r.v,"en"]],
+      "見本です。＝ のルートでも V のルートでも言えます。声に出して読んでから、次へ進もう。");
   }
+
+  function oTyping(){ return !!T1&&T1.phase==="built"&&!$("o_typeBox").classList.contains("hide")&&!$("o_typeArea").classList.contains("hide"); }
+  function oHide(){
+    if(view!=="one"||!T1||T1.phase!=="built") return;
+    show($("o_ans"),false); show($("o_typeStart"),false); show($("o_typeArea"),true);
+    oIn.value="";
+    $("o_msg").textContent="見ないで、1文を打とう。＝ のルートでも V のルートでも合います。";
+    try{ oIn.focus(); }catch(e){}
+  }
+  function oPeek(){
+    if(view!=="one"||!oTyping()) return;
+    show($("o_ans"),true); show($("o_typeArea"),false); show($("o_typeStart"),true);
+    $("o_msg").textContent="";
+    blur();
+  }
+  function oTypeCheck(){
+    if(view!=="one"||!oTyping()||!T1.cur) return;
+    var was=T1.cur.typed, r=C.build1Type(T1,oIn.value);
+    if(r.res==="skip"||r.res==="empty") return;
+    if(r.res==="miss"){
+      $("o_msg").textContent="まだ合いません。打ち直すか、「もう一度見る」で見てから、また打てます。";
+      try{ oIn.focus(); }catch(e){}
+      return;
+    }
+    if(!was){ prog.t.oneT=(prog.t.oneT||0)+1; save(); }
+    show($("o_typeBox"),false);
+    $("o_ansList").innerHTML=rowsHtml(oRows.concat([["見ないで打てた文",r.hit,"en"]]));
+    show($("o_ans"),true);
+    $("o_msg").textContent="見ないで打てました。色が変わって積まれます。";
+    drawOneStack();
+    blur();
+    movedAt=Date.now();
+  }
+
   function oNext(){
-    if(view!=="one"||!T1||T1.phase!=="done"||!settled()) return;
-    var res=C.test1Next(T1);
+    if(view!=="one"||!T1||T1.phase!=="built"||!settled()) return;
+    var res=C.build1Next(T1);
     if(res==="skip") return;
     if(res==="end") return showOneEnd();
     showOne();
   }
 
   function drawOneStack(){
-    var bars=T1?C.test1Summary(T1).bars:[];
-    $("o_stack").innerHTML=bars.map(function(b){ return '<div class="bar '+(b.kind==="plain"?"gold":"own")+'" lang="en">'+esc(b.text)+'</div>'; }).join("");
+    var bars=T1?C.build1Summary(T1).bars:[];
+    $("o_stack").innerHTML=bars.map(function(b){
+      return '<div class="bar '+(b.kind==="typed"?"typed":"gold")+'" lang="en">'+
+        (b.route==="seen"?"":'<span class="rt" lang="ja">'+(b.route==="eq"?"＝":"V")+'</span>')+esc(b.text)+'</div>'; }).join("");
     show($("o_stackEmpty"),!bars.length);
   }
 
@@ -1131,25 +1251,32 @@
   }
 
   function showOneEnd(){
-    var s=C.test1Summary(T1), parts=[];
+    var s=C.build1Summary(T1), built=s.eq+s.v;
     realLast.t1=s.ids;
-    if(s.plain) parts.push("見本の言い方と合った文 "+s.plain+" 本");
-    if(s.own) parts.push("自分の言い方で進んだ文 "+s.own+" 本");
-    realEnd(s.plain===s.total ? s.total+"問ぜんぶ、見本の言い方と合いました。"
-        : parts.length ? "この周で書いた文："+(s.plain+s.own)+" 本（"+parts.join("・")+"）"
-        : s.total+"問の見本を、最後まで見ました。もう1周で、1文ずつ書いてみよう。",
-      "この端末でこれまでに実践で書いた文："+prog.t.one+" 本"+(saveOK?"":"（この端末では記録を残せない設定です）"));
+    var good=built===s.total ? s.total+"問ぜんぶ、パーツで組めました（＝ のルート "+s.eq+" 本・V のルート "+s.v+" 本）。"
+      : built ? "この周で組めた文："+built+" 本（＝ のルート "+s.eq+" 本・V のルート "+s.v+" 本）。"
+      : s.total+"問の見本を、最後まで見ました。もう1周で、1文ずつ組んでみよう。";
+    if(s.typed) good+="見ないで打てた文："+s.typed+" 本。";
+    realEnd(good,
+      '<p class="hint">次の周は、もう一方のルートでも組めます。</p>'+
+      '<p class="hint">この端末でこれまでに実践で組めた文：'+prog.t.one+' 本（そのうち、見ないで打てた文 '+prog.t.oneT+' 本）'+(saveOK?"":"（この端末では記録を残せない設定です）")+'</p>');
     drawOneStack();
   }
 
+  $("o_pile").addEventListener("click",function(e){ oPut(tileOf(e,"data-put")); });
+  $("o_line").addEventListener("click",function(e){ oTake(tileOf(e,"data-take")); });
   $("o_ok").addEventListener("click",oCheck);
-  $("o_own").addEventListener("click",oOwn);
+  $("o_clear").addEventListener("click",oClear);
   $("o_see").addEventListener("click",oSee);
+  $("o_hide").addEventListener("click",oHide);
+  $("o_peek").addEventListener("click",oPeek);
+  $("o_typeOk").addEventListener("click",oTypeCheck);
   $("o_next").addEventListener("click",function(){ oNext(); });
 
-  /* ============ 実践 第二段階：メモ・表・グラフを見て、理由と具体例つきの1段落 ============
-     正誤は見ない。形だけを見て、そろったものに印をつける（ふえるだけ）。そのあと、見本を横にならべる。
-     書いた段落は、どこにも残さない・送らない。 */
+  /* ============ 実践 第二段階：メモ・表・グラフを見て、カードをならべて1段落を組む ============
+     枠は 主張 → 理由 → 具体例 の3つ。山には、資料と合わないカードがまざっている。主張は ＝ の言い方でも V の言い方でも合う。
+     合わないときは、カードが山にもどるだけ（点は引かない）。組めた段落は、見ないで打てると色が変わる（やらなくても進める）。
+     打った段落は、どこにも残さない・送らない。 */
   var pIn=$("p_in");
 
   function srcHtml(src){
@@ -1163,84 +1290,164 @@
       return '<div class="gbar" lang="en"><span>'+esc(it[0])+'</span><span class="b"><i style="width:'+(max?Math.round(it[1]/max*100):0)+'%"></i></span><span class="v">'+esc(it[1])+'</span></div>';
     }).join("")+'<div class="unit" lang="en">('+esc(src.unit)+')</div>';
   }
+  function srcWord(src){ return src.kind==="memo"?"メモ":src.kind==="table"?"表":"グラフ"; }
 
-  function marksHtml(marks){
-    return marks.map(function(m){ return '<span'+(m.ok?' class="on"':'')+'>'+(m.ok?"✓ ":"□ ")+esc(m.label)+'</span>'; }).join("");
+  function marksHtml(hit){
+    return C.SLOTS2.map(function(lab,n){ return '<span'+(hit[n]?' class="on"':'')+'>'+(hit[n]?"✓ ":"□ ")+esc(lab)+'の文</span>'; }).join("");
   }
 
   function startPar(){
     L=null; stageId="t2"; rounds.t2=(rounds.t2||0)+1;
-    T2=C.makeTest2({last:realLast.t2});
+    T2=C.makeBuild2({last:realLast.t2});
     go("par");
     showPar();
   }
 
+  function drawCards(){
+    var q=C.build2Step(T2), cards=q.task.cards;
+    $("p_slots").innerHTML=C.SLOTS2.map(function(lab,n){
+      var k=T2.line[n];
+      return '<div class="bslot"><span class="lab">'+esc(lab)+'</span>'+(k===null
+        ? '<span class="hole">ここにカードが入ります</span>'
+        : '<button class="hole on" type="button" lang="en" data-take="'+k+'">'+esc(cards[k].t)+'</button>')+'</div>'; }).join("");
+    $("p_pile").innerHTML=q.pile.map(function(k){
+      var used=T2.line.indexOf(k)>=0;
+      return '<button class="cardt'+(used?' used':'')+'" type="button" data-put="'+k+'"'+(used?' disabled':'')+'>'+esc(cards[k].t)+'</button>'; }).join("");
+  }
+
   function showPar(){
-    var q=C.test2Step(T2), st=C.stage("t2");
+    var q=C.build2Step(T2), st=C.stage("t2");
     $("p_no").textContent=(T2.i+1)+" / "+T2.qs.length;
     $("p_stage").textContent=st.no+"　"+st.name+(rounds.t2>1?"（"+rounds.t2+"周目）":"");
-    $("p_cap").textContent=(q.src.kind==="memo"?"メモ":q.src.kind==="table"?"表":"グラフ")+"　"+q.cap;
-    $("p_src").innerHTML=srcHtml(q.src);
-    $("p_ask").textContent=q.ask;
-    pIn.value=""; show($("p_write"),true);
+    $("p_cap").textContent=srcWord(q.task.src)+"　"+q.task.cap;
+    $("p_src").innerHTML=srcHtml(q.task.src);
+    $("p_ask").textContent=q.task.ask;
+    show($("p_build"),true);
+    drawCards();
     $("p_msg").textContent="";
     $("p_marks").innerHTML=""; show($("p_marks"),false);
-    show($("p_pair"),false); show($("p_nextRow"),false);
+    show($("p_done"),false); show($("p_typeBox"),false); show($("p_nextRow"),false);
     movedAt=Date.now();
     window.scrollTo(0,0);
   }
 
-  function pCheck(){
-    if(view!=="par"||!T2||T2.phase!=="write") return;
-    var r=C.test2Check(T2,pIn.value);
-    if(r.res==="skip") return;
-    if(r.res==="empty"){ $("p_msg").textContent="英語で1文でも書くと、たしかめられます。"; try{ pIn.focus(); }catch(e){} return; }
-    $("p_marks").innerHTML=marksHtml(r.marks); show($("p_marks"),true);
-    $("p_msg").textContent=r.got===C.PARA_MARKS
-      ? "5つ、ぜんぶそろいました。「見本とならべる」で、見本とくらべてみよう。"
-      : "そろったもの "+r.got+" つ。書き足して、もう一度たしかめられます。印がへることはありません。";
+  function pPut(k){
+    if(view!=="par"||!T2||k<0) return;
+    if(C.build2Put(T2,k)){ $("p_msg").textContent=""; drawCards(); }
+    blur();
+  }
+  function pTake(k){
+    if(view!=="par"||!T2||k<0) return;
+    if(C.build2Take(T2,k)){ $("p_msg").textContent=""; drawCards(); }
+    blur();
+  }
+  function pClear(){
+    if(view!=="par"||!T2) return;
+    if(C.build2Clear(T2)){ $("p_msg").textContent=""; drawCards(); }
+    blur();
   }
 
-  function pSee(){
-    if(view!=="par"||!T2||T2.phase!=="write") return;
-    var q=C.test2Step(T2), r=C.test2Show(T2,pIn.value);
-    if(!r) return;
-    if(r.written){ prog.t.para=(prog.t.para||0)+1; save(); }
-    show($("p_write"),false);
-    $("p_marks").innerHTML=marksHtml(r.marks); show($("p_marks"),true);
-    $("p_mine").textContent=r.written?T2.res[T2.res.length-1].text:"（書いていません）";
-    $("p_model").textContent=r.model;
-    show($("p_pair"),true);
-    $("p_msg").textContent=r.written
-      ? "そろったもの "+r.got+" つ。正誤は見ていません。見本とくらべて、使える言い方をさがそう。"
-      : "見本です。主張 → 理由 → 具体例 のならびを見てから、次へ進もう。";
+  function pBuilt(head,sens,other,msg){
+    show($("p_build"),false);
+    $("p_done").className="pbox";
+    $("p_doneH").textContent=head;
+    $("p_para").textContent=sens.join(" ");
+    $("p_other").textContent=other;
+    $("p_msg").textContent=msg;
+    pIn.value="";
+    $("p_marks").innerHTML=""; show($("p_marks"),false);
+    show($("p_typeStart"),true); show($("p_typeArea"),false); show($("p_typeBox"),true);
     $("p_next").firstChild.nodeValue=T2.i===T2.qs.length-1?"まとめを見る":"次のお題へ進む";
     show($("p_nextRow"),true);
     blur();
     movedAt=Date.now();
   }
+  function otherLine(route,text){ return "主張は、"+(route==="eq"?"V":"＝")+" の言い方でも言えます： "+text; }
+
+  function pCheck(){
+    if(view!=="par"||!T2||T2.phase!=="build") return;
+    var q=C.build2Step(T2), r=C.build2Check(T2);
+    if(r.res==="skip") return;
+    if(r.res==="short"){ $("p_msg").textContent="カードを3まいならべると、たしかめられます。"; return; }
+    if(r.res==="back"){
+      drawCards();
+      $("p_msg").textContent="カードが山にもどりました。"+srcWord(q.task.src)+"と合うカードを、主張 → 理由 → 具体例 の順にならべてみよう。";
+      return;
+    }
+    prog.t.para=(prog.t.para||0)+1; save();
+    pBuilt("組んだ段落",r.sens,otherLine(r.route,r.other),"主張を "+(r.route==="eq"?"＝":"V")+" の言い方にして、1段落が組めました。");
+  }
+  function pSee(){
+    if(view!=="par"||!T2||T2.phase!=="build") return;
+    var r=C.build2See(T2);
+    if(!r) return;
+    pBuilt("見本",r.sens,otherLine("eq",r.other),"見本です。主張 → 理由 → 具体例 のならびを見てから、次へ進もう。");
+  }
+
+  function pTyping(){ return !!T2&&T2.phase==="built"&&!$("p_typeBox").classList.contains("hide")&&!$("p_typeArea").classList.contains("hide"); }
+  function pHide(){
+    if(view!=="par"||!T2||T2.phase!=="built") return;
+    show($("p_done"),false); show($("p_typeStart"),false); show($("p_typeArea"),true);
+    $("p_msg").textContent="見ないで、1段落を打とう。主張は ＝ の言い方でも V の言い方でも合います。";
+    try{ pIn.focus(); }catch(e){}
+  }
+  function pPeek(){
+    if(view!=="par"||!pTyping()) return;
+    show($("p_done"),true); show($("p_typeArea"),false); show($("p_typeStart"),true);
+    $("p_msg").textContent="";
+    blur();
+  }
+  function pTypeCheck(){
+    if(view!=="par"||!pTyping()||!T2.cur) return;
+    var was=T2.cur.typed, r=C.build2Type(T2,pIn.value);
+    if(r.res==="skip") return;
+    if(r.res==="empty"){ $("p_msg").textContent="英語で1文でも打つと、たしかめられます。"; try{ pIn.focus(); }catch(e){} return; }
+    $("p_marks").innerHTML=marksHtml(r.hit); show($("p_marks"),true);
+    if(r.best<r.all){
+      $("p_msg").textContent="見ないで打てた文 "+r.best+" / "+r.all+"。書き足して、もう一度たしかめられます。印がへることはありません。";
+      try{ pIn.focus(); }catch(e){}
+      return;
+    }
+    if(was<r.all){ prog.t.paraT=(prog.t.paraT||0)+1; save(); }
+    show($("p_typeBox"),false);
+    $("p_done").className="pbox typed";
+    $("p_msg").textContent="3文とも、見ないで打てました。色が変わりました。";
+    blur();
+    movedAt=Date.now();
+  }
 
   function pNext(){
-    if(view!=="par"||!T2||T2.phase!=="shown"||!settled()) return;
-    var res=C.test2Next(T2);
+    if(view!=="par"||!T2||T2.phase!=="built"||!settled()) return;
+    var res=C.build2Next(T2);
     if(res==="skip") return;
     if(res==="end") return showParEnd();
     showPar();
   }
 
   function showParEnd(){
-    var s=C.test2Summary(T2);
+    var s=C.build2Summary(T2);
     realLast.t2=s.ids;
     var items=s.rows.map(function(r){
-      return '<div class="item"><div class="g">'+esc(r.cap)+'</div><div class="s">'+(r.written?"そろったもの "+r.got+" つ":"見本を見ました")+'</div></div>'; }).join("")+
-      '<p class="hint">この端末でこれまでに実践で書いた段落：'+prog.t.para+' 本'+(saveOK?"":"（この端末では記録を残せない設定です）")+'</p>';
-    realEnd(s.got===s.max ? s.total+"問とも、5つぜんぶそろいました。"
-        : s.written ? "この周で書いた段落："+s.written+" 本。そろったもの：あわせて "+s.got+" こ"
-        : s.total+"問の見本を、最後まで見ました。もう1周で、1段落ずつ書いてみよう。", items);
+      return '<div class="item"><div class="g">'+esc(r.cap)+'</div><div class="s">'+
+        (r.route==="seen"?"見本を見ました":"カードで組めました（主張は "+(r.route==="eq"?"＝":"V")+" の言い方）")+
+        (r.typed?"・見ないで打てた文 "+r.typed+" / "+C.SLOTS2.length:"")+'</div></div>'; }).join("")+
+      '<p class="hint">次の周は、主張をもう一方の言い方でも組めます。</p>'+
+      '<p class="hint">この端末でこれまでに実践で組めた段落：'+prog.t.para+' 本（そのうち、3文とも見ないで打てた段落 '+prog.t.paraT+' 本）'+(saveOK?"":"（この端末では記録を残せない設定です）")+'</p>';
+    var good=s.built===s.total ? s.total+"問とも、カードで1段落が組めました。"
+      : s.built ? "この周で組めた段落："+s.built+" 本。"
+      : s.total+"問の見本を、最後まで見ました。もう1周で、1段落ずつ組んでみよう。";
+    if(s.typed) good+="見ないで打てた文：あわせて "+s.typed+" 文。";
+    realEnd(good,items);
   }
 
+  $("p_pile").addEventListener("click",function(e){ pPut(tileOf(e,"data-put")); });
+  $("p_slots").addEventListener("click",function(e){ pTake(tileOf(e,"data-take")); });
   $("p_ok").addEventListener("click",pCheck);
+  $("p_clear").addEventListener("click",pClear);
   $("p_see").addEventListener("click",pSee);
+  $("p_hide").addEventListener("click",pHide);
+  $("p_peek").addEventListener("click",pPeek);
+  $("p_typeOk").addEventListener("click",pTypeCheck);
   $("p_next").addEventListener("click",function(){ pNext(); });
 
   /* ============ キーボード ============
@@ -1265,7 +1472,7 @@
       e.preventDefault();
       if(t.id==="j_in") jCheck();
       else if(t.id==="l_in") lCheck();
-      else if(t.id==="o_in") oCheck();
+      else if(t.id==="o_in") oTypeCheck();
       return;
     }
     if(!k) return;
@@ -1286,9 +1493,11 @@
       if(J&&J.phase==="frame"&&(k==="eq"||k==="v")){ e.preventDefault(); jFrame(k); }
       else if(J&&J.phase==="done"&&goKey){ e.preventDefault(); jNext(); }
     } else if(view==="one"){
-      if(T1&&T1.phase==="done"&&goKey){ e.preventDefault(); oNext(); }
+      if(T1&&T1.phase==="build"&&k==="enter"){ e.preventDefault(); oCheck(); }
+      else if(T1&&T1.phase==="built"&&goKey){ e.preventDefault(); if(oTyping()){ try{ oIn.focus(); }catch(x){} } else oNext(); }
     } else if(view==="par"){
-      if(T2&&T2.phase==="shown"&&goKey){ e.preventDefault(); pNext(); }
+      if(T2&&T2.phase==="build"&&k==="enter"){ e.preventDefault(); pCheck(); }
+      else if(T2&&T2.phase==="built"&&goKey&&!pTyping()){ e.preventDefault(); pNext(); }
     } else if(view==="jend"){
       if(goKey&&settled()){ e.preventDefault(); if(!$("je_go").classList.contains("hide")) jendGo(); else startJ(); }
     }
