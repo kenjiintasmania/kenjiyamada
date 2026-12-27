@@ -121,7 +121,7 @@
       ],
       paras: [
         ["The four get on a small boat. The orangutan rows the boat. He is strong. But he is slow. They get to the island at night.",
-         "4人は小さな船に乗ります。オランウータンが船をこぎます。力持ちです。でも、おそいのです。島に着くころには、夜になっています。"],
+         "柿太郎と3びきは、小さな船に乗ります。オランウータンが船をこぎます。力持ちです。でも、おそいのです。島に着くころには、夜になっています。"],
         ["\"WAAAH!\" A big voice! A big man comes. His face is red.",
          "「うおおお！」 大きな声です！ 大きな男が来ます。顔がまっ赤です。"],
         ["The wolf hides. The orangutan runs, but he is slow. The chicken can't fly away.",
