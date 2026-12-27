@@ -7,7 +7,7 @@
 <title>分岐訓練｜言いたいことを英語の形にする順番</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🔀</text></svg>">
 <!--
-  bunki/index.html ─ 分岐訓練（v7・2026-12-27）
+  bunki/index.html ─ 分岐訓練（v8・2026-12-27）
 
    先生の依頼（2026-12-27）：新しい自分の発想を英語の形にするときの、思考回路の分岐の訓練。
      ・ウォーミングアップ＝タイピング例文の ＝ V 分析（typing/ の「＝ か V か」。ここからは入口を出すだけ）。
@@ -21,8 +21,10 @@
      ・3つの帯（先生の依頼）：訓練（第1〜第5分岐）→ 練習試合（メモ作文＝v3 までの「実践」と、第6〜第9分岐）→ 実践。
        練習試合の行は、明るい版はアンバー、暗い版はダークパープル。実践の行は、明るい版はゴールド、暗い版はビビッドパープル。
      ・実践＝パーツ並べかえの作文・2段階（先生の依頼「＝ と V、どっちにも文章が成立するような、間違った選択肢付きのパーツ並べかえ作文」）。
-       第一段階：メモを見て、山のパーツをならべて1文を組む（＝ のルートでも V のルートでも組める。ルートを混ぜた組み立てだけが通らない）。
-       第二段階：メモ・表・グラフを見て、主張・理由・具体例のカードをならべて1段落を組む（資料と合わないカードがまざっている）。
+       第一段階：メモを見て、山のパーツをならべて1文を組む（＝ のルートでも V のルートでも組める。ルートを混ぜた組み立ては通らない。
+                 v8 から、山に動詞の形ちがい・always・打ち消し・たずねる形のパーツもまざる。合わないときは、パーツが山にもどるだけ）。
+       第二段階：メモ・表・グラフを見て、主張・理由・具体例・しめのカードをならべて1段落を組む
+                 （資料と合わないカードと、資料には合うが理由や例になっていないカードがまざっている。v8 から4つの枠・カード7まい）。
        合わないときは、パーツが山にもどるだけ。組めた文は、見ないで打てると別の色になる。v4 の打ちこみ式の実践は、この形に置きかえた（履歴に残っている）。
        書いた文や段落は、どこにも残さない・送らない（AI にも見せない）。見るのは形だけで、点は足すだけ。
      ・実践 第三段階（先生の依頼「満点までいけた場合、今度は答えの決まってない自分の意見からのスピーチや作文。ここで初めて AI モードに投げる」）。
@@ -33,7 +35,8 @@
        「実力診断モードの得点が、回数とともに上がっていくのが記録されるようにしたい。つまり、二列になっている」）。
        左の列＝ウォーミングアップから始まって、訓練をこなすごとに下へ開く（これまでの並び）。
        右の列＝実力診断モード。最初から使える。測り方は第三段階と同じで、記録のあとに「いま足りないもの」と、それを練習できる左の分岐を出す。
-       右の列には、記録した回ごとに、文法・構造・主張を横に積んだ棒を、回数の順に上からならべる（第三段階の回も同じならびに入る）。
+       右の列には、記録した回ごとに、構造の4つのランプ（主張・理由・具体例・しめ）と、文法・主張を横に積んだ棒を、回数の順に上からならべる
+       （第三段階の回も同じならびに入る）。v8 から、構造は棒に積まずランプで見せる（長く話した回でも、構造ののびが見えるように）。
        ねらい：棒がのびなければ、左の列をウォーミングアップから順に開けていけばいい、と生徒が自分で分かること。
    方針：減点しない。ちがうものをえらんでも、進まないだけ。
 
@@ -53,7 +56,7 @@
     --r-bg:linear-gradient(135deg,#fff3ae 0%,#f6cf4a 55%,#e6b422 100%); --r-line:#a97800; --r-ink:#2e2200; --r-mute:#5e4500; --r-solid:#e6b422; --r-soft:#fff3c2;
     /* t＝実践で、見ないで打てた文の色 */
     --t-line:#6d28d9; --t-soft:#ece2ff;
-    /* d＝実力診断の棒の3色（文法・構造・主張）。色は名前の代わりではなく、棒の下に数も書く */
+    /* d＝実力診断の3色（棒＝文法 g・主張 k／ランプ＝構造 s）。色は名前の代わりではなく、棒の下に数も書き、ランプには名前を書く */
     --d-g:#257de0; --d-s:#f47230; --d-k:#00b894;
     color-scheme:light;
   }
@@ -127,7 +130,14 @@
   .dadv li{margin:3px 0}
   .dleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;font-size:12.5px;color:var(--mute)}
   .dleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .dleg i.g,.dbar i.g{background:var(--d-g)} .dleg i.s,.dbar i.s{background:var(--d-s)} .dleg i.k,.dbar i.k{background:var(--d-k)}
+  .dleg i.g,.dbar i.g{background:var(--d-g)} .dleg i.s{background:var(--d-s);border-radius:50%} .dleg i.k,.dbar i.k{background:var(--d-k)}
+  /* 構造のランプ：入っていた部分は ぬりつぶしの丸＋こい字、まだの部分は 輪だけ＋うすい字（色だけで分けない） */
+  .dviz{min-width:0}
+  .dlamps{display:flex;flex-wrap:wrap;gap:1px 10px;margin:0 0 4px;font-size:11.5px;line-height:1.5;color:var(--mute)}
+  .dlamps span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .dlamps i{display:block;width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:2px solid var(--mute);opacity:.6}
+  .dlamps .on{color:var(--ink);font-weight:bold}
+  .dlamps .on i{border-color:var(--d-s);background:var(--d-s);opacity:1}
   .drow{display:grid;grid-template-columns:2.2em 1fr;gap:1px 8px;align-items:center;margin-top:9px}
   .drow .dn{font-family:var(--mono);font-size:13px;font-weight:bold;color:var(--mute);text-align:right}
   .dbar{display:flex;gap:2px;height:18px;min-width:0}
@@ -277,7 +287,8 @@
   .tile{font:inherit;font-family:var(--mono);font-size:17px;line-height:1.3;min-height:44px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer;overflow-wrap:anywhere;text-align:left}
   .tile.used{opacity:.28;border-style:dashed;cursor:default}
   .lineBox .tile{border-color:var(--r-line);background:var(--r-soft);font-weight:bold}
-  /* カード（第二段階）：主張・理由・具体例の3つの枠と、カードの山。 */
+  .lineBox .qend{font-family:var(--mono);font-size:22px;font-weight:bold;align-self:center;color:var(--ink)}
+  /* カード（第二段階）：主張・理由・具体例・しめの4つの枠と、カードの山。 */
   .bslots{display:flex;flex-direction:column;gap:6px;margin:4px 0 0}
   .bslot{display:grid;grid-template-columns:4.2em 1fr;gap:8px;align-items:stretch}
   .bslot .lab{font-size:13px;font-weight:bold;color:var(--mute);display:flex;align-items:center}
@@ -359,7 +370,7 @@
     <div id="stageList"></div>
     <p class="hint" id="h_note"></p>
   </div>
-  <!-- 右の列：実力診断モード。最初から使える。記録した回ごとに、3つの数を横に積んだ棒が上から下へならぶ -->
+  <!-- 右の列：実力診断モード。最初から使える。記録した回ごとに、構造のランプと、文法・主張を横に積んだ棒が上から下へならぶ -->
   <div class="card colR">
     <h2>実力をはかる</h2>
     <button type="button" class="stage diag" id="d_go">
@@ -368,8 +379,8 @@
       <span class="st" id="d_st">はかる</span>
     </button>
     <div class="dadv hide" id="d_adv"></div>
-    <div class="band"><b>記録</b><span>1回ごとに、3つの数を横に積みます</span></div>
-    <div class="dleg" aria-hidden="true"><span><i class="g"></i>文法</span><span><i class="s"></i>構造</span><span><i class="k"></i>主張</span></div>
+    <div class="band"><b>記録</b><span>1回ごとに、構造のランプと、文法・主張の棒が出ます</span></div>
+    <div class="dleg" aria-hidden="true"><span><i class="s"></i>構造（入っていた部分のランプがつく）</span><span><i class="g"></i>文法</span><span><i class="k"></i>主張</span></div>
     <div id="d_bars" role="list" aria-label="診断の記録"></div>
     <p class="hint" id="d_note"></p>
   </div>
@@ -678,7 +689,7 @@
       <li>ページは2列です。<b>左の列</b>は、ウォーミングアップから始まって、進めるごとに下の分岐が開きます。<b>右の列</b>は、実力診断モードです。</li>
       <li><b>実力診断モード</b>：いつでも使えます。やり方は実践 第三段階と同じで、自分の意見を AIモードに話すか書いて、最後の結果を貼ります。うまく言えなくてかまいません。言えたところまでが、その回の記録です。</li>
       <li>診断のあとに、<b>いま足りないもの</b>が1つと、それを練習できる左の分岐が出ます。分岐一覧では、その分岐に「診断の見立て」の印がつきます。</li>
-      <li>右の列には、記録した回ごとに、文法・構造・主張を横に積んだ棒が、回数の順に上からならびます。点は足すだけで、引きません。棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。</li>
+      <li>右の列には、記録した回ごとに、構造のランプ（主張・理由・具体例・しめ のうち、入っていた部分がつく）と、文法・主張を横に積んだ棒が、回数の順に上からならびます。点は足すだけで、引きません。棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。</li>
       <li>左の列は、第1分岐から始めます。最後の問題まで進むとクリアで、次の分岐が開きます。</li>
       <li><b>第1分岐</b>：「〜をいいたいとき」を見て、<b>＝</b>（左右でつりあう情報をならべる）か <b>V</b>（動作を言う）かをえらびます。キーボードは <b>F</b>（＝）・<b>J</b>（V）。</li>
       <li><b>第2〜第5分岐</b>：前半は ＝ の文、後半は V の文です。日本語を見て、（　）に入るものをえらびます。キーボードは <b>1</b>〜<b>4</b>。</li>
@@ -689,9 +700,9 @@
       <li><b>第6〜第9分岐</b>：メモ作文のお題を最後まで進めると開きます。どの分岐も、はじめに<b>入力練習</b>（出ている語句を見て、同じに打つ）、そのあと<b>使い分け</b>（日本語を見て、下の語句からえらんで打つ）です。</li>
       <li>使い分けでつまったら、ヒントを自分で開けられます。目標の文と合わなかったあとは、「自分の言い方で進む」もえらべます（正誤は見ません。見本とならべて出ます）。</li>
       <li><b>第8分岐</b>は、意見・理由・例の3文を打ってから、1パラグラフに広げます。<b>第9分岐</b>は、キーセンテンスをならべてから、段落に広げます。打った文は下にまとまります。</li>
-      <li><b>実践 第一段階</b>：第9分岐をクリアすると開きます。メモを見て、山のパーツをならべて1文の英語を組みます（6問）。＝ のルートでも V のルートでも組めます。パーツをおすと上にならび、ならんだパーツをおすと山にもどります。</li>
+      <li><b>実践 第一段階</b>：第9分岐をクリアすると開きます。メモを見て、山のパーツをならべて1文の英語を組みます（6問）。＝ のルートでも V のルートでも組めます。山には、動詞の形ちがい（play と plays など）・always・打ち消す・たずねる のパーツもまざっていて、使わないパーツが残ります。パーツをおすと上にならび、ならんだパーツをおすと山にもどります。</li>
       <li>「たしかめる」をおして合わなかったときは、パーツが山にもどるだけです。点はへりません。何度でも組み直せます。「見本を見て進む」もえらべます。</li>
-      <li><b>実践 第二段階</b>：メモ・表・グラフを見て、主張 → 理由 → 具体例 の3つの枠に、文のカードをならべて1段落を組みます（3問）。山には、メモ・表・グラフと合わないカードもまざっています。主張のカードは、＝ の言い方と V の言い方のどちらでも合います。</li>
+      <li><b>実践 第二段階</b>：メモ・表・グラフを見て、主張 → 理由 → 具体例 → しめ の4つの枠に、文のカードをならべて1段落を組みます（3問）。山には、メモ・表・グラフと合わないカードと、合ってはいるけれど主張の理由や例になっていないカードもまざっています。主張のカードは、＝ の言い方と V の言い方のどちらでも合います。</li>
       <li>組めた文や段落は、「見ないで打つ」で打てると、色が変わります。やらなくても次へ進めます。</li>
       <li>実践の第一段階・第二段階で組んだ文や、打った文は、ページを閉じると消えます。どこにも残さず、送りません。</li>
       <li><b>実践 第三段階</b>：第一段階の6問と、第二段階の3問を、どちらも見本を見ずに組めると開きます。答えの決まっていないお題に、自分の意見を英語で言います。聞き手は AIモードです。打つ（作文）か、声で話す（スピーチ）かをえらべます。</li>
@@ -702,12 +713,12 @@
   </details>
 </div>
 
-<footer>分岐訓練 v7</footer>
+<footer>分岐訓練 v8</footer>
 </div>
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227i"></script>
+<script src="core.js?v=1227j"></script>
 <script>
 (function(){
   "use strict";
@@ -780,7 +791,8 @@
     $("h_note").textContent=note.join(" ");
     go("home");
   }
-  /* 右の列：実力診断の入口、前の回の見立て、回ごとの棒（古い回が上、新しい回が下）。数は足した数だけで、合計の数字は作らない。 */
+  /* 右の列：実力診断の入口、前の回の見立て、回ごとのランプと棒（古い回が上、新しい回が下）。数は足した数だけで、合計の数字は作らない。
+     構造は4つのランプ（入っていた部分がつく）。棒に積むのは文法と主張。 */
   var D_KEEP=12;
   function aimWhere(adv,aim){
     if(!adv||!adv.main||!aim) return "";
@@ -788,6 +800,10 @@
     if(opened(aim)) return "練習できる所："+rg+(rg?"いまは ":"")+nm;
     var nx=null; C.STAGES.forEach(function(s){ if(!nx&&opened(s.id)&&!C.isClear(prog,s.id)) nx=s; });
     return "練習できる所："+rg+nm+"（左の列を上から進めると開きます"+(nx?"。いまは "+nx.no+" から":"")+"）";
+  }
+  function lampWord(lamps){
+    var on=lamps.filter(function(l){ return l.on; }).map(function(l){ return l.ja; }), off=lamps.filter(function(l){ return !l.on; }).map(function(l){ return l.ja; });
+    return "構造："+(on.length?on.join("・")+" が入っていた":"")+(on.length&&off.length?"。":"")+(off.length?off.join("・")+" はこれから":"");
   }
   function drawDiag(o,last,adv,aim){
     var nd=o.list.filter(function(x){ return x.mode==="d"; }).length;
@@ -803,7 +819,9 @@
     $("d_bars").innerHTML=bars.rows.map(function(r,i){
       var e=r.e, tip=r.no+"回め　"+C.ikenBrief(e);
       return '<div class="drow'+(i===bars.rows.length-1?" now":"")+'" role="listitem" title="'+esc(tip)+'"><span class="dn">'+r.no+'</span>'+
-        '<span class="dbar"><i class="g" style="width:'+r.g+'%"></i><i class="s" style="width:'+r.s+'%"></i><i class="k" style="width:'+r.k+'%"></i></span>'+
+        '<span class="dviz"><span class="dlamps" role="img" aria-label="'+esc(lampWord(r.lamps))+'">'+r.lamps.map(function(l){
+          return '<span'+(l.on?' class="on"':'')+'><i></i>'+esc(l.ja)+'</span>'; }).join("")+'</span>'+
+        '<span class="dbar"><i class="g" style="width:'+r.g+'%"></i><i class="k" style="width:'+r.k+'%"></i></span></span>'+
         '<span class="dm"><b>'+esc(C.ikenBrief(e))+'</b>　'+esc(ikWhen(e.t))+' '+(e.input==="voice"?"🎤":"⌨️")+' <span class="dtag">'+(e.mode==="d"?"診断":"実践")+'</span></span></div>'; }).join("");
     $("d_note").textContent=bars.total
       ? (bars.hidden?"新しい "+bars.rows.length+" 回ぶんです（ぜんぶで "+bars.total+" 回）。":"")+"棒がのびないときは、左の列をウォーミングアップから順に進めると、のびる材料が増えます。"
@@ -1320,7 +1338,8 @@
   function drawTiles(){
     var q=C.build1Step(T1), tiles=q.item.tiles;
     $("o_line").innerHTML=T1.line.length ? T1.line.map(function(k){
-        return '<button class="tile" type="button" data-take="'+k+'">'+esc(tiles[k])+'</button>'; }).join("")
+        return '<button class="tile" type="button" data-take="'+k+'">'+esc(tiles[k])+'</button>'; }).join("")+
+        (q.item.end==="?"?'<span class="qend" aria-label="たずねる文">?</span>':"")
       : '<span class="ph" lang="ja">下のパーツをおすと、ここにならびます。ならんだパーツをおすと、山にもどります。</span>';
     $("o_pile").innerHTML=q.pile.map(function(k){
       var used=T1.line.indexOf(k)>=0;
@@ -1381,7 +1400,8 @@
     if(r.res==="near"){ $("o_msg").textContent="文の形は合っています。メモの中身がぜんぶ入ると積めます。"; return; }
     if(r.res==="back"){
       drawTiles();
-      $("o_msg").textContent="パーツが山にもどりました。もう一度、組んでみよう。"+(T1.tries>=2?"＝ のルートか V のルートか、どちらか1つにしぼると組めます。":"");
+      $("o_msg").textContent="パーツが山にもどりました。もう一度、組んでみよう。"+(T1.tries<2?"":
+        r.why==="mix"?"＝ のルートか V のルートか、どちらか1つにしぼると組めます。":"メモをもう一度見て、主語に合う動詞の形と、パーツの順番をたしかめると組めます。");
       return;
     }
     prog.t.one=(prog.t.one||0)+1; save();
@@ -1501,7 +1521,7 @@
   $("o_next").addEventListener("click",function(){ oNext(); });
 
   /* ============ 実践 第二段階：メモ・表・グラフを見て、カードをならべて1段落を組む ============
-     枠は 主張 → 理由 → 具体例 の3つ。山には、資料と合わないカードがまざっている。主張は ＝ の言い方でも V の言い方でも合う。
+     枠は 主張 → 理由 → 具体例 → しめ の4つ。山には、資料と合わないカードと、資料には合うが理由や例になっていないカードがまざっている。主張は ＝ の言い方でも V の言い方でも合う。
      合わないときは、カードが山にもどるだけ（点は引かない）。組めた段落は、見ないで打てると色が変わる（やらなくても進める）。
      打った段落は、どこにも残さない・送らない。 */
   var pIn=$("p_in");
@@ -1595,10 +1615,11 @@
     if(view!=="par"||!T2||T2.phase!=="build") return;
     var q=C.build2Step(T2), r=C.build2Check(T2);
     if(r.res==="skip") return;
-    if(r.res==="short"){ $("p_msg").textContent="カードを3まいならべると、たしかめられます。"; return; }
+    if(r.res==="short"){ $("p_msg").textContent="カードを"+C.SLOTS2.length+"まいならべると、たしかめられます。"; return; }
     if(r.res==="back"){
       drawCards();
-      $("p_msg").textContent="カードが山にもどりました。"+srcWord(q.task.src)+"と合うカードを、主張 → 理由 → 具体例 の順にならべてみよう。";
+      $("p_msg").textContent="カードが山にもどりました。"+srcWord(q.task.src)+"と合うカードを、"+C.SLOTS2.join(" → ")+" の順にならべてみよう。"+
+        (r.side?srcWord(q.task.src)+"と食いちがっていなくても、主張の理由や例になっていないカードがまざっています。":"");
       return;
     }
     prog.t.para=(prog.t.para||0)+1; save();
@@ -1608,7 +1629,7 @@
     if(view!=="par"||!T2||T2.phase!=="build") return;
     var r=C.build2See(T2);
     if(!r) return;
-    pBuilt("見本",r.sens,otherLine("eq",r.other),"見本です。主張 → 理由 → 具体例 のならびを見てから、次へ進もう。");
+    pBuilt("見本",r.sens,otherLine("eq",r.other),"見本です。"+C.SLOTS2.join(" → ")+" のならびを見てから、次へ進もう。");
   }
 
   function pTyping(){ return !!T2&&T2.phase==="built"&&!$("p_typeBox").classList.contains("hide")&&!$("p_typeArea").classList.contains("hide"); }
@@ -1638,7 +1659,7 @@
     if(was<r.all){ prog.t.paraT=(prog.t.paraT||0)+1; save(); }
     show($("p_typeBox"),false);
     $("p_done").className="pbox typed";
-    $("p_msg").textContent="3文とも、見ないで打てました。色が変わりました。";
+    $("p_msg").textContent=C.SLOTS2.length+"文とも、見ないで打てました。色が変わりました。";
     blur();
     movedAt=Date.now();
   }
@@ -1659,7 +1680,7 @@
         (r.route==="seen"?"見本を見ました":"カードで組めました（主張は "+(r.route==="eq"?"＝":"V")+" の言い方）")+
         (r.typed?"・見ないで打てた文 "+r.typed+" / "+C.SLOTS2.length:"")+'</div></div>'; }).join("")+
       '<p class="hint">次の周は、主張をもう一方の言い方でも組めます。</p>'+
-      '<p class="hint">この端末でこれまでに実践で組めた段落：'+prog.t.para+' 本（そのうち、3文とも見ないで打てた段落 '+prog.t.paraT+' 本）'+(saveOK?"":"（この端末では記録を残せない設定です）")+'</p>';
+      '<p class="hint">この端末でこれまでに実践で組めた段落：'+prog.t.para+' 本（そのうち、ぜんぶの文を見ないで打てた段落 '+prog.t.paraT+' 本）'+(saveOK?"":"（この端末では記録を残せない設定です）")+'</p>';
     var good=s.built===s.total ? s.total+"問とも、カードで1段落が組めました。"
       : s.built ? "この周で組めた段落："+s.built+" 本。"
       : s.total+"問の見本を、最後まで見ました。もう1周で、1段落ずつ組んでみよう。";

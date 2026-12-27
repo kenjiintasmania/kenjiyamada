@@ -105,7 +105,7 @@
      id が jissen の段は、v3 までは「実践」とよんでいた段（いまは「メモ作文」）。記録の印をそのまま使うため、id は変えない。 */
   var STAGES = [
     { id: "s1", band: "train", no: "第1分岐", name: "＝ か V か", lead: "言いたいことを見て、枠をえらぶ", ask: "これを英語で言うなら、どっちの枠？" },
-    { id: "s2", band: "train", no: "第2分岐", name: "主語を入れる", lead: "前半は ＝、後半は V。主語を入れ分ける", ask: "（　）に入る主語は？" },
+    { id: "s2", band: "train", no: "第2分岐", name: "主語を入れる", lead: "前半は ＝、後半は V。主語を入れ分ける", ask: "だれ・何を主語にする？" },
     { id: "s3", band: "train", no: "第3分岐", name: "動詞の形をえらぶ", lead: "前半は ＝、後半は V。助動詞・時制を使い分ける", ask: "（　）に入る形は？" },
     { id: "s4", band: "train", no: "第4分岐", name: "右側に置くもの", lead: "補語・目的語を使い分ける", ask: "（　）に入るのは？" },
     { id: "s5", band: "train", no: "第5分岐", name: "足すもの", lead: "動詞の前や文末に、副詞・場所・時間を足す", ask: "足したあとの文は、どれ？" },
@@ -114,39 +114,41 @@
     { id: "s7", band: "match", no: "第7分岐", name: "2文をつなぐ", lead: "入力練習 → 使い分け。because / but / so / For example, / Also,", ask: "" },
     { id: "s8", band: "match", no: "第8分岐", name: "3文から1パラグラフ", lead: "入力練習 → 意見・理由・例の3文 → 1パラグラフに広げる", ask: "" },
     { id: "s9", band: "match", no: "第9分岐", name: "論説文", lead: "入力練習 → キーセンテンスをならべる → 段落に広げる", ask: "" },
-    { id: "t1", band: "real", no: "実践 第一段階", name: "パーツで1文を組む", lead: "メモを見て、パーツをならべて1文を組む。＝ でも V でも組める。6問", ask: "言いたいことは、これです。パーツをならべて、1文の英語にしなさい。" },
-    { id: "t2", band: "real", no: "実践 第二段階", name: "カードで1段落を組む", lead: "メモ・表・グラフを見て、主張・理由・具体例のカードをならべる。3問", ask: "" },
+    { id: "t1", band: "real", no: "実践 第一段階", name: "パーツで1文を組む", lead: "メモを見て、パーツをならべて1文を組む。＝ でも V でも組める。動詞の形・always・打ち消す・たずねる もまざる。6問", ask: "言いたいことは、これです。パーツをならべて、1文の英語にしなさい。" },
+    { id: "t2", band: "real", no: "実践 第二段階", name: "カードで1段落を組む", lead: "メモ・表・グラフを見て、主張・理由・具体例・しめのカードをならべる。3問", ask: "" },
     { id: "t3", band: "real", no: "実践 第三段階", name: "自分の意見を AI に話す・書く", lead: "答えの決まっていないお題に、自分の意見を言う。AIモードが聞き手", ask: "" }
   ];
 
   /* 第2〜第5分岐の問題。half＝前半（eq）か後半（v）／jp＝言いたいこと／frame＝英文のわく（（　）が入る所）／
+     第2分岐の選択肢は「主語＋それに合う動詞」の組（v8 から）。どの選択肢も主語と動詞の形は合っていて、言いたいことを読まないと決まらない。
+     第5分岐の合わない選択肢は、生徒が実際に書く形（be動詞ぬけ・I am always play・副詞や時間の置き場所ちがい）にしてある。
      add＝足す語（第5分岐）／c＝選択肢（1つ目が合っているもの。出すときにならべかえる）／
      genre・shape・ex＝合ったときに出す ジャンル／文法構造／例文。 */
   var QUIZ = {
     s2: [
-      { id: "2e1", half: "eq", jp: "サッカー、楽しい！", frame: "（　）is fun.", c: ["It", "I", "She"],
+      { id: "2e1", half: "eq", jp: "サッカー、楽しい！", frame: "（　）fun.", c: ["It is", "I am", "He is"],
         genre: "感想・ようすをいいたいとき", shape: "It ＝ 形容詞（感想を言うものを左に置く）", ex: ["It is fun."] },
-      { id: "2e2", half: "eq", jp: "わたし、おなかすいた", frame: "（　）am hungry.", c: ["I", "It", "You"],
-        genre: "感想・ようすをいいたいとき", shape: "I ＝ 形容詞（am が決まると、主語は I）", ex: ["I am hungry."] },
-      { id: "2e3", half: "eq", jp: "母は看護師", frame: "（　）is a nurse.", c: ["My mother", "I", "They"],
+      { id: "2e2", half: "eq", jp: "わたし、おなかすいた", frame: "（　）hungry.", c: ["I am", "It is", "You are"],
+        genre: "感想・ようすをいいたいとき", shape: "I ＝ 形容詞（ようすを言う本人を左に置く。I なら am）", ex: ["I am hungry."] },
+      { id: "2e3", half: "eq", jp: "母は看護師", frame: "（　）a nurse.", c: ["My mother is", "I am", "It is"],
         genre: "正体・現状をいいたいとき", shape: "人 ＝ 名詞（正体を言う人を左に置く）", ex: ["My mother is a nurse."] },
-      { id: "2e4", half: "eq", jp: "机の上に本がある", frame: "（　）is a book on the desk.", c: ["There", "I", "They"],
+      { id: "2e4", half: "eq", jp: "机の上に本がある", frame: "（　）a book on the desk.", c: ["There is", "It is", "The desk is"],
         genre: "いる場所・あるものをいいたいとき", shape: "There ＝ もの ＋ 場所（「〜がある」は There から）", ex: ["There is a book on the desk."] },
-      { id: "2e5", half: "eq", jp: "わたしたち、いま歩いてるところ", frame: "（　）are walking now.", c: ["We", "I", "She"],
+      { id: "2e5", half: "eq", jp: "わたしたち、いま歩いてるところ", frame: "（　）walking now.", c: ["We are", "I am", "They are"],
         genre: "している最中をいいたいとき", shape: "している人 ＝ 〜ing", ex: ["We are walking now."] },
-      { id: "2e6", half: "eq", jp: "この歌は、みんなに愛されてる", frame: "（　）is loved by everyone.", c: ["This song", "Everyone", "I"],
+      { id: "2e6", half: "eq", jp: "この歌は、みんなに愛されてる", frame: "（　）loved by everyone.", c: ["This song is", "Everyone is", "I am"],
         genre: "される側をいいたいとき", shape: "される側 ＝ 過去分詞（する人は by のあと）", ex: ["This song is loved by everyone."] },
-      { id: "2v1", half: "v", jp: "わたしは毎日サッカーをする", frame: "（　）play soccer every day.", c: ["I", "She", "My brother"],
+      { id: "2v1", half: "v", jp: "わたしは毎日サッカーをする", frame: "（　）soccer every day.", c: ["I play", "She plays", "My brother plays"],
         genre: "自分や複数の普段をいいたいとき", shape: "I / you / we / they ＋ 原形", ex: ["I play soccer every day."] },
-      { id: "2v2", half: "v", jp: "姉は毎日ピアノをひく", frame: "（　）plays the piano every day.", c: ["My sister", "I", "They"],
+      { id: "2v2", half: "v", jp: "姉は毎日ピアノをひく", frame: "（　）the piano every day.", c: ["My sister plays", "I play", "They play"],
         genre: "他人ひとりの普段をいいたいとき", shape: "he / she / it ＋ 原形に s", ex: ["My sister plays the piano every day."] },
-      { id: "2v3", half: "v", jp: "わたしたちは歩いて学校に行く", frame: "（　）walk to school.", c: ["We", "He", "My friend"],
+      { id: "2v3", half: "v", jp: "わたしたちは歩いて学校に行く", frame: "（　）to school.", c: ["We walk", "He walks", "My friend walks"],
         genre: "自分や複数の普段をいいたいとき", shape: "I / you / we / they ＋ 原形", ex: ["We walk to school."] },
-      { id: "2v4", half: "v", jp: "かれは東京に住んでいる", frame: "（　）lives in Tokyo.", c: ["He", "I", "They"],
+      { id: "2v4", half: "v", jp: "かれは東京に住んでいる", frame: "（　）in Tokyo.", c: ["He lives", "I live", "They live"],
         genre: "他人ひとりの普段をいいたいとき", shape: "he / she / it ＋ 原形に s", ex: ["He lives in Tokyo."] },
-      { id: "2v5", half: "v", jp: "きのう、雨がふった", frame: "（　）rained yesterday.", c: ["It", "I", "We"],
+      { id: "2v5", half: "v", jp: "きのう、雨がふった", frame: "（　）yesterday.", c: ["It rained", "I rained", "We rained"],
         genre: "過去の出来事をいいたいとき", shape: "It ＋ 過去形（天気は It から）", ex: ["It rained yesterday."] },
-      { id: "2v6", half: "v", jp: "窓を開けてください", frame: "（　）open the window, please.", c: ["（置かない）", "I", "She"],
+      { id: "2v6", half: "v", jp: "窓を開けてください", frame: "（　）open the window, please.", c: ["（置かない）", "I", "We"],
         genre: "相手に動いてほしいとき", shape: "原形から始める（主語は置かない）", ex: ["Open the window, please."] }
     ],
     s3: [
@@ -203,7 +205,7 @@
     ],
     s5: [
       { id: "5e1", half: "eq", jp: "かれは、いつも親切だ", frame: "He is kind.", add: "always",
-        c: ["He is always kind.", "He always kind.", "Always kind he is."],
+        c: ["He is always kind.", "He always kind.", "Always he is kind."],
         genre: "「いつも」を足したいとき", shape: "主語 ＝ 副詞 ＋ 形容詞（always は ＝ のすぐあと）", ex: ["He is always kind."] },
       { id: "5e2", half: "eq", jp: "わたしは、きのう家にいた", frame: "I was at home.", add: "yesterday",
         c: ["I was at home yesterday.", "I was yesterday at home.", "I yesterday was at home."],
@@ -215,13 +217,13 @@
         c: ["We are walking in the park now.", "We are in the park now walking.", "We now in the park are walking."],
         genre: "「どこで・いつ」を足したいとき", shape: "主語 ＝ 〜ing ＋ 場所 ＋ 時間（場所 → 時間の順）", ex: ["We are walking in the park now."] },
       { id: "5e5", half: "eq", jp: "かのじょは、ときどき学校におくれる", frame: "She is late for school.", add: "sometimes",
-        c: ["She is sometimes late for school.", "She sometimes late for school.", "Sometimes late she is for school."],
+        c: ["She is sometimes late for school.", "She sometimes late for school.", "She sometimes lates for school."],
         genre: "「ときどき」を足したいとき", shape: "主語 ＝ 副詞 ＋ 形容詞（sometimes は ＝ のすぐあと）", ex: ["She is sometimes late for school."] },
       { id: "5e6", half: "eq", jp: "この寺は、500年前に京都で建てられた", frame: "This temple was built.", add: "in Kyoto ／ 500 years ago",
         c: ["This temple was built in Kyoto 500 years ago.", "This temple was 500 years ago in Kyoto built.", "This temple in Kyoto 500 years ago was built."],
         genre: "「どこで・いつ」を足したいとき", shape: "主語 ＝ 過去分詞 ＋ 場所 ＋ 時間（場所 → 時間の順）", ex: ["This temple was built in Kyoto 500 years ago."] },
       { id: "5v1", half: "v", jp: "わたしは、いつもサッカーをする", frame: "I play soccer.", add: "always",
-        c: ["I always play soccer.", "I play always soccer.", "Always play I soccer."],
+        c: ["I always play soccer.", "I play always soccer.", "I am always play soccer."],
         genre: "「いつも」を足したいとき", shape: "主語 ＋ 副詞 ＋ V ＋ 目的語（always は V のすぐ前）", ex: ["I always play soccer."] },
       { id: "5v2", half: "v", jp: "わたしは、公園でサッカーをする", frame: "I play soccer.", add: "in the park",
         c: ["I play soccer in the park.", "I in the park play soccer.", "I play in the park soccer."],
@@ -893,50 +895,66 @@
      実践（パーツ並べかえの作文・2段階）。先生の依頼 2026-12-27。
        「＝ と V、どっちにも文章が成立するような、間違った選択肢付きのパーツ並べかえ作文」。
        第一段階（t1）＝メモを見て、山のパーツをならべて1文を組む。＝ のルートでも V のルートでも組める。
-                       ルートを混ぜた組み立て（am と play、was と stayed など）だけが通らない。
-       第二段階（t2）＝メモ・表・グラフを見て、主張・理由・具体例のカードをならべて1段落を組む。
-                       山には、資料と合わないカードがまざっている。主張のカードは ＝ の言い方と V の言い方の2まい。
+                       ルートを混ぜた組み立て（am と play、was と stayed など）は通らない。v8 からは、動詞の形ちがい・always の置き場所・
+                       打ち消しとたずねる形のパーツもまざっていて、主語に合わない形や順番も通らない（どれも、パーツが山にもどるだけ）。
+       第二段階（t2）＝メモ・表・グラフを見て、主張・理由・具体例・しめのカードをならべて1段落を組む。
+                       山には、資料と合わないカードと、資料には合うが理由や例になっていないカードがまざっている。主張のカードは ＝ の言い方と V の言い方の2まい。
      合わないときは、パーツが山にもどるだけ（点は引かない）。組めた文は、見ないで打てると別の色で積める。
      パーツが決まっているので、合う文はぜんぶ書き出してある（AI は使わない）。お題・数・開く順は、どれも仮。
      ================================================================== */
 
   /* 第一段階のお題。kind＝言いたいことの種類（1周に、種類ごとに1問）／jp＝メモ／tiles＝山のパーツ／
      eq＝＝ のルートで合う文（パーツを半角の空白でつないだ形）／v＝V のルートで合う文／time＝時を表すパーツ（文の最後か最初に置く）／
-     near＝文の形は合っているが、メモの中身がまだ足りない形（パーツは山にもどさず、そのまま足せる）。
-     合う文は、ここに書いたものがぜんぶ。メモの中身がぜんぶ入った文だけを書いてある。 */
+     near＝文の形は合っているが、メモの中身がまだ足りない形（パーツは山にもどさず、そのまま直せる）／end＝文末の記号（たずねる文は "?"）。
+     合う文は、ここに書いたものがぜんぶ。メモの中身がぜんぶ入った文だけを書いてある。
+     v8（先生の「ぜんぶ直す」2026-12-27）：山に、もう一方のルートのパーツだけでなく、動詞の形ちがい（am／is、love／loves、was／is、stayed／stay）、
+     will のあとの過去形（had／went）、always、打ち消し（not／don't／doesn't）、たずねる形（Are／Do／Does）をまぜて、第3・第5・第6分岐の総合にした。
+     種類＝1 感想／2 他人ひとりの「いつも」／3 過去／4 未来／5 打ち消す／6 たずねる。合う文に使わないパーツが、まぜたパーツ。 */
   var PARTS1 = [
-    { id: "q1a", kind: 1, jp: "この歌／大好き", tiles: ["this song", "I", "is", "love", "my favorite"],
+    { id: "q1a", kind: 1, jp: "この歌／大好き", tiles: ["this song", "I", "is", "am", "love", "loves", "my favorite"],
       eq: ["this song is my favorite", "my favorite is this song"], v: ["I love this song"] },
-    { id: "q1b", kind: 1, jp: "このカレー／おいしくて大好き", tiles: ["this curry", "I", "is", "love", "delicious"],
+    { id: "q1b", kind: 1, jp: "このカレー／おいしくて大好き", tiles: ["this curry", "I", "is", "am", "love", "loves", "delicious"],
       eq: ["this curry is delicious"], v: ["I love this curry"] },
-    { id: "q2a", kind: 2, jp: "わたし／中学生", tiles: ["I", "am", "go", "a junior high school student", "to junior high school"],
-      eq: ["I am a junior high school student"], v: ["I go to junior high school"], near: ["I go"] },
-    { id: "q2b", kind: 2, jp: "わたし／いそがしい（やることが多い）", tiles: ["I", "am", "have", "busy", "a lot of things to do"],
-      eq: ["I am busy"], v: ["I have a lot of things to do"] },
-    { id: "q3a", kind: 3, jp: "わたし／料理がじょうず", tiles: ["I", "am", "cook", "a good cook", "well"],
-      eq: ["I am a good cook"], v: ["I cook well"], near: ["I cook"] },
-    { id: "q3b", kind: 3, jp: "わたし／テニスをやっている", tiles: ["I", "am", "play", "a tennis player", "tennis"],
-      eq: ["I am a tennis player"], v: ["I play tennis"], near: ["I play"] },
-    { id: "q4a", kind: 4, jp: "かれ／歌がじょうず", tiles: ["he", "is", "sings", "a good singer", "well"],
-      eq: ["he is a good singer"], v: ["he sings well"], near: ["he sings"] },
-    { id: "q4b", kind: 4, jp: "兄／大学生", tiles: ["my brother", "is", "goes", "a college student", "to college"],
-      eq: ["my brother is a college student"], v: ["my brother goes to college"], near: ["my brother goes"] },
-    { id: "q5a", kind: 5, jp: "きのう／雨", tiles: ["it", "was", "rained", "rainy", "yesterday"], time: "yesterday",
+    { id: "q2a", kind: 2, jp: "兄／いつも／いそがしい（やることが多い）", tiles: ["my brother", "is", "has", "have", "always", "busy", "a lot of things to do"],
+      eq: ["my brother is always busy"], v: ["my brother always has a lot of things to do"],
+      near: ["my brother is busy", "my brother has a lot of things to do"] },
+    { id: "q2b", kind: 2, jp: "姉／いつも／やさしい（助けてくれる）", tiles: ["my sister", "is", "helps", "help", "always", "kind to me", "me"],
+      eq: ["my sister is always kind to me"], v: ["my sister always helps me"],
+      near: ["my sister is kind to me", "my sister helps me"] },
+    { id: "q3a", kind: 3, jp: "きのう／雨", tiles: ["it", "was", "is", "rained", "rains", "rainy", "yesterday"], time: "yesterday",
       eq: ["it was rainy yesterday", "yesterday it was rainy", "yesterday was rainy"], v: ["it rained yesterday", "yesterday it rained"] },
-    { id: "q5b", kind: 5, jp: "わたし／きのう／家にいた", tiles: ["I", "was", "stayed", "at home", "yesterday"], time: "yesterday",
+    { id: "q3b", kind: 3, jp: "わたし／きのう／家にいた", tiles: ["I", "was", "am", "stayed", "stay", "at home", "yesterday"], time: "yesterday",
       eq: ["I was at home yesterday", "yesterday I was at home"], v: ["I stayed at home yesterday", "yesterday I stayed at home"], near: ["I stayed", "I stayed yesterday", "yesterday I stayed"] },
-    { id: "q6a", kind: 6, jp: "兄／あした／ひま", tiles: ["my brother", "will", "be", "have", "free", "free time", "tomorrow"], time: "tomorrow",
+    { id: "q4a", kind: 4, jp: "兄／あした／ひま", tiles: ["my brother", "will", "be", "have", "had", "free", "free time", "tomorrow"], time: "tomorrow",
       eq: ["my brother will be free tomorrow", "tomorrow my brother will be free"],
       v: ["my brother will have free time tomorrow", "tomorrow my brother will have free time"] },
-    { id: "q6b", kind: 6, jp: "姉／来年／高校生になる", tiles: ["my sister", "will", "be", "go", "a high school student", "to high school", "next year"], time: "next year",
+    { id: "q4b", kind: 4, jp: "姉／来年／高校生になる", tiles: ["my sister", "will", "be", "go", "went", "a high school student", "to high school", "next year"], time: "next year",
       eq: ["my sister will be a high school student next year", "next year my sister will be a high school student"],
       v: ["my sister will go to high school next year", "next year my sister will go to high school"],
-      near: ["my sister will go", "my sister will go next year", "next year my sister will go"] }
+      near: ["my sister will go", "my sister will go next year", "next year my sister will go"] },
+    { id: "q5a", kind: 5, jp: "わたし／テニスはしない", tiles: ["I", "am", "not", "don't", "doesn't", "play", "a tennis player", "tennis"],
+      eq: ["I am not a tennis player"], v: ["I don't play tennis"], near: ["I don't play"] },
+    { id: "q5b", kind: 5, jp: "兄／ひまじゃない", tiles: ["my brother", "is", "not", "doesn't", "have", "has", "free", "free time"],
+      eq: ["my brother is not free"], v: ["my brother doesn't have free time"] },
+    { id: "q6a", kind: 6, jp: "（友だちに聞く）テニス／する？", tiles: ["are", "do", "does", "you", "play", "a tennis player", "tennis"], end: "?",
+      eq: ["are you a tennis player"], v: ["do you play tennis"], near: ["do you play"] },
+    { id: "q6b", kind: 6, jp: "（友だちに聞く）お兄さん／大学生？", tiles: ["is", "does", "do", "your brother", "go", "goes", "a college student", "to college"], end: "?",
+      eq: ["is your brother a college student"], v: ["does your brother go to college"], near: ["does your brother go"] }
   ];
   var PARTS1_KINDS = 6;
 
-  /* パーツをつないだ形 → 画面に出す文（頭を大文字にして、ピリオドをつける）。 */
-  function sentenceOf(joined) { var s = String(joined); return s.charAt(0).toUpperCase() + s.slice(1) + "."; }
+  /* ＝ のルートの動詞のパーツと、V のルートの動詞のパーツ（do・does・don't・doesn't も V の側）。
+     合わなかったときに、「＝ と V を両方入れた組み立て」だったかどうかを見分けるためだけに使う。 */
+  var PARTS1_BE = ["am", "is", "are", "was", "be"];
+  var PARTS1_VB = ["love", "loves", "has", "have", "helps", "help", "rained", "rains", "stayed", "stay", "had", "go", "goes", "went", "play",
+    "do", "does", "don't", "doesn't"];
+  function partsMixed(words) {
+    var be = false, vb = false;
+    words.forEach(function (w) { if (PARTS1_BE.indexOf(w) >= 0) be = true; if (PARTS1_VB.indexOf(w) >= 0) vb = true; });
+    return be && vb;
+  }
+  /* パーツをつないだ形 → 画面に出す文（頭を大文字にして、文末の記号をつける。end を書かなければピリオド）。 */
+  function sentenceOf(joined, end) { var s = String(joined); return s.charAt(0).toUpperCase() + s.slice(1) + (end || "."); }
   function partsAnswers(it) { return it.eq.concat(it.v); }
   function partsRoute(it, joined) { return it.eq.indexOf(joined) >= 0 ? "eq" : it.v.indexOf(joined) >= 0 ? "v" : ""; }
   /* 文の形は合っているが、メモの中身がまだ足りない形。時を表すパーツがまだ入っていない形（合う文の最後から、時のパーツをとったもの）と、
@@ -983,7 +1001,8 @@
   function build1Take(t, k) { return takeTile(t, k); }
   function build1Clear(t) { return clearLine(t); }
   /* たしかめる。res＝ok（合う文になった。route＝eq／v、text＝組んだ文、other＝もう一方のルートの言い方）／
-     near（文の形は合っているが、時のパーツがまだ。パーツはそのまま）／back（合わなかった。パーツは山にもどる）／empty／skip。 */
+     near（文の形は合っているが、メモの中身がまだ足りない。パーツはそのまま）／
+     back（合わなかった。パーツは山にもどる。why＝"mix" なら ＝ と V の動詞を両方入れていた。点は引かない）／empty／skip。 */
   function build1Check(t) {
     var q = build1Step(t);
     if (!q || t.phase !== "build") return { res: "skip" };
@@ -991,12 +1010,13 @@
     var joined = joinLine(q.item.tiles, t.line), route = partsRoute(q.item, joined);
     if (route) {
       t.phase = "built";
-      t.cur = { id: q.item.id, route: route, text: sentenceOf(joined), typed: false };
-      return { res: "ok", route: route, text: t.cur.text, other: sentenceOf(route === "eq" ? q.item.v[0] : q.item.eq[0]) };
+      t.cur = { id: q.item.id, route: route, text: sentenceOf(joined, q.item.end), typed: false };
+      return { res: "ok", route: route, text: t.cur.text, other: sentenceOf(route === "eq" ? q.item.v[0] : q.item.eq[0], q.item.end) };
     }
     if (partsNear(q.item).indexOf(joined) >= 0) return { res: "near" };
+    var why = partsMixed(t.line.map(function (k) { return q.item.tiles[k]; })) ? "mix" : "";
     t.tries++; t.line = [];
-    return { res: "back" };
+    return { res: "back", why: why };
   }
   /* 「見本を見て進む」。何も足さない・引かない。＝ のルートと V のルートの言い方を1つずつ返す。 */
   function build1See(t) {
@@ -1004,7 +1024,7 @@
     if (!q || t.phase !== "build") return null;
     t.phase = "built"; t.line = [];
     t.cur = { id: q.item.id, route: "seen", text: "", typed: false };
-    return { eq: sentenceOf(q.item.eq[0]), v: sentenceOf(q.item.v[0]) };
+    return { eq: sentenceOf(q.item.eq[0], q.item.end), v: sentenceOf(q.item.v[0], q.item.end) };
   }
   /* 見ないで打つ（組めたあと・見本を見たあと。やらなくても進める）。このお題の合う文のどれかと同じなら ok。
      大文字小文字・文末の記号・空白は区別しない。何度でも打てる。 */
@@ -1014,7 +1034,7 @@
     var s = norm(text), all = partsAnswers(q.item), k;
     if (!s) return { res: "empty" };
     for (k = 0; k < all.length; k++) {
-      if (norm(all[k]) === s) { t.cur.typed = true; t.cur.typedText = sentenceOf(all[k]); return { res: "ok", hit: t.cur.typedText }; }
+      if (norm(all[k]) === s) { t.cur.typed = true; t.cur.typedText = sentenceOf(all[k], q.item.end); return { res: "ok", hit: t.cur.typedText }; }
     }
     return { res: "miss" };
   }
@@ -1042,29 +1062,34 @@
   }
 
   /* 第二段階のお題。src＝見せる資料（memo＝メモ／table＝表／bar＝グラフ）／cap＝資料の題／ask＝すること／
-     cards＝山のカード。r＝eq（主張・＝ の言い方）／v（主張・V の言い方）／reason（理由）／example（具体例）／off（資料と合わないカード）。
-     合うならびは、主張（eq か v のどちらか1まい）→ 理由 → 具体例 の2通りだけ。ans に書き出してある（cards の番号）。 */
+     cards＝山のカード。r＝eq（主張・＝ の言い方）／v（主張・V の言い方）／reason（理由）／example（具体例）／close（しめ）／
+       side（資料やメモと食いちがってはいないが、この主張の理由や例になっていないカード）／off（資料と合わないカード）。
+     合うならびは、主張（eq か v のどちらか1まい）→ 理由 → 具体例 → しめ の2通りだけ。ans に書き出してある（cards の番号）。
+     v8（先生の「ぜんぶ直す」2026-12-27）：外れのカードが「資料と逆」だけだったのを、1まいは side に入れかえ、しめのカードと枠を足した。
+     side と off は、お題ごとに「ふつうの文」と「For example, で始まる文」を入れかえてある。For example, の印だけでは、具体例のカードが決まらない。 */
   var PARTS2 = [
-    { id: "p1a", src: { kind: "memo", lines: ["主張：中学生は朝ごはんを食べるべき", "理由：午前の授業に集中できる", "例：食べなかった日、2時間目にねむくなった"] },
+    { id: "p1a", src: { kind: "memo", lines: ["主張：中学生は朝ごはんを食べるべき", "理由：午前の授業に集中できる", "例：食べなかった日、2時間目にねむくなった", "しめ：だから、毎朝食べよう"] },
       cap: "言いたいことのメモ", ask: "このメモの内容を、カードをならべて1段落で主張しなさい。",
       cards: [
         { r: "eq", t: "Breakfast is important for junior high school students." },
         { r: "v", t: "Junior high school students should eat breakfast." },
         { r: "reason", t: "We can focus on our morning classes after breakfast." },
         { r: "example", t: "For example, I got sleepy in the second period when I did not eat breakfast." },
-        { r: "off", t: "We can sleep longer in the morning without breakfast." },
+        { r: "close", t: "So we should eat breakfast every morning." },
+        { r: "side", t: "Many students eat bread and milk for breakfast." },
         { r: "off", t: "For example, I got sleepy in the fifth period after a big breakfast." }],
-      ans: [[0, 2, 3], [1, 2, 3]] },
-    { id: "p1b", src: { kind: "memo", lines: ["主張：学校に読書の時間がほしい", "理由：家では本を読む時間がとれない", "例：先月は部活と宿題で、1冊も読めなかった"] },
+      ans: [[0, 2, 3, 4], [1, 2, 3, 4]] },
+    { id: "p1b", src: { kind: "memo", lines: ["主張：学校に読書の時間がほしい", "理由：家では本を読む時間がとれない", "例：先月は部活と宿題で、1冊も読めなかった", "しめ：だから、学校で読む時間が必要"] },
       cap: "言いたいことのメモ", ask: "このメモの内容を、カードをならべて1段落で主張しなさい。",
       cards: [
         { r: "eq", t: "A reading time at school is necessary for us." },
         { r: "v", t: "We need a reading time at school." },
         { r: "reason", t: "We do not have enough time to read books at home." },
         { r: "example", t: "For example, I could not read any books last month because of club activities and homework." },
-        { r: "off", t: "We have a lot of free time to read books at home." },
-        { r: "off", t: "For example, I read ten books last month." }],
-      ans: [[0, 2, 3], [1, 2, 3]] },
+        { r: "close", t: "That is why we need time to read at school." },
+        { r: "side", t: "For example, I like mystery stories the best." },
+        { r: "off", t: "We have a lot of free time to read books at home." }],
+      ans: [[0, 2, 3, 4], [1, 2, 3, 4]] },
     { id: "p2a", src: { kind: "table", head: ["Event", "Students"], rows: [["Sports day", "12"], ["School festival", "9"], ["Chorus contest", "6"], ["Field trip", "3"]] },
       cap: "2年A組 30人に聞いた「いちばん好きな学校行事」", ask: "来年、時間をふやすなら、どの行事がよいか。この表に合うカードをならべて、1段落で主張しなさい。",
       cards: [
@@ -1072,9 +1097,10 @@
         { r: "v", t: "Our school should give more time to sports day." },
         { r: "reason", t: "It is the most popular event in our class." },
         { r: "example", t: "For example, 12 of the 30 students chose sports day." },
-        { r: "off", t: "It is the least popular event in our class." },
+        { r: "close", t: "So sports day should be longer next year." },
+        { r: "side", t: "The field trip is the least popular event in our class." },
         { r: "off", t: "For example, 20 of the 30 students chose sports day." }],
-      ans: [[0, 2, 3], [1, 2, 3]] },
+      ans: [[0, 2, 3, 4], [1, 2, 3, 4]] },
     { id: "p2b", src: { kind: "table", head: ["", "Ken", "Class average"], rows: [["Sleep", "6 hours", "8 hours"], ["Smartphone", "3 hours", "1.5 hours"], ["Study at home", "1 hour", "1.5 hours"]] },
       cap: "ケンの平日と、クラスの平均（1日あたり）", ask: "ケンに何をすすめるか。この表に合うカードをならべて、1段落で主張しなさい。",
       cards: [
@@ -1082,9 +1108,10 @@
         { r: "v", t: "Ken should use his smartphone less." },
         { r: "reason", t: "He uses it much more than his classmates." },
         { r: "example", t: "For example, he uses it for 3 hours a day, but the class average is 1.5 hours." },
-        { r: "off", t: "He uses it much less than his classmates." },
-        { r: "off", t: "For example, he uses it for 1 hour a day, but the class average is 3 hours." }],
-      ans: [[0, 2, 3], [1, 2, 3]] },
+        { r: "close", t: "So Ken should spend less time on his smartphone." },
+        { r: "side", t: "For example, he studies at home for 1 hour a day, but the class average is 1.5 hours." },
+        { r: "off", t: "He uses it much less than his classmates." }],
+      ans: [[0, 2, 3, 4], [1, 2, 3, 4]] },
     { id: "p3a", src: { kind: "bar", unit: "books", items: [["April", 120], ["May", 150], ["June", 90], ["July", 60]] },
       cap: "学校図書館で借りられた本の数", ask: "図書委員として、何をするべきか。このグラフに合うカードをならべて、1段落で主張しなさい。",
       cards: [
@@ -1092,9 +1119,10 @@
         { r: "v", t: "The library should hold a book event in July." },
         { r: "reason", t: "Students borrow fewer books in July." },
         { r: "example", t: "For example, students borrowed 150 books in May, but only 60 books in July." },
-        { r: "off", t: "Students borrow the most books in July." },
+        { r: "close", t: "So July is the best month for a book event." },
+        { r: "side", t: "Students borrowed 120 books in April." },
         { r: "off", t: "For example, students borrowed 60 books in May, but 150 books in July." }],
-      ans: [[0, 2, 3], [1, 2, 3]] },
+      ans: [[0, 2, 3, 4], [1, 2, 3, 4]] },
     { id: "p3b", src: { kind: "bar", unit: "students", items: [["Walk", 90], ["Bike", 70], ["Bus", 30], ["Car", 10]] },
       cap: "全校 200人の通学方法", ask: "学校に自転車置き場をふやすべきか。このグラフに合うカードをならべて、1段落で主張しなさい。",
       cards: [
@@ -1102,12 +1130,13 @@
         { r: "v", t: "Our school needs more bike parking." },
         { r: "reason", t: "Many students come to school by bike." },
         { r: "example", t: "For example, 70 of the 200 students use a bike." },
-        { r: "off", t: "Only a few students come to school by bike." },
-        { r: "off", t: "For example, 10 of the 200 students use a bike." }],
-      ans: [[0, 2, 3], [1, 2, 3]] }
+        { r: "close", t: "So our school should build more bike parking." },
+        { r: "side", t: "For example, 90 of the 200 students walk to school." },
+        { r: "off", t: "Only a few students come to school by bike." }],
+      ans: [[0, 2, 3, 4], [1, 2, 3, 4]] }
   ];
   var PARTS2_KINDS = ["memo", "table", "bar"];
-  var SLOTS2 = ["主張", "理由", "具体例"];
+  var SLOTS2 = ["主張", "理由", "具体例", "しめ"];
 
   /* 第二段階の1周：メモ → 表 → グラフ の順に1問ずつ（前の周に出たお題 opt.last は、さける）。山のカードのならびは毎回かえる。 */
   function makeBuild2(opt) {
@@ -1123,7 +1152,7 @@
     });
     return { stage: "t2", qs: qs, i: 0, phase: "build", line: emptySlots(), tries: 0, cur: null, res: [], done: false };
   }
-  /* 第二段階のならび line は、主張・理由・具体例の3つの枠（空の枠は null）。カードは、空いているいちばん上の枠に入る。 */
+  /* 第二段階のならび line は、主張・理由・具体例・しめの4つの枠（空の枠は null）。カードは、空いているいちばん上の枠に入る。 */
   function emptySlots() { return SLOTS2.map(function () { return null; }); }
   function build2Step(t) { return t.done ? null : t.qs[t.i]; }
   function build2Put(t, k) {
@@ -1146,17 +1175,20 @@
     task.cards.forEach(function (c) { if (c.r === want && !hit) hit = c.t; });
     return hit;
   }
-  /* たしかめる。res＝ok（合うならびになった。route＝主張のカードの言い方、sens＝ならべた3文、other＝主張のもう一方の言い方）／
-     back（合わなかった。カードは山にもどる）／short（3まい、まだならんでいない）／skip。 */
+  /* たしかめる。res＝ok（合うならびになった。route＝主張のカードの言い方、sens＝ならべた4文、other＝主張のもう一方の言い方）／
+     back（合わなかった。カードは山にもどる。side＝理由や例になっていないカードが入っていた。点は引かない）／short（4まい、まだならんでいない）／skip。 */
   function build2Check(t) {
     var q = build2Step(t);
     if (!q || t.phase !== "build") return { res: "skip" };
     if (t.line.indexOf(null) >= 0) return { res: "short" };
     var hit = q.task.ans.some(function (a) { return sameLine(a, t.line); });
-    if (!hit) { t.tries++; t.line = emptySlots(); return { res: "back" }; }
+    if (!hit) {
+      var side = t.line.some(function (k) { return q.task.cards[k].r === "side"; });
+      t.tries++; t.line = emptySlots(); return { res: "back", side: side };
+    }
     var sens = t.line.map(function (k) { return q.task.cards[k].t; }), route = q.task.cards[t.line[0]].r;
     t.phase = "built";
-    t.cur = { id: q.task.id, route: route, sens: sens, typed: 0, hit: [false, false, false] };
+    t.cur = { id: q.task.id, route: route, sens: sens, typed: 0, hit: SLOTS2.map(function () { return false; }) };
     return { res: "ok", route: route, sens: sens, other: otherClaim(q.task, route) };
   }
   /* 「見本を見て進む」。何も足さない・引かない。 */
@@ -1165,11 +1197,11 @@
     if (!q || t.phase !== "build") return null;
     var sens = q.task.ans[0].map(function (k) { return q.task.cards[k].t; });
     t.phase = "built"; t.line = emptySlots();
-    t.cur = { id: q.task.id, route: "seen", sens: sens, typed: 0, hit: [false, false, false] };
+    t.cur = { id: q.task.id, route: "seen", sens: sens, typed: 0, hit: SLOTS2.map(function () { return false; }) };
     return { sens: sens, other: otherClaim(q.task, "eq") };
   }
   /* 見ないで打つ（やらなくても進める）。打った中に、合う段落の文（主張はどちらの言い方でも）が入っているかを、
-     主張・理由・具体例の順に見る。いちど入った文の印は、打ち直してもへらない。hit＝これまでに入った文、now＝今回入った数。 */
+     主張・理由・具体例・しめの順に見る。いちど入った文の印は、打ち直してもへらない。hit＝これまでに入った文、now＝今回入った数。 */
   function build2Type(t, text) {
     var q = build2Step(t);
     if (!q || t.phase !== "built" || !t.cur) return { res: "skip" };
@@ -1177,7 +1209,7 @@
     if (!s) return { res: "empty" };
     var hay = " " + s + " ", has = function (x) { return hay.indexOf(" " + loose(x) + " ") >= 0; };
     var cards = q.task.cards, a = q.task.ans[0];
-    var now = [cards.some(function (c) { return (c.r === "eq" || c.r === "v") && has(c.t); }), has(cards[a[1]].t), has(cards[a[2]].t)];
+    var now = [cards.some(function (c) { return (c.r === "eq" || c.r === "v") && has(c.t); }), has(cards[a[1]].t), has(cards[a[2]].t), has(cards[a[3]].t)];
     now.forEach(function (x, n) { if (x) t.cur.hit[n] = true; });
     t.cur.typed = t.cur.hit.filter(Boolean).length;
     return { res: "ok", now: now.filter(Boolean).length, hit: t.cur.hit.slice(), best: t.cur.typed, all: SLOTS2.length };
@@ -1224,13 +1256,23 @@
    *     声と打つは、同じ一覧に「入れ方」をつけて残す。前の自分とくらべるのは、同じ入れ方どうし。 */
   var IKEN_AI_URL = "https://www.google.com/search?udm=50";   // 生徒が使うAIモード（AI会話と同じ）
   var IKEN_KEEP = 200;
+  /* お題。v8（先生の「ぜんぶ直す」2026-12-27）：第7〜第9分岐のお手本（夏・ペット・読書・制服・スマホ・宿題はいらない・毎日読書）と、
+     第二段階の資料（朝ごはん・読書の時間・体育祭・スマホの時間・図書館・自転車置き場）と重ならないものにした。
+     お手本の文をそのまま言えば棒がのびるお題を、置かないため。入れかえたのは4つ（制服・スマホ・紙の本と電子の本・夏休み）。 */
   var IKEN_TOPICS = [
-    { id: "uniform", ja: "学校に制服は必要か", en: "Do we need school uniforms?" },
-    { id: "phone", ja: "中学生にスマホは必要か", en: "Do junior high school students need smartphones?" },
+    { id: "clean", ja: "学校のそうじは生徒がするべきか", en: "Should students clean their school?" },
+    { id: "saturday", ja: "土曜日にも授業があるほうがよいか", en: "Should we have classes on Saturdays?" },
     { id: "lunch", ja: "給食と弁当、どちらがよいか", en: "Which is better, school lunch or a lunch box?" },
     { id: "club", ja: "部活動には全員が入るべきか", en: "Should all students join a club?" },
     { id: "city", ja: "住むなら都会か、いなかか", en: "Which is better to live in, the city or the countryside?" },
     { id: "aihw", ja: "宿題にAIを使ってよいか", en: "Is it OK to use AI for homework?" },
+    { id: "trip", ja: "修学旅行は国内がよいか、海外がよいか", en: "Which is better for a school trip, Japan or a foreign country?" },
+    { id: "morning", ja: "勉強するなら朝がよいか、夜がよいか", en: "Which is better for studying, the morning or the night?" }
+  ];
+  /* v7 までのお題。一覧にはもう出さない。前に写した AI への文の結果を貼ったときと、前の記録のために、id からお題を引けるように残してある。 */
+  var IKEN_TOPICS_OLD = [
+    { id: "uniform", ja: "学校に制服は必要か", en: "Do we need school uniforms?" },
+    { id: "phone", ja: "中学生にスマホは必要か", en: "Do junior high school students need smartphones?" },
     { id: "book", ja: "本は紙がよいか、電子がよいか", en: "Which is better, paper books or e-books?" },
     { id: "summer", ja: "夏休みは長いほうがよいか", en: "Should summer vacation be longer?" }
   ];
@@ -1243,9 +1285,10 @@
 
   function ikenLine(x, max) { return String(x == null ? "" : x).replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
   function ikenInput(x) { return x === "voice" ? "voice" : "type"; }
-  /* お題。id が一覧にあればそれ。なければ、自分で決めたお題（free）。 */
+  /* お題。id が一覧（いまの一覧 → v7 までの一覧）にあればそれ。なければ、自分で決めたお題（free）。 */
   function ikenTopic(id, free) {
-    for (var i = 0; i < IKEN_TOPICS.length; i++) if (IKEN_TOPICS[i].id === id) return IKEN_TOPICS[i];
+    var all = IKEN_TOPICS.concat(IKEN_TOPICS_OLD);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
     var f = ikenLine(free, 80);
     return { id: "free", ja: f, en: f };
   }
@@ -1490,13 +1533,21 @@
     }
     return id;
   }
-  /* 右の列の棒。回数の順（古い → 新しい）。keep 回より多ければ、新しいほうから keep 回。合計の数字は作らない（長さだけ）。 */
+  /* 右の列の棒。回数の順（古い → 新しい）。keep 回より多ければ、新しいほうから keep 回。合計の数字は作らない（長さだけ）。
+     v8（先生の「ぜんぶ直す」2026-12-27）：構造は棒に積まず、4つのランプ（主張・理由・具体例・しめ）で別に見せる。
+       構造はいちばん多くて 4 なので、たくさん話した回ほど、棒の中で構造ののびが見えなくなっていたため。
+       棒に積むのは、文法（g）と主張（k）の2つ。lamps は、その回に入っていた部分（on）。
+       部分の記録が無い回（数だけ残っている回）は、数のぶんだけ前からつける。 */
+  function ikenLamps(e) {
+    var parts = e && e.parts ? e.parts : {}, has = IKEN_PARTS.filter(function (p) { return !!parts[p.id]; }).length, s = e ? Number(e.s) || 0 : 0;
+    return IKEN_PARTS.map(function (p, i) { return { id: p.id, ja: p.ja, on: has ? !!parts[p.id] : i < s }; });
+  }
   function ikenBars(list, keep) {
     var all = (list || []).slice().sort(function (a, b) { return a.t - b.t; }), top = 10, rows;
-    all.forEach(function (e) { top = Math.max(top, e.g + e.s + e.k); });
+    all.forEach(function (e) { top = Math.max(top, e.g + e.k); });
     rows = all.map(function (e, i) {
       var pc = function (v) { return Math.round(v / top * 1000) / 10; };
-      return { no: i + 1, e: e, g: pc(e.g), s: pc(e.s), k: pc(e.k) };
+      return { no: i + 1, e: e, g: pc(e.g), k: pc(e.k), lamps: ikenLamps(e) };
     });
     var cut = keep > 0 && rows.length > keep ? rows.length - keep : 0;
     return { rows: rows.slice(cut), hidden: cut, total: rows.length, top: top };
@@ -1555,13 +1606,13 @@
     jissenSet: jissenSet, routeOf: routeOf, norm: norm, judge: judge, formCheck: formCheck, stackOrder: stackOrder,
     expand: expand, initials: initials, makeLesson: makeLesson, lessonStep: lessonStep, drillExact: drillExact, lessonHint: lessonHint,
     lessonTry: lessonTry, lessonOwn: lessonOwn, lessonNext: lessonNext, lessonRows: lessonRows, paragraphs: paragraphs, lessonSummary: lessonSummary,
-    PARTS1: PARTS1, PARTS2: PARTS2, SLOTS2: SLOTS2, sentenceOf: sentenceOf, partsAnswers: partsAnswers, partsRoute: partsRoute, partsNear: partsNear,
+    PARTS1: PARTS1, PARTS2: PARTS2, SLOTS2: SLOTS2, sentenceOf: sentenceOf, partsAnswers: partsAnswers, partsRoute: partsRoute, partsNear: partsNear, partsMixed: partsMixed, PARTS1_BE: PARTS1_BE, PARTS1_VB: PARTS1_VB,
     makeBuild1: makeBuild1, build1Step: build1Step, build1Put: build1Put, build1Take: build1Take, build1Clear: build1Clear, build1Check: build1Check,
     build1See: build1See, build1Type: build1Type, build1Next: build1Next, build1Summary: build1Summary,
     makeBuild2: makeBuild2, build2Step: build2Step, build2Put: build2Put, build2Take: build2Take, build2Clear: build2Clear, build2Check: build2Check,
     build2See: build2See, build2Type: build2Type, build2Next: build2Next, build2Summary: build2Summary,
-    IKEN_AI_URL: IKEN_AI_URL, IKEN_TOPICS: IKEN_TOPICS, IKEN_PARTS: IKEN_PARTS, IKEN_MARKS: IKEN_MARKS, IKEN_INPUT: IKEN_INPUT,
+    IKEN_AI_URL: IKEN_AI_URL, IKEN_TOPICS: IKEN_TOPICS, IKEN_TOPICS_OLD: IKEN_TOPICS_OLD, IKEN_PARTS: IKEN_PARTS, IKEN_MARKS: IKEN_MARKS, IKEN_INPUT: IKEN_INPUT,
     ikenTopic: ikenTopic, ikenPrompt: ikenPrompt, ikenParse: ikenParse, ikenSummary: ikenSummary, ikenNum: ikenNum, ikenBrief: ikenBrief, ikenNext: ikenNext,
     ikenRead: ikenRead, ikenFind: ikenFind, ikenAdd: ikenAdd, ikenPrev: ikenPrev, ikenRow: ikenRow, realOpen: realOpen, setFull: setFull,
-    IKEN_DIAG_MARK: IKEN_DIAG_MARK, ikenMissing: ikenMissing, ikenAdvice: ikenAdvice, ikenAdviceStage: ikenAdviceStage, ikenBars: ikenBars };
+    IKEN_DIAG_MARK: IKEN_DIAG_MARK, ikenMissing: ikenMissing, ikenAdvice: ikenAdvice, ikenAdviceStage: ikenAdviceStage, ikenBars: ikenBars, ikenLamps: ikenLamps };
 });
