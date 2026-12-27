@@ -75,6 +75,9 @@
   .who .state{flex:1 1 220px;color:var(--mute)}
   .who .state[data-s="ok"]{color:var(--green);font-weight:bold}
   .who .state[data-s="ask"]{color:var(--amber);font-weight:bold}
+  .swap{margin:10px 0 0;padding:10px 12px;border-radius:5px;background:var(--amber-bg);color:var(--ink);font-size:14px}
+  .swap p{margin:0 0 8px}
+  .swap .row{display:flex;gap:8px;flex-wrap:wrap}
   .how{margin:0;padding:0;list-style:none;font-size:14px}
   .how li{margin:5px 0;padding-left:1.9em;text-indent:-1.9em}
   .how li b{font-weight:bold}
@@ -182,6 +185,11 @@
         <label>番号<input id="f_num" inputmode="numeric" pattern="[0-9]*" placeholder="5" autocomplete="off"></label>
         <span class="state" id="yomiSend" aria-live="polite"></span>
       </div>
+      <div class="swap hide" id="yomiSwap" role="group" aria-label="番号が前とちがうとき">
+        <p id="yomiSwapMsg"></p>
+        <div class="row"><button class="btn sm" type="button" id="swSame">同じ人です（番号を直した）</button><button class="btn sm ghost" type="button" id="swOther">ちがう人です（本だなを切りかえる）</button></div>
+        <p class="hint" style="margin:6px 0 0">えらぶまで、先生には送りません。切りかえても、前の人の記録はこの端末に残ります。番号をもどすと、また出てきます。</p>
+      </div>
     </div>
     <div id="finalTop"></div>
     <div id="shelves"></div>
@@ -194,9 +202,9 @@
 </div>
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1227c"></script>
-<script src="books.js?v=1227c"></script>
-<script src="send.js?v=1227c"></script>
+<script src="core.js?v=1228a"></script>
+<script src="books.js?v=1228a"></script>
+<script src="send.js?v=1228a"></script>
 <script>
 (function(){
   "use strict";
@@ -325,6 +333,7 @@
     var other=lang==="ja"?"en":"ja", keep=$(other==="ja"?"taJa":"taEn");
     if(keep) draft[other]=keep.value;
     var hadTrans=C.state(BOOKS,st,cur,openAll).trans;
+    var P1=C.bookId("p1",1), G1=C.bookId("1",1), hadP1=C.state(BOOKS,st,P1,openAll).open, hadG1=C.state(BOOKS,st,G1,openAll).open;
     C.setDone(st,b,lang,text,Date.now());
     var saved=save(); $("saveNote").classList.toggle("hide",saved);
     if(saved&&window.YomiSend) YomiSend.flush();   // 通った感想を先生へ（send.js。受け側が前の版のうちは送らない）
@@ -340,6 +349,9 @@
       if(!s.ja) m+=' 日本語でもひとこと言えたら、この本は読破だよ。';
     }
     if(s.both) m+=' <b>🎉 この本は読破！</b>';
+    /* いまの1つで、準1級・1級の本が開いたとき：その場で知らせて、そこへ行けるようにする。 */
+    if(!hadP1&&C.state(BOOKS,st,P1,openAll).open&&C.find(BOOKS,P1)) m+='<div class="row"><b>🎊 7級〜2級の本をぜんぶ読破！ 準1級の1冊が開いたよ。</b> <a class="btn sm" href="#b='+P1+'">準1級の1冊へ →</a></div>';
+    if(!hadG1&&C.state(BOOKS,st,G1,openAll).open&&C.find(BOOKS,G1)) m+='<div class="row"><b>🎊 準1級を読破！ 1級の1冊が開いたよ。</b> <a class="btn sm" href="#b='+G1+'">1級の1冊へ →</a></div>';
     if(!hadTrans) m+='<div class="row"><button class="btn sm ghost" type="button" data-top="1">訳を見る ↑</button></div>';
     yay=m;
     renderBook(cur);
@@ -406,13 +418,31 @@
     function han(x){ return String(x||"").replace(/[０-９]/g,function(d){ return String.fromCharCode(d.charCodeAt(0)-65248); }).replace(/[^0-9]/g,""); }
     function get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
     function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-    function go(){ clearTimeout(t); t=setTimeout(function(){ if(window.YomiSend){ YomiSend.note(); YomiSend.flush(); } },700); }
+    function go(){ swapBox(); clearTimeout(t); t=setTimeout(function(){ if(window.YomiSend){ YomiSend.note(); YomiSend.flush(); } },700); }
+    /* 1台を何人かで使うとき：記録のある本だなで、学年・番号が前とちがっていたら、同じ人かどうかを聞く（send.js の other）。 */
+    function label(w){ var a=String(w).split("/"); return (/^\d+$/.test(a[0])?a[0]+"年":a[0])+(a[1]||"")+"番"; }
+    function swapBox(){
+      var box=$("yomiSwap"), x=window.YomiSend&&YomiSend.other?YomiSend.other():null; if(!box) return;
+      box.classList.toggle("hide",!x);
+      if(x) $("yomiSwapMsg").textContent="この本だなには、"+label(x.owner)+"の人の記録があります。いま入っているのは "+label(x.who)+" です。どちらですか？"+(x.kept?"（"+label(x.who)+"の本だなは、この端末にしまってあります。「ちがう人です」で出てきます。）":"");
+    }
+    $("swSame").addEventListener("click",function(){ YomiSend.same(); swapBox(); YomiSend.note(); });
+    $("swOther").addEventListener("click",function(){
+      if(YomiSend.swap()){ load(); if(location.hash) location.hash=""; route(); }
+      else $("saveNote").classList.remove("hide");
+      swapBox(); YomiSend.note(); YomiSend.flush();
+    });
     var list=(window.SITE&&SITE.classes&&SITE.classes.length)?SITE.classes:((window.SCHOOL&&SCHOOL.classes&&SCHOOL.classes.length)?SCHOOL.classes:["1","2","3"]);
     list.forEach(function(v){ var o=document.createElement("option"); o.value=String(v); o.textContent=/^\d+$/.test(String(v))?v+"年":String(v); fc.appendChild(o); });
     fc.value=get("mado_year"); if(fc.value!==get("mado_year")) fc.value="";
     fn.value=han(get("mado_num"));
-    fc.addEventListener("change",function(){ if(fc.value) set("mado_year",fc.value); go(); });
-    fn.addEventListener("input",function(){ fn.value=han(fn.value); if(fn.value) set("mado_num",fn.value); go(); });
+    /* 番号は、打っているとちゅうでは保存も送信もしない（12 のとちゅうの「1」で、ほかの人の番号として送られていた）。
+       らんから出たとき（change）に保存して送る。空にしたら空で保存する（見た目が空なのに、前の番号で送りつづけていた）。 */
+    fc.addEventListener("change",function(){ set("mado_year",fc.value); go(); });
+    fn.addEventListener("input",function(){ fn.value=han(fn.value); });
+    function keep(){ fn.value=han(fn.value); if(get("mado_num")!==fn.value){ set("mado_num",fn.value); go(); } }
+    fn.addEventListener("change",keep); fn.addEventListener("blur",keep);
+    swapBox();
   })();
   if(window.YomiSend) setTimeout(function(){ YomiSend.flush(); },900);
 })();

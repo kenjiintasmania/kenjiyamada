@@ -278,6 +278,64 @@ t("日本語：のばす音（ー）は取らずにくらべる（ノート と�
   assert.equal(ja("4-2", "できるかどうか分からなかった").ok, false);
 });
 
+t("聞き返しの問いに、そのまま答えたら通る（5級2冊目・4級3冊目）", () => {
+  ["クロはのぞいてほしかった", "見てほしかったんだと思う", "しごとをやめたかった"].forEach((s) => assert.equal(ja("5-2", s).ok, true, s));
+  ["Kuro puts feathers on the table.", "Kuro wanted him to look.", "Kuro wants the old man to look."].forEach((s) => assert.equal(en("5-2", s).ok, true, s));
+  assert.equal(ja("4-3", "王様は走ってもどってきた。").ok, true);
+  ["King Dio ran to the village and cried.", "King Dio swam across the river."].forEach((s) => assert.equal(en("4-3", s).ok, true, s));
+});
+t("日本語：話の中身にふれない文に、合言葉の音がたまたま入っていても通らない", () => {
+  ["この話は、とにかく暗かった。", "あくびが出た話だった。", "羅生門では下人が老婆の着物をうばう。"].forEach((s) => assert.equal(ja("p2-1", s).ok, false, s));
+  assert.equal(ja("3-3", "選ばずに食べるのがいい。").ok, false);
+  assert.equal(ja("6-2", "やはりおもしろかった").ok, false);
+  assert.equal(ja("7-3", "ろうそくがきれい").ok, false);
+  assert.equal(ja("4-1", "ディオニス王はひどいと思った。").ok, false);
+  // せまくしても、その巻のことを書いた文は通る
+  assert.equal(ja("p2-1", "ハトが見ていたのがおもしろい").ok, true);
+  assert.equal(ja("p2-1", "門ではなくデパートなのがおもしろい").ok, true);
+  assert.equal(ja("3-3", "動画がバズったのがおもしろい").ok, true);
+  assert.equal(ja("6-2", "つりのはりをなくした").ok, true);
+  assert.equal(ja("7-3", "うそをついたのがおもしろい").ok, true);
+  assert.equal(ja("4-1", "ディオ王がこわかった").ok, true);
+});
+t("英語：過去形や -ing で書いても、数字で書いても、巻の言葉に当たる", () => {
+  assert.equal(en("p2-2", "He carried the wigs for her.").ok, true);
+  assert.equal(en("6-2", "Jiro taught the fish.").ok, true);
+  assert.equal(en("6-1", "The turtle is swimming slowly.").ok, true);
+  assert.equal(en("p1-1", "She worked for 22 years.").ok, true);
+  // 形を広げても、どの本にも当てはまる感想は通らない（上の「26冊」の試験でも見ている）
+  assert.equal(en("6-2", "I thought it was good.").ok, false);
+});
+t("題名を打っただけのときは、聞き返しになる（26冊）。題名の言葉を使った感想は通る", () => {
+  BOOKS.forEach((b) => {
+    assert.equal(C.judgeJa(b, b.titleJa).ok, false, b.id + " " + b.titleJa);
+    assert.equal(C.judgeEn(b, b.title).ok, false, b.id + " " + b.title);
+  });
+  assert.equal(ja("7-1", "柿から生まれた男の子").why, "title");
+  assert.equal(en("7-1", "A Boy from a Kaki").why, "title");
+  assert.equal(ja("7-1", "柿から生まれたのがおもしろい").ok, true);
+  assert.equal(ja("5-3", "まっ黒屋を開いたのがすごい").ok, true);
+  assert.equal(en("7-1", "I like Kakitaro.").ok, true);
+  assert.equal(en("6-2", "The Hook School is fun.").ok, true);
+});
+t("日本語：日本語訳を写しただけのときは「あなたの言葉で」（26冊）。自分の文が足してあれば通る", () => {
+  BOOKS.forEach((b) => {
+    assert.equal(C.judgeJa(b, b.paras[0][1]).ok, false, b.id + " 1段目");
+    assert.equal(C.judgeJa(b, b.paras.map((p) => p[1]).join("\n").slice(0, C.MAX_LEN)).ok, false, b.id + " ぜんぶ");
+    assert.equal(C.judgeJa(b, b.paras[0][1] + "おもしろかった。").ok, false, b.id + " 写し＋どの本にも当てはまる感想");
+  });
+  assert.equal(ja("4-1", "メロンは腹を立てました。").why, "copy");
+  assert.equal(ja("4-1", "メロンは腹を立てました。でも足がおそいのがおもしろい。").ok, true);
+  assert.equal(ja("4-1", "「心配するな。走るから」と言ったのに、道を聞きにもどってきたのがおもしろい").ok, true);
+});
+t("英語：ピリオドをコンマに変えた写しも「あなたの言葉で」（26冊）", () => {
+  BOOKS.forEach((b) => {
+    assert.equal(C.judgeEn(b, b.paras[0][0].replace(/[.!?]/g, ",")).ok, false, b.id + " 1段目");
+    assert.equal(C.judgeEn(b, b.paras.map((p) => p[0]).join(" ").replace(/[.!?]/g, ",").slice(0, C.MAX_LEN)).ok, false, b.id + " らんいっぱい");
+  });
+  assert.equal(en("4-3", "King Dio runs with the people of the town, Meron runs, too").why, "copy");
+  assert.equal(en("4-3", "Meron is always last. I like him.").ok, true);
+});
 
 console.log("\n" + n + " 件 ぜんぶ通った");
 BOOKS.forEach((b) => console.log("  " + b.id + "  " + b.title + "  " + C.wordCount(b) + "語"));

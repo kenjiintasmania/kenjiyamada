@@ -45,6 +45,8 @@
   var VOLS = 3;            // 1段の冊数
   var MAX_LEN = 400;       // 感想として残す長さの上限（文字）
   var COPY_MIN = 5;        // 本文と同じ文を「写し」と見る語数の下限
+  var RUN_MIN = 8;         // 文のとちゅうからでも、本文と同じならびがこの語数つづいたら「写し」と見る（コンマでつないだ写し）
+  var COPY_MIN_JA = 10;    // 日本語訳と同じならびを「写し」と見る字数の下限（くらべる形で）
 
   /* 本だなの段。sub は英検アプリ（eiken/）の級の説明に合わせた目安。 */
   var SHELVES = [
@@ -195,12 +197,61 @@
     return w;
   }
 
-  /* 日本語の感想。返すもの：{ok:true} か {ok:false, why, ask}。why＝empty・noja・nokey・bare */
+  /* 過去形で書いた感想も、keys の元の形に当たるようにする（4級から上の本は、地の文が過去形）。
+     ここは「当たる形をふやす」だけ。keys に無い語が通るようにはならない。 */
+  var DOUBLE_ED = /([b-df-hj-np-tv-z])\1ed$/, DOUBLE_ING = /([b-df-hj-np-tv-z])\1ing$/;
+  var PAST = { ate: "eat", became: "become", began: "begin", bought: "buy", broke: "break", brought: "bring", built: "build",
+    came: "come", caught: "catch", drank: "drink", fell: "fall", felt: "feel", flew: "fly", forgot: "forget", found: "find",
+    gave: "give", got: "get", grew: "grow", heard: "hear", held: "hold", hid: "hide", kept: "keep", knew: "know", left: "leave",
+    lost: "lose", made: "make", met: "meet", paid: "pay", ran: "run", said: "say", sang: "sing", sat: "sit", saw: "see",
+    sent: "send", slept: "sleep", sold: "sell", stood: "stand", swam: "swim", taught: "teach", thought: "think", threw: "throw",
+    told: "tell", took: "take", went: "go", won: "win", wore: "wear", wrote: "write" };
+
+  /* 題名を、シリーズ名・巻の数字・副題に分ける（「柿太郎 1　柿から生まれた男の子」→ 柿太郎／柿から生まれた男の子）。 */
+  function titleParts(t) {
+    t = nfkc(t);
+    var m = /^(.*?)\s+\d+\s*[:：]?\s+(.+)$/.exec(t) || /^(.*?)\s+\d+\s*[:：]\s*(.+)$/.exec(t);
+    return m ? [t, m[2], m[1]] : [t];
+  }
+  /* 題名を打っただけか（題名・副題・シリーズ名・数字を取りのぞいて、何も残らない）。聞き返すだけで、何も引かない。 */
+  function onlyTitleJa(book, n) {
+    var rest = n;
+    titleParts((book && book.titleJa) || "").map(normJa).filter(Boolean).sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (t) { rest = rest.split(t).join(""); });
+    rest = rest.replace(/[0-9]/g, "");
+    return rest.length < 2 && rest.length < n.length;
+  }
+  function onlyTitleEn(book, words) {
+    var line = " " + words.join(" ") + " ";
+    titleParts((book && book.title) || "").map(normEn).filter(Boolean).sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (t) { line = line.split(" " + t + " ").join(" "); });
+    var rest = line.split(" ").filter(function (w) { return w && !/^[0-9]+$/.test(w); });
+    return rest.length === 0;
+  }
+  /* 日本語訳をくらべる形に（段落をつないだ1本）。 */
+  function transLine(book) {
+    return ((book && book.paras) || []).map(function (p) { return normJa(p[1]); }).join("");
+  }
+  /* 日本語の感想を文に分ける。 */
+  function sentencesJa(s) { return nfkc(s).split(/[。．.!?！？\n]+/).map(normJa).filter(Boolean); }
+
+  /* 日本語の感想。返すもの：{ok:true} か {ok:false, why, ask}。why＝empty・noja・title・copy・nokey・bare
+     どれも「聞き返す」だけ（入力は残り、何も引かれない）。 */
   function judgeJa(book, text) {
     var raw = String(text == null ? "" : text).trim();
     if (!raw) return { ok: false, why: "empty", ask: "ひとことで大丈夫。思ったことを日本語で書いてみよう。" };
     if (!hasJa(raw)) return { ok: false, why: "noja", ask: "ここは日本語で書くところだよ。英語の感想は、下のらんに打とう。" };
     var n = normJa(raw), hit = "";
+    if (onlyTitleJa(book, n)) return { ok: false, why: "title", ask: "それは本の題名だね。読んで思ったことを、ひとこと足してみよう。" };
+    /* 日本語訳の写し：訳と同じならびの文（くらべる形で10字以上）は、自分の言葉に数えない。
+       ぜんぶが写しなら「あなたの言葉で」と聞き返す。写しに自分の文が足してあれば、自分の文だけで見る。 */
+    var T = transLine(book), parts = sentencesJa(raw);
+    var anyLong = T && parts.some(function (x) { return x.length >= COPY_MIN_JA && T.indexOf(x) >= 0; });
+    if (anyLong) {
+      var own = parts.filter(function (x) { return T.indexOf(x) < 0; });
+      if (!own.length) return { ok: false, why: "copy", ask: "日本語訳と同じだね。あなたの言葉で、ひとこと足してみよう。" };
+      n = own.join("");
+    }
     ((book && book.keysJa) || []).some(function (k) { var nk = normJa(k); if (nk && n.indexOf(nk) >= 0) { hit = nk; return true; } return false; });
     if (!hit) return { ok: false, why: "nokey", ask: (book && book.askJa) || "どの場面のこと？ 話に出てきた人や物を、1つ入れてみよう。" };
     if (n.length - hit.length < 2) return { ok: false, why: "bare", ask: "それが、どうだった？ ひとこと足してみよう。" };
@@ -220,12 +271,24 @@
     if (hasJa(raw)) return { ok: false, why: "ja", ask: "かなや漢字が入っているよ。日本語入力を切って、英語（半角）で打ってみよう。" };
     var all = tokens(raw);
     if (all.length < 3) return { ok: false, why: "short", ask: "あと少し。3語以上の文にしてみよう。たとえば I like ___." };
+    if (onlyTitleEn(book, all)) return { ok: false, why: "title", ask: "それは本の題名だね。あなたの言葉で、3語以上のひとことを足してみよう。たとえば I like ___." };
     var inText = textSentences(book), copied = 0;
     var sents = sentences(raw);
     /* どの文も本文と同じで、合わせて5語以上なら、短い文のつなぎ合わせでも「写し」と見る。 */
     var allSame = sents.length > 0 && sents.every(function (s) { return !!inText[s]; }) && sents.join(" ").split(" ").length >= COPY_MIN;
+    /* ピリオドをコンマに変えた写しも「写し」と見る：本文と同じならびが8語以上つづく文、
+       または、コンマで切ったどのかたまりも本文と同じならびで、合わせて8語以上のとき。 */
+    var TL = " " + ((book && book.paras) || []).map(function (p) { return normEn(p[0]); }).join(" ") + " ";
+    var inRun = function (s) { return !!s && TL.indexOf(" " + s + " ") >= 0; };
+    var chunks = nfkc(raw).split(/[.!?,;:]+|\n+/).map(normEn).filter(Boolean);
+    /* らんいっぱいまで写すと、最後の語がとちゅうで切れる。そのときは、最後の語をのぞいてくらべる。 */
+    if (raw.length >= MAX_LEN - 1 && chunks.length) {
+      var tail = chunks[chunks.length - 1].split(" "); tail.pop();
+      if (tail.length) chunks[chunks.length - 1] = tail.join(" "); else chunks.pop();
+    }
+    var allRun = all.length >= RUN_MIN && chunks.length > 0 && chunks.every(inRun);
     var own = sents.filter(function (s) {
-      var isCopy = inText[s] && (allSame || s.split(" ").length >= COPY_MIN);
+      var isCopy = allRun || (inText[s] && (allSame || s.split(" ").length >= COPY_MIN)) || (s.split(" ").length >= RUN_MIN && inRun(s));
       if (isCopy) copied++;
       return !isCopy;
     });
@@ -239,7 +302,11 @@
     words.forEach(function (w) {
       stems[stem(w)] = 1; stems[w] = 1;
       if (w.length > 4 && /ed$/.test(w)) { stems[w.slice(0, -2)] = 1; stems[w.slice(0, -1)] = 1; }       // helped・liked
+      if (w.length > 4 && /ied$/.test(w)) stems[w.slice(0, -3) + "y"] = 1;                                // carried・cried
+      if (w.length > 5 && DOUBLE_ED.test(w)) stems[w.slice(0, -3)] = 1;                                   // stopped・hugged
       if (w.length > 5 && /ing$/.test(w)) { stems[w.slice(0, -3)] = 1; stems[w.slice(0, -3) + "e"] = 1; } // reading・hiding
+      if (w.length > 5 && DOUBLE_ING.test(w)) stems[w.slice(0, -4)] = 1;                                  // running・swimming
+      if (PAST.hasOwnProperty(w)) stems[PAST[w]] = 1;                                                     // taught・ran
     });
     var hit = ((book && book.keysEn) || []).some(function (k) {
       var nk = normEn(k); if (!nk) return false;

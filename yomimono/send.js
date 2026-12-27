@@ -12,15 +12,21 @@
  *   次にページを開いたとき（開いたままなら10分たってから）に、まとめて届く。長い待ちは置かない。
  *   一度 jigaku-42 以上と分かった端末は、次からは版を聞かずに送る。
  * 送らないとき：実証モード（?site=…）、先生のためし読み（?open=all）、学年か番号が無い端末。
- * 端末に書くもの：yomimono_sent_v1（どれが届いたかの控え）だけ。yomimono_v1 は読むだけで、書きかえない。
+ * 端末に書くもの：yomimono_sent_v1（どれが届いたかの控え）と、yomimono_owner_v1（この本だなの記録が、どの学年・番号の人のものか）。
+ *            yomimono_v1 は読むだけ。書くのは、本だなを人ごとに切りかえるとき（swap）だけ。
+ * ★1台を何人かで使うとき：
+ *   記録のある本だなで、学年・番号が前とちがう人のものになったら、送らずに止める（other）。本だなのページが
+ *   「同じ人（番号を直した）」か「ちがう人」かを聞く。ちがう人なら、いまの本だなを yomimono_shelf_v1 にしまって、
+ *   その人の本だな（無ければ空）に切りかえる。しまった記録は消さない。番号をもどすと、また出てくる。
  * ------------------------------------------------------------------ */
 (function () {
   "use strict";
-  var KEY = "yomimono_v1", SENT = "yomimono_sent_v1", NEED = 42, RETRY_MS = 10 * 60 * 1000;
+  var KEY = "yomimono_v1", SENT = "yomimono_sent_v1", OWNER = "yomimono_owner_v1", SHELF = "yomimono_shelf_v1", NEED = 42, RETRY_MS = 10 * 60 * 1000;
   var busy = null, oldAt = 0, oldVer = "", failed = false;
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function han(x) { return String(x || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ""); }
-  function ident() { return { cls: String(ls("mado_year") || "").trim(), num: han(ls("mado_num")) }; }
+  /* 番号の頭の 0 は取る（05 と 5 を同じ人として送る。受け側は番号を数として持つので、05 のままだと行が2つに分かれる）。 */
+  function ident() { return { cls: String(ls("mado_year") || "").trim(), num: han(ls("mado_num")).replace(/^0+(?=[0-9])/, "") }; }
   function preview() { try { return /[?&]open=all(&|$)/.test(location.search); } catch (e) { return false; } }
   function trial() { return !!(window.SITE && SITE.isTrial); }
 
@@ -47,7 +53,47 @@
     return list.filter(function (r) { return (r.ja && !was.got[r.id + ":ja"]) || (r.en && !was.got[r.id + ":en"]); });
   }
 
-  /* いまの様子：trial＝実証モード／preview＝ためし読み／noid＝学年か番号がまだ／none＝記録がまだ／
+  /* ---------- この本だなの記録は、だれのものか ---------- */
+  function whoOf(id) { return id.cls + "/" + id.num; }
+  /* 持ち主の控え。まだ控えが無い端末（前の版から使っている端末）は、最後に届けた相手を持ち主と見る。 */
+  function owner() {
+    var o = ls(OWNER); if (o !== null) return String(o);
+    try { var s = JSON.parse(ls(SENT) || "{}"); if (s && s.who && s.got && Object.keys(s.got).length) return String(s.who); } catch (e) {}
+    return "";
+  }
+  function setOwner(w) { try { localStorage.setItem(OWNER, w); } catch (e) {} }
+  /* 記録があって、持ち主と、いま入っている学年・番号がちがうとき {owner, who, kept}。そうでなければ null。 */
+  function other() {
+    try {
+      if (trial() || preview() || !rows().length) return null;
+      var id = ident(); if (!id.cls || !id.num) return null;
+      var o = owner(), w = whoOf(id);
+      if (!o || o === w) return null;
+      var kept = false; try { var all = JSON.parse(ls(SHELF) || "{}"); kept = !!(all && typeof all[w] === "string" && all[w]); } catch (e2) {}
+      return { owner: o, who: w, kept: kept };   // kept＝いまの学年・番号の人の本だなが、しまってある
+    } catch (e) { return null; }
+  }
+  /* 同じ人（番号を直しただけ）：いまの学年・番号を持ち主にして、送る。 */
+  function same() { var id = ident(); if (id.cls && id.num) setOwner(whoOf(id)); return flush(); }
+  /* ちがう人：いまの本だなをしまって、その人の本だな（無ければ空）に切りかえる。しまえなかったら、何も変えない。 */
+  function swap() {
+    var x = other(), C = window.YomiCore; if (!x || !C) return false;
+    try {
+      var all; try { all = JSON.parse(ls(SHELF) || "{}"); } catch (e) { all = null; }
+      if (!all || typeof all !== "object") all = {};
+      var mine = ls(KEY) || "";
+      var next = (typeof all[x.who] === "string" && all[x.who]) ? all[x.who] : C.writeStore(C.readStore(null));
+      all[x.owner] = mine;
+      localStorage.setItem(SHELF, JSON.stringify(all));
+      var back = JSON.parse(ls(SHELF) || "{}");
+      if (!back || back[x.owner] !== mine) return false;
+      localStorage.setItem(KEY, next);
+      localStorage.setItem(OWNER, x.who);
+      return ls(KEY) === next;
+    } catch (e) { return false; }
+  }
+
+  /* いまの様子：trial＝実証モード／preview＝ためし読み／noid＝学年か番号がまだ／none＝記録がまだ／other＝前の人の記録（送らない）／
      ok＝ぜんぶ届いている／old＝受け側がまだ前の版（送っていない）／yet＝これから送る・まだ届いていない */
   function status() {
     try {
@@ -57,6 +103,7 @@
       if (!list.length) return "none";
       var id = ident();
       if (!id.cls || !id.num) return "noid";
+      if (other()) return "other";
       if (!pending(list, sent(id)).length) return "ok";
       return (oldAt && !busy) ? "old" : "yet";
     } catch (e) { return "yet"; }
@@ -74,8 +121,11 @@
     try {
       if (trial()) return P("trial");
       if (preview()) return P("preview");
-      var list = rows(); if (!list.length) { note(); return P("none"); }
-      var id = ident(); if (!id.cls || !id.num) { note(); return P("noid"); }
+      var id = ident(), list = rows();
+      if (!list.length) { setOwner(id.cls && id.num ? whoOf(id) : ""); note(); return P("none"); }   // 記録がまだ無い本だなは、いまの人のもの
+      if (!id.cls || !id.num) { note(); return P("noid"); }
+      if (other()) { note(); return P("other"); }          // 前の人の記録。本だなのページで、同じ人かどうかを聞いてから
+      if (owner() !== whoOf(id)) setOwner(whoOf(id));
       var was = sent(id), todo = pending(list, was);
       if (!todo.length) { note(); return P("ok"); }
       if (busy) return busy.then(function () { return flush(); });   // 送っている最中に次が来たら、終わってからもう一度くらべる
@@ -115,6 +165,7 @@
   function words(st) {
     if (st === "ok") return ["ok", "✓ 読んだ本と感想は、先生にも届いています"];
     if (st === "noid") return ["ask", "学年と番号を入れると、読んだ本と感想が先生にも届きます"];
+    if (st === "other") return ["ask", "番号が前とちがうので、まだ送っていません。読み物の本だなで、同じ人かどうかをえらぶと届きます"];
     if (st === "old") return ["", "記録はこの端末に残っています。先生のシートの準備ができたら、まとめて届きます"];
     if (st === "trial") return ["", "実証モードでは、記録はこの端末にだけ残ります"];
     if (st === "preview") return ["", ""];
@@ -135,5 +186,5 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", note); else note();
   }
 
-  window.YomiSend = { flush: flush, status: status, note: note, rows: rows, info: function () { return { oldVer: oldVer, need: NEED }; } };
+  window.YomiSend = { flush: flush, status: status, note: note, rows: rows, other: other, same: same, swap: swap, info: function () { return { oldVer: oldVer, need: NEED }; } };
 })();

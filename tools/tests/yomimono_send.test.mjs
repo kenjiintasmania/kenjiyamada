@@ -127,8 +127,8 @@ console.log("— 送らないとき —");
   d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "7", yomimono_v1: rec } });
   ok(await d.S.flush() === "ok" && d.S.status() === "ok", "7番で届く");
   d.store.mado_num = "8";
-  ok(d.S.status() === "yet", "8番にすると「まだ」");
-  ok(await d.S.flush() === "ok" && NEW.dump("読み物").length === 3, "8番の行として届く");
+  ok(d.S.status() === "other" && await d.S.flush() === "other", "8番にすると、同じ人かどうかを聞くまで送らない");
+  ok(await d.S.same() === "ok" && NEW.dump("読み物").length === 3, "「同じ人」なら、8番の行として届く");
 }
 
 console.log("— 26冊ぜんぶ読破した端末 —");
@@ -139,6 +139,73 @@ console.log("— 26冊ぜんぶ読破した端末 —");
   const r = await d.S.flush(), s = NEW.dump("読み物");
   ok(r === "ok" && s.length === 27 && s.slice(1).every(x => x[12] === "✓") && d.sentLog.length === 2, "1回で26行。ぜんぶ読破の印 " + r + " " + s.length);
   ok(new Set(s.slice(1).map(x => x[3] + "|" + x[4])).size === 26, "級と巻の組は、26とおり");
+}
+
+console.log("— 番号を 05 と入れた端末（頭の 0 は取って送る） —");
+{ const NEW = loadGas({ src: NOW_SRC });
+  const b = C.find(BOOKS, "7-1"), st = C.readStore(null);
+  C.setDone(st, b, "ja", "オオカミが本を読むのがおもしろい", 1798370000000);
+  const d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "05", yomimono_v1: C.writeStore(st) } });
+  const r1 = await d.S.flush();
+  C.setDone(st, b, "en", "The wolf likes books.", 1798370100000);
+  d.store.yomimono_v1 = C.writeStore(st);
+  const r2 = await d.S.flush(), s = NEW.dump("読み物");
+  ok(r1 === "ok" && r2 === "ok" && s.length === 2, "同じ本の行は1つ（2つに分かれない） " + s.length);
+  ok(s[1][2] === 5 && s[1][12] === "✓", "番号は 5、読破の印が付く " + JSON.stringify([s[1][2], s[1][12]]));
+}
+
+console.log("— 1台を何人かで使う（前の人の記録を、次の番号で送らない） —");
+{ const NEW = loadGas({ src: NOW_SRC });
+  const b1 = C.find(BOOKS, "7-1"), b2 = C.find(BOOKS, "6-1"), stA = C.readStore(null);
+  C.setDone(stA, b1, "ja", "オオカミが本を読むのがおもしろい", 1798370000000);
+  const d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "12", yomimono_v1: C.writeStore(stA) } });
+  const r1 = await d.S.flush();
+  ok(r1 === "ok" && d.store.yomimono_owner_v1 === "3/12", "送ったら、本だなの持ち主を控える " + d.store.yomimono_owner_v1);
+  d.store.mado_num = "13";                                   // 次の人が番号を入れた
+  const n0 = d.sentLog.length, r2 = await d.S.flush();
+  ok(r2 === "other" && d.sentLog.length === n0 && d.S.status() === "other", "番号が変わったら、聞くまで送らない " + r2);
+  const x = d.S.other();
+  ok(x && x.owner === "3/12" && x.who === "3/13", "だれの記録で、いまはだれか " + JSON.stringify(x));
+  ok(d.S.swap() === true && Object.keys(C.readStore(d.store.yomimono_v1).books).length === 0, "「ちがう人」→ 本だなは空から");
+  ok(JSON.parse(d.store.yomimono_shelf_v1)["3/12"] === C.writeStore(stA), "前の人の記録は、消さずにしまってある");
+  const stB = C.readStore(d.store.yomimono_v1);
+  C.setDone(stB, b2, "ja", "カメがおそいのがおもしろい", 1798370200000);
+  d.store.yomimono_v1 = C.writeStore(stB);
+  const r3 = await d.S.flush(), s = NEW.dump("読み物");
+  ok(r3 === "ok" && s.length === 3 && s[1][2] === 12 && s[2][2] === 13 && s[2][3] === "6級", "13番の行には、13番の人が読んだ本だけ " + s.length);
+  d.store.mado_num = "12";                                   // 前の人がもどってきた
+  ok((await d.S.flush()) === "other" && d.S.swap() === true, "もどってきたときも、聞いてから切りかえる");
+  const back = C.readStore(d.store.yomimono_v1);
+  ok(back.books["7-1"] && back.books["7-1"].ja.t === "オオカミが本を読むのがおもしろい" && !back.books["6-1"], "前の人の本だなが、そのまま出てくる");
+  ok(JSON.parse(d.store.yomimono_shelf_v1)["3/13"] === C.writeStore(stB), "13番の人の記録も、しまってある");
+  const r4 = await d.S.flush(), s2 = NEW.dump("読み物");
+  ok(r4 === "ok" && s2.length === 3, "切りかえても、シートの行はふえない " + r4 + " " + s2.length);
+}
+console.log("— 番号を直しただけ（同じ人） —");
+{ const NEW = loadGas({ src: NOW_SRC });
+  const b1 = C.find(BOOKS, "7-1"), st = C.readStore(null);
+  C.setDone(st, b1, "ja", "オオカミが本を読むのがおもしろい", 1798370000000);
+  const d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "13", yomimono_v1: C.writeStore(st) } });
+  await d.S.flush();
+  d.store.mado_num = "12";
+  ok((await d.S.flush()) === "other", "番号が変わったら、いったん止まる");
+  const r = await d.S.same(), s = NEW.dump("読み物");
+  ok(r === "ok" && d.S.other() === null && s.length === 3 && s[2][2] === 12, "「同じ人」→ 直した番号でも届く（本だなはそのまま） " + r);
+  ok(Object.keys(C.readStore(d.store.yomimono_v1).books).length === 1 && !d.store.yomimono_shelf_v1, "記録は動かさない");
+}
+console.log("— 前の版から使っている端末・記録の無い端末 —");
+{ const NEW = loadGas({ src: NOW_SRC });
+  const b1 = C.find(BOOKS, "7-1"), st = C.readStore(null);
+  C.setDone(st, b1, "ja", "オオカミが本を読むのがおもしろい", 1798370000000);
+  // 持ち主の控えが無く、12番として届けた控えだけがある端末で、番号が 13 になっている
+  const d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "13", yomimono_v1: C.writeStore(st),
+    yomimono_sent_v1: JSON.stringify({ who: "3/12", got: { "7-1:ja": 1 }, ver: 42 }) } });
+  ok((await d.S.flush()) === "other" && d.sentLog.length === 0, "最後に届けた相手を持ち主と見て、止まる");
+  // 記録がまだ無い端末は、番号を変えても聞かない。最初の1冊は、いまの番号で届く
+  const e = device({ gas: NEW, ls: { mado_year: "3", mado_num: "20", yomimono_owner_v1: "3/12" } });
+  ok((await e.S.flush()) === "none" && e.store.yomimono_owner_v1 === "3/20" && e.S.other() === null, "記録が無ければ、いまの人の本だな");
+  e.store.yomimono_v1 = C.writeStore(st);
+  ok((await e.S.flush()) === "ok" && NEW.dump("読み物")[1][2] === 20, "最初の感想は、そのまま届く");
 }
 
 console.log(`\n${fail ? "✗" : "✓"} yomimono_send: ${pass} passed, ${fail} failed`);
