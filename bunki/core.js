@@ -24,6 +24,11 @@
  *     first / second / third）をしてから、どの状況でどれを使うかの使い分けに入る。
  *     語句の一覧と、論説文の出だし（I think that 〜、Some people say 〜, but 〜、For these reasons, など10個ほど）は、チャットで出した案を先生が見て決めた。
  *     1文を長くする練習（後置修飾、that 〜）は、今回は作らない。
+ *   ・3つの帯（2026-12-27）：訓練 → 練習試合 → 実践 の3段階。メモから英語で打つ段と第6〜第9分岐は「練習試合」あつかいで、
+ *     明るい版はアンバー、暗い版はダークパープル。その下に「実践」（ビビッドパープルやゴールド）を置く。
+ *     実践は、ほんとうに一から作文する課題で、2段階。
+ *       第一段階：1つの文の小テストのくり返し。メモが出る →「言いたいことはこれです。文章にしなさい」。
+ *       第二段階：少し多めのメモ・表・グラフが出る → 1段落で、理由つき・具体例つきで、この情報を主張する。何問か。
  *
  * ■ 仮のもの（先生の返事で変える所）
  *   ・第1分岐の11本の分け方・文法構造の書き方・例文（1本目「感想・ようす／主語 ＝ 形容詞／It is fun.」だけは先生が例に使った）。
@@ -41,6 +46,17 @@
  *   ・because / but / so は前の文につなげて書き、For example, / Also, は新しい文で始める形にしたこと。
  *   ・文を打つ所のヒント＝出だし → 語の頭文字 → 全文（自分で開ける。点は引かない）。
  *   ・目標の文と合わなかったあとは「自分の言い方で進む」をえらべる（正誤は見ない。見本とならべて出す）。第6分岐の（　）にはない。
+ *   ・帯の分け方：訓練＝第1〜第5分岐／練習試合＝メモ作文（v3 までの「実践」）と第6〜第9分岐／実践＝第一段階・第二段階。
+ *     v3 までの「実践」の段は、よび名を「メモ作文」に変えた（中身と記録はそのまま。記録の印は jissen のまま）。
+ *   ・実践の色：暗い版＝ビビッドパープル、明るい版＝ゴールド。色がつくのは分岐一覧の行と、実践の画面のふち・バー。
+ *   ・実践が開く条件：第一段階＝第9分岐のクリア／第二段階＝第一段階のクリア。クリア＝1周を最後まで進めたこと。
+ *   ・第一段階：10問（10種類の言いたいことから1問ずつ。お題は20）。ヒントも枠えらびも出さない。
+ *     一覧の言い方と合えば「合った文」。合わなかったあとは「この文で進む」（正誤は見ない。形の確認と見本を出す）。
+ *     「見本を見て進む」もいつでもえらべる（何も足さない・引かない）。
+ *   ・第二段階：1周3問（メモ → 表 → グラフ。お題は6）。正誤は見ない。形だけを見て、そろったものを足す
+ *     （主張のことば／理由のことば／具体例のことば／資料のことばや数字／3文以上）。書き足して何度でもたしかめられ、へらない。
+ *     そのあと見本を横にならべる。書いた文は、どこにも残さない・送らない（AI にも見せない）。
+ *   ・実践の記録：クリアの印と、書いた文・段落の本数だけ（bunki_v1 の t）。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -77,18 +93,28 @@
       hint: ["置かない（Let's / Please から始めてもよい）", "原形（play / come など）", "「〜を」にあたる語。そのあとに場所・時間"] }
   ];
 
-  /* 分岐のならび。前のものをクリアすると次が開く。 */
+  /* 3つの帯。訓練 → 練習試合 → 実践。色は画面側（bunki/index.html）で帯ごとに決める。 */
+  var BANDS = [
+    { id: "train", name: "訓練", lead: "えらんで、文の形を決める" },
+    { id: "match", name: "練習試合", lead: "目標の文に合わせて打つ" },
+    { id: "real", name: "実践", lead: "一から自分で書く" }
+  ];
+
+  /* 分岐のならび。前のものをクリアすると次が開く。band＝どの帯か。
+     id が jissen の段は、v3 までは「実践」とよんでいた段（いまは「メモ作文」）。記録の印をそのまま使うため、id は変えない。 */
   var STAGES = [
-    { id: "s1", no: "第1分岐", name: "＝ か V か", lead: "言いたいことを見て、枠をえらぶ", ask: "これを英語で言うなら、どっちの枠？" },
-    { id: "s2", no: "第2分岐", name: "主語を入れる", lead: "前半は ＝、後半は V。主語を入れ分ける", ask: "（　）に入る主語は？" },
-    { id: "s3", no: "第3分岐", name: "動詞の形をえらぶ", lead: "前半は ＝、後半は V。助動詞・時制を使い分ける", ask: "（　）に入る形は？" },
-    { id: "s4", no: "第4分岐", name: "右側に置くもの", lead: "補語・目的語を使い分ける", ask: "（　）に入るのは？" },
-    { id: "s5", no: "第5分岐", name: "足すもの", lead: "動詞の前や文末に、副詞・場所・時間を足す", ask: "足したあとの文は、どれ？" },
-    { id: "jissen", no: "実践", name: "メモから英語で打つ", lead: "日本語のメモや短文を見て、英語で打つ", ask: "" },
-    { id: "s6", no: "第6分岐", name: "たずねる・打ち消す", lead: "入力練習 → 使い分け。Are you / Do you … と isn't / don't …", ask: "" },
-    { id: "s7", no: "第7分岐", name: "2文をつなぐ", lead: "入力練習 → 使い分け。because / but / so / For example, / Also,", ask: "" },
-    { id: "s8", no: "第8分岐", name: "3文から1パラグラフ", lead: "入力練習 → 意見・理由・例の3文 → 1パラグラフに広げる", ask: "" },
-    { id: "s9", no: "第9分岐", name: "論説文", lead: "入力練習 → キーセンテンスをならべる → 段落に広げる", ask: "" }
+    { id: "s1", band: "train", no: "第1分岐", name: "＝ か V か", lead: "言いたいことを見て、枠をえらぶ", ask: "これを英語で言うなら、どっちの枠？" },
+    { id: "s2", band: "train", no: "第2分岐", name: "主語を入れる", lead: "前半は ＝、後半は V。主語を入れ分ける", ask: "（　）に入る主語は？" },
+    { id: "s3", band: "train", no: "第3分岐", name: "動詞の形をえらぶ", lead: "前半は ＝、後半は V。助動詞・時制を使い分ける", ask: "（　）に入る形は？" },
+    { id: "s4", band: "train", no: "第4分岐", name: "右側に置くもの", lead: "補語・目的語を使い分ける", ask: "（　）に入るのは？" },
+    { id: "s5", band: "train", no: "第5分岐", name: "足すもの", lead: "動詞の前や文末に、副詞・場所・時間を足す", ask: "足したあとの文は、どれ？" },
+    { id: "jissen", band: "match", no: "メモ作文", name: "メモから英語で打つ", lead: "日本語のメモや短文を見て、英語で打つ", ask: "" },
+    { id: "s6", band: "match", no: "第6分岐", name: "たずねる・打ち消す", lead: "入力練習 → 使い分け。Are you / Do you … と isn't / don't …", ask: "" },
+    { id: "s7", band: "match", no: "第7分岐", name: "2文をつなぐ", lead: "入力練習 → 使い分け。because / but / so / For example, / Also,", ask: "" },
+    { id: "s8", band: "match", no: "第8分岐", name: "3文から1パラグラフ", lead: "入力練習 → 意見・理由・例の3文 → 1パラグラフに広げる", ask: "" },
+    { id: "s9", band: "match", no: "第9分岐", name: "論説文", lead: "入力練習 → キーセンテンスをならべる → 段落に広げる", ask: "" },
+    { id: "t1", band: "real", no: "実践 第一段階", name: "1文の小テスト", lead: "メモを見て、一から1文を書く。10問", ask: "言いたいことは、これです。1文の英語にしなさい。" },
+    { id: "t2", band: "real", no: "実践 第二段階", name: "1段落で主張する", lead: "メモ・表・グラフを見て、理由と具体例つきの1段落を書く。3問", ask: "" }
   ];
 
   /* 第2〜第5分岐の問題。half＝前半（eq）か後半（v）／jp＝言いたいこと／frame＝英文のわく（（　）が入る所）／
@@ -354,12 +380,15 @@
 
   /* 端末から読んだ文字列を、決まった形にそろえる。こわれていたら、何もクリアしていない形にする。 */
   function readProg(text) {
-    var p = { c: {}, j: { plain: 0, hint: 0, own: 0 } }, o = null;
+    var p = { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0 } }, o = null;
     try { o = typeof text === "string" ? JSON.parse(text) : text; } catch (e) { o = null; }
     if (o && typeof o === "object") {
       CHAIN.forEach(function (id) { if (o.c && o.c[id]) p.c[id] = 1; });
       ["plain", "hint", "own"].forEach(function (k) {
         var n = o.j && Number(o.j[k]); if (n > 0 && isFinite(n)) p.j[k] = Math.floor(n);
+      });
+      ["one", "para"].forEach(function (k) {                                   // 実践で書いた文・段落の本数
+        var n = o.t && Number(o.t[k]); if (n > 0 && isFinite(n)) p.t[k] = Math.floor(n);
       });
     }
     return p;
@@ -847,10 +876,229 @@
     return { total: les.total, plain: les.plain, hint: les.hint, own: les.own, drilled: les.drilled, paras: paragraphs(les.built) };
   }
 
-  return { FRAMES: FRAMES, ROUTES: ROUTES, STAGES: STAGES, QUIZ: QUIZ, JISSEN: JISSEN, JISSEN_PER_DAN: JISSEN_PER_DAN, NEXT: NEXT,
+  /* ==================================================================
+     実践（一から作文する2段階）。先生の依頼 2026-12-27。
+       第一段階（t1）＝1つの文の小テストのくり返し。メモが出る →「言いたいことはこれです。文章にしなさい」。
+       第二段階（t2）＝少し多めのメモ・表・グラフが出る → 1段落で、理由つき・具体例つきで主張する。
+     点は足すだけ。ヒントも枠えらびも出さない。お題・数・合わせ方・見る所は、どれも仮。
+     ================================================================== */
+
+  /* 第一段階のお題。kind＝言いたいことの種類（1周に、種類ごとに1問）／frame＝形の確認に使う枠／
+     jp＝メモ／full＝見本／alt＝同じ意味で通すほかの言い方（（a|b）は両方通す）。 */
+  var REAL1 = [
+    { id: "r01a", kind: 1, frame: "eq", jp: "この本／おもしろい", full: "This book is interesting.", alt: ["This book is fun."] },
+    { id: "r01b", kind: 1, frame: "eq", jp: "数学のテスト／むずかしかった", full: "The math test was difficult.",
+      alt: ["The (math|mathematics) test was (difficult|hard).", "The test of (math|mathematics) was (difficult|hard)."] },
+    { id: "r02a", kind: 2, frame: "eq", jp: "母／医者", full: "My mother is a doctor.", alt: ["My (mom|mum) is a doctor."] },
+    { id: "r02b", kind: 2, frame: "eq", jp: "ねこ／いま／いすの下", full: "The cat is under the chair now.",
+      alt: ["(The|My) cat is under the chair( now|).", "(The|My) cat is now under the chair.", "Now (the|my) cat is under the chair."] },
+    { id: "r03a", kind: 3, frame: "eq", jp: "弟／いま／テレビを見ている", full: "My brother is watching TV now.",
+      alt: ["My (little |younger |)brother is watching TV( now|).", "My (little |younger |)brother is now watching TV.",
+        "Now my (little |younger |)brother is watching TV."] },
+    { id: "r03b", kind: 3, frame: "eq", jp: "わたしたち／いま／昼ごはんを食べている", full: "We are eating lunch now.",
+      alt: ["We are (eating|having) lunch( now|).", "We are now (eating|having) lunch.", "Now we are (eating|having) lunch."] },
+    { id: "r04a", kind: 4, frame: "v", jp: "わたし／毎日／英語を勉強する", full: "I study English every day.", alt: ["Every day I study English."] },
+    { id: "r04b", kind: 4, frame: "v", jp: "わたしたち／放課後／テニスをする", full: "We play tennis after school.", alt: ["After school we play tennis."] },
+    { id: "r05a", kind: 5, frame: "v", jp: "兄／毎朝／走る", full: "My brother runs every morning.",
+      alt: ["My (older |big |)brother (runs|goes running) every morning.", "Every morning my (older |big |)brother (runs|goes running)."] },
+    { id: "r05b", kind: 5, frame: "v", jp: "先生／学校に／自転車で来る", full: "My teacher comes to school by bike.",
+      alt: ["(My|Our|The) teacher comes to school by (bike|bicycle)."] },
+    { id: "r06a", kind: 6, frame: "v", jp: "先週／祖母を／たずねた", full: "I visited my grandmother last week.",
+      alt: ["I visited my (grandmother|grandma) last week.", "Last week I visited my (grandmother|grandma)."] },
+    { id: "r06b", kind: 6, frame: "v", jp: "きのう／公園で／サッカーをした", full: "I played soccer in the park yesterday.",
+      alt: ["(I|We) played soccer (in|at) the park yesterday.", "Yesterday (I|we) played soccer (in|at) the park."] },
+    { id: "r07a", kind: 7, frame: "v", jp: "あした／友だちと／買い物に行く", full: "I will go shopping with my friend tomorrow.",
+      alt: ["I (will|am going to) go shopping with my friend(s|) tomorrow.", "Tomorrow I (will|am going to) go shopping with my friend(s|).",
+        "I (will|am going to) go shopping tomorrow with my friend(s|)."] },
+    { id: "r07b", kind: 7, frame: "v", jp: "来年／高校生になる", full: "I will be a high school student next year.",
+      alt: ["I (will be|will become|am going to be) a high school student next year.",
+        "Next year I (will be|will become|am going to be) a high school student."] },
+    { id: "r08a", kind: 8, frame: "v", jp: "沖縄に／2回／行ったことがある", full: "I have been to Okinawa twice.",
+      alt: ["I have (been to|visited) Okinawa (twice|two times)."] },
+    { id: "r08b", kind: 8, frame: "eq", jp: "この寺／500年前に／建てられた", full: "This temple was built 500 years ago.",
+      alt: ["This temple was built five hundred years ago."] },
+    { id: "r09a", kind: 9, frame: "v", jp: "あなた／音楽／好き？", full: "Do you like music?", alt: [] },
+    { id: "r09b", kind: 9, frame: "eq", jp: "かれ／いま／ひま？", full: "Is he free now?", alt: ["Is he free?"] },
+    { id: "r10a", kind: 10, frame: "v", jp: "わたし／コーヒー／飲まない", full: "I do not drink coffee.", alt: ["I don't drink coffee."] },
+    { id: "r10b", kind: 10, frame: "eq", jp: "きょう／寒くない", full: "It is not cold today.",
+      alt: ["It isn't cold today.", "Today (is not|isn't) cold.", "It is not cold."] }
+  ];
+  var REAL1_KINDS = 10;
+
+  /* 第一段階の1周：種類ごとに1問（前の周に出たお題 opt.last は、さける）。ならびは毎回かえる。
+     opt.keep＝ならべかえない（試験用）／opt.rnd＝乱数。 */
+  function makeTest1(opt) {
+    opt = opt || {};
+    var rnd = opt.rnd, last = opt.last || [], qs = [], k;
+    for (k = 1; k <= REAL1_KINDS; k++) {
+      var all = REAL1.filter(function (it) { return it.kind === k; });
+      var pool = all.filter(function (it) { return last.indexOf(it.id) < 0; });
+      if (!pool.length) pool = all;
+      var it = opt.keep ? pool[0] : shuffle(pool, rnd)[0];
+      qs.push({ item: it, route: { full: it.full, alt: expandAll(it.alt) } });
+    }
+    if (!opt.keep) qs = shuffle(qs, rnd);
+    return { stage: "t1", qs: qs, i: 0, phase: "type", tries: 0, res: [], done: false };
+  }
+  function test1Step(t) { return t.done ? null : t.qs[t.i]; }
+  function test1Finish(t, kind, text) { t.res.push({ id: t.qs[t.i].item.id, kind: kind, text: text }); t.phase = "done"; }
+  /* たしかめる。res＝ok（一覧の言い方と合った）／miss（合わなかった。進まない）／empty／skip。 */
+  function test1Try(t, text) {
+    var q = test1Step(t);
+    if (!q || t.phase !== "type") return { res: "skip" };
+    var r = judge(q.route, text);
+    if (r.empty) return { res: "empty" };
+    if (!r.ok) { t.tries++; return { res: "miss" }; }
+    test1Finish(t, "plain", r.hit);
+    return { res: "ok", hit: r.hit };
+  }
+  /* 合わなかったあと「この文で進む」。正誤は見ない。形の確認だけ返す。 */
+  function test1Own(t, text) {
+    var q = test1Step(t), s = String(text == null ? "" : text).replace(/^\s+|\s+$/g, "");
+    if (!q || t.phase !== "type" || t.tries < 1 || !norm(s)) return null;
+    test1Finish(t, "own", s);
+    return formCheck(s, q.item.frame);
+  }
+  /* 「見本を見て進む」。何も足さない・引かない。 */
+  function test1See(t) {
+    var q = test1Step(t);
+    if (!q || t.phase !== "type") return false;
+    test1Finish(t, "seen", "");
+    return true;
+  }
+  function test1Next(t) {
+    if (t.done || t.phase !== "done") return "skip";
+    t.i++; t.phase = "type"; t.tries = 0;
+    if (t.i >= t.qs.length) { t.done = true; return "end"; }
+    return "next";
+  }
+  function test1Summary(t) {
+    var n = { plain: 0, own: 0, seen: 0 };
+    t.res.forEach(function (r) { n[r.kind]++; });
+    return { total: t.qs.length, plain: n.plain, own: n.own, seen: n.seen,
+      bars: t.res.filter(function (r) { return r.kind !== "seen"; }).map(function (r) { return { kind: r.kind, text: r.text }; }),
+      ids: t.qs.map(function (q) { return q.item.id; }) };
+  }
+
+  /* 第二段階のお題。src＝見せる資料（memo＝メモ／table＝表／bar＝グラフ）／cap＝資料の題／ask＝書くこと／
+     model＝見本の段落／kw＝「資料のことばや数字」として数える語。 */
+  var REAL2 = [
+    { id: "p1a", src: { kind: "memo", lines: ["主張：中学生は朝ごはんを食べるべき", "理由：午前の授業に集中できる", "例：食べなかった日、2時間目にねむくなった"] },
+      cap: "言いたいことのメモ", ask: "このメモの内容を、1段落の英語で主張しなさい。理由と具体例を入れること。",
+      model: "I think junior high school students should eat breakfast. We can focus on our morning classes because we have energy. For example, when I did not eat breakfast, I got sleepy in the second period. So breakfast is important for us.",
+      kw: ["breakfast", "morning", "class", "classes", "sleepy", "focus", "concentrate", "period"] },
+    { id: "p1b", src: { kind: "memo", lines: ["主張：学校に読書の時間がほしい", "理由：家では本を読む時間がとれない", "例：先月は部活と宿題で、1冊も読めなかった"] },
+      cap: "言いたいことのメモ", ask: "このメモの内容を、1段落の英語で主張しなさい。理由と具体例を入れること。",
+      model: "I want a reading time at school. It is difficult to find time to read at home because we are busy. For example, I could not read any books last month because of club activities and homework. So a reading time at school will help us.",
+      kw: ["read", "reading", "book", "books", "home", "club", "homework", "month"] },
+    { id: "p2a", src: { kind: "table", head: ["Event", "Students"], rows: [["Sports day", "12"], ["School festival", "9"], ["Chorus contest", "6"], ["Field trip", "3"]] },
+      cap: "2年A組 30人に聞いた「いちばん好きな学校行事」", ask: "来年、時間をふやすなら、どの行事がよいか。この表を使って、1段落の英語で主張しなさい。理由と具体例（表の数字など）を入れること。",
+      model: "I think our school should give more time to sports day. It is the most popular event in our class, so many students will enjoy it. For example, 12 of the 30 students chose sports day. More time for it will make our class happy.",
+      kw: ["sports day", "festival", "chorus", "trip", "popular", "12", "9", "6", "3", "30", "twelve", "nine", "six", "three", "thirty"] },
+    { id: "p2b", src: { kind: "table", head: ["", "Ken", "Class average"], rows: [["Sleep", "6 hours", "8 hours"], ["Smartphone", "3 hours", "1.5 hours"], ["Study at home", "1 hour", "1.5 hours"]] },
+      cap: "ケンの平日と、クラスの平均（1日あたり）", ask: "ケンに何をすすめるか。この表を使って、1段落の英語で主張しなさい。理由と具体例（表の数字など）を入れること。",
+      model: "I think Ken should use his smartphone less. He does not sleep enough because he uses it too much. For example, he uses it for 3 hours a day, but the class average is 1.5 hours. If he stops using it at night, he can sleep more.",
+      kw: ["sleep", "sleeps", "smartphone", "phone", "study", "studies", "average", "hours", "hour", "6", "8", "3", "1.5", "six", "eight", "three"] },
+    { id: "p3a", src: { kind: "bar", unit: "books", items: [["April", 120], ["May", 150], ["June", 90], ["July", 60]] },
+      cap: "学校図書館で借りられた本の数", ask: "図書委員として、何をするべきか。このグラフを使って、1段落の英語で主張しなさい。理由と具体例（グラフの数字など）を入れること。",
+      model: "I think the library should hold a book event in July. Students borrow fewer books in summer, so we need a new plan. For example, students borrowed 150 books in May, but only 60 books in July. A fun event will bring them back to the library.",
+      kw: ["library", "book", "books", "borrow", "borrowed", "april", "june", "july", "summer", "120", "150", "90", "60"] },
+    { id: "p3b", src: { kind: "bar", unit: "students", items: [["Walk", 90], ["Bike", 70], ["Bus", 30], ["Car", 10]] },
+      cap: "全校 200人の通学方法", ask: "学校に自転車置き場をふやすべきか。このグラフを使って、1段落の英語で主張しなさい。理由と具体例（グラフの数字など）を入れること。",
+      model: "I think our school needs more bike parking. Many students come to school by bike, so they need a place for their bikes. For example, 70 of the 200 students use a bike. More parking will make our school life better.",
+      kw: ["bike", "bikes", "bicycle", "bicycles", "walk", "bus", "car", "parking", "90", "70", "30", "10", "200", "seventy"] }
+  ];
+  var REAL2_KINDS = ["memo", "table", "bar"];
+
+  function plainText(text) {
+    var s = String(text == null ? "" : text); if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'").replace(/\s+/g, " ").replace(/^ | $/g, "");
+  }
+  /* 文の数：. ! ? で切って、英字が2字以上ある切れ目を数える（1.5 の点では切らない）。 */
+  function countSentences(text) {
+    return plainText(text).split(/[.!?]+(?=\s|$)/).filter(function (x) { return /[A-Za-z]{2,}/.test(x); }).length;
+  }
+  function hasWord(low, w) {
+    var at = low.indexOf(w), ok = false;
+    while (at >= 0 && !ok) {
+      var a = at ? low.charAt(at - 1) : " ", b = at + w.length < low.length ? low.charAt(at + w.length) : " ";
+      ok = !/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b);
+      at = low.indexOf(w, at + 1);
+    }
+    return ok;
+  }
+  /* 第二段階で見る所。正誤ではなく、形だけ。task＝お題／text＝書いた段落。 */
+  function paraCheck(task, text) {
+    var s = plainText(text), low = s.toLowerCase(), memo = task.src.kind === "memo";
+    return [
+      { id: "claim", label: "主張のことば（I think / should など）", ok: /\bi (think|believe|feel|want|hope)\b|\bin my opinion\b|\bshould\b|\bmust\b|\b(have|has|need|needs) to\b|\bneeds?\b/.test(low) },
+      { id: "reason", label: "理由のことば（because / so / First, など）", ok: /\bbecause\b|\bso\b|\bsince\b|\breasons?\b|\bfirst\b|\bthat is why\b|\bthat's why\b/.test(low) },
+      { id: "example", label: "具体例のことば（For example, など）", ok: /\bfor example\b|\bfor instance\b|\bsuch as\b/.test(low) },
+      { id: "data", label: memo ? "メモの中身にあたることば" : "資料のことばや数字", ok: (task.kw || []).some(function (w) { return hasWord(low, w); }) },
+      { id: "three", label: "3文以上", ok: countSentences(s) >= 3 }
+    ];
+  }
+  var PARA_MARKS = 5;
+
+  /* 第二段階の1周：メモ → 表 → グラフ の順に1問ずつ（前の周に出たお題 opt.last は、さける）。 */
+  function makeTest2(opt) {
+    opt = opt || {};
+    var last = opt.last || [], qs = [];
+    REAL2_KINDS.forEach(function (kind) {
+      var all = REAL2.filter(function (it) { return it.src.kind === kind; });
+      var pool = all.filter(function (it) { return last.indexOf(it.id) < 0; });
+      if (!pool.length) pool = all;
+      qs.push(opt.keep ? pool[0] : shuffle(pool, opt.rnd)[0]);
+    });
+    return { stage: "t2", qs: qs, i: 0, phase: "write", best: {}, res: [], done: false };
+  }
+  function test2Step(t) { return t.done ? null : t.qs[t.i]; }
+  function test2Marks(t, text) {
+    var q = test2Step(t);
+    return paraCheck(q, text).map(function (c) {
+      if (c.ok) t.best[c.id] = 1;                                             // いちどそろったものは、書きかえても消さない
+      return { id: c.id, label: c.label, ok: !!t.best[c.id] };
+    });
+  }
+  /* たしかめる。何度でもできる。そろったものは、ふえるだけ。 */
+  function test2Check(t, text) {
+    if (!test2Step(t) || t.phase !== "write") return { res: "skip" };
+    if (!/[A-Za-z]/.test(plainText(text))) return { res: "empty" };
+    var marks = test2Marks(t, text);
+    return { res: "ok", marks: marks, got: marks.filter(function (m) { return m.ok; }).length };
+  }
+  /* 見本とならべる。ここでこのお題はおわり。何も書いていなくても進める（何も足さない・引かない）。 */
+  function test2Show(t, text) {
+    var q = test2Step(t);
+    if (!q || t.phase !== "write") return null;
+    var s = String(text == null ? "" : text).replace(/^\s+|\s+$/g, ""), written = /[A-Za-z]/.test(plainText(s));
+    var marks = written ? test2Marks(t, s) : paraCheck(q, "").map(function (c) { return { id: c.id, label: c.label, ok: false }; });
+    var got = marks.filter(function (m) { return m.ok; }).length;
+    t.res.push({ id: q.id, written: written, got: got, text: s });
+    t.phase = "shown";
+    return { written: written, marks: marks, got: got, model: q.model };
+  }
+  function test2Next(t) {
+    if (t.done || t.phase !== "shown") return "skip";
+    t.i++; t.phase = "write"; t.best = {};
+    if (t.i >= t.qs.length) { t.done = true; return "end"; }
+    return "next";
+  }
+  function test2Summary(t) {
+    var got = 0, written = 0;
+    t.res.forEach(function (r) { got += r.got; if (r.written) written++; });
+    return { total: t.qs.length, written: written, got: got, max: t.qs.length * PARA_MARKS,
+      rows: t.res.map(function (r, k) { return { cap: t.qs[k].cap, got: r.got, written: r.written }; }),
+      ids: t.qs.map(function (q) { return q.id; }) };
+  }
+
+  return { FRAMES: FRAMES, ROUTES: ROUTES, BANDS: BANDS, STAGES: STAGES, QUIZ: QUIZ, JISSEN: JISSEN, JISSEN_PER_DAN: JISSEN_PER_DAN, NEXT: NEXT,
     order: order, makeRound: makeRound, current: current, pick: pick, lastLeft: lastLeft, next: next, summary: summary,
     byId: byId, stage: stage, readProg: readProg, isOpen: isOpen, isClear: isClear, setClear: setClear, nextStage: nextStage,
     jissenSet: jissenSet, routeOf: routeOf, norm: norm, judge: judge, formCheck: formCheck, stackOrder: stackOrder,
     expand: expand, initials: initials, makeLesson: makeLesson, lessonStep: lessonStep, drillExact: drillExact, lessonHint: lessonHint,
-    lessonTry: lessonTry, lessonOwn: lessonOwn, lessonNext: lessonNext, lessonRows: lessonRows, paragraphs: paragraphs, lessonSummary: lessonSummary };
+    lessonTry: lessonTry, lessonOwn: lessonOwn, lessonNext: lessonNext, lessonRows: lessonRows, paragraphs: paragraphs, lessonSummary: lessonSummary,
+    REAL1: REAL1, REAL2: REAL2, PARA_MARKS: PARA_MARKS, makeTest1: makeTest1, test1Step: test1Step, test1Try: test1Try, test1Own: test1Own, test1See: test1See,
+    test1Next: test1Next, test1Summary: test1Summary, countSentences: countSentences, paraCheck: paraCheck, makeTest2: makeTest2, test2Step: test2Step,
+    test2Check: test2Check, test2Show: test2Show, test2Next: test2Next, test2Summary: test2Summary };
 });

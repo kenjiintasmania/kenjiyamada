@@ -139,14 +139,14 @@ ok('第2〜第5分岐：ちがうものをえらんでも進まない。のこ�
 });
 
 /* ---------- 開く・クリア ---------- */
-ok('開く順：第1分岐はいつも開いている。前のものをクリアすると次が開く。第5分岐で実践、実践で第6分岐、そのあと第9分岐まで順に開く', () => {
+ok('開く順：第1分岐はいつも開いている。前のものをクリアすると次が開く。第5分岐でメモ作文、メモ作文で第6分岐、第9分岐で実践の第一段階、そのあと第二段階', () => {
   const p = C.readProg(null);
-  assert.deepEqual(p, { c: {}, j: { plain: 0, hint: 0, own: 0 } });
-  assert.deepEqual(C.STAGES.map(s => s.id), ['s1', 's2', 's3', 's4', 's5', 'jissen', 's6', 's7', 's8', 's9']);
-  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true, false, false, false, false, false, false, false, false, false]);
+  assert.deepEqual(p, { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0 } });
+  assert.deepEqual(C.STAGES.map(s => s.id), ['s1', 's2', 's3', 's4', 's5', 'jissen', 's6', 's7', 's8', 's9', 't1', 't2']);
+  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true].concat(Array(11).fill(false)));
   assert.deepEqual(C.setClear(p, 's1'), { first: true, opened: 's2' });
   assert.deepEqual(C.setClear(p, 's1'), { first: false, opened: '' }, '2回目のクリアでは、何も新しく開かない');
-  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true, true, false, false, false, false, false, false, false, false]);
+  assert.deepEqual(C.STAGES.map(s => C.isOpen(p, s.id)), [true, true].concat(Array(10).fill(false)));
   ['s2', 's3', 's4'].forEach(id => C.setClear(p, id));
   assert.equal(C.isOpen(p, 'jissen'), false);
   assert.deepEqual(C.setClear(p, 's5'), { first: true, opened: 'jissen' });
@@ -156,16 +156,22 @@ ok('開く順：第1分岐はいつも開いている。前のものをクリア
   assert.equal(C.isClear(p, 'jissen'), true);
   assert.deepEqual(C.setClear(p, 'jissen'), { first: false, opened: '' });
   assert.deepEqual(['s6', 's7', 's8'].map(id => C.setClear(p, id).opened), ['s7', 's8', 's9']);
-  assert.deepEqual(C.setClear(p, 's9'), { first: true, opened: '' });
+  assert.equal(C.isOpen(p, 't1'), false, '第9分岐をクリアするまで、実践は開かない');
+  assert.deepEqual(C.setClear(p, 's9'), { first: true, opened: 't1' });
+  assert.equal(C.isOpen(p, 't1'), true); assert.equal(C.isOpen(p, 't2'), false);
+  assert.deepEqual(C.setClear(p, 't1'), { first: true, opened: 't2' });
+  assert.deepEqual(C.setClear(p, 't2'), { first: true, opened: '' });
   assert.ok(C.STAGES.every(s => C.isOpen(p, s.id)));
   assert.equal(C.isOpen(p, 'zzz'), false);
-  assert.deepEqual([C.nextStage('s1'), C.nextStage('s5'), C.nextStage('jissen'), C.nextStage('s8'), C.nextStage('s9')], ['s2', 'jissen', 's6', 's9', '']);
+  assert.deepEqual([C.nextStage('s1'), C.nextStage('s5'), C.nextStage('jissen'), C.nextStage('s8'), C.nextStage('s9'), C.nextStage('t1'), C.nextStage('t2')], ['s2', 'jissen', 's6', 's9', 't1', 't2', '']);
 });
 ok('端末の記録の読みかた：こわれた中身は「何もクリアしていない」になる。書いたものは同じ形でもどる', () => {
   ['', 'x', '[]', '{"c":5}', 'null', '{"c":{"zz":1},"j":{"plain":-3,"hint":"a"}}'].forEach(t =>
-    assert.deepEqual(C.readProg(t), { c: {}, j: { plain: 0, hint: 0, own: 0 } }, t));
+    assert.deepEqual(C.readProg(t), { c: {}, j: { plain: 0, hint: 0, own: 0 }, t: { one: 0, para: 0 } }, t));
   const p = C.readProg('{"v":1,"c":{"s1":1,"s2":true,"jissen":1},"j":{"plain":2,"hint":1.9,"own":0}}');
-  assert.deepEqual(p, { c: { s1: 1, s2: 1, jissen: 1 }, j: { plain: 2, hint: 1, own: 0 } });
+  assert.deepEqual(p, { c: { s1: 1, s2: 1, jissen: 1 }, j: { plain: 2, hint: 1, own: 0 }, t: { one: 0, para: 0 } });
+  assert.deepEqual(C.readProg('{"v":1,"c":{"s9":1,"t1":1},"j":{},"t":{"one":7.5,"para":"x"}}'), { c: { s9: 1, t1: 1 }, j: { plain: 0, hint: 0, own: 0 }, t: { one: 7, para: 0 } });
+  assert.deepEqual(C.readProg('{"v":1,"c":{"s9":1},"j":{"plain":3,"hint":0,"own":0}}').t, { one: 0, para: 0 }, 'v3 のときの記録（t が無い）も、そのまま読める');
   assert.deepEqual(C.readProg('{"v":1,"c":{"s1":1,"s2":1},"j":{"plain":2,"hint":1,"own":0}}').c, { s1: 1, s2: 1 }, 'v2 のときの記録は、そのまま読める');
   assert.deepEqual(C.readProg(JSON.stringify(p)), p);
 });
@@ -418,5 +424,141 @@ ok('1周の流れ：最後まで進めると「おわり」。お題は、前の
     let last = '';
     for (let n = 0; n < 30; n++) { const L = C.makeLesson(id, { lastTopic: last }); assert.notEqual(L.topic, last); last = L.topic; }
   });
+});
+/* ---------- 3つの帯と、実践（一から作文する2段階） ---------- */
+ok('帯：訓練＝第1〜第5分岐／練習試合＝メモ作文と第6〜第9分岐／実践＝第一段階・第二段階。メモ作文は記録の印 jissen のまま', () => {
+  assert.deepEqual(C.BANDS.map(b => b.name), ['訓練', '練習試合', '実践']);
+  assert.deepEqual(C.STAGES.map(s => s.band), Array(5).fill('train').concat(Array(5).fill('match'), ['real', 'real']));
+  const j = C.stage('jissen');
+  assert.equal(j.no, 'メモ作文'); assert.equal(j.band, 'match');
+  assert.ok(C.STAGES.filter(s => s.band !== 'real').every(s => !/実践/.test(s.no + s.name + s.lead)), '実践とよぶのは、いちばん下の帯だけ');
+  assert.deepEqual(['t1', 't2'].map(id => C.stage(id).no), ['実践 第一段階', '実践 第二段階']);
+});
+ok('第一段階のお題：10種類に2題ずつの20題。見本は英文で、形の確認を通る', () => {
+  assert.equal(C.REAL1.length, 20);
+  assert.equal(new Set(C.REAL1.map(r => r.id)).size, 20);
+  for (let k = 1; k <= 10; k++) assert.equal(C.REAL1.filter(r => r.kind === k).length, 2, 'kind ' + k);
+  C.REAL1.forEach(r => {
+    assert.ok(r.jp && /^[A-Z].*[.?]$/.test(r.full), r.id);
+    assert.ok(r.frame === 'eq' || r.frame === 'v', r.id);
+    assert.ok(C.formCheck(r.full, r.frame).every(c => c.ok), r.id + '：見本は形の確認を通る');
+    r.alt.forEach(a => C.expand(a).forEach(x => assert.ok(/^[A-Z].*[.?]$/.test(x), r.id + ' ' + x)));
+  });
+  assert.ok(C.REAL1.filter(r => r.kind === 9).every(r => /\?$/.test(r.full)), '9種類目は、たずねる文');
+  assert.ok(C.REAL1.filter(r => r.kind === 10).every(r => / not /.test(r.full)), '10種類目は、打ち消す文');
+});
+ok('第一段階の1周：10問（種類ごとに1問）。前の周のお題は続けない', () => {
+  let last = [];
+  for (let s = 1; s <= 20; s++) {
+    const T = C.makeTest1({ rnd: seq(s), last });
+    assert.equal(T.qs.length, 10);
+    assert.deepEqual(T.qs.map(q => q.item.kind).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    const ids = T.qs.map(q => q.item.id);
+    assert.ok(ids.every(id => !last.includes(id)), '前の周と同じお題は出ない');
+    last = ids;
+  }
+  assert.deepEqual(C.makeTest1({ keep: true }).qs.map(q => q.item.id), ['r01a', 'r02a', 'r03a', 'r04a', 'r05a', 'r06a', 'r07a', 'r08a', 'r09a', 'r10a']);
+});
+ok('第一段階の進めかた：合えば積む。合わなかったあとは「この文で進む」。見本を見て進んでも、何も引かない', () => {
+  const T = C.makeTest1({ keep: true });
+  assert.equal(C.test1Next(T), 'skip', 'まだ進めない');
+  assert.deepEqual(C.test1Try(T, '   '), { res: 'empty' });
+  assert.equal(C.test1Own(T, 'This book is nice.'), null, 'いちども たしかめていないうちは、この文で進めない');
+  assert.deepEqual(C.test1Try(T, 'this book is INTERESTING'), { res: 'ok', hit: 'This book is interesting.' });
+  assert.deepEqual(C.test1Try(T, 'x'), { res: 'skip' });
+  assert.equal(C.test1Next(T), 'next');
+  assert.deepEqual(C.test1Try(T, 'My mother doctor.'), { res: 'miss' });               // 2問目：合わない → 自分の言い方で進む
+  assert.equal(C.test1Own(T, '  '), null);
+  const ch = C.test1Own(T, ' my mother works as a doctor ');
+  assert.deepEqual(ch.map(c => c.ok), [false, false, false], '形の確認だけ返す（小文字始まり・文末の記号なし・be動詞なし）');
+  assert.equal(C.test1Next(T), 'next');
+  assert.equal(C.test1See(T), true);                                                  // 3問目：見本を見て進む
+  assert.equal(C.test1See(T), false);
+  assert.equal(C.test1Next(T), 'next');
+  let n = 3;
+  while (!T.done) { const q = C.test1Step(T); assert.equal(C.test1Try(T, q.item.full).res, 'ok'); n++; if (C.test1Next(T) === 'end') break; }
+  assert.equal(n, 10); assert.equal(C.test1Step(T), null);
+  const s = C.test1Summary(T);
+  assert.deepEqual([s.total, s.plain, s.own, s.seen], [10, 8, 1, 1]);
+  assert.equal(s.bars.length, 9, '見本を見て進んだ問題は、バーにならない');
+  assert.deepEqual(s.bars[1], { kind: 'own', text: 'my mother works as a doctor' });
+});
+ok('第一段階の合わせ方：通す言い方は（a|b）のどちらも合う。短い形も合う', () => {
+  const pick = id => { const T = C.makeTest1({ keep: true, last: C.REAL1.filter(r => r.id !== id && r.kind === C.REAL1.find(x => x.id === id).kind).map(r => r.id) }); return T.qs.find(q => q.item.id === id).route; };
+  assert.ok(C.judge(pick('r07a'), "I'm going to go shopping with my friends tomorrow.").ok);
+  assert.ok(C.judge(pick('r07a'), "Tomorrow I'll go shopping with my friend").ok);
+  assert.ok(C.judge(pick('r10b'), "It's not cold today.").ok);
+  assert.ok(C.judge(pick('r10b'), "It isn't cold today.").ok);
+  assert.ok(C.judge(pick('r05b'), 'Our teacher comes to school by bicycle.').ok);
+  assert.ok(!C.judge(pick('r05b'), 'Our teacher come to school by bike.').ok);
+  assert.ok(!C.judge(pick('r09a'), 'You like music?').ok);
+});
+ok('第二段階のお題：メモ・表・グラフに2題ずつの6題。見本の段落は、見る所5つがぜんぶそろう', () => {
+  assert.equal(C.REAL2.length, 6);
+  assert.equal(new Set(C.REAL2.map(r => r.id)).size, 6);
+  ['memo', 'table', 'bar'].forEach(k => assert.equal(C.REAL2.filter(r => r.src.kind === k).length, 2, k));
+  assert.equal(C.PARA_MARKS, 5);
+  C.REAL2.forEach(r => {
+    assert.ok(r.cap && r.ask && r.kw.length, r.id);
+    assert.ok(/理由と具体例/.test(r.ask), r.id + '：理由と具体例を入れる、と書いてある');
+    const c = C.paraCheck(r, r.model);
+    assert.deepEqual(c.map(x => x.id), ['claim', 'reason', 'example', 'data', 'three']);
+    assert.ok(c.every(x => x.ok), r.id + ' ' + c.filter(x => !x.ok).map(x => x.id));
+    assert.ok(C.countSentences(r.model) >= 3 && C.countSentences(r.model) <= 5, r.id);
+    if (r.src.kind === 'table') r.src.rows.forEach(row => assert.equal(row.length, r.src.head.length, r.id));
+    if (r.src.kind === 'bar') r.src.items.forEach(it => assert.ok(it[0] && it[1] > 0, r.id));
+    r.kw.forEach(w => assert.equal(w, w.toLowerCase(), r.id + ' ' + w));
+  });
+});
+ok('第二段階で見る所：形だけ。文の数は 1.5 の点では切らない。語は、語の切れ目で数える', () => {
+  assert.equal(C.countSentences(''), 0);
+  assert.equal(C.countSentences('I think so'), 1);
+  assert.equal(C.countSentences('He uses it for 1.5 hours. It is long!  Is it OK?'), 3);
+  const t = C.REAL2.find(r => r.id === 'p2a');
+  const m = txt => C.paraCheck(t, txt).filter(c => c.ok).map(c => c.id);
+  assert.deepEqual(m(''), []);
+  assert.deepEqual(m('Sports day is fun.'), ['data']);
+  assert.deepEqual(m('I think it is good.'), ['claim']);
+  assert.deepEqual(m('It is good because it is fun.'), ['reason']);
+  assert.deepEqual(m('For example, 30 students.'), ['example', 'data']);
+  assert.deepEqual(m('We have 300 students.'), [], '300 の中の 30 や 3 は数えない');
+  assert.deepEqual(m('Also, it is nice.'), [], 'also の中の so は数えない');
+  assert.deepEqual(m('A. B. C.'), [], '英字1字だけの切れ目は、文に数えない');
+  assert.deepEqual(m('It is fun. It is big. It is new.'), ['three']);
+});
+ok('第二段階の1周：メモ → 表 → グラフ の3問。前の周のお題は続けない', () => {
+  let last = [];
+  for (let s = 1; s <= 12; s++) {
+    const T = C.makeTest2({ rnd: seq(s), last });
+    assert.deepEqual(T.qs.map(q => q.src.kind), ['memo', 'table', 'bar']);
+    const ids = T.qs.map(q => q.id);
+    assert.ok(ids.every(id => !last.includes(id)));
+    last = ids;
+  }
+});
+ok('第二段階の進めかた：たしかめるたびに、そろったものはふえるだけ。見本とならべると、そのお題はおわり', () => {
+  const T = C.makeTest2({ keep: true });
+  assert.equal(C.test2Next(T), 'skip');
+  assert.deepEqual(C.test2Check(T, '  '), { res: 'empty' });
+  assert.deepEqual(C.test2Check(T, 'あいう'), { res: 'empty' }, '英字が無いうちは、たしかめない');
+  let r = C.test2Check(T, 'I think breakfast is good.');
+  assert.equal(r.got, 2); assert.deepEqual(r.marks.filter(x => x.ok).map(x => x.id), ['claim', 'data']);
+  r = C.test2Check(T, 'It is good because we can study. For example, I study well. It is nice.');
+  assert.deepEqual(r.marks.filter(x => x.ok).map(x => x.id), ['claim', 'reason', 'example', 'data', 'three'], '前にそろったもの（主張・メモのことば）は、書きかえても消えない');
+  assert.equal(r.got, 5);
+  r = C.test2Show(T, 'Short.');
+  assert.equal(r.got, 5); assert.equal(r.written, true); assert.equal(r.model, T.qs[0].model);
+  assert.equal(C.test2Show(T, 'x'), null, '見本を出したあとは、もうたしかめない');
+  assert.deepEqual(C.test2Check(T, 'x'), { res: 'skip' });
+  assert.equal(C.test2Next(T), 'next');
+  r = C.test2Show(T, '');                                                              // 2問目：書かずに見本を見る
+  assert.deepEqual([r.written, r.got], [false, 0]);
+  assert.equal(C.test2Next(T), 'next');
+  r = C.test2Show(T, T.qs[2].model);                                                   // 3問目：たしかめずに、見本とならべる
+  assert.deepEqual([r.written, r.got], [true, 5]);
+  assert.equal(C.test2Next(T), 'end'); assert.equal(C.test2Step(T), null);
+  const s = C.test2Summary(T);
+  assert.deepEqual([s.total, s.written, s.got, s.max], [3, 2, 10, 15]);
+  assert.deepEqual(s.rows.map(x => x.got), [5, 0, 5]);
 });
 console.log(`bunki_core: ${n} 件 OK`);
