@@ -33,6 +33,7 @@
  *   ・記録はこの端末に残す（localStorage の yomimono_v1）。感想には、通った時刻を付けてある。
  *     先生のシートへは、send.js が rows() の形で送る（受け側は tools/score_gas.gs の kind:"yomimono"・jigaku-42〜・タブ「読み物」）。
  *     受け側が前の版のうちは送らず、新しくなったら、ここまでの記録をまとめて送る。
+ *   ・「耳から読む」（2択）の決まりと記録の形は、このファイルの下のほう（耳から読む）。記録は別のキー yomimono_mimi_v1。
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -316,9 +317,135 @@
     return { ok: true, words: all.length };
   }
 
+  /* ====================================================================
+   * 耳から読む（2択）─ 2026-12-28・先生の依頼
+   *   ・本文はかくす。2択の英文を先に出してから、その場面の音を流す。聞こえた方をクリックすると、すぐ次へ。
+   *   ・点は引かない。ちがう方を押したら、正しい文が光って、その文だけもう一度流れる。最後に「耳でつかめた数」のバー。
+   *   ・感想で次の本が開く決まりは変えない。耳は、開いている本ならいつでも入れる。
+   *   ・読む前に耳から入った巻は、耳の印の色を変える（first）。
+   * 記録は、感想の記録（yomimono_v1）とは別のキー yomimono_mimi_v1 に残す（感想の記録には手を入れない）。
+   *   books[id] = { r 本のページを開いた時刻／s はじめて耳に入った時刻／f 耳が先なら1／
+   *                 n 耳でつかめた数（いちばん多かった回）／q そのときの問題数／at はじめて最後まで聞いた時刻／la いちばん新しい回の時刻／c 最後まで聞いた回数 }
+   *   「つかめた」＝1回目のクリックで正しい文を押せた問い。やりなおしても、数は減らない（多いほうを残す）。
+   * ==================================================================== */
+  var MIMI_KEY = "yomimono_mimi_v1";
+  var RATE_KEY = "yomimono_mimi_rate";     // 速さのえらび（"slow"・"norm"）
+  var RATES = { slow: 0.75, norm: 1.0 };   // 音の道場（listening/）と同じ速さ
+
+  /* 本の2択。[{say 流す場面の文, ok 正しい文, ng はずれの文}]。無い本は空。 */
+  function mimiList(book) {
+    return ((book && book.mimi) || []).map(function (m) { return { say: String(m[0] || ""), ok: String(m[1] || ""), ng: String(m[2] || "") }; })
+      .filter(function (m) { return m.say && m.ok && m.ng; });
+  }
+  function hasMimi(book) { return mimiList(book).length > 0; }
+  /* 読み上げに渡す形。大文字だけの語（WAAAH）は、1字ずつ読まれないように、頭だけ大文字にする。… は、間（ま）にする。 */
+  function sayText(s) {
+    return String(s == null ? "" : s)
+      .replace(/\b[A-Z]{3,}\b/g, function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); })
+      .replace(/\.{3,}|…/g, ", ").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
+  }
+  /* 左右のならび。n問ぶんの 0（正しい文が左）と 1（正しい文が右）。半分ずつにして、まぜる。rnd＝0以上1未満を返す関数。 */
+  function mimiSides(n, rnd) {
+    rnd = rnd || Math.random;
+    var a = [], i, j, t;
+    for (i = 0; i < n; i++) a.push(i % 2);
+    if (n % 2 && rnd() < 0.5) a[n - 1] = 1 - a[n - 1];     // 奇数のときの1つ多いほうも、毎回かわる
+    for (i = n - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  /* 最初の速さ：7級〜5級は「ゆっくり」、4級から上は「ふつう」。えらんだあとは、えらんだほう。 */
+  function mimiRate(grade, saved) {
+    if (saved === "slow" || saved === "norm") return saved;
+    return (grade === "7" || grade === "6" || grade === "5") ? "slow" : "norm";
+  }
+
+  function readMimi(raw) {
+    var o = null;
+    try { o = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (e) { o = null; }
+    var m = { v: 1, books: {} };
+    var b = (o && typeof o === "object" && o.books && typeof o.books === "object") ? o.books : {};
+    Object.keys(b).forEach(function (id) {
+      var r = b[id]; if (!r || typeof r !== "object" || !parseId(id)) return;
+      var e = {}, num = function (x) { x = Number(x); return (x > 0 && isFinite(x)) ? Math.floor(x) : 0; };
+      if (num(r.r)) e.r = num(r.r);
+      if (num(r.s)) { e.s = num(r.s); e.f = r.f ? 1 : 0; }
+      if (num(r.q) && num(r.at)) { e.q = num(r.q); e.n = Math.min(num(r.n), e.q); e.at = num(r.at); e.la = num(r.la) || e.at; e.c = num(r.c) || 1; if (!e.s) { e.s = e.at; e.f = r.f ? 1 : 0; } }
+      if (e.r || e.s) m.books[id] = e;
+    });
+    return m;
+  }
+  function writeMimi(m) { return JSON.stringify({ v: 1, books: (m && m.books) || {} }); }
+  /* 本のページを開いた（読みはじめた）。耳に入る前のぶんだけ、おぼえる。 */
+  function mimiSeen(m, id, now) {
+    if (!parseId(id)) return m;
+    var e = m.books[id] = m.books[id] || {};
+    if (!e.r && !e.s) e.r = Number(now) || 1;
+    return m;
+  }
+  /* 耳に入った。はじめてのときだけ、時刻と「耳が先か」を残す。耳が先＝その本に感想がまだ無く、本のページも開いていない。 */
+  function mimiStart(m, st, id, now) {
+    if (!parseId(id)) return m;
+    var e = m.books[id] = m.books[id] || {};
+    if (!e.s) { e.s = Number(now) || 1; e.f = (!done(st, id, "ja") && !done(st, id, "en") && !e.r) ? 1 : 0; }
+    return m;
+  }
+  /* 最後まで聞いた。n＝つかめた数、q＝問題数。数は、多いほうを残す（減らない）。 */
+  function mimiDone(m, id, n, q, now) {
+    if (!parseId(id)) return m;
+    q = Math.max(0, Math.floor(Number(q) || 0)); n = Math.max(0, Math.min(q, Math.floor(Number(n) || 0)));
+    if (!q) return m;
+    now = Number(now) || 1;
+    var e = m.books[id] = m.books[id] || {};
+    if (!e.s) { e.s = now; e.f = 0; }
+    if (!e.at) { e.at = now; e.n = n; e.q = q; e.c = 1; }
+    else {
+      e.c = (e.c || 1) + 1;
+      if (q !== e.q) { if (n / q >= (e.n || 0) / (e.q || 1)) { e.n = n; e.q = q; } }   // 問題数が変わっていたら、割合の高いほう
+      else if (n > (e.n || 0)) e.n = n;
+    }
+    e.la = now;
+    return m;
+  }
+  /* 1冊の耳のようす。done 最後まで聞いた／n・q つかめた数と問題数／first 耳が先／started 耳に入ったことがある */
+  function mimiOf(m, id) {
+    var e = (m && m.books && m.books[id]) || {};
+    return { done: !!e.at, n: e.n || 0, q: e.q || 0, first: !!(e.at && e.f), started: !!e.s, times: e.c || 0 };
+  }
+  /* ぜんたい：books 最後まで聞いた本の数／got つかめた数の合計／all 問題数の合計／first 耳が先だった本の数 */
+  function mimiTotals(m) {
+    var o = { books: 0, got: 0, all: 0, first: 0 };
+    Object.keys((m && m.books) || {}).forEach(function (id) {
+      var e = m.books[id]; if (!e.at) return;
+      o.books++; o.got += e.n || 0; o.all += e.q || 0; if (e.f) o.first++;
+    });
+    return o;
+  }
+  /* 2つの記録を合わせる（別のタブで進んだぶんを消さない）。どの欄も、進んでいるほうを残す。 */
+  function mimiMerge(a, b) {
+    var out = readMimi(a);
+    var B = readMimi(b).books;
+    Object.keys(B).forEach(function (id) {
+      var x = out.books[id], y = B[id];
+      if (!x) { out.books[id] = y; return; }
+      if (y.r && (!x.r || y.r < x.r)) x.r = y.r;
+      if (y.s && (!x.s || y.s < x.s)) { x.s = y.s; x.f = y.f; }
+      if (y.at) {
+        if (!x.at) { x.at = y.at; x.n = y.n; x.q = y.q; x.c = y.c; x.la = y.la; }
+        else {
+          if (y.q === x.q ? y.n > x.n : (y.n / y.q > x.n / x.q)) { x.n = y.n; x.q = y.q; }
+          x.at = Math.min(x.at, y.at); x.la = Math.max(x.la || 0, y.la || 0); x.c = Math.max(x.c || 1, y.c || 1);
+        }
+      }
+    });
+    return out;
+  }
+
+
   return { KEY: KEY, FINAL_MESSAGE: FINAL_MESSAGE, VOLS: VOLS, MAX_LEN: MAX_LEN, SHELVES: SHELVES, FINALS: FINALS,
     bookId: bookId, find: find, shelfIds: shelfIds, parseId: parseId, gradeName: gradeName, countWords: countWords, wordCount: wordCount,
     readStore: readStore, writeStore: writeStore, done: done, bothDone: bothDone, setDone: setDone,
     shelvesCleared: shelvesCleared, state: state, nextId: nextId, finished: finished, progress: progress, list: list, rows: rows,
-    normJa: normJa, normEn: normEn, hasJa: hasJa, judgeJa: judgeJa, judgeEn: judgeEn };
+    normJa: normJa, normEn: normEn, hasJa: hasJa, judgeJa: judgeJa, judgeEn: judgeEn,
+    MIMI_KEY: MIMI_KEY, RATE_KEY: RATE_KEY, RATES: RATES, mimiList: mimiList, hasMimi: hasMimi, sayText: sayText, mimiSides: mimiSides, mimiRate: mimiRate,
+    readMimi: readMimi, writeMimi: writeMimi, mimiSeen: mimiSeen, mimiStart: mimiStart, mimiDone: mimiDone, mimiOf: mimiOf, mimiTotals: mimiTotals, mimiMerge: mimiMerge };
 });

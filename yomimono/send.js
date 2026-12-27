@@ -18,9 +18,13 @@
  *   記録のある本だなで、学年・番号が前とちがう人のものになったら、送らずに止める（other）。本だなのページが
  *   「同じ人（番号を直した）」か「ちがう人」かを聞く。ちがう人なら、いまの本だなを yomimono_shelf_v1 にしまって、
  *   その人の本だな（無ければ空）に切りかえる。しまった記録は消さない。番号をもどすと、また出てくる。
+ * ★耳から読む（2択）の記録（yomimono_mimi_v1）：いまは、どこにも送らない（端末にだけ残る）。
+ *   ここでするのは、本だなを人ごとに切りかえるときに、感想の記録といっしょに しまう・出す ことだけ。
+ *   耳の記録だけがある本だな（感想はまだ無い）でも、学年・番号が前とちがう人になったら、同じ人かどうかを聞く。
  * ------------------------------------------------------------------ */
 (function () {
   "use strict";
+  var MIMI = "yomimono_mimi_v1";   // 耳から読む（2択）の記録。送らない。本だなの切りかえのときだけ、さわる
   var KEY = "yomimono_v1", SENT = "yomimono_sent_v1", OWNER = "yomimono_owner_v1", SHELF = "yomimono_shelf_v1", NEED = 42, RETRY_MS = 10 * 60 * 1000;
   var busy = null, oldAt = 0, oldVer = "", failed = false;
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -48,6 +52,12 @@
       return { id: r.id, title: r.title, words: r.words, ja: r.ja || "", jaAt: r.jaAt || 0, en: r.en || "", enAt: r.enAt || 0, enWords: r.enWords || 0 };
     }).filter(function (r) { return r.ja || r.en; });
   }
+  /* 耳に入ったことのある本の数（耳の記録。本のページを開いただけの印は、数えない）。 */
+  function ears() {
+    var C = window.YomiCore; if (!C || !C.readMimi) return 0;
+    var b = C.readMimi(ls(MIMI)).books;
+    return Object.keys(b).filter(function (id) { return !!b[id].s; }).length;
+  }
   /* まだ届いていない感想がある本。 */
   function pending(list, was) {
     return list.filter(function (r) { return (r.ja && !was.got[r.id + ":ja"]) || (r.en && !was.got[r.id + ":en"]); });
@@ -65,11 +75,11 @@
   /* 記録があって、持ち主と、いま入っている学年・番号がちがうとき {owner, who, kept}。そうでなければ null。 */
   function other() {
     try {
-      if (trial() || preview() || !rows().length) return null;
+      if (trial() || preview() || (!rows().length && !ears())) return null;
       var id = ident(); if (!id.cls || !id.num) return null;
       var o = owner(), w = whoOf(id);
       if (!o || o === w) return null;
-      var kept = false; try { var all = JSON.parse(ls(SHELF) || "{}"); kept = !!(all && typeof all[w] === "string" && all[w]); } catch (e2) {}
+      var kept = false; try { var all = JSON.parse(ls(SHELF) || "{}"); kept = !!(all && ((typeof all[w] === "string" && all[w]) || (typeof all["mimi:" + w] === "string" && all["mimi:" + w]))); } catch (e2) {}
       return { owner: o, who: w, kept: kept };   // kept＝いまの学年・番号の人の本だなが、しまってある
     } catch (e) { return null; }
   }
@@ -81,13 +91,16 @@
     try {
       var all; try { all = JSON.parse(ls(SHELF) || "{}"); } catch (e) { all = null; }
       if (!all || typeof all !== "object") all = {};
-      var mine = ls(KEY) || "";
+      var mine = ls(KEY) || "", mineM = ls(MIMI) || "";
       var next = (typeof all[x.who] === "string" && all[x.who]) ? all[x.who] : C.writeStore(C.readStore(null));
-      all[x.owner] = mine;
+      /* 耳の記録も、同じ人のぶんとして、いっしょにしまう・出す（しまう名前は "mimi:学年/番号"）。 */
+      var nextM = (typeof all["mimi:" + x.who] === "string" && all["mimi:" + x.who]) ? all["mimi:" + x.who] : (C.writeMimi ? C.writeMimi(C.readMimi(null)) : "");
+      all[x.owner] = mine; all["mimi:" + x.owner] = mineM;
       localStorage.setItem(SHELF, JSON.stringify(all));
       var back = JSON.parse(ls(SHELF) || "{}");
-      if (!back || back[x.owner] !== mine) return false;
+      if (!back || back[x.owner] !== mine || back["mimi:" + x.owner] !== mineM) return false;
       localStorage.setItem(KEY, next);
+      if (nextM || mineM) localStorage.setItem(MIMI, nextM);
       localStorage.setItem(OWNER, x.who);
       return ls(KEY) === next;
     } catch (e) { return false; }
@@ -100,10 +113,11 @@
       if (trial()) return "trial";
       if (preview()) return "preview";
       var list = rows();
-      if (!list.length) return "none";
+      if (!list.length && !ears()) return "none";
       var id = ident();
-      if (!id.cls || !id.num) return "noid";
+      if (!id.cls || !id.num) return list.length ? "noid" : "none";
       if (other()) return "other";
+      if (!list.length) return "none";          // 耳の記録だけ：送るものは、まだ無い
       if (!pending(list, sent(id)).length) return "ok";
       return (oldAt && !busy) ? "old" : "yet";
     } catch (e) { return "yet"; }
@@ -122,7 +136,11 @@
       if (trial()) return P("trial");
       if (preview()) return P("preview");
       var id = ident(), list = rows();
-      if (!list.length) { setOwner(id.cls && id.num ? whoOf(id) : ""); note(); return P("none"); }   // 記録がまだ無い本だなは、いまの人のもの
+      if (!list.length && !ears()) { setOwner(id.cls && id.num ? whoOf(id) : ""); note(); return P("none"); }   // 記録がまだ無い本だなは、いまの人のもの
+      if (!list.length) {                        // 耳の記録だけがある本だな：送るものは無い。持ち主だけ見る
+        if (id.cls && id.num) { if (other()) { note(); return P("other"); } if (owner() !== whoOf(id)) setOwner(whoOf(id)); }
+        note(); return P("none");
+      }
       if (!id.cls || !id.num) { note(); return P("noid"); }
       if (other()) { note(); return P("other"); }          // 前の人の記録。本だなのページで、同じ人かどうかを聞いてから
       if (owner() !== whoOf(id)) setOwner(whoOf(id));

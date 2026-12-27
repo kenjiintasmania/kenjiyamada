@@ -30,6 +30,16 @@
      ・実証モード（?site=…）では送らない。
      ・?open=all をつけると、書いてある本をぜんぶ開けて訳も出す（先生のためし読み用）。そのあいだは、端末に何も書かない・どこにも送らない。
 
+   耳から読む（2択）─ 2026-12-28・先生の依頼
+     ・本文はかくす。2択の英文を先に出してから、その場面の音を流す（端末の読み上げ。マイク・AIモードは使わない）。
+       聞こえたほうをクリックすると、すぐ次の場面へ。点は引かない。ちがうほうを押したら、正しい文が光って、その文だけもう一度流れる。
+       最後に「耳でつかめた数」のバー。速さは「ゆっくり」と「ふつう」の切りかえ。
+     ・感想で次の本が開く決まりは変えない。耳は、開いている本ならいつでも入れる（本だなの本の下と、本のページの上に入口）。
+     ・読む前に耳から入った本は、耳の印が金色になる。
+     ・耳の記録は localStorage「yomimono_mimi_v1」（感想の記録 yomimono_v1 とは別。感想の記録には手を入れない）。
+       いまは端末にだけ残す（先生のシートへは、まだ送らない）。?open=all では残さない。
+     ・2択の文は books.js の mimi。mimi のある本にだけ、入口が出る（いまは7級の3冊）。決まりは core.js。
+
    仮のもの（先生が見てから変える所）
      ・英語の感想のらんは、はりつけ・ドロップを受けない（自分で打つ練習のため）。
      ・通った感想は、書きなおせない。
@@ -113,6 +123,16 @@
   .book.soon::before{background:var(--off);opacity:.6}
   .book.soon .bt{font-family:var(--font);font-size:14px;color:var(--mute);font-weight:bold}
   @media(max-width:600px){ .books{grid-template-columns:minmax(0,1fr)} .book{min-height:0} .book.soon{min-height:0;flex-direction:row;gap:10px;align-items:baseline} .book .cond{margin-top:4px} }
+  /* 耳から読む：本の下の入口と、耳の印 */
+  .cell{display:flex;flex-direction:column;min-width:0}
+  .cell .book{flex:1 1 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .ear{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;font-weight:bold;color:var(--ink);text-decoration:none;background:var(--cell);border:2px solid var(--line);border-top:0;border-radius:0 0 5px 5px;padding:5px 11px 5px 14px}
+  .ear span:last-child{color:var(--mute);white-space:nowrap}
+  .ear b{color:var(--green)}
+  .ear.first b{color:var(--gold)}
+  @media (hover:hover) and (pointer:fine){ .ear:hover{border-color:var(--ink)} }
+  .ear:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .lamps i.on.first{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
   .lasttag{margin:26px 0 0;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
   .lasttag b{color:var(--ink);font-size:15px}
 
@@ -153,6 +173,36 @@
   .frames{font-size:13px;color:var(--mute);margin:7px 0 0}
   .frames span{font-family:var(--read);font-size:14.5px;color:var(--ink);white-space:nowrap;margin-right:12px}
   .after{margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  /* ---- 耳から読む（2択） ---- */
+  .earline{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+  .mrate{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0;font-size:13px;color:var(--mute);font-weight:bold}
+  .mrate button{font:inherit;font-size:14px;font-weight:bold;border:2px solid var(--line);border-radius:99px;padding:4px 13px;cursor:pointer;background:var(--panel);color:var(--ink)}
+  .mrate button[aria-pressed="true"]{border-color:var(--ink);background:var(--fill);color:var(--onfill)}
+  .mprog{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:13.5px;font-weight:bold;color:var(--mute)}
+  .mprog .mline{flex:1 1 auto;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .mprog .mline i{display:block;height:100%;background:var(--ink);border-radius:99px}
+  .mprog .mgot{color:var(--green);white-space:nowrap}
+  .mstat{min-height:1.7em;margin:12px 0 8px;font-size:15px;font-weight:bold}
+  .mpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(max-width:600px){ .mpair{grid-template-columns:minmax(0,1fr)} }
+  .mch{font-family:var(--read);font-size:21px;line-height:1.45;text-align:left;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:8px;padding:18px 16px;min-height:104px;cursor:pointer;overflow-wrap:anywhere}
+  .mch.armed{border-color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .mch.armed:hover{background:var(--cell)} }
+  .mch:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .mch.hit,.mch.glow{border-color:var(--green);background:var(--green-bg);box-shadow:0 0 0 4px var(--green-bg),0 0 18px 2px var(--green)}
+  .mch.rest{opacity:.5;cursor:default}
+  .mctl{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+  .mctl .mrate{margin:0}
+  .mctl .mkey{font-size:12.5px;color:var(--mute)}
+  .mend h3{font-size:18px;margin:0 0 10px}
+  .mend .mlab{margin:0;font-size:13px;font-weight:bold;color:var(--mute)}
+  .mend .mbig{font-size:20px;font-weight:bold;margin:0 0 6px}
+  .mend .mbig b{font-size:40px;color:var(--green);line-height:1.1}
+  .mend.first .mbig b{color:var(--gold)}
+  .mbar{height:18px;border-radius:99px;background:var(--cell);border:1px solid var(--line);overflow:hidden}
+  .mbar i{display:block;height:100%;min-width:6px;background:var(--green);border-radius:99px}
+  .mend.first .mbar i{background:var(--gold)}
+  .mend p.say{margin:10px 0 0;font-size:14.5px}
   .final{margin:22px 0 0;border:2px solid var(--gold);border-radius:8px;background:var(--gold-bg);padding:26px 16px;text-align:center}
   .final p{margin:0;font-size:22px;font-weight:bold;line-height:1.5}
   .final small{display:block;margin-top:8px;font-size:12.5px;color:var(--mute);font-weight:normal}
@@ -178,6 +228,7 @@
         <li>✍️ 英語でひとこと言えたら、<b>次の1冊</b>が開く（英語が先でも大丈夫。訳も開く）。</li>
         <li>🔓 どの級も、1冊目は最初から開いています。好きな級から、好きな順に。</li>
         <li>💬 感想は、うまく書かなくて大丈夫。話に出てきたことを、ひとこと。</li>
+        <li>🎧 <b>耳から読む</b>：本文を見ないで、聞こえたほうの英文をクリック（2択）。開いている本なら、いつでも。読む前に耳から入った本は、耳の印が金色に。<span id="earSoon"></span></li>
       </ul>
       <p class="sum" id="sum"></p>
       <div class="who" id="yomiWho">
@@ -199,12 +250,15 @@
 
   <!-- 本 -->
   <section id="viewBook" class="hide"></section>
+
+  <!-- 耳から読む（2択） -->
+  <section id="viewMimi" class="hide"></section>
 </div>
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1228a"></script>
-<script src="books.js?v=1228a"></script>
-<script src="send.js?v=1228a"></script>
+<script src="core.js?v=1228b"></script>
+<script src="books.js?v=1228b"></script>
+<script src="send.js?v=1228b"></script>
 <script>
 (function(){
   "use strict";
@@ -234,6 +288,28 @@
     }catch(e){ return false; }
   }
 
+  /* ---------- 耳の記録（yomimono_mimi_v1 だけ。感想の記録とは別） ---------- */
+  var mm=C.readMimi(null);
+  function readMimiRaw(){ try{ return localStorage.getItem(C.MIMI_KEY); }catch(e){ return null; } }
+  function loadMimi(){ mm=C.readMimi(readMimiRaw()); }
+  /* 書く前に、いま端末にある耳の記録と合わせる（別のタブで進んだぶんを消さない）。 */
+  function saveMimi(){
+    if(openAll) return true;
+    try{ mm=C.mimiMerge(mm,readMimiRaw()); localStorage.setItem(C.MIMI_KEY,C.writeMimi(mm)); return true; }catch(e){ return false; }
+  }
+  function earLamp(id){
+    var b=C.find(BOOKS,id); if(!C.hasMimi(b)) return "";
+    var e=C.mimiOf(mm,id);
+    return '<i class="'+(e.done?"on":"")+(e.first?" first":"")+'"'+(e.first?' title="読む前に、耳から入った本"':'')+'>耳'+(e.done?" ✓":"")+'</i>';
+  }
+  function earBar(id){
+    var b=C.find(BOOKS,id); if(!C.hasMimi(b)) return "";
+    var e=C.mimiOf(mm,id), n=C.mimiList(b).length;
+    return '<a class="ear'+(e.first?' first':'')+'" href="#m='+id+'">'+(e.done
+      ? '<span>🎧 耳でつかめた <b>'+e.n+'／'+e.q+'</b></span><span>もう一度 →</span>'
+      : '<span>🎧 耳から読む</span><span>2択 '+n+'問 →</span>')+'</a>';
+  }
+
   /* ---------- 本だな ---------- */
   function volLabel(p){ return (p.grade==="p1"||p.grade==="1")?"1冊で完結":p.vol+"冊目"; }
   function whyText(s,p,pr){
@@ -249,10 +325,10 @@
       return '<div class="book soon"><span class="vol">'+volLabel(p)+'</span><span class="bt">準備中</span>'+(cond?'<span class="cond">'+cond+'</span>':'')+'</div>';
     }
     if(!s.open) return '<div class="book locked"><span class="vol">🔒 '+volLabel(p)+'</span><span class="bt" lang="en">'+esc(b.title)+'</span><span class="cond">'+whyText(s,p,pr)+'</span></div>';
-    var go=s.both?"読破 ✓":((s.ja||s.en)?"つづきへ →":"読む →");
-    return '<a class="book'+(s.both?' both':'')+'" href="#b='+id+'"><span class="vol">'+volLabel(p)+'・'+C.wordCount(b)+'語</span>'+
+    var go=s.both?"読破 ✓":((s.ja||s.en)?"つづきへ →":"読む →"), eb=earBar(id);
+    return (eb?'<div class="cell">':'')+'<a class="book'+(s.both?' both':'')+'" href="#b='+id+'"><span class="vol">'+volLabel(p)+'・'+C.wordCount(b)+'語</span>'+
       '<span class="bt" lang="en">'+esc(b.title)+'</span><span class="bj">'+esc(b.titleJa)+'</span>'+
-      '<span class="foot"><span class="lamps"><i class="'+(s.ja?"on":"")+'">日本語'+(s.ja?" ✓":"")+'</i><i class="'+(s.en?"on":"")+'">英語'+(s.en?" ✓":"")+'</i></span><span class="go">'+go+'</span></span></a>';
+      '<span class="foot"><span class="lamps"><i class="'+(s.ja?"on":"")+'">日本語'+(s.ja?" ✓":"")+'</i><i class="'+(s.en?"on":"")+'">英語'+(s.en?" ✓":"")+'</i>'+earLamp(id)+'</span><span class="go">'+go+'</span></span></a>'+(eb?eb+'</div>':'');
   }
   function finalPanel(){ return '<div class="final"><p>'+esc(C.FINAL_MESSAGE)+'</p></div>'; }
   function renderShelf(){
@@ -260,6 +336,10 @@
     $("sum").innerHTML=pr.read
       ? '読んだ本 <b>'+pr.read+'</b>冊　読破 <b>'+pr.both+'</b>冊　読んだ英語 <b>'+pr.words+'</b>語'+(pr.typed?'　自分で打った英語 <b>'+pr.typed+'</b>語':'')
       : 'まずは、気になる級の1冊目から。';
+    var mt=C.mimiTotals(mm);
+    if(mt.books) $("sum").innerHTML+=(pr.read?'　':'<br>')+'🎧 耳でつかめた数 <b>'+mt.got+'</b>（'+mt.books+'冊）';
+    var withEar=BOOKS.filter(function(b){ return C.hasMimi(b); }).length;
+    $("earSoon").textContent=withEar<BOOKS.length?"（いまは"+withEar+"冊。ほかの本は準備中です）":"";
     $("finalTop").innerHTML=C.finished(st)?finalPanel():"";
     C.SHELVES.forEach(function(sh){
       h+='<div class="shelf" style="--h:'+HUE[sh.id]+'"><div class="sh"><b>'+esc(sh.name)+'</b><span>'+esc(sh.sub)+'</span></div><div class="books">';
@@ -291,16 +371,23 @@
     h+='<a class="btn ghost" href="#">本だなへもどる</a>';
     return '<div class="after">'+h+'</div>'+((s.both&&p.grade==="1")?finalPanel():"");
   }
+  function wordsBlock(b){
+    if(!b.words||!b.words.length) return "";
+    var h='<div class="words"><b>物語の言葉</b><small>この話に出てくる、少しむずかしい言葉</small><ul>';
+    b.words.forEach(function(w){ h+='<li><span aria-hidden="true">'+esc(w[1])+'</span><span class="w" lang="en">'+esc(w[0])+'</span><span class="j">'+esc(w[2])+'</span></li>'; });
+    return h+'</ul></div>';
+  }
   function renderBook(id){
     var b=C.find(BOOKS,id), s=C.state(BOOKS,st,id,openAll), p=C.parseId(id), r=st.books[id]||{};
     var h='<a class="back" href="#">← 本だなへ</a>';
     h+='<div class="bhead" style="--h:'+HUE[p.grade]+'"><div class="tags">'+esc(C.gradeName(p.grade))+'・'+volLabel(p)+'・'+C.wordCount(b)+'語</div>'+
        '<h2 lang="en">'+esc(b.title)+'</h2><p class="tj">'+esc(b.titleJa)+'</p></div>';
-    if(b.words&&b.words.length){
-      h+='<div class="words"><b>物語の言葉</b><small>この話に出てくる、少しむずかしい言葉</small><ul>';
-      b.words.forEach(function(w){ h+='<li><span aria-hidden="true">'+esc(w[1])+'</span><span class="w" lang="en">'+esc(w[0])+'</span><span class="j">'+esc(w[2])+'</span></li>'; });
-      h+='</ul></div>';
+    if(C.hasMimi(b)){
+      var em=C.mimiOf(mm,id);
+      h+='<p class="earline"><a class="btn sm ghost" href="#m='+id+'">🎧 耳から読む（2択 '+C.mimiList(b).length+'問）</a>'+
+         (em.done?'<span class="lamps"><i class="on'+(em.first?' first':'')+'">耳 ✓ '+em.n+'／'+em.q+'</i></span>':'')+'</p>';
     }
+    h+=wordsBlock(b);
     h+='<div class="story" id="story">';
     b.paras.forEach(function(pa){ h+='<div class="para"><p class="en" lang="en">'+esc(pa[0])+'</p>'+(s.trans?'<p class="ja">'+esc(pa[1])+'</p>':'')+'</div>'; });
     h+='</div>';
@@ -358,17 +445,202 @@
     var y=$("yay"); if(y&&y.scrollIntoView) y.scrollIntoView({block:"center"});
   }
 
-  /* ---------- 行き先（#b=7-1 で本、それ以外は本だな） ---------- */
+  /* ---------- 耳から読む（2択） ----------
+     E.phase：intro（はじめる前）→ play（2択を出して、音を流す）→ hit（つかめた）／wrong（正しい文が光って、もう一度流れる）→ … → end（バー）
+     音は、端末の読み上げ（speechSynthesis）。マイクもAIも使わない。どこにも送らない。 */
+  var E={id:"",list:[],sides:[],i:0,got:0,phase:"",armed:false,picked:-1,rate:"",seq:0,timer:null,lead:null,gap:null,before:null,saved:true};
+  var TTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window), voice=null;
+  function pickVoice(){
+    if(!TTS) return;
+    var vs=[]; try{ vs=speechSynthesis.getVoices()||[]; }catch(e){}
+    var us=vs.filter(function(v){ return /^en[-_]US/i.test(v.lang); }), en=vs.filter(function(v){ return /^en([-_]|$)/i.test(v.lang); });
+    voice=us[0]||en[0]||null;
+  }
+  if(TTS){ pickVoice(); try{ if(speechSynthesis.onvoiceschanged!==undefined) speechSynthesis.onvoiceschanged=pickVoice; }catch(e){} }
+  /* いま流れている音と、待っている合図を、ぜんぶ止める。 */
+  function hush(){
+    E.seq++; clearTimeout(E.timer); clearTimeout(E.lead); clearTimeout(E.gap);
+    if(TTS){ try{ speechSynthesis.cancel(); }catch(e){} }
+  }
+  /* 最初の1回は、ボタンを押したその場で音を出しておく（押した直後でないと音が出ない端末がある）。音量0の、短い空の読み上げ。 */
+  function prime(){
+    if(!TTS) return;
+    try{ var u=new SpeechSynthesisUtterance(" "); u.volume=0; u.lang="en-US"; speechSynthesis.speak(u); }catch(e){}
+  }
+  /* 読み上げる。端末によっては「終わり」の合図が来ないので、語の数から見つもった時間でも、終わりにする。 */
+  function speak(text,onEnd){
+    hush();
+    var my=E.seq, done=false, r=C.RATES[E.rate]||1;
+    function fin(){ if(done||my!==E.seq) return; done=true; clearTimeout(E.timer); if(onEnd) onEnd(); }
+    if(!TTS){ E.timer=setTimeout(fin,300); return; }
+    E.gap=setTimeout(function(){     // 止めた直後に流すと、落ちる端末がある。ひと呼吸おく
+      if(my!==E.seq) return;
+      try{
+        var u=new SpeechSynthesisUtterance(C.sayText(text));
+        u.lang="en-US"; u.rate=r; if(voice) u.voice=voice;
+        u.onend=fin; u.onerror=fin;
+        speechSynthesis.speak(u);
+      }catch(e){ fin(); return; }
+      E.timer=setTimeout(fin,Math.max(4000,Math.round(C.countWords(text)/(2.6*r)*1000)+2500));
+    },70);
+  }
+  function savedRate(){ if(openAll) return ""; try{ return localStorage.getItem(C.RATE_KEY)||""; }catch(e){ return ""; } }
+  function rateBtns(){
+    return '<span class="mrate" role="group" aria-label="速さ">速さ'+
+      '<button type="button" data-m="rate" data-r="slow" aria-pressed="'+(E.rate==="slow")+'">🐢 ゆっくり</button>'+
+      '<button type="button" data-m="rate" data-r="norm" aria-pressed="'+(E.rate==="norm")+'">🐇 ふつう</button></span>';
+  }
+  function mimiOpen(id){
+    hush();
+    var b=C.find(BOOKS,id), p=C.parseId(id);
+    E.id=id; E.list=C.mimiList(b); E.sides=[]; E.i=0; E.got=0; E.phase="intro"; E.armed=false; E.picked=-1;
+    E.rate=C.mimiRate(p.grade,savedRate());
+    renderMimi();
+  }
+  function mimiBegin(){
+    if(!E.id||!E.list.length) return;
+    prime();
+    E.sides=C.mimiSides(E.list.length); E.i=0; E.got=0;
+    if(!openAll){ C.mimiStart(mm,st,E.id,Date.now()); $("saveNote").classList.toggle("hide",saveMimi()); }
+    mimiAsk();
+  }
+  /* 2択を先に出す → 1秒おいて、その場面の音を流す。音が流れはじめたら、押せる。 */
+  function mimiAsk(){
+    hush();
+    E.phase="play"; E.armed=false; E.picked=-1; renderMimi();
+    E.lead=setTimeout(function(){ E.armed=true; renderMimi(); speak(E.list[E.i].say,null); },1000);
+  }
+  function mimiPick(side){
+    if(E.phase!=="play"||!E.armed) return;
+    hush();
+    E.picked=side;
+    if(side===E.sides[E.i]){                       // つかめた：すぐ次へ
+      E.got++; E.phase="hit"; renderMimi();
+      E.lead=setTimeout(mimiNext,330);
+    }else{                                         // ちがうほう：正しい文が光って、その文だけもう一度流れる（点は引かない）
+      E.phase="wrong"; renderMimi();
+      E.lead=setTimeout(mimiSayRight,250);
+    }
+  }
+  function mimiSayRight(){ speak(E.list[E.i].ok,function(){ E.lead=setTimeout(mimiNext,700); }); }
+  function mimiNext(){
+    if(E.phase!=="hit"&&E.phase!=="wrong") return;
+    hush();
+    E.i++;
+    if(E.i>=E.list.length) mimiFinish(); else mimiAsk();
+  }
+  function mimiAgain(){
+    if(E.phase==="play"&&E.armed) speak(E.list[E.i].say,null);
+    else if(E.phase==="wrong") mimiSayRight();
+  }
+  function mimiSetRate(r){
+    if(r!=="slow"&&r!=="norm") return;
+    E.rate=r;
+    if(!openAll){ try{ localStorage.setItem(C.RATE_KEY,r); }catch(e){} }
+    renderMimi();
+    if(E.phase==="play"&&E.armed) speak(E.list[E.i].say,null);   // 流れているとちゅうなら、その速さで流しなおす
+  }
+  function mimiFinish(){
+    hush();
+    E.phase="end"; E.before=C.mimiOf(mm,E.id); E.saved=true;
+    if(!openAll){ C.mimiDone(mm,E.id,E.got,E.list.length,Date.now()); E.saved=saveMimi(); $("saveNote").classList.toggle("hide",E.saved); }
+    renderMimi();
+    window.scrollTo(0,0);
+  }
+  function renderMimi(){
+    var b=C.find(BOOKS,E.id), p=C.parseId(E.id); if(!b||!p) return;
+    var n=E.list.length, q=E.list[E.i]||null, h='<a class="back" href="#">← 本だなへ</a>';
+    h+='<div class="bhead" style="--h:'+HUE[p.grade]+'"><div class="tags">🎧 耳から読む・'+esc(C.gradeName(p.grade))+'・'+volLabel(p)+'・2択 '+n+'問</div>'+
+       '<h2 lang="en">'+esc(b.title)+'</h2><p class="tj">'+esc(b.titleJa)+'</p></div>';
+    if(E.phase==="intro"){
+      var e=C.mimiOf(mm,E.id);
+      h+='<div class="card"><ul class="how">'+
+         '<li>🙈 本文は出ません。<b>2つの英文</b>が出てから、その場面の音が流れます。</li>'+
+         '<li>👆 <b>聞こえたほう</b>を、クリック。押したら、すぐ次の場面へ。</li>'+
+         '<li>✨ 点は引きません。ちがうほうを押したら、正しい文が光って、もう一度流れます。</li></ul>';
+      if(e.done) h+='<p class="sum">これまでに耳でつかめた数 <b>'+e.n+'</b>／'+e.q+'　数は、多いほうが残ります。</p>';
+      if(TTS){
+        h+='<div style="margin-top:12px">'+rateBtns()+'</div>'+
+           '<div class="after"><button class="btn" type="button" data-m="go">▶ はじめる（'+n+'問）</button><button class="btn sm ghost" type="button" data-m="test">🔊 音をためす</button></div>'+
+           '<p class="hint">音が聞こえないときは、端末の音量と、消音になっていないかを見てね。イヤホンでも聞けます。</p>';
+      }else{
+        h+='<div class="note"><b>この端末（ブラウザ）では、読み上げの音が出せません。</b> Chrome・Edge・Safari で開くと使えます。本は、いつもどおり読めます。</div>'+
+           '<div class="after"><a class="btn" href="#b='+E.id+'">この本を読む →</a></div>';
+      }
+      h+='</div>'+wordsBlock(b);
+    }else if(E.phase==="end"){
+      var was=E.before||{done:false}, now=openAll?{first:false}:C.mimiOf(mm,E.id), nid=C.nextId(E.id), nb=nid?C.find(BOOKS,nid):null;
+      h+='<div class="card mend'+(now.first?' first':'')+'" role="status"><h3>🎧 最後まで聞けた！</h3>'+
+         '<p class="mlab">耳でつかめた数</p><p class="mbig"><b>'+E.got+'</b> ／ '+n+'</p>'+
+         '<div class="mbar" role="img" aria-label="'+n+'問のうち '+E.got+'問"><i style="width:'+Math.round(E.got/n*100)+'%"></i></div>';
+      if(openAll) h+='<p class="say">ためし読みなので、この数は残しません。</p>';
+      else{
+        if(!was.done&&now.first) h+='<p class="say">✨ 読む前に、耳から入った本です。本だなの「耳」の印が、金色になりました。</p>';
+        if(was.done&&E.got>was.n&&was.q===n) h+='<p class="say">これまでより <b>'+(E.got-was.n)+'</b> 多くつかめた！</p>';
+        else if(was.done&&was.q===n&&was.n>E.got) h+='<p class="say">これまででいちばん多かった回は '+was.n+'／'+was.q+'。数は、多いほうが残ります。</p>';
+        if(!E.saved) h+='<p class="say">この端末に記録を残せませんでした。</p>';
+      }
+      if(E.got<n) h+='<p class="say">もう一度聞くと、つかめる数がふえるかも。数は、へりません。</p>';
+      h+='<div class="after"><a class="btn" href="#b='+E.id+'">本文を読む →</a><button class="btn ghost" type="button" data-m="go">🔁 もう一度、耳から</button>'+
+         ((nb&&C.hasMimi(nb)&&C.state(BOOKS,st,nid,openAll).open)?'<a class="btn ghost" href="#m='+nid+'">次の本を耳から →</a>':'')+
+         '<a class="btn ghost" href="#">本だなへもどる</a></div></div>';
+    }else if(q){
+      var okSide=E.sides[E.i], stat="";
+      if(E.phase==="play") stat=E.armed?"🔊 聞こえたほうを、クリック。":"👀 2つの文を見てね。すぐ音が流れます。";
+      else if(E.phase==="hit") stat="✓ つかめた！";
+      else stat="✨ 光っている文が、聞こえた文。もう一度流れます。";
+      h+='<div class="mprog"><span>'+(E.i+1)+' ／ '+n+'</span><div class="mline"><i style="width:'+Math.round(E.i/n*100)+'%"></i></div><span class="mgot">つかめた '+E.got+'</span></div>'+
+         '<p class="mstat" role="status" aria-live="polite">'+stat+'</p><div class="mpair">';
+      [0,1].forEach(function(side){
+        var right=(side===okSide), cls="mch";
+        if(E.phase==="play"&&E.armed) cls+=" armed";
+        if(E.phase==="hit") cls+=right?" hit":" rest";
+        if(E.phase==="wrong") cls+=right?" glow":" rest";
+        h+='<button class="'+cls+'" type="button" lang="en" data-m="pick" data-side="'+side+'">'+esc(right?q.ok:q.ng)+'</button>';
+      });
+      h+='</div><div class="mctl">'+
+         (E.phase==="wrong"?'<button class="btn sm" type="button" data-m="next">次へ →</button>':'')+
+         '<button class="btn sm ghost" type="button" data-m="again">🔁 もう一度きく</button>'+rateBtns()+
+         '<span class="mkey">キーボードの ← → でも押せます</span></div>';
+    }
+    $("viewMimi").innerHTML=h;
+  }
+  $("viewMimi").addEventListener("click",function(e){
+    var t=e.target; while(t&&t!==this&&!(t.getAttribute&&t.getAttribute("data-m"))) t=t.parentNode;
+    if(!t||t===this) return;
+    var m=t.getAttribute("data-m");
+    if(m==="go") mimiBegin();
+    else if(m==="pick") mimiPick(Number(t.getAttribute("data-side")));
+    else if(m==="again") mimiAgain();
+    else if(m==="next") mimiNext();
+    else if(m==="rate") mimiSetRate(t.getAttribute("data-r"));
+    else if(m==="test"){ prime(); speak("Hello! Can you hear me?",null); }
+  });
+  /* キーボード：← か 1 で左の文、→ か 2 で右の文。 */
+  document.addEventListener("keydown",function(e){
+    if(!E.id||E.phase!=="play"||e.ctrlKey||e.metaKey||e.altKey) return;
+    if(e.key==="ArrowLeft"||e.key==="1"){ e.preventDefault(); mimiPick(0); }
+    else if(e.key==="ArrowRight"||e.key==="2"){ e.preventDefault(); mimiPick(1); }
+  });
+  window.addEventListener("pagehide",hush);
+
+  /* ---------- 行き先（#b=7-1 で本、#m=7-1 で耳から読む、それ以外は本だな） ---------- */
   function route(){
-    var m=/^#b=([a-z0-9]+-\d+)$/.exec(location.hash||""), id=m?m[1]:"";
-    var s=id?C.state(BOOKS,st,id,openAll):null;
+    var hs=location.hash||"", m=/^#b=([a-z0-9]+-\d+)$/.exec(hs), em=/^#m=([a-z0-9]+-\d+)$/.exec(hs), id=m?m[1]:"", eid=em?em[1]:"";
+    var s=id?C.state(BOOKS,st,id,openAll):null, es=eid?C.state(BOOKS,st,eid,openAll):null;
     if(id!==cur){ draft={ja:"",en:""}; ask={ja:"",en:""}; yay=""; }
-    if(s&&s.exists&&s.open){
+    hush(); E.id=""; E.phase="";
+    if(es&&es.exists&&es.open&&C.hasMimi(C.find(BOOKS,eid))){
+      cur=""; mimiOpen(eid);
+      $("viewShelf").classList.add("hide"); $("viewBook").classList.add("hide"); $("viewMimi").classList.remove("hide");
+    }else if(s&&s.exists&&s.open){
+      /* 本のページを開いたことを、おぼえておく（「読む前に耳から入った」かどうかを見るため。耳の記録のほうに書く）。 */
+      if(!openAll){ var e0=mm.books[id]; if(!e0||(!e0.r&&!e0.s)){ C.mimiSeen(mm,id,Date.now()); saveMimi(); } }
       cur=id; renderBook(id);
-      $("viewShelf").classList.add("hide"); $("viewBook").classList.remove("hide");
+      $("viewShelf").classList.add("hide"); $("viewMimi").classList.add("hide"); $("viewBook").classList.remove("hide");
     }else{
       cur=""; renderShelf();
-      $("viewBook").classList.add("hide"); $("viewShelf").classList.remove("hide");
+      $("viewBook").classList.add("hide"); $("viewMimi").classList.add("hide"); $("viewShelf").classList.remove("hide");
     }
     window.scrollTo(0,0);
   }
@@ -400,12 +672,16 @@
   });
   window.addEventListener("hashchange",route);
   /* 別のタブで記録が変わったら、本だなを開いているときだけ読みなおす（打っている途中の本は、そのまま）。 */
-  window.addEventListener("storage",function(e){ if(!openAll&&e.key===C.KEY&&!cur){ load(); renderShelf(); } });
+  window.addEventListener("storage",function(e){
+    if(openAll||cur||E.id) return;
+    if(e.key===C.KEY){ load(); renderShelf(); }
+    else if(e.key===C.MIMI_KEY){ loadMimi(); renderShelf(); }
+  });
 
-  load();
+  load(); loadMimi();
   if(openAll){
     var n=$("previewNote"); n.classList.remove("hide");
-    n.innerHTML='<b>ためし読み</b>　書いてある本をぜんぶ開けて、日本語訳も出しています。感想を打って試せますが、この端末には何も残しません。'+
+    n.innerHTML='<b>ためし読み</b>　書いてある本をぜんぶ開けて、日本語訳も出しています。感想を打って試せますが、この端末には何も残しません。「耳から読む」も試せます（数は残しません）。'+
       '<br>1級の本を読破したときに出る、最後のひとこと：「'+esc(C.FINAL_MESSAGE)+'」';
   }
   route();
@@ -428,7 +704,7 @@
     }
     $("swSame").addEventListener("click",function(){ YomiSend.same(); swapBox(); YomiSend.note(); });
     $("swOther").addEventListener("click",function(){
-      if(YomiSend.swap()){ load(); if(location.hash) location.hash=""; route(); }
+      if(YomiSend.swap()){ load(); loadMimi(); if(location.hash) location.hash=""; route(); }
       else $("saveNote").classList.remove("hide");
       swapBox(); YomiSend.note(); YomiSend.flush();
     });

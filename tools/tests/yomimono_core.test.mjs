@@ -337,5 +337,140 @@ t("英語：ピリオドをコンマに変えた写しも「あなたの言葉�
   assert.equal(en("4-3", "Meron is always last. I like him.").ok, true);
 });
 
+/* ---------- 耳から読む（2択）：文と決まり ---------- */
+const WITH_EAR = BOOKS.filter((b) => C.hasMimi(b));
+const wordsOf = (s) => C.normEn(s).split(" ").map((w) => w.replace(/^'+|'+$/g, "")).filter(Boolean);
+const loose = (w) => w.replace(/'s$/, "").replace(/(es|s)$/, "");
+/* 文をつなぐだけの語（言いかえの文で使ってよい。聞きとる所ではない）。 */
+const GLUE = {}; "the a an is are am he she it they his her i you we says say in on to of very not and".split(" ").forEach((w) => { GLUE[w] = 1; });
+t("耳：柿太郎の3冊には2択がある。数は、1冊目13・2冊目12・3冊目18", () => {
+  assert.deepEqual(["7-1", "7-2", "7-3"].map((id) => C.mimiList(B(id)).length), [13, 12, 18]);
+  assert.equal(C.hasMimi({ id: "x-1", paras: [] }), false);
+});
+t("耳：流す場面の文を順につなぐと、その本の英語の本文ぜんぶになる（ぬけ・ずれ無し）", () => {
+  WITH_EAR.forEach((b) => {
+    assert.equal(b.mimi.map((m) => m[0]).join(" "), b.paras.map((p) => p[0]).join(" "), b.id);
+  });
+});
+t("耳：2択は、英語だけ・短い・正しい文とはずれの文がちがう・同じ文が2回出ない", () => {
+  WITH_EAR.forEach((b) => {
+    const seen = {};
+    C.mimiList(b).forEach((m, i) => {
+      const at = b.id + " " + (i + 1) + "問目";
+      assert.ok(!C.hasJa(m.ok) && !C.hasJa(m.ng), at);
+      assert.notEqual(C.normEn(m.ok), C.normEn(m.ng), at);
+      assert.ok(C.countWords(m.ok) >= 2 && C.countWords(m.ok) <= 12 && C.countWords(m.ng) <= 12, at + " 長さ");
+      assert.ok(Math.abs(C.countWords(m.ok) - C.countWords(m.ng)) <= 2, at + " 2つの文の長さがちがいすぎる");
+      assert.ok(/[.!?]["']?$/.test(m.ok) && /[.!?]["']?$/.test(m.ng), at + " 文の終わり");
+      assert.ok(!seen[C.normEn(m.ok)], at + " 同じ正しい文"); seen[C.normEn(m.ok)] = 1;
+      assert.ok(C.countWords(m.say) <= 30, at + " 流す文が長すぎる");
+    });
+  });
+});
+t("耳：正しい文の語は、どれも流れる場面か、その本の本文に出てくる（聞こえない語で答えさせない）", () => {
+  WITH_EAR.forEach((b) => {
+    const text = {}; b.paras.forEach((p) => wordsOf(p[0]).forEach((w) => { text[w] = 1; text[loose(w)] = 1; }));
+    C.mimiList(b).forEach((m, i) => {
+      wordsOf(m.ok).forEach((w) => assert.ok(GLUE[w] || text[w] || text[loose(w)], b.id + " " + (i + 1) + "問目の正しい文の語 " + w));
+    });
+  });
+});
+t("耳：2冊目・3冊目のはずれの文は、同じ巻の別の場面の語と入れかえたもの（その巻に出てこない語を使わない）", () => {
+  WITH_EAR.filter((b) => b.vol >= 2 && b.grade !== "p1" && b.grade !== "1").forEach((b) => {
+    const text = {}; b.paras.forEach((p) => wordsOf(p[0]).forEach((w) => { text[w] = 1; text[loose(w)] = 1; }));
+    C.mimiList(b).forEach((m, i) => {
+      wordsOf(m.ng).forEach((w) => assert.ok(GLUE[w] || text[w] || text[loose(w)], b.id + " " + (i + 1) + "問目のはずれの語 " + w));
+    });
+  });
+});
+t("耳：はずれの文は、流れる場面の中に、そのままの形では出てこない（聞こえたのに「ちがう」にならない）", () => {
+  WITH_EAR.forEach((b) => {
+    C.mimiList(b).forEach((m, i) => {
+      assert.ok((" " + C.normEn(m.say) + " ").indexOf(" " + C.normEn(m.ng) + " ") < 0, b.id + " " + (i + 1) + "問目");
+    });
+  });
+});
+t("耳：1冊目のはずれは、原作どおりの語（Momotaro・peach・dog・monkey・kibi dango）", () => {
+  const ng = C.mimiList(B("7-1")).map((m) => m.ng).join(" ");
+  ["Momotaro", "peach", "dog", "monkey", "kibi dango"].forEach((w) => assert.ok(ng.indexOf(w) >= 0, w));
+});
+t("耳：読み上げに渡す形（大文字だけの語は1字ずつ読ませない・… は間にする）", () => {
+  assert.equal(C.sayText('"WAAAH!" A big voice!'), '"Waaah!" A big voice!');
+  assert.equal(C.sayText('"But it is my dango..." He says nothing.'), '"But it is my dango, " He says nothing.');
+  assert.equal(C.sayText("I am OK."), "I am OK.");
+});
+t("耳：左右は、半分ずつにしてまぜる（片方ばかりにならない）", () => {
+  for (let k = 0; k < 50; k++) {
+    const a = C.mimiSides(13), ones = a.filter((x) => x === 1).length;
+    assert.equal(a.length, 13); assert.ok(ones === 6 || ones === 7, "13問で " + ones);
+    a.forEach((x) => assert.ok(x === 0 || x === 1));
+  }
+  assert.deepEqual(C.mimiSides(4, () => 0.999), [0, 1, 0, 1]);
+  assert.equal(C.mimiSides(0).length, 0);
+  const kinds = {}; for (let k = 0; k < 40; k++) kinds[C.mimiSides(6).join("")] = 1;
+  assert.ok(Object.keys(kinds).length > 3, "毎回ちがうならびになる");
+});
+t("耳：最初の速さは、7〜5級がゆっくり、4級から上がふつう。えらんだあとは、えらんだほう", () => {
+  assert.deepEqual(["7", "6", "5", "4", "3", "p2", "2", "1"].map((g) => C.mimiRate(g, "")), ["slow", "slow", "slow", "norm", "norm", "norm", "norm", "norm"]);
+  assert.equal(C.mimiRate("7", "norm"), "norm"); assert.equal(C.mimiRate("2", "slow"), "slow"); assert.equal(C.mimiRate("2", "fast"), "norm");
+  assert.equal(C.RATES.slow, 0.75); assert.equal(C.RATES.norm, 1);
+});
+t("耳の記録：数は、多いほうが残る（やりなおしても減らない）。感想の記録には何も書かない", () => {
+  const st = fresh(), before = C.writeStore(st);
+  let m = C.readMimi(null);
+  C.mimiStart(m, st, "7-1", 1000); C.mimiDone(m, "7-1", 9, 13, 2000);
+  assert.deepEqual(C.mimiOf(m, "7-1"), { done: true, n: 9, q: 13, first: true, started: true, times: 1 });
+  C.mimiDone(m, "7-1", 5, 13, 3000);
+  assert.equal(C.mimiOf(m, "7-1").n, 9); assert.equal(C.mimiOf(m, "7-1").times, 2);
+  C.mimiDone(m, "7-1", 13, 13, 4000);
+  assert.equal(C.mimiOf(m, "7-1").n, 13);
+  C.mimiDone(m, "7-1", 99, 13, 5000);
+  assert.equal(C.mimiOf(m, "7-1").n, 13, "問題数より多くはならない");
+  assert.equal(m.books["7-1"].at, 2000, "はじめて最後まで聞いた時刻は変わらない");
+  assert.equal(C.writeStore(st), before);
+  assert.deepEqual(C.readMimi(C.writeMimi(m)), m, "書いて読んでも同じ");
+  assert.deepEqual(C.mimiTotals(m), { books: 1, got: 13, all: 13, first: 1 });
+});
+t("耳の記録：とちゅうでやめた本は「最後まで聞いた」にならない。印も数も付かない", () => {
+  const m = C.readMimi(null);
+  C.mimiStart(m, fresh(), "7-2", 1000);
+  assert.deepEqual(C.mimiOf(m, "7-2"), { done: false, n: 0, q: 0, first: false, started: true, times: 0 });
+  assert.deepEqual(C.mimiTotals(m), { books: 0, got: 0, all: 0, first: 0 });
+});
+t("耳が先：感想がまだ無く、本のページも開いていない本に、耳から入ったときだけ", () => {
+  let st = fresh(), m = C.readMimi(null);
+  C.mimiStart(m, st, "7-1", 1000); C.mimiDone(m, "7-1", 3, 13, 2000);
+  assert.equal(C.mimiOf(m, "7-1").first, true);
+  /* あとから本を読んで感想を言っても、耳が先だったことは変わらない */
+  pass(st, "7-1", "ja", "オオカミがネコをこわがるのがおもしろい"); C.mimiSeen(m, "7-1", 3000); C.mimiStart(m, st, "7-1", 4000);
+  assert.equal(C.mimiOf(m, "7-1").first, true); assert.equal(m.books["7-1"].s, 1000);
+  /* 本のページを先に開いた本 */
+  m = C.readMimi(null); C.mimiSeen(m, "7-1", 500); C.mimiStart(m, fresh(), "7-1", 1000); C.mimiDone(m, "7-1", 13, 13, 2000);
+  assert.equal(C.mimiOf(m, "7-1").first, false);
+  /* 感想を先に言った本 */
+  st = fresh(); pass(st, "7-1", "en", "The wolf is afraid of cats."); m = C.readMimi(null);
+  C.mimiStart(m, st, "7-1", 1000); C.mimiDone(m, "7-1", 13, 13, 2000);
+  assert.equal(C.mimiOf(m, "7-1").first, false);
+});
+t("耳の記録：こわれた中身・知らないしるしは読まない。2つのタブの記録は、進んでいるほうを合わせる", () => {
+  assert.deepEqual(C.readMimi("こわれた").books, {});
+  assert.deepEqual(C.readMimi('{"books":{"zzz":{"s":1},"7-1":{"n":"x"},"7-2":{"s":5,"f":1,"n":20,"q":12,"at":9}}}').books,
+    { "7-2": { s: 5, f: 1, q: 12, n: 12, at: 9, la: 9, c: 1 } });
+  const a = C.readMimi(null), b = C.readMimi(null), st = fresh();
+  C.mimiStart(a, st, "7-1", 1000); C.mimiDone(a, "7-1", 6, 13, 2000);
+  C.mimiSeen(b, "7-1", 1500); C.mimiStart(b, st, "7-1", 1600); C.mimiDone(b, "7-1", 11, 13, 2600); C.mimiStart(b, st, "7-2", 3000);
+  const x = C.mimiMerge(a, C.writeMimi(b));
+  assert.equal(x.books["7-1"].n, 11); assert.equal(x.books["7-1"].s, 1000); assert.equal(x.books["7-1"].f, 1); assert.equal(x.books["7-1"].at, 2000);
+  assert.equal(x.books["7-2"].s, 3000);
+  assert.deepEqual(C.mimiMerge(a, null), C.readMimi(C.writeMimi(a)));
+});
+t("耳を足しても、感想の決まりは変わらない（耳で最後まで聞いても、次の本は開かない）", () => {
+  const st = fresh(), m = C.readMimi(null);
+  C.mimiStart(m, st, "7-1", 1); C.mimiDone(m, "7-1", 13, 13, 2);
+  assert.equal(C.state(BOOKS, st, "7-2").open, false);
+  assert.equal(C.progress(BOOKS, st).read, 0);
+  assert.equal(C.rows(BOOKS, st).length, 0);
+});
+
 console.log("\n" + n + " 件 ぜんぶ通った");
 BOOKS.forEach((b) => console.log("  " + b.id + "  " + b.title + "  " + C.wordCount(b) + "語"));
