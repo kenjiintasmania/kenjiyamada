@@ -55,10 +55,10 @@
   .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 
   /* ---- 分岐一覧 ---- */
-  .stage{font:inherit;width:100%;display:grid;grid-template-columns:7.2em 1fr auto;gap:4px 12px;align-items:center;text-align:left;cursor:pointer;
+  .stage{font:inherit;width:100%;display:grid;grid-template-columns:9.4em 1fr auto;gap:4px 12px;align-items:center;text-align:left;cursor:pointer;
     background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:8px;text-decoration:none}
-  .stage:hover{border-color:var(--ink)}
-  .stage .no{font-size:13px;font-weight:bold;color:var(--mute)}
+  @media (hover:hover) and (pointer:fine){ .stage:hover{border-color:var(--ink)} }
+  .stage .no{font-size:13px;font-weight:bold;color:var(--mute);white-space:nowrap}
   .stage .nm{font-size:17px;font-weight:bold;line-height:1.4}
   .stage .nm small{display:block;font-size:12.5px;font-weight:normal;color:var(--mute)}
   .stage .st{font-size:13px;font-weight:bold;white-space:nowrap}
@@ -89,7 +89,8 @@
   .pick.many button{flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;min-height:54px;padding:10px 14px}
   .pick.many button b{font-family:var(--mono);font-size:19px;line-height:1.45;overflow-wrap:anywhere}
   .pick.many button kbd{margin-top:0;flex:0 0 auto}
-  .pick button:hover{border-color:var(--ink)}
+  /* 指でさわる端末では、前の画面でさわった位置の選択肢が光って見えないよう、マウスのときだけ */
+  @media (hover:hover) and (pointer:fine){ .pick button:hover{border-color:var(--ink)} }
   .pick button.want{border-color:var(--green);background:var(--green-bg);animation:nudge .18s}
   .pick button.right{border-color:var(--green);background:var(--green-bg)}
   .pick button.right b{color:var(--green)}
