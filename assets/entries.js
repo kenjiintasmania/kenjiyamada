@@ -110,7 +110,7 @@
       skill: "speak", lv: "any", added: "2026-12-24", cat: "c-talk", hideBy: ["kaiwa"], bar: "#8a5a2b" },
     { id: "aimode", href: "aimode/index.html", e: "🧭", t: "AI練習メニュー", d: "討論・探求・プレゼン練習。探究カルテと発表カルテもここから",
       skill: "speak", lv: "any", added: "2026-09-01", cat: "c-talk", bar: "#4a6fe0" },
-    { id: "tane", href: "tane/index.html", e: "🌱", t: "探求のタネさがし", d: "AIといろいろな話題を話して、自分の「もっと知りたい」を地図にする",
+    { id: "tane", href: "tane/index.html", e: "🌱", t: "STEAM探求", d: "AIといろいろな話題を話して、自分の「もっと知りたい」を地図にする",
       skill: "speak", lv: "any", added: "2026-12-22", cat: "c-talk", bar: "#2e8b57" },
 
     /* ---- 土台（単語・文法） ---- */

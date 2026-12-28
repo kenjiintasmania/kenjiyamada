@@ -1,4 +1,4 @@
-/* tools/tests/tane_core.test.mjs ─ 探求のタネさがしの数えかたのテスト（ブラウザ不要）
+/* tools/tests/tane_core.test.mjs ─ STEAM探求（tane/）の数えかたのテスト（ブラウザ不要）
  * 使い方：node tools/tests/tane_core.test.mjs
  */
 import { createRequire } from 'node:module';
@@ -192,4 +192,4 @@ ok('見せる形：ワードクラウドは同じ言葉・字は14〜36。地図
   assert.ok(!/<b>|<i>/.test(bad.inner) && bad.inner.includes('&lt;b&gt;&quot;x&quot;&amp;'));
   assert.equal(C.mapSvg([], 760, 560).shown, 0);
 });
-console.log(`\n探求のタネさがし：${n} 件すべて通りました`);
+console.log(`\nSTEAM探求：${n} 件すべて通りました`);

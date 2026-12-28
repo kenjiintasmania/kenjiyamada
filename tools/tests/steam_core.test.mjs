@@ -239,7 +239,8 @@ ok('書くのは steam_road_v1 と、読みこむ前の控え、表示のおぼ�
   assert.ok(!/localStorage\.(setItem|removeItem)\(\s*["']/.test(SCRIPT));
 });
 ok('生徒のトップに入口を出していない。生徒ひとりずつの記録を読まない', () => {
-  assert.ok(!/steam/i.test(read('assets/entries.js')), 'assets/entries.js に入口がある');
+  /* 生徒のページ tane/ の名前が「STEAM探求」になったので（2026-12-28 先生の直し）、名前でなく、先生用ページへのリンクが無いことを見る。 */
+  assert.ok(!/admin\/|steam\.html|roadmap\.html/i.test(read('assets/entries.js')), 'assets/entries.js に入口がある');
   assert.ok(!/admin\/steam/.test(read('index.html')));
   assert.ok(!/tane_v1|shindan_v1|overview|race7|number|番号ごと/.test(SCRIPT));
 });

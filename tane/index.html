@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16181d">
-<title>探求のタネさがし</title>
+<title>STEAM探求</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🌱</text></svg>">
 <!--
-  tane/index.html ─ 探求のタネさがし（v2・2026-12-28）
+  tane/index.html ─ STEAM探求（v2・2026-12-28。ページの名前は先生の直しで「探求のタネさがし」から「STEAM探求」に）
 
    先生の依頼（2026-12-22）：STEAM教育用の「答えを言わない探求用のAIプロンプト」をアプリに合流させる。
      ・AIが、本人の関心事と関係ないことも混ぜて話題に出し、どこで対話の往復がくり返されるかを見る。
@@ -167,7 +167,7 @@
 
 <div class="hero"><div class="wrap">
   <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
-  <h1>🌱 探求のタネさがし</h1>
+  <h1>🌱 STEAM探求</h1>
   <p>AIといろいろな話題を話して、自分の「もっと知りたい」がどこにあるかを地図にします。AIは自分からは答えを言いません。「わからない」か「ヒント」と言ったときだけ、少し教えます。</p>
 </div></div>
 
@@ -236,7 +236,7 @@
   <!-- ============ ワードクラウド（2026-12-28 先生の直し：訳さず「ワードクラウド」と書く。副題つき） ============ -->
   <div class="card">
     <h2>☁️ ワードクラウド</h2>
-    <p class="h2sub">わたしのタネ/話のタネ</p>
+    <p class="h2sub">種さがし/ネタさがし</p>
     <p class="sub">きみが実際に言った言葉だけでできています。何回も言った言葉ほど大きくなります。色は地図と同じです。</p>
     <div id="cloud"><span class="empty" style="padding:8px">（まだ空です）</span></div>
   </div>
@@ -308,7 +308,7 @@
       </div>
     </details>
   </div>
-  <footer>探求のタネさがし</footer>
+  <footer>STEAM探求</footer>
 </div>
 
 <script src="../assets/school.js?v=1210s"></script>
@@ -432,7 +432,7 @@ function renderDetail(topics){
 
 /* ---------- ワードクラウド ---------- */
 function renderCloud(){
-  var arr=C.cloudView(S), box=$("cloud");   // ならべ方と字の大きさは core.js（マイページの「わたしのタネ」と同じ）
+  var arr=C.cloudView(S), box=$("cloud");   // ならべ方と字の大きさは core.js（マイページのワードクラウドのカードと同じ）
   if(!arr.length){ box.innerHTML='<span class="empty" style="padding:8px">（まだ空です）</span>'; return; }
   box.innerHTML=arr.map(function(x){
     return '<span class="w '+x.kind+'" style="font-size:'+x.fs+'px">'+esc(x.w)+(x.n>1?'<sup>'+x.n+'</sup>':'')+'</span>';
@@ -558,7 +558,7 @@ $("btnExport").addEventListener("click",function(){
 });
 $("btnWipe").addEventListener("click",function(){
   if(MIHON) return;
-  if(confirm("この端末の「探求のタネさがし」の記録を全部消します。もとにもどせません。消しますか？")){
+  if(confirm("この端末の「STEAM探求」の記録を全部消します。もとにもどせません。消しますか？")){
     try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; toiFor=null; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
 });
 window.addEventListener("resize",function(){ var n=$("mapBox").clientWidth<560; if(mapNarrow!==null&&n!==mapNarrow) render(); });
