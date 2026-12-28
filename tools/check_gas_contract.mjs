@@ -100,7 +100,9 @@ if (!noGate.length && !ghost.length) pass(`単元テスト ${units.length}本が
 }
 
 /* ---------- ④ 模試：画面 ↔ マイページの集計 ↔ GAS の列 ---------- */
-const mocks = entries.filter(m => !/unit:\s*true/.test(m[2])).map(m => m[1]);
+/* local:true の模試（2026-12-28〜 okayama_toku1）は、点を端末の中だけに残し、マイページの集計と
+   GAS の列には入れない。GAS を変えずに足すための印。GAS に列を足すときは local:true を外す */
+const mocks = entries.filter(m => !/unit:\s*true|local:\s*true/.test(m[2])).map(m => m[1]);
 const MOGI = [...me.matchAll(/\["([a-z0-9_]+)","[^"]*"\]/g)].map(m => m[1]);
 const notCounted = mocks.filter(id => !MOGI.includes(id));
 if (notCounted.length) fail(`マイページの集計に入っていない模試: ${notCounted.join(', ')}`);
