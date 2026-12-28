@@ -16,6 +16,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const E = require('../../assets/entries.js');
 const V = require('../../assets/topview.js');
+const R = require('../../assets/ruby.js');
 const S = require('../../shindan/core.js');
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓ ' + name); };
 
@@ -83,7 +84,7 @@ ok('切りかえ：頭に「表示切り替え：」があり、「表示」と�
   const t = V.tabs(store({}), 'main');
   assert.ok(t.indexOf('表示切り替え：') === t.indexOf('>') + 1, '頭にある');
   assert.ok(t.indexOf('表示切り替え：') < t.indexOf('<button'));
-  const names = [...t.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m => m[1]);
+  const names = [...t.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map(m => m[1].replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]*>/g, ''));
   assert.deepEqual(names, ['メイン表示', '難易度順', 'まずはここから']);
   assert.ok((t.replace(/<[^>]*>/g, '').match(/表示/g) || []).length >= 2);
 });
@@ -106,7 +107,7 @@ ok('メイン表示：上におすすめと新着。下は 読む・聞く・書
 });
 ok('難易度順：7級から2級までの段と「どの級でも」。読み物・英検・場面で会話は、級の段からその級に直接入る', () => {
   const html = V.level(store({})), hs = hrefs(html);
-  E.LEVELS.forEach(l => assert.ok(html.includes(l.kid ? l.kname : l.name), l.name));
+  E.LEVELS.forEach(l => assert.ok(html.includes(l.kid ? R.html(l.kname) : l.name), l.name));
   assert.ok(html.includes('どの級でも'));
   ['yomimono/index.html#lv=7', 'yomimono/index.html#lv=p2p', 'eiken/index.html?g=5', 'eiken/index.html?g=pre2', 'eiken/index.html?g=pre2plus',
     'kaiwa/bamen.html?lv=K7', 'kaiwa/bamen.html?lv=L1', 'kaiwa/bamen.html?lv=L6'].forEach(h => assert.ok(hs.includes(h), h));
@@ -131,14 +132,15 @@ ok('灯：できた所だけつく。条件は そのページの記録から読
   const lit = (V.start(store({ bunki_v1: JSON.stringify({ c: { s1: 1 } }) })).match(/class="lamp on"/g) || []).length;
   assert.equal(lit, 1);
 });
-ok('灯の言葉：列の上に見出し、ついた灯と ついていない灯の下に言葉。数は出さない（まずはここから は ひらがな、おすすめ表示は漢字）', () => {
+ok('灯の言葉：列の上に見出し、ついた灯と ついていない灯の下に言葉。数は出さない（まずはここから は 漢字にルビ、おすすめ表示は漢字）', () => {
   const html = V.start(store({ bunki_v1: JSON.stringify({ c: { s1: 1 } }) }));
-  assert.ok(html.indexOf('ちょうせん じょうきょう') >= 0 && html.indexOf('ちょうせん じょうきょう') < html.indexOf('<ol class="steps">'), '見出しは列の上');
-  assert.equal((html.match(/class="lamp-t"[^>]*>ちょうせんずみ</g) || []).length, 1);
-  assert.equal((html.match(/class="lamp-t"[^>]*>みちょうせん</g) || []).length, 4);
-  assert.equal((html.match(/aria-label="ちょうせん じょうきょう：ちょうせんずみ"/g) || []).length, 1);
-  assert.equal((html.match(/aria-label="ちょうせん じょうきょう：みちょうせん"/g) || []).length, 4);
-  assert.ok(V.top(store({}), 'start').includes('ちょうせんずみ'), '上の箱の説明も同じ言葉');
+  const HEAD = '<ruby>挑戦<rt>ちょうせん</rt></ruby><ruby>状況<rt>じょうきょう</rt></ruby>', ON = '<ruby>挑戦済<rt>ちょうせんず</rt></ruby>み', OFF = '<ruby>未挑戦<rt>みちょうせん</rt></ruby>';
+  assert.ok(html.indexOf(HEAD) >= 0 && html.indexOf(HEAD) < html.indexOf('<ol class="steps">'), '見出しは列の上');
+  assert.equal(html.split('class="lamp-t" aria-hidden="true">' + ON + '<').length - 1, 1);
+  assert.equal(html.split('class="lamp-t" aria-hidden="true">' + OFF + '<').length - 1, 4);
+  assert.equal((html.match(/aria-label="挑戦状況：挑戦済み"/g) || []).length, 1);
+  assert.equal((html.match(/aria-label="挑戦状況：未挑戦"/g) || []).length, 4);
+  assert.ok(V.top(store({}), 'start').includes(ON), '上の箱の説明も同じ言葉');
   const text = html.replace(/<[^>]+>/g, ' ');
   assert.ok(!/\d+\s*(個|こ|つ)?\s*(中|のうち|\/)\s*\d+/.test(text), '何個中何個 を出さない');
   const plan = V.plan(store({ shindan_v1: RES }));
@@ -151,18 +153,30 @@ ok('小学生に関わる所：漢字は 小1（80字）と 小2（160字）だ�
   assert.deepEqual(E.kidBad('山の上で 本を読む'), []);
   assert.deepEqual(E.kidBad('英検の級を調べる'), ['英', '検', '級', '調']);
   const none = (label, html) => assert.deepEqual(E.kidBad(html), [], label + ' に、小1〜2 でない漢字');
+  /* ルビ（ふりがな）つきの所：ルビの外には 小1〜2 の漢字だけ。ルビは、小1〜2より上の字が入る語にだけ付き、よみ は ひらがな。
+     画面に「｜」「《》」が文字のまま出ていない（Ruby.html を通し忘れていない）。 */
+  const noRuby = h => h.replace(/<ruby>[\s\S]*?<\/ruby>/g, ''), plain = h => h.replace(/<rt>[\s\S]*?<\/rt>/g, '').replace(/<[^>]*>/g, '');
+  const rubyOk = (label, h0) => { const h = h0.replace(/aria-label="[^"]*"/g, ''); none(label, noRuby(h)); assert.ok(!/[｜《》]/.test(h0), label + '：ルビの書き方が文字のまま出ている');
+    [...h.matchAll(/<ruby>([^<]*)<rt>([^<]*)<\/rt><\/ruby>/g)].forEach(m => { assert.ok(E.kidBad(m[1]).length > 0, label + '：ルビは小1〜2より上の字が入る語にだけ ' + m[1]); assert.ok(/^[\u3041-\u3096]+$/.test(m[2]), label + '：よみ はひらがな ' + m[2]); }); };
   /* まずはここから：上の箱と、5つの入口・灯の言葉・下の案内・診断への入口（たたんである「ほかの入口」の中みは、メイン表示と同じ名前のまま）。 */
   [{}, { shindan_v1: RES }, { bunki_v1: JSON.stringify({ c: { s1: 1 } }) }].forEach(o => {
-    none('まずはここから の上の箱', V.top(store(o), 'start'));
-    none('まずはここから', V.start(store(o)).replace(/<details class="all">[\s\S]*?<\/details>/, ''));
+    rubyOk('まずはここから の上の箱', V.top(store(o), 'start'));
+    rubyOk('まずはここから', V.start(store(o)).replace(/<details class="all">[\s\S]*?<\/details>/, ''));
   });
   none('ほかの入口 の見出し', (V.start(store({})).match(/<summary>[\s\S]*?<\/summary>/) || [''])[0]);
   /* 難易度順：説明文と、7級・6級の行（級の名前・学年のめやす・入口の名前）。5級より上の行は今までの名前のまま。 */
   const lv = V.level(store({}));
-  none('難易度順の説明文', (lv.match(/<p class="v-lead lv-lead">[\s\S]*?<\/p>/) || ['級'])[0]);
+  /* 説明文と、上の「難易度順」のボタンは、漢字のまま ルビ（ふりがな）つき。 */
+  const lead = (lv.match(/<p class="v-lead lv-lead">[\s\S]*?<\/p>/) || ['級'])[0];
+  rubyOk('難易度順の説明文', lead);
+  assert.equal(plain(lead), '縦が級、横が4つの技能。やさしい段から、上へ。どの段から入ってもかまいません。');
+  assert.equal((lead.match(/<ruby>/g) || []).length, 6);
+  const tabLv = (V.tabs(store({}), 'level').match(/<button[^>]*data-view-go="level"[^>]*>[\s\S]*?<\/button>/) || ['級'])[0];
+  rubyOk('上の「難易度順」のボタン', tabLv);
+  assert.ok(tabLv.includes('<ruby>難易度順<rt>なんいどじゅん</rt></ruby>') && tabLv.includes('aria-label="難易度順"'));
   const rows = lv.split('<div class="lv-row').slice(1), kid = rows.filter(r => /^ lv-kid"/.test(r));
   assert.equal(kid.length, E.LEVELS.filter(l => l.kid).length); assert.equal(kid.length, 2);
-  kid.forEach((r, i) => { none('難易度順の ' + (i ? '6級' : '7級') + ' の行', r); assert.ok(r.includes('きゅう') && r.includes('えいけん') && r.includes('ばめんで 会話')); });
+  kid.forEach((r, i) => { rubyOk('難易度順の ' + (i ? '6級' : '7級') + ' の行', r); assert.ok(r.includes('<ruby>級<rt>きゅう</rt></ruby>') && r.includes('<ruby>英検<rt>えいけん</rt></ruby>') && r.includes('<ruby>場面<rt>ばめん</rt></ruby>で 会話')); });
   const up = rows.filter(r => !/^ lv-kid"/.test(r)).join('');
   assert.ok(up.includes('5級') && up.includes('>🎯</span> 英検<') && up.includes('読み物の本だな') && up.includes('場面で会話'), '5級より上の行は今までの名前');
   /* 行き先は変えていない。メイン表示の名前も変えていない。 */
@@ -170,6 +184,15 @@ ok('小学生に関わる所：漢字は 小1（80字）と 小2（160字）だ�
   const main = V.main(store({}));
   assert.ok(main.includes('読み物の本だな') && main.includes('英検') && main.includes('場面で会話') && !main.includes('えいけん'));
   /* はじめての人の入口（記録の無い端末のメイン表示のいちばん上）。 */
+  /* 先生が名ざしした2語は、ひらがなでなく 漢字にルビ。 */
+  const st = V.start(store({}));
+  assert.ok(st.includes('<ruby>分岐訓練<rt>ぶんきくんれん</rt></ruby>') && st.includes('<ruby>品詞<rt>ひんし</rt></ruby>') && !st.includes('ぶんきくんれんの') && !st.includes('ひんしごと'));
+  /* 読み上げ用の名前（aria-label）には、ルビの書き方を入れない。 */
+  [...(st + V.tabs(store({}), 'start')).matchAll(/aria-label="([^"]*)"/g)].forEach(m => assert.ok(!/[｜《》]/.test(m[1]) && !/<rt>/.test(m[1]), m[1]));
+  /* 道具（assets/ruby.js）。 */
+  assert.equal(R.html('｜品詞《ひんし》<ごと>'), '<ruby>品詞<rt>ひんし</rt></ruby>&lt;ごと&gt;');
+  assert.equal(R.plain('｜分岐訓練《ぶんきくんれん》の ｜第《だい》1｜分岐《ぶんき》'), '分岐訓練の 第1分岐');
+  assert.equal(R.kana('1｜段《だん》目'), '1だん目'); assert.ok(R.has('｜級《きゅう》') && !R.has('級'));
   const first = (V.top(store({}), 'main').match(/<button type="button" class="first"[\s\S]*?<\/button>/) || ['級'])[0];
   none('はじめての人の入口', first);
 });

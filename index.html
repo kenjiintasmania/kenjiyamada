@@ -258,6 +258,19 @@
   .view{margin:8px 0 10px;text-align:left}
   .v-lead{font-size:14.5px;margin:18px 0 0;color:var(--ink)}
   .v-note{font-size:13px;color:var(--mute);margin:12px 0 0}
+  /* ルビ（ふりがな）。難易度順の説明文は、ふりがなのぶん行を高くする。
+     ボタンの中のふりがなは、字の上のあきに重ねて置く（ボタンの高さと、ほかのボタンとの字の高さを変えないため）。 */
+  .lv-lead{line-height:2.2}
+  .lv-lead rt,.lv-kid rt,.startbox rt,.steps-h.kid ~ .steps rt,.steps-h.kid ~ .v-note rt,.steps-h.kid ~ .foot-row rt{font-size:.6em;font-weight:normal;color:var(--mute)}
+  .lampbox.kid rt{font-size:8px;font-weight:normal}
+  .steps-h.kid rt{font-size:7.5px;font-weight:normal;letter-spacing:0}
+  .startbox span,.steps-h.kid ~ .v-note,.steps-h.kid ~ .steps .tx small,.steps-h.kid ~ .foot-row .diag small{line-height:2.1}
+  .steps-h.kid ~ .steps .tx b,.steps-h.kid ~ .foot-row .diag{line-height:1.9}
+  .lv-kid .lvn b,.lv-kid .chip{line-height:1.9}
+  .lampbox.kid .lamp-t{font-size:12.5px;line-height:1.9}
+  .steps-h.kid span{line-height:1.9}
+  .vtabs button.has-rb ruby{position:relative;display:inline-block}
+  .vtabs button.has-rb rt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:1px;font-size:8.5px;line-height:1;font-weight:700;white-space:nowrap}
   .sec{margin:22px 0 0}
   .sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;padding:0 0 5px;border-bottom:2px solid var(--bar,var(--ink));font-size:inherit}
   .sec-h b{font-size:19px;letter-spacing:.03em}
@@ -325,11 +338,11 @@
   .lampbox{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:6px}
   .lamp-t{font-size:11.5px;line-height:1.2;color:var(--mute);white-space:nowrap}
   .lampbox.on .lamp-t{color:var(--ink);font-weight:700}
-  /* まずはここから は ひらがな なので、灯の箱を広くして、見出しは2行にする。 */
+  /* まずはここから は ふりがな が付くので、灯の箱を広くする。 */
   .lampbox.kid,.steps-h.kid span{width:88px}
   .steps-h.kid span{white-space:normal;line-height:1.25}
-  /* ひらがな多めの所は、言葉の切れ目（空白）で行をかえる。言葉のとちゅうでは折らない（入りきらないときだけ折る）。 */
-  .startbox span,.steps-h.kid span,.steps-h.kid + .steps .tx,.steps-h.kid ~ .v-note,.steps-h.kid ~ .foot-row .diag,.lv-lead,.lv-kid{word-break:keep-all;overflow-wrap:anywhere}
+  /* 小学生も読む所（空白で区切ってある所）は、言葉の切れ目（空白）で行をかえる。言葉のとちゅうでは折らない（入りきらないときだけ折る）。 */
+  .startbox span,.steps-h.kid span,.steps-h.kid + .steps .tx,.steps-h.kid ~ .v-note,.steps-h.kid ~ .foot-row .diag,.lv-kid{word-break:keep-all;overflow-wrap:anywhere}
   .lamp{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--cell)}
   .lamp.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 0 4px rgba(245,179,1,.22),0 0 14px rgba(245,179,1,.7)}
   .plan-h{margin-top:22px}
@@ -418,9 +431,10 @@
 <script src="kaiwa/kaiwa.js?v=1228w"></script>
 <script src="typing/core.js?v=1223a"></script>
 <script src="typing/send.js?v=1226a"></script>
-<script src="assets/entries.js?v=1228f"></script>
+<script src="assets/ruby.js?v=1228g"></script>
+<script src="assets/entries.js?v=1228g"></script>
 <script src="shindan/core.js?v=1228a"></script>
-<script src="assets/topview.js?v=1228f"></script>
+<script src="assets/topview.js?v=1228g"></script>
 <script>
 /* 4つの表示：入口の表（assets/entries.js）から、えらばれた表示を描く（assets/topview.js）。
    えらんだ表示だけを端末におぼえる（top_view_v1）。学習の記録は読むだけで、ここからは書かない。

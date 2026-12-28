@@ -17,18 +17,22 @@
  * ctx … { hide:[school.js の hide], get:function(key){ 端末の記録（文字列）か null }, shindan: ShindanCore（あれば） }
  * ------------------------------------------------------------------ */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./entries.js"));
-  else root.TopView = factory(root.TopEntries);
-})(typeof window !== "undefined" ? window : this, function (E) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./entries.js"), require("./ruby.js"));
+  else root.TopView = factory(root.TopEntries, root.Ruby);
+})(typeof window !== "undefined" ? window : this, function (E, R) {
   "use strict";
 
   var VIEWS = [
     { id: "main", name: "メイン表示" },
-    { id: "level", name: "難易度順" },
+    { id: "level", name: "難易度順", rb: "｜難易度順《なんいどじゅん》" },
     { id: "start", name: "まずはここから" },
     { id: "plan", name: "おすすめ表示" }
   ];
   var TABS_LABEL = "表示切り替え：";
+  /* ルビ（ふりがな）。2026-12-28・先生の依頼「中学生には逆に読みにくい　ルビにして」「ひらがなばかりになるよりいい」。
+     書き方と道具は assets/ruby.js（｜語《よみ》）。小1〜2より上の字が入る語（漢語・用語・名前）に、語ごと付ける（仮）。 */
+  function rb(t) { return R.html(t); }
+  var LEVEL_LEAD = "｜縦《たて》が｜級《きゅう》、｜横《よこ》が4つの｜技能《ぎのう》。やさしい｜段《だん》から、上へ。どの｜段《だん》から入ってもかまいません。";
   var SHINDAN_HREF = "shindan/index.html";
 
   /* 「記録が1つも無い端末」を見るためのキー。読むだけ。画面の設定（色・表示の切りかえ など）は入れない。 */
@@ -76,18 +80,18 @@
   }
   function chip(e, o) {
     o = o || {};
-    return '<a class="chip" data-id="' + esc(e.id) + '" href="' + esc(o.href || e.href) + '"><span aria-hidden="true">' + esc(e.e) + '</span> ' + esc(o.t || e.t) + '</a>';
+    return '<a class="chip" data-id="' + esc(e.id) + '" href="' + esc(o.href || e.href) + '"><span aria-hidden="true">' + esc(e.e) + '</span> ' + (o.rb ? rb(o.t || e.t) : esc(o.t || e.t)) + '</a>';
   }
   /* 灯の列の言葉（2026-12-28・先生の依頼「未挑戦とか挑戦済みとかの方がまだ分かる」）。
      列の上に見出し「挑戦状況」、ついた灯の下に「挑戦済み」、ついていない灯の下に「未挑戦」。
      灯がつく条件は変えていない。数（何個中何個）は出さない。 */
   var LAMP_HEAD = "挑戦状況", LAMP_ON = "挑戦済み", LAMP_OFF = "未挑戦";
   /* まずはここから では、同じ言葉を ひらがな で出す（小学生も読む所。2026-12-28・先生の依頼）。おすすめ表示は漢字のまま。 */
-  var LAMP_KID = { head: "ちょうせん じょうきょう", on: "ちょうせんずみ", off: "みちょうせん" };
-  function lampHead(kid) { return '<div class="steps-h' + (kid ? " kid" : "") + '" aria-hidden="true"><span>' + (kid ? LAMP_KID.head : LAMP_HEAD) + '</span></div>'; }
+  var LAMP_KID = { head: "｜挑戦《ちょうせん》｜状況《じょうきょう》", on: "｜挑戦済《ちょうせんず》み", off: "｜未挑戦《みちょうせん》" };
+  function lampHead(kid) { return '<div class="steps-h' + (kid ? " kid" : "") + '" aria-hidden="true"><span>' + (kid ? rb(LAMP_KID.head) : LAMP_HEAD) + '</span></div>'; }
   function lampHtml(on, kid) {
     var t = kid ? (on ? LAMP_KID.on : LAMP_KID.off) : (on ? LAMP_ON : LAMP_OFF);
-    return '<span class="lampbox' + (on ? " on" : "") + (kid ? " kid" : "") + '" role="img" aria-label="' + (kid ? LAMP_KID.head : LAMP_HEAD) + "：" + t + '"><span class="lamp' + (on ? " on" : "") + '" aria-hidden="true"></span><span class="lamp-t" aria-hidden="true">' + t + '</span></span>';
+    return '<span class="lampbox' + (on ? " on" : "") + (kid ? " kid" : "") + '" role="img" aria-label="' + (kid ? R.plain(LAMP_KID.head) : LAMP_HEAD) + "：" + R.plain(t) + '"><span class="lamp' + (on ? " on" : "") + '" aria-hidden="true"></span><span class="lamp-t" aria-hidden="true">' + (kid ? rb(t) : t) + '</span></span>';
   }
   function myButtons(ctx) {
     return E.visible(hideOf(ctx)).filter(function (e) { return e.skill === "my"; }).map(function (e) {
@@ -107,10 +111,10 @@
   /* 診断への入口（どの表示にも1つ出す）。 */
   function shindanLink(ctx, kid) {
     var done = hasPlan(ctx);
-    /* まずはここから では、ひらがな多め（漢字は小1〜2だけ）。行き先は同じ。 */
+    /* まずはここから では、小1〜2の漢字はそのまま、漢語はルビ、やさしい言葉は ひらがな。行き先は同じ。 */
     if (kid) return '<a class="diag" href="' + SHINDAN_HREF + '"><span aria-hidden="true">🧪</span> ' +
-      (done ? "しんだんしなおす（10分）" : "しんだんモード（10分）") + '<small>' +
-      (done ? "いまの しゅっぱつてんを、もう いちど たしかめる" : "4つの みじかい れんしゅうで 「いまの しゅっぱつてん」を 見て、今週の 3つを 出す。けっかは この たんまつ だけ") + '</small></a>';
+      rb(done ? "｜診断《しんだん》しなおす（10分）" : "｜診断《しんだん》モード（10分）") + '<small>' +
+      rb(done ? "いまの ｜出発点《しゅっぱつてん》を、もう いちど たしかめる" : "4つの みじかい ｜練習《れんしゅう》で 「いまの ｜出発点《しゅっぱつてん》」を 見て、今週の 3つを 出す。｜結果《けっか》は この ｜端末《たんまつ》だけ") + '</small></a>';
     return '<a class="diag" href="' + SHINDAN_HREF + '"><span aria-hidden="true">🧪</span> ' +
       (done ? "診断しなおす（10分）" : "診断モード（10分）") + '<small>' +
       (done ? "いまの出発点を、もう一度たしかめる" : "4つの短い練習で「いまの出発点」を見て、今週の3つを出す。結果はこの端末だけ") + '</small></a>';
@@ -122,7 +126,8 @@
     /* 頭に「表示切り替え：」を置く（2026-12-28・先生の依頼「ここが表示切り替えだと認識できなかった」）。
        「表示」という言葉が、頭と「メイン表示」の2回は見える形にする。 */
     return '<span class="vt-h" id="viewTabsH">' + TABS_LABEL + '</span>' + VIEWS.filter(function (v) { return v.id !== "plan" || plan; }).map(function (v) {
-      return '<button type="button" data-view-go="' + v.id + '" aria-pressed="' + (v.id === cur ? "true" : "false") + '">' + esc(v.name) + '</button>';
+      /* ルビのあるボタンは、読み上げが二重にならないよう aria-label に名前を入れる。 */
+      return '<button type="button" data-view-go="' + v.id + '" aria-pressed="' + (v.id === cur ? "true" : "false") + '"' + (v.rb ? ' class="has-rb" aria-label="' + esc(v.name) + '"' : "") + '>' + (v.rb ? rb(v.rb) : esc(v.name)) + '</button>';
     }).join("");
   }
   /* えらんだ表示が出せないとき（診断していないのに plan など）は main にする。 */
@@ -138,7 +143,7 @@
   function top(ctx, view) {
     var v = pick(ctx, view);
     /* まずはここから：「この7日間」を出さないかわりに、ここに ひとこと を置く。 */
-    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>この5つを、上から じゅんばんに。1つ ちょうせんする たびに、右の 「ちょうせん じょうきょう」の あかりが ついて、「ちょうせんずみ」に なります。点は つきません。</span></div>';
+    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>' + rb("この5つを、上から ｜順番《じゅんばん》に。1つ ｜挑戦《ちょうせん》する たびに、右の 「｜挑戦状況《ちょうせんじょうきょう》」の あかりが ついて、「｜挑戦済《ちょうせんず》み」に なります。点は つきません。") + '</span></div>';
     if (v !== "main") return "";
     var list = E.visible(hideOf(ctx)), h = "";
     if (!hasAnyRecord(ctx)) {
@@ -181,19 +186,20 @@
       var on = lv ? E.inLevel(e, lv) : e.lv === "any";
       if (!on) return;
       var href = E.hrefFor(e, lv);
-      if (out[e.skill]) out[e.skill].push(chip(e, { href: href, t: kid ? (e.kt || e.t) : e.t }));
-      if (lv) (e.lvCols || []).forEach(function (c) { if (out[c.skill]) out[c.skill].push(chip(e, { href: href, t: kid ? (c.kt || c.t) : c.t })); });
+      if (out[e.skill]) out[e.skill].push(chip(e, { href: href, t: kid ? (e.kt || e.t) : e.t, rb: kid }));
+      if (lv) (e.lvCols || []).forEach(function (c) { if (out[c.skill]) out[c.skill].push(chip(e, { href: href, t: kid ? (c.kt || c.t) : c.t, rb: kid })); });
       else (e.also || []).forEach(function (a) { if (e.lv === "any" && out[a.skill]) out[a.skill].push(chip(e, { t: a.t })); });
     });
     return out;
   }
   function level(ctx) {
     var list = E.visible(hideOf(ctx)), four = E.SKILLS.filter(function (s) { return E.FOUR.indexOf(s.id) >= 0; });
-    var h = '<p class="v-lead lv-lead">たてが きゅう、よこが 4つの ぎのう。やさしい だんから、上へ。どの だんから 入っても かまいません。</p><div class="lvgrid" role="table" aria-label="難易度順の入口">';
+    var h = '<p class="v-lead lv-lead">' + rb(LEVEL_LEAD) + '</p><div class="lvgrid" role="table" aria-label="難易度順の入口">';
     h += '<div class="lv-row lv-head" role="row"><div class="lvn" role="columnheader"></div>' + four.map(function (s) {
       return '<div class="lvc hd" role="columnheader">' + esc(s.e + " " + s.name) + '</div>'; }).join("") + '</div>';
     function row(name, sub, cells, cls) {
-      var r = '<div class="lv-row' + (cls ? " " + cls : "") + '" role="row"><div class="lvn" role="rowheader"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></div>';
+      /* 7級・6級の行（lv-kid）は、ルビの書き方（｜語《よみ》）が入るので rb() を通す。 */
+      var r = '<div class="lv-row' + (cls ? " " + cls : "") + '" role="row"><div class="lvn" role="rowheader"><b>' + (cls ? rb(name) : esc(name)) + '</b><small>' + (cls ? rb(sub) : esc(sub)) + '</small></div>';
       four.forEach(function (s) {
         r += '<div class="lvc" role="cell" data-sk="' + esc(s.name) + '"' + (cells[s.id].length ? "" : ' data-empty="1"') + '>' + cells[s.id].join("") + '</div>';
       });
@@ -216,9 +222,9 @@
       var e = E.byId(s.id); if (!e || !E.shown(e, hide)) return;
       n++;
       h += '<li class="step"><a data-id="' + esc(e.id) + '" href="' + esc(s.href || e.href) + '"><span class="no">' + n + '</span>' +
-        '<span class="tx"><b>' + esc(e.e + " " + s.t) + '</b><small>' + esc(s.d) + '</small></span>' + lampHtml(lamp(ctx, s.lamp), true) + '</a></li>';
+        '<span class="tx"><b>' + esc(e.e) + " " + rb(s.t) + '</b><small>' + rb(s.d) + '</small></span>' + lampHtml(lamp(ctx, s.lamp), true) + '</a></li>';
     });
-    h += '</ol><p class="v-note">5つとも 「ちょうせんずみ」に なったら、上の ボタンで ひょうじを きりかえて、すきな ところへ。</p>';
+    h += '</ol><p class="v-note">' + rb("5つとも 「｜挑戦済《ちょうせんず》み」に なったら、上の ボタンで ｜表示《ひょうじ》を 切りかえて、すきな ところへ。") + '</p>';
     h += '<div class="foot-row">' + shindanLink(ctx, true) + '</div>' + allList(ctx);
     return h;
   }
