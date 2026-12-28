@@ -81,7 +81,7 @@ ok('数える：回を重ねても数はへらない。一度ついた火は消�
   Object.keys(before).forEach(k => assert.ok(after[k].n >= before[k]));
   assert.equal(after['アリの行列'].lit, true);
 });
-ok('ことばの雲：生徒の言葉だけ。AIの感想の言葉は入らない', () => {
+ok('ワードクラウド：生徒の言葉だけ。AIの感想の言葉は入らない', () => {
   const st = { sessions: [{ ts: 1, topics: C.parseRecord(RAW, round).topics }] };
   const ws = C.cloud(st).map(x => x.w);
   assert.ok(ws.includes('行列')); assert.ok(ws.includes('キーパー'));
@@ -147,7 +147,7 @@ ok('ヒント：対話用の文だけに入り、えらんだだけの返事は�
   assert.equal(C.parseRecord(rec, round).turns, 2);
   assert.equal(C.parseRecord(H + C.SAFETY + rec, round).turns, 2);
 });
-ok('ことばの雲：カタカナの語は、途中で切らずに1語で出す', () => {
+ok('ワードクラウド：カタカナの語は、途中で切らずに1語で出す', () => {
   assert.deepEqual(C.tokens('マイクラで自動ドアを作った'), ['マイクラ', '自動', 'ドア']);
   assert.ok(C.tokens('サッカーのオフサイドがよくわからない').includes('オフサイド'));
   assert.ok(!C.tokens('マイクラがすき').includes('マイク'), '切れたかけらを別の語として出さない');
@@ -180,7 +180,7 @@ ok('問いに育てる：AIに貼る文は答えを言わない・問いを書�
   const d = C.demoState(); assert.ok(C.toiNow(d.proj[d.pick]).length > 0);
   assert.deepEqual(C.progress(d.proj[d.pick], 'make'), { done: 2, total: 5 });   // 問いを足しても、道筋の数は変わらない
 });
-ok('見せる形：ことばの雲は同じ言葉・字は14〜36。地図の絵は記号をにがさない', () => {
+ok('見せる形：ワードクラウドは同じ言葉・字は14〜36。地図の絵は記号をにがさない', () => {
   const st = C.demoState(), v = C.cloudView(st), c = C.cloud(st);
   assert.deepEqual(v.map(x => x.w).sort(), c.map(x => x.w).sort());
   v.forEach(x => assert.ok(x.fs >= 14 && x.fs <= 36));

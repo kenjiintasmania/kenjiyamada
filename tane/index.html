@@ -50,6 +50,7 @@
   h2{font-size:16.5px;margin:0 0 4px}
   h2 .no{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:12px;background:var(--fill);color:var(--onfill);font-size:13px;margin-right:6px}
   .sub{font-size:12.5px;color:var(--mute);margin:0 0 12px}
+  .h2sub{font-size:13.5px;font-weight:bold;color:var(--mute);margin:0 0 6px}
   button,input,textarea{font:inherit;color:inherit}
   .btn{display:inline-block;font-size:14px;font-weight:bold;border:1px solid var(--fill);border-radius:4px;padding:8px 16px;cursor:pointer;color:var(--onfill);background:var(--fill);text-decoration:none}
   .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
@@ -102,7 +103,7 @@
   #detail li{margin:2px 0}
   #detail .nums{font-size:12.5px;color:var(--mute)}
 
-  /* ---- ことばの雲 ---- */
+  /* ---- ワードクラウド ---- */
   #cloud{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:center;padding:10px 4px;min-height:60px}
   #cloud .w{font-weight:bold;line-height:1.25}
   #cloud .w.like{color:var(--like-ink)} #cloud .w.mix{color:var(--mix-ink)} #cloud .w.other{color:var(--other-ink)}
@@ -232,9 +233,10 @@
     <div id="mapNote" class="hint"></div>
   </div>
 
-  <!-- ============ ことばの雲 ============ -->
+  <!-- ============ ワードクラウド（2026-12-28 先生の直し：訳さず「ワードクラウド」と書く。副題つき） ============ -->
   <div class="card">
-    <h2>☁️ ことばの雲</h2>
+    <h2>☁️ ワードクラウド</h2>
+    <p class="h2sub">わたしのタネ/話のタネ</p>
     <p class="sub">きみが実際に言った言葉だけでできています。何回も言った言葉ほど大きくなります。色は地図と同じです。</p>
     <div id="cloud"><span class="empty" style="padding:8px">（まだ空です）</span></div>
   </div>
@@ -288,7 +290,7 @@
   <div class="card">
     <details><summary>このページの数えかた（先生・くわしく知りたい人へ）</summary>
       <ul>
-        <li>地図とことばの雲に入るのは、【タネの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
+        <li>地図とワードクラウドに入るのは、【タネの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
         <li>AIには、どの話題が生徒の書いたものかを教えていません（話題リストは番号と名前だけ）。</li>
         <li>AIが答えを少し見せるのは、生徒が「わからない」か「ヒント」と言ったときだけです。「わからない」での自動のヒントは、1つの話題で1回だけです。</li>
         <li>「ヒント」や番号だけの返事、「テーマを変える」「休憩する」のように進み方をえらんだだけの返事は、言葉の数に入れません。休憩のときのキーワードはAIがえらぶので、記録にも数にも入れません。</li>
@@ -428,7 +430,7 @@ function renderDetail(topics){
   $("btnPickSel").addEventListener("click",function(){ setPick(t.title); });
 }
 
-/* ---------- ことばの雲 ---------- */
+/* ---------- ワードクラウド ---------- */
 function renderCloud(){
   var arr=C.cloudView(S), box=$("cloud");   // ならべ方と字の大きさは core.js（マイページの「わたしのタネ」と同じ）
   if(!arr.length){ box.innerHTML='<span class="empty" style="padding:8px">（まだ空です）</span>'; return; }
