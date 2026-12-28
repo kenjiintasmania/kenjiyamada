@@ -311,6 +311,8 @@ function gradeExam(id, ci=0, label=''){
     else if(it.type==='bankpick'){ const inp=[...q.querySelectorAll('.choices input')]; if(inp[it.answer]) inp[it.answer].checked=true; }
     else if(it.type==='fill'){ const el=q.querySelector('input'); if(el) el.value=(it.answers&&it.answers[0])||''; }
     else if(it.type==='wordorder'){ (it.order || orderTokens(it.words,it.answer)).forEach(t=>{ const c=[...q.querySelectorAll('.wo-bank .wo-chip')].find(ch=>ch.textContent.trim()===t); if(c) c.click(); }); }
+    /* 自己採点(en/jp)は模範解答を書いて「できた」を選ぶ（2026-12-28 入試型①から。満点が出るかだけを見る） */
+    else if(it.type==='en' || it.type==='jp'){ const ta=q.querySelector('textarea'); if(ta) ta.value=String(it.model||'').replace(/<[^>]+>/g,''); const ok=q.querySelector('.selfcheck input[value="1"]'); if(ok) ok.checked=true; }
   });
   w.MockExam.gradeAll('bottom');
   const top = w.document.getElementById('scoretext').textContent;
