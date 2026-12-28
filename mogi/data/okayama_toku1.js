@@ -35,8 +35,8 @@ const HOW = /*HOW_BEGIN*/{
 
 "3A1": {"page":3, "no":1, "side":"top",   "at":[62,285],  "text":"本文より先に(1)(2)と選択肢を読む。(1)は「述べられていないもの」なので、ほかの３つは本文にある。季節ごとに１つずつ出てくると予想してから読む。"},
 "3A2": {"page":3, "no":2, "side":"top",   "at":[62,416],  "text":"選択肢のことばを本文でさがす。ア every evening は本文では morning、ウ in spring は本文では fall。ちがう語が１つでもあれば×。"},
-"3B1": {"page":3, "no":3, "side":"top",   "at":[944,153], "text":"（あ）のまわりに図形分析法の印をつける。「(あ), so many people go to the beach」の so は「原因→結果」。結果が beach なので、（あ）は暑い季節。（い）は次の Haruka の発言の動詞を見る。"},
-"3B2": {"page":3, "no":4, "side":"right", "at":[661,484], "text":"Haruka の最後の発言を区切る。My birthday ＝ ／in the month ／just before our school year starts。before のうしろを、Haruka が言った日本の学年の始まりに当てはめる。"},
+"3B1": {"page":3, "no":3, "side":"top",   "at":[944,153], "text":"（あ）のまわりに図形分析法の印をつける。「(あ), so many people go to the beach」の so は「原因→結果」。結果が beach なので、（あ）は暑い季節。（い）は次の Haruka の発言の begins（始まる）と同じ意味の語を選ぶ。"},
+"3B2": {"page":3, "no":4, "side":"right", "at":[661,484], "text":"Haruka の最後の発言を区切る。My birthday ＝ ／in the month ／just before our school year begins。before のうしろを、Haruka が言った日本の学年の始まりに当てはめる。"},
 "3B3": {"page":3, "no":5, "side":"right", "at":[661,508], "text":"組み合わせの問題は①から決めて選択肢をしぼる。①が決まったら、のこった２つだけ②③を本文で確かめる。"},
 
 "41":  {"page":4, "no":1, "side":"right", "at":[661,388], "text":"図表は条件が先。「いつ（１年生のとき）」「何さつ（０さつ）」の２つを会話から取り出して、どちらのグラフのどこを見るか決めてから読む。"},
@@ -116,10 +116,10 @@ sections: [
     items:[
     { type:"mcq", label:"あ", pt:2, how:HOW["2a"],
       stem:"① "+E("Sota: Emma, (　あ　) you ever eaten okonomiyaki?<br>Emma: No, I haven't. I want to try it."),
-      choices:[E("do"),E("did"),E("have"),E("are")], answer:2, cols2:true },
+      choices:[E("do"),E("did"),E("have"),E("can't")], answer:2, cols2:true },
     { type:"mcq", label:"い", pt:2, how:HOW["2i"],
       stem:"② "+E("Sota: Whose notebook is this?<br>Emma: It's (　い　). Thank you, Sota."),
-      choices:[E("my"),E("me"),E("mine"),E("I")], answer:2, cols2:true },
+      choices:[E("my"),E("me"),E("mine"),E("myself")], answer:2, cols2:true },
     { type:"mcq", label:"う", pt:2, how:HOW["2u"],
       stem:"③ "+E("Sota: I went to the (　う　) to buy some medicine yesterday.<br>Emma: Oh, are you sick?<br>Sota: No, my mother has a cold. The (　う　) was very crowded."),
       choices:[E("library"),E("drugstore"),E("bakery"),E("post office")], answer:1, cols2:true } ] },
@@ -175,9 +175,9 @@ sections: [
       '<span class="sp"><span class="who">Mr. Smith:</span> In Australia, New Year\'s Day is in (　あ　), so many people go to the beach.</span>'+
       '<span class="sp"><span class="who">Haruka:</span> Wow! It\'s very cold here in January. My family usually eats special food at home.</span>'+
       '<span class="sp"><span class="who">Mr. Smith:</span> That sounds nice. I want to try it someday. Also, in Australia, the school year (　い　) in January or February.</span>'+
-      '<span class="sp"><span class="who">Haruka:</span> Really? In Japan, it starts in April. Which do you like better?</span>'+
+      '<span class="sp"><span class="who">Haruka:</span> Really? In Japan, it begins in April. Which do you like better?</span>'+
       '<span class="sp"><span class="who">Mr. Smith:</span> I like the Japanese way. We can see cherry blossoms on the first day of school.</span>'+
-      '<span class="sp"><span class="who">Haruka:</span> I agree. My birthday is in the month just before our school year starts, so I always feel that spring is coming.</span>',
+      '<span class="sp"><span class="who">Haruka:</span> I agree. My birthday is in the month just before our school year begins, so I always feel that spring is coming.</span>',
     note:"〔注〕New Year's Day 元日　beach 海辺　school year 学年　someday いつか　way やり方",
     items:[
     { type:"mcq", label:"Ｂ(1)", pt:2, how:HOW["3B1"], stem:"（あ）、（い）に入れるのに最も適当なものの組み合わせを選びなさい。",
