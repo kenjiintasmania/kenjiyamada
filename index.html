@@ -440,11 +440,15 @@
   document.addEventListener("click",function(ev){
     var t=ev.target, b=t&&t.closest?t.closest("[data-view-go]"):null;
     if(b){ var v=render(b.getAttribute("data-view-go")); try{ localStorage.setItem(KEY,v); }catch(e){}
+      /* アドレスに #plan などが残っていると、読みこみ直したときにそちらへもどってしまうので、外す。 */
+      try{ if(location.hash&&history.replaceState) history.replaceState(null,"",location.pathname+location.search); }catch(e){}
       if(b.className==="first") window.scrollTo(0,0); return; }
     /* 今週の3つ：ひらいた所に灯（診断の控え shindan_v1 の中にだけ書く。ほかの記録にはさわらない）。 */
     var a=t&&t.closest?t.closest("a[data-plan]"):null;
     if(a&&ctx.shindan&&ctx.shindan.markSeen){ try{ var nx=ctx.shindan.markSeen(localStorage.getItem("shindan_v1"),a.getAttribute("data-plan"),new Date()); if(nx) localStorage.setItem("shindan_v1",nx); }catch(e){} }
   });
+  /* ひらいたまま、アドレスの # だけが変わったとき（診断のページからのリンクなど）。 */
+  window.addEventListener("hashchange",function(){ var h=(location.hash||"").slice(1); if(V.VIEWS.some(function(x){ return x.id===h; })) render(h); });
   /* もどってきたとき（ほかのページで何かやったあと）に、灯やおすすめを新しくする。 */
   window.addEventListener("pageshow",function(ev){ if(ev.persisted){ ctx.now=new Date(); render(document.body.getAttribute("data-view")); } });
 })();
