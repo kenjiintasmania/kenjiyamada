@@ -23,6 +23,12 @@
  * ■ 仮の値（先生の返事で変える所）
  *   ・各入口の skill と lv の割りふり。
  *   ・START（まずはここから）の5つの文言。順番は先生が決めた（2026-12-28）。
+ *
+ * ■ 小学生に関わる所の言葉（2026-12-28・先生の依頼「小学生に関わるところはひらがな多めに。全部ひらがなだと逆に読みにくいので小1〜2漢字だけ採用」）
+ *   ・対象は、難易度順の説明文と 7級・6級の行（LEVELS の kid:true）、まずはここから（START と、その表示の説明・灯の言葉）、はじめての人の入口。
+ *   ・使ってよい漢字は KANJI12（学年別漢字配当表の 第1学年 80字・第2学年 160字）だけ。それ以外の漢字が残っていないことは試験で見る（kidBad）。
+ *   ・入口の名前は、その場所での見せ方だけを変える（kt）。メイン表示や5級より上の行の名前（t）、行き先、記録のキーは変えない。
+ *   ・「場めん」のような交ぜ書きで読みにくくなる語は、語ごとひらがなにする（仮）。区切りに空白を入れる（仮）。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -42,8 +48,8 @@
 
   /* 難易度順の行。読み物の本だな（yomimono/core.js の SHELVES）と同じ級・同じ学年のめやす。 */
   var LEVELS = [
-    { id: "7", name: "7級", sub: "小学校中学年くらい" },
-    { id: "6", name: "6級", sub: "小学校高学年くらい" },
+    { id: "7", name: "7級", sub: "小学校中学年くらい", kid: true, kname: "7きゅう" },
+    { id: "6", name: "6級", sub: "小学校高学年くらい", kid: true, kname: "6きゅう" },
     { id: "5", name: "5級", sub: "中学1年くらい" },
     { id: "4", name: "4級", sub: "中学2年くらい" },
     { id: "3", name: "3級", sub: "中学3年くらい" },
@@ -57,11 +63,11 @@
 
   var ENTRIES = [
     /* ---- 読む ---- */
-    { id: "yomimono", href: "yomimono/index.html", e: "📚", t: "読み物の本だな", d: "楽しむための読み物。級ごとの段。点はつきません",
+    { id: "yomimono", href: "yomimono/index.html", e: "📚", t: "読み物の本だな", kt: "読みものの 本だな", d: "楽しむための読み物。級ごとの段。点はつきません",
       skill: "read", also: [{ skill: "listen", t: "耳から読む（読み物の本だな）", d: "本を耳で聞いて、どっちの話かを2択でつかむ" }],
       lv: "each", lvHref: "yomimono/index.html#lv={lv}", lvCols: [{ skill: "listen", t: "耳から読む" }],
       added: "2026-12-27", cat: "c-test", bar: "#3157c8" },
-    { id: "eiken", href: "eiken/index.html", e: "🎯", t: "英検", d: "英検対策のドリル（7〜2級）。級判定・4技能・長文",
+    { id: "eiken", href: "eiken/index.html", e: "🎯", t: "英検", kt: "えいけん", d: "英検対策のドリル（7〜2級）。級判定・4技能・長文",
       skill: "read", lv: "each", lvHref: "eiken/index.html?g={lv}", lvMap: EIKEN_LV, added: "2026-06-19", bar: "#c23b22" },
     { id: "mogi", href: "mogi/index.html", e: "📝", t: "模擬テスト", d: "中2・中3の習熟度テスト対策。自動採点",
       skill: "read", lv: ["4", "3"], added: "2026-06-19", cat: "c-test", bar: "#3157c8" },
@@ -91,7 +97,7 @@
     /* ---- 話す ---- */
     { id: "kaiwa", href: "kaiwa/index.html", e: "🗣️", t: "AI会話", d: "ウォーミングアップ・グアテマラ交流・ディベート音読と実践。AIを相手に声で話す",
       skill: "speak", lv: "any", added: "2026-12-08", cat: "c-talk", bar: "#4a6fe0" },
-    { id: "bamen", href: "kaiwa/bamen.html", e: "🎭", t: "場面で会話", d: "場面カードをえらんで、AIと会話。級ごとの8段",
+    { id: "bamen", href: "kaiwa/bamen.html", e: "🎭", t: "場面で会話", kt: "ばめんで 会話", d: "場面カードをえらんで、AIと会話。級ごとの8段",
       skill: "speak", lv: "each", lvHref: "kaiwa/bamen.html?lv={lv}", lvMap: KAIWA_LV,
       added: "2026-12-22", cat: "c-talk", hideBy: ["kaiwa"], bar: "#b0318f" },
     { id: "presenter", href: "kaiwa/presenter.html", e: "🎤", t: "プレゼンターモード", d: "メモをもとに、AIに向かって発表する",
@@ -126,13 +132,26 @@
 
   /* まずはここから：入口を5つにしぼり、順番は固定（先生が決めた 2026-12-28）。
      id は ENTRIES の行。href はその中の入口（無ければ行の href）。lamp は「できた所の灯」をどの記録で見るか（assets/topview.js の LAMPS）。 */
+  /* まずはここから の5つ。小学生も読む所なので、ひらがな多め（漢字は KANJI12 だけ）。前の言葉は ARCHITECTURE.md に残してある。 */
   var START = [
-    { id: "typing", href: "typing/index.html?course=c1", t: "タイピングの コース1", d: "見たまま打つところから。指が英語になれる", lamp: "typing" },
-    { id: "words", t: "単語の 基本編", d: "ひらいたら「基本編」をえらぶ。品詞ごとに少しずつ", lamp: "words" },
-    { id: "bunki", t: "分岐訓練の 第1分岐", d: "「＝ か V か」。英語の文は、ここから決まる", lamp: "bunki" },
-    { id: "yomimono", href: "yomimono/index.html#lv=7", t: "読み物 7級の「耳から読む」", d: "7級の本をひらいて「耳から読む」。聞いて、どっちの話かをえらぶ", lamp: "mimi7" },
-    { id: "bamen", href: "kaiwa/bamen.html?lv=K7", t: "場面で会話の 1段目", d: "いちばんやさしい段で、AIと英語で話してみる", lamp: "bamen" }
+    { id: "typing", href: "typing/index.html?course=c1", t: "タイピングの コース1", d: "見たまま うつ ところから。ゆびが えいごに なれる", lamp: "typing" },
+    { id: "words", t: "たんごの きほんへん", d: "ひらいたら 「きほんへん」を えらぶ。ひんしごとに 少しずつ", lamp: "words" },
+    { id: "bunki", t: "ぶんきくんれんの だい1ぶんき", d: "「＝ か V か」。えいごの 文は、ここから きまる", lamp: "bunki" },
+    { id: "yomimono", href: "yomimono/index.html#lv=7", t: "読みもの 7きゅうの 「耳から読む」", d: "7きゅうの 本を ひらいて 「耳から読む」。聞いて、どっちの 話かを えらぶ", lamp: "mimi7" },
+    { id: "bamen", href: "kaiwa/bamen.html?lv=K7", t: "ばめんで 会話の 1だんめ", d: "いちばん やさしい だんで、AIと えいごで 話してみる", lamp: "bamen" }
   ];
+
+  /* 学年別漢字配当表（文部科学省・小学校学習指導要領 国語 別表）の 第1学年 80字 と 第2学年 160字。
+     2026-12-28 に文部科学省のページ（平成10年告示の版）から写した。字数は試験で数えている。 */
+  var KANJI1 = "一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六";
+  var KANJI2 = "引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話";
+  var KANJI12 = KANJI1 + KANJI2;
+  /* 文字列の中の、KANJI12 に無い漢字を返す（空なら、小学生向けの所に置いてよい）。 */
+  function kidBad(text) {
+    var out = [], m = String(text == null ? "" : text).match(/[\u3005\u3400-\u4dbf\u4e00-\u9fff]/g) || [];
+    for (var i = 0; i < m.length; i++) if (KANJI12.indexOf(m[i]) < 0 && out.indexOf(m[i]) < 0) out.push(m[i]);
+    return out;
+  }
 
   function byId(id) { for (var i = 0; i < ENTRIES.length; i++) if (ENTRIES[i].id === id) return ENTRIES[i]; return null; }
 
@@ -164,5 +183,6 @@
   }
 
   return { SKILLS: SKILLS, FOUR: FOUR, LEVELS: LEVELS, ENTRIES: ENTRIES, START: START,
+    KANJI1: KANJI1, KANJI2: KANJI2, KANJI12: KANJI12, kidBad: kidBad,
     byId: byId, shown: shown, visible: visible, hrefFor: hrefFor, inLevel: inLevel, newest: newest };
 });

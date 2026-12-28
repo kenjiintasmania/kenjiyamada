@@ -82,10 +82,12 @@
      列の上に見出し「挑戦状況」、ついた灯の下に「挑戦済み」、ついていない灯の下に「未挑戦」。
      灯がつく条件は変えていない。数（何個中何個）は出さない。 */
   var LAMP_HEAD = "挑戦状況", LAMP_ON = "挑戦済み", LAMP_OFF = "未挑戦";
-  function lampHead() { return '<div class="steps-h" aria-hidden="true"><span>' + LAMP_HEAD + '</span></div>'; }
-  function lampHtml(on) {
-    var t = on ? LAMP_ON : LAMP_OFF;
-    return '<span class="lampbox' + (on ? " on" : "") + '" role="img" aria-label="' + LAMP_HEAD + "：" + t + '"><span class="lamp' + (on ? " on" : "") + '" aria-hidden="true"></span><span class="lamp-t" aria-hidden="true">' + t + '</span></span>';
+  /* まずはここから では、同じ言葉を ひらがな で出す（小学生も読む所。2026-12-28・先生の依頼）。おすすめ表示は漢字のまま。 */
+  var LAMP_KID = { head: "ちょうせん じょうきょう", on: "ちょうせんずみ", off: "みちょうせん" };
+  function lampHead(kid) { return '<div class="steps-h' + (kid ? " kid" : "") + '" aria-hidden="true"><span>' + (kid ? LAMP_KID.head : LAMP_HEAD) + '</span></div>'; }
+  function lampHtml(on, kid) {
+    var t = kid ? (on ? LAMP_KID.on : LAMP_KID.off) : (on ? LAMP_ON : LAMP_OFF);
+    return '<span class="lampbox' + (on ? " on" : "") + (kid ? " kid" : "") + '" role="img" aria-label="' + (kid ? LAMP_KID.head : LAMP_HEAD) + "：" + t + '"><span class="lamp' + (on ? " on" : "") + '" aria-hidden="true"></span><span class="lamp-t" aria-hidden="true">' + t + '</span></span>';
   }
   function myButtons(ctx) {
     return E.visible(hideOf(ctx)).filter(function (e) { return e.skill === "my"; }).map(function (e) {
@@ -103,8 +105,12 @@
     return '<details class="all"><summary>ほかの入口（ぜんぶ）を見る</summary>' + h + '</details>';
   }
   /* 診断への入口（どの表示にも1つ出す）。 */
-  function shindanLink(ctx) {
+  function shindanLink(ctx, kid) {
     var done = hasPlan(ctx);
+    /* まずはここから では、ひらがな多め（漢字は小1〜2だけ）。行き先は同じ。 */
+    if (kid) return '<a class="diag" href="' + SHINDAN_HREF + '"><span aria-hidden="true">🧪</span> ' +
+      (done ? "しんだんしなおす（10分）" : "しんだんモード（10分）") + '<small>' +
+      (done ? "いまの しゅっぱつてんを、もう いちど たしかめる" : "4つの みじかい れんしゅうで 「いまの しゅっぱつてん」を 見て、今週の 3つを 出す。けっかは この たんまつ だけ") + '</small></a>';
     return '<a class="diag" href="' + SHINDAN_HREF + '"><span aria-hidden="true">🧪</span> ' +
       (done ? "診断しなおす（10分）" : "診断モード（10分）") + '<small>' +
       (done ? "いまの出発点を、もう一度たしかめる" : "4つの短い練習で「いまの出発点」を見て、今週の3つを出す。結果はこの端末だけ") + '</small></a>';
@@ -132,7 +138,7 @@
   function top(ctx, view) {
     var v = pick(ctx, view);
     /* まずはここから：「この7日間」を出さないかわりに、ここに ひとこと を置く。 */
-    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>この5つを、上から順に。1つ挑戦するたびに、右の「挑戦状況」の灯がついて「挑戦済み」になります。点はつきません。</span></div>';
+    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>この5つを、上から じゅんばんに。1つ ちょうせんする たびに、右の 「ちょうせん じょうきょう」の あかりが ついて、「ちょうせんずみ」に なります。点は つきません。</span></div>';
     if (v !== "main") return "";
     var list = E.visible(hideOf(ctx)), h = "";
     if (!hasAnyRecord(ctx)) {
@@ -166,7 +172,8 @@
   }
 
   /* ---------- 難易度順 ---------- */
-  function cellsFor(list, lv) {
+  function cellsFor(list, lv, kid) {
+    /* kid … 小学生も読む行（7級・6級）。入口の名前を ひらがな多め（kt）で出す。行き先は同じ。 */
     /* lv … 級のしるし。null なら「どの級でも」の行。返り値は { read:[html…], listen:[…], write:[…], speak:[…], base:[…] } */
     var out = { read: [], listen: [], write: [], speak: [], base: [] };
     list.forEach(function (e) {
@@ -174,15 +181,15 @@
       var on = lv ? E.inLevel(e, lv) : e.lv === "any";
       if (!on) return;
       var href = E.hrefFor(e, lv);
-      if (out[e.skill]) out[e.skill].push(chip(e, { href: href }));
-      if (lv) (e.lvCols || []).forEach(function (c) { if (out[c.skill]) out[c.skill].push(chip(e, { href: href, t: c.t })); });
+      if (out[e.skill]) out[e.skill].push(chip(e, { href: href, t: kid ? (e.kt || e.t) : e.t }));
+      if (lv) (e.lvCols || []).forEach(function (c) { if (out[c.skill]) out[c.skill].push(chip(e, { href: href, t: kid ? (c.kt || c.t) : c.t })); });
       else (e.also || []).forEach(function (a) { if (e.lv === "any" && out[a.skill]) out[a.skill].push(chip(e, { t: a.t })); });
     });
     return out;
   }
   function level(ctx) {
     var list = E.visible(hideOf(ctx)), four = E.SKILLS.filter(function (s) { return E.FOUR.indexOf(s.id) >= 0; });
-    var h = '<p class="v-lead">縦が級、横が4つの技能。やさしい段から、上へ。どの段から入ってもかまいません。</p><div class="lvgrid" role="table" aria-label="難易度順の入口">';
+    var h = '<p class="v-lead lv-lead">たてが きゅう、よこが 4つの ぎのう。やさしい だんから、上へ。どの だんから 入っても かまいません。</p><div class="lvgrid" role="table" aria-label="難易度順の入口">';
     h += '<div class="lv-row lv-head" role="row"><div class="lvn" role="columnheader"></div>' + four.map(function (s) {
       return '<div class="lvc hd" role="columnheader">' + esc(s.e + " " + s.name) + '</div>'; }).join("") + '</div>';
     function row(name, sub, cells, cls) {
@@ -192,7 +199,7 @@
       });
       return r + '</div>';
     }
-    E.LEVELS.forEach(function (L) { h += row(L.name, L.sub, cellsFor(list, L.id)); });
+    E.LEVELS.forEach(function (L) { h += row(L.kid ? (L.kname || L.name) : L.name, L.sub, cellsFor(list, L.id, !!L.kid), L.kid ? "lv-kid" : ""); });
     var any = cellsFor(list, null);
     h += row("どの級でも", "いつでも使える", any, "lv-any");
     h += '</div>';
@@ -204,15 +211,15 @@
   /* ---------- まずはここから ---------- */
   function start(ctx) {
     var hide = hideOf(ctx), n = 0;
-    var h = lampHead() + '<ol class="steps">';
+    var h = lampHead(true) + '<ol class="steps">';
     E.START.forEach(function (s) {
       var e = E.byId(s.id); if (!e || !E.shown(e, hide)) return;
       n++;
       h += '<li class="step"><a data-id="' + esc(e.id) + '" href="' + esc(s.href || e.href) + '"><span class="no">' + n + '</span>' +
-        '<span class="tx"><b>' + esc(e.e + " " + s.t) + '</b><small>' + esc(s.d) + '</small></span>' + lampHtml(lamp(ctx, s.lamp)) + '</a></li>';
+        '<span class="tx"><b>' + esc(e.e + " " + s.t) + '</b><small>' + esc(s.d) + '</small></span>' + lampHtml(lamp(ctx, s.lamp), true) + '</a></li>';
     });
-    h += '</ol><p class="v-note">5つとも「挑戦済み」になったら、上の「メイン表示」や「難易度順」から、好きな所へ。</p>';
-    h += '<div class="foot-row">' + shindanLink(ctx) + '</div>' + allList(ctx);
+    h += '</ol><p class="v-note">5つとも 「ちょうせんずみ」に なったら、上の ボタンで ひょうじを きりかえて、すきな ところへ。</p>';
+    h += '<div class="foot-row">' + shindanLink(ctx, true) + '</div>' + allList(ctx);
     return h;
   }
 

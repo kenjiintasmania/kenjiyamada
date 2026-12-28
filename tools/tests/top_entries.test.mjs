@@ -106,7 +106,7 @@ ok('メイン表示：上におすすめと新着。下は 読む・聞く・書
 });
 ok('難易度順：7級から2級までの段と「どの級でも」。読み物・英検・場面で会話は、級の段からその級に直接入る', () => {
   const html = V.level(store({})), hs = hrefs(html);
-  E.LEVELS.forEach(l => assert.ok(html.includes(l.name), l.name));
+  E.LEVELS.forEach(l => assert.ok(html.includes(l.kid ? l.kname : l.name), l.name));
   assert.ok(html.includes('どの級でも'));
   ['yomimono/index.html#lv=7', 'yomimono/index.html#lv=p2p', 'eiken/index.html?g=5', 'eiken/index.html?g=pre2', 'eiken/index.html?g=pre2plus',
     'kaiwa/bamen.html?lv=K7', 'kaiwa/bamen.html?lv=L1', 'kaiwa/bamen.html?lv=L6'].forEach(h => assert.ok(hs.includes(h), h));
@@ -131,18 +131,47 @@ ok('灯：できた所だけつく。条件は そのページの記録から読
   const lit = (V.start(store({ bunki_v1: JSON.stringify({ c: { s1: 1 } }) })).match(/class="lamp on"/g) || []).length;
   assert.equal(lit, 1);
 });
-ok('灯の言葉：列の上に「挑戦状況」、ついた灯に「挑戦済み」、ついていない灯に「未挑戦」。数は出さない', () => {
+ok('灯の言葉：列の上に見出し、ついた灯と ついていない灯の下に言葉。数は出さない（まずはここから は ひらがな、おすすめ表示は漢字）', () => {
   const html = V.start(store({ bunki_v1: JSON.stringify({ c: { s1: 1 } }) }));
-  assert.ok(html.indexOf('挑戦状況') >= 0 && html.indexOf('挑戦状況') < html.indexOf('<ol class="steps">'), '見出しは列の上');
-  assert.equal((html.match(/class="lamp-t"[^>]*>挑戦済み</g) || []).length, 1);
-  assert.equal((html.match(/class="lamp-t"[^>]*>未挑戦</g) || []).length, 4);
-  assert.equal((html.match(/aria-label="挑戦状況：挑戦済み"/g) || []).length, 1);
-  assert.equal((html.match(/aria-label="挑戦状況：未挑戦"/g) || []).length, 4);
-  assert.ok(V.top(store({}), 'start').includes('挑戦済み'), '上の箱の説明も同じ言葉');
+  assert.ok(html.indexOf('ちょうせん じょうきょう') >= 0 && html.indexOf('ちょうせん じょうきょう') < html.indexOf('<ol class="steps">'), '見出しは列の上');
+  assert.equal((html.match(/class="lamp-t"[^>]*>ちょうせんずみ</g) || []).length, 1);
+  assert.equal((html.match(/class="lamp-t"[^>]*>みちょうせん</g) || []).length, 4);
+  assert.equal((html.match(/aria-label="ちょうせん じょうきょう：ちょうせんずみ"/g) || []).length, 1);
+  assert.equal((html.match(/aria-label="ちょうせん じょうきょう：みちょうせん"/g) || []).length, 4);
+  assert.ok(V.top(store({}), 'start').includes('ちょうせんずみ'), '上の箱の説明も同じ言葉');
   const text = html.replace(/<[^>]+>/g, ' ');
   assert.ok(!/\d+\s*(個|こ|つ)?\s*(中|のうち|\/)\s*\d+/.test(text), '何個中何個 を出さない');
   const plan = V.plan(store({ shindan_v1: RES }));
   assert.ok(plan.includes('挑戦状況') && (plan.match(/class="lamp-t"[^>]*>未挑戦</g) || []).length === 3);
+  assert.equal((plan.match(/aria-label="挑戦状況：未挑戦"/g) || []).length, 3);
+});
+ok('小学生に関わる所：漢字は 小1（80字）と 小2（160字）だけ。まずはここから・難易度順の説明と7級6級の行・はじめての人の入口', () => {
+  assert.equal(E.KANJI1.length, 80); assert.equal(E.KANJI2.length, 160);
+  assert.equal(new Set(E.KANJI12).size, 240, '同じ字が2回入っていない');
+  assert.deepEqual(E.kidBad('山の上で 本を読む'), []);
+  assert.deepEqual(E.kidBad('英検の級を調べる'), ['英', '検', '級', '調']);
+  const none = (label, html) => assert.deepEqual(E.kidBad(html), [], label + ' に、小1〜2 でない漢字');
+  /* まずはここから：上の箱と、5つの入口・灯の言葉・下の案内・診断への入口（たたんである「ほかの入口」の中みは、メイン表示と同じ名前のまま）。 */
+  [{}, { shindan_v1: RES }, { bunki_v1: JSON.stringify({ c: { s1: 1 } }) }].forEach(o => {
+    none('まずはここから の上の箱', V.top(store(o), 'start'));
+    none('まずはここから', V.start(store(o)).replace(/<details class="all">[\s\S]*?<\/details>/, ''));
+  });
+  none('ほかの入口 の見出し', (V.start(store({})).match(/<summary>[\s\S]*?<\/summary>/) || [''])[0]);
+  /* 難易度順：説明文と、7級・6級の行（級の名前・学年のめやす・入口の名前）。5級より上の行は今までの名前のまま。 */
+  const lv = V.level(store({}));
+  none('難易度順の説明文', (lv.match(/<p class="v-lead lv-lead">[\s\S]*?<\/p>/) || ['級'])[0]);
+  const rows = lv.split('<div class="lv-row').slice(1), kid = rows.filter(r => /^ lv-kid"/.test(r));
+  assert.equal(kid.length, E.LEVELS.filter(l => l.kid).length); assert.equal(kid.length, 2);
+  kid.forEach((r, i) => { none('難易度順の ' + (i ? '6級' : '7級') + ' の行', r); assert.ok(r.includes('きゅう') && r.includes('えいけん') && r.includes('ばめんで 会話')); });
+  const up = rows.filter(r => !/^ lv-kid"/.test(r)).join('');
+  assert.ok(up.includes('5級') && up.includes('>🎯</span> 英検<') && up.includes('読み物の本だな') && up.includes('場面で会話'), '5級より上の行は今までの名前');
+  /* 行き先は変えていない。メイン表示の名前も変えていない。 */
+  assert.ok(hrefs(kid[0]).includes('yomimono/index.html#lv=7') && hrefs(kid[0]).includes('eiken/index.html?g=7') && hrefs(kid[0]).includes('kaiwa/bamen.html?lv=K7'));
+  const main = V.main(store({}));
+  assert.ok(main.includes('読み物の本だな') && main.includes('英検') && main.includes('場面で会話') && !main.includes('えいけん'));
+  /* はじめての人の入口（記録の無い端末のメイン表示のいちばん上）。 */
+  const first = (V.top(store({}), 'main').match(/<button type="button" class="first"[\s\S]*?<\/button>/) || ['級'])[0];
+  none('はじめての人の入口', first);
 });
 ok('おすすめ表示：4本の棒と、今週の3つ。ひらいた所に灯がつく', () => {
   const ctx = store({ shindan_v1: RES }), html = V.plan(ctx);
