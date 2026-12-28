@@ -147,4 +147,49 @@ ok('ヒント：対話用の文だけに入り、えらんだだけの返事は�
   assert.equal(C.parseRecord(rec, round).turns, 2);
   assert.equal(C.parseRecord(H + C.SAFETY + rec, round).turns, 2);
 });
+ok('ことばの雲：カタカナの語は、途中で切らずに1語で出す', () => {
+  assert.deepEqual(C.tokens('マイクラで自動ドアを作った'), ['マイクラ', '自動', 'ドア']);
+  assert.ok(C.tokens('サッカーのオフサイドがよくわからない').includes('オフサイド'));
+  assert.ok(!C.tokens('マイクラがすき').includes('マイク'), '切れたかけらを別の語として出さない');
+  assert.deepEqual(C.tokens('サッカー、ゲーム'), ['サッカー', 'ゲーム']);   // 読点や空白で分かれた語は、つながない
+  assert.deepEqual(C.tokens('コーヒーとミルク'), ['コーヒー', 'ミルク']);
+});
+ok('問いに育てる：記録の形。こわれた記録は空として読む。えらべるのは書いてある問いだけ', () => {
+  assert.equal(C.RULES.toiN, 3);
+  assert.deepEqual(C.toiOf(null), { qs: ['', '', ''], pick: -1, final: '' });
+  assert.deepEqual(C.toiOf({ toi: { qs: 'x', pick: '1', final: 5 } }), { qs: ['', '', ''], pick: -1, final: '5' });
+  assert.deepEqual(C.toiOf({ toi: { qs: ['  なぜ\n空は青い？ ', '', 'c', 'd'], pick: 1 } }), { qs: ['なぜ 空は青い？', '', 'c'], pick: -1, final: '' });
+  assert.equal(C.toiOf({ toi: { qs: ['あ'.repeat(200)], pick: 0 } }).qs[0].length, C.RULES.toiMax);
+  const pr = { toi: { qs: ['a？', 'b？', ''], pick: 1, final: '' } };
+  assert.equal(C.toiNow(pr), 'b？');
+  pr.toi.final = 'しぼったb？'; assert.equal(C.toiNow(pr), 'しぼったb？');
+  assert.equal(C.toiNow({}), ''); assert.equal(C.toiNow({ toi: { qs: ['a？'], pick: -1 } }), '');
+});
+ok('問いに育てる：AIに貼る文は答えを言わない・問いを書きなおさない・安全の決まり入り・ヒントの例外なし', () => {
+  const pr = { toi: { qs: ['アリはどうやって道を決めるの？', 'えさを動かしたらどうなる？', ''], pick: 1 } };
+  const p = C.toiPrompt('アリの行列', pr);
+  ['アリの行列', '1. アリはどうやって道を決めるの？', '2. えさを動かしたらどうなる？', 'いちばん調べてみたい問い：「えさを動かしたらどうなる？」',
+    '答えを教えない', 'あなたが書きなおさない', '質問は1回に1つだけ', '点もつけない', C.SAFETY.trim()].forEach(w => assert.ok(p.includes(w), w));
+  assert.ok(!p.includes('【ヒント'), '答えを少し見せる例外は入れない');
+  assert.ok(!p.includes('3. '), '空の問いは出さない');
+  assert.equal(C.toiPrompt('アリの行列', {}), ''); assert.equal(C.toiPrompt('', pr), '');
+  assert.ok(C.toiPrompt('犬', { toi: { qs: ['a？', 'b？'], pick: -1 } }).includes('まだえらんでいない'));
+  assert.ok(C.toiPrompt('犬', { toi: { qs: ['a？'], pick: -1 } }).includes('いちばん調べてみたい問い：「a？」'), '1つだけなら、それをえらんだものとして出す');
+  assert.ok(C.toiPrompt('犬', { toi: { qs: ['a？'], pick: 0, final: 'しぼったa？' } }).includes('いま書きなおしている問い：「しぼったa？」'));
+  assert.equal(C.parseRecord(p, null).topics.length, 0, 'この文をまちがえて2に貼っても、話題にはならない');
+  const d = C.demoState(); assert.ok(C.toiNow(d.proj[d.pick]).length > 0);
+  assert.deepEqual(C.progress(d.proj[d.pick], 'make'), { done: 2, total: 5 });   // 問いを足しても、道筋の数は変わらない
+});
+ok('見せる形：ことばの雲は同じ言葉・字は14〜36。地図の絵は記号をにがさない', () => {
+  const st = C.demoState(), v = C.cloudView(st), c = C.cloud(st);
+  assert.deepEqual(v.map(x => x.w).sort(), c.map(x => x.w).sort());
+  v.forEach(x => assert.ok(x.fs >= 14 && x.fs <= 36));
+  assert.equal(v.find(x => x.w === c[0].w).fs, Math.max(...v.map(x => x.fs)));
+  assert.deepEqual(C.cloudView({ sessions: [] }), []);
+  const m = C.mapSvg(C.summarize(st), 760, 560);
+  assert.equal(m.shown, m.total); assert.ok(m.inner.includes('わたし') && m.inner.includes('アリの行列') && m.inner.includes('class="glow"'));
+  const bad = C.mapSvg([{ title: '<b>"x"&', kind: 'like', n: 2, q: 0, lit: false, words: ['<i>'] }], 760, 560);
+  assert.ok(!/<b>|<i>/.test(bad.inner) && bad.inner.includes('&lt;b&gt;&quot;x&quot;&amp;'));
+  assert.equal(C.mapSvg([], 760, 560).shown, 0);
+});
 console.log(`\n探求のタネさがし：${n} 件すべて通りました`);

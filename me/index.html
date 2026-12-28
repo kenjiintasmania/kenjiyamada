@@ -179,6 +179,42 @@
   .ikrow .h3{font-size:12.5px;color:var(--k-mute,#7a7363)}
   .ikrow .h3 b{font-size:14px;color:var(--k-ink,#2b2b3a)}
   details.ikmore>summary{cursor:pointer;font-size:13px;color:var(--k-blue,#1b5596);padding:8px 2px}
+  /* わたしのタネ（2026-12-28 先生の依頼）：探求のタネさがしの記録（tane_v1）から、ことばの雲と地図を出す。読むだけ。
+     見せ合うときのために、このカードだけを画面いっぱいに出すボタンがある（名前や点数は出ない）。色はタネさがしのページと同じ。 */
+  #taneCard{--t-like:#6d9eeb;--t-like-ink:#1b5596;--t-mix:#d5a6bd;--t-mix-ink:#8a3f63;--t-other:#b7b3a8;--t-other-ink:#5a5e66;--t-gold:#c8960a;--t-glow:rgba(240,190,40,.6);--tk:1}
+  html[data-theme="dark"] #taneCard{--t-like:#5b8fe0;--t-like-ink:#9cc3f7;--t-mix:#c88aa8;--t-mix-ink:#eab6cf;--t-other:#6b7280;--t-other-ink:#a9b0bd;--t-gold:#f2c230;--t-glow:rgba(242,194,48,.55)}
+  .tnbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 6px}
+  .tnbtn{font:inherit;font-size:13.5px;font-weight:bold;cursor:pointer;border:1px solid var(--k-line,#e7e0cf);border-radius:4px;padding:6px 12px;background:var(--k-panel,#fff);color:var(--k-ink,#2b2b3a)}
+  .tnleg{font-size:12px;color:var(--k-mute,#7a7363);display:flex;gap:6px 14px;flex-wrap:wrap}
+  .tnleg i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:5px;vertical-align:-1px}
+  .tnleg .ll{background:var(--t-like)} .tnleg .lm{background:var(--t-mix)}
+  .tnleg .lg{background:var(--k-panel,#fff);border:2px solid var(--t-gold);box-shadow:0 0 5px 1px var(--t-glow)}
+  .tncloud{display:flex;flex-wrap:wrap;gap:calc(4px*var(--tk)) calc(12px*var(--tk));align-items:baseline;justify-content:center;padding:14px 4px;min-height:60px}
+  .tncloud .w{font-weight:bold;line-height:1.25;overflow-wrap:anywhere}
+  .tncloud .w.like{color:var(--t-like-ink)} .tncloud .w.mix{color:var(--t-mix-ink)} .tncloud .w.other{color:var(--t-other-ink)}
+  .tncloud .w sup{font-size:10px;font-weight:normal;color:var(--k-mute,#7a7363);margin-left:1px}
+  .tnnone{font-size:13px;color:var(--k-mute,#7a7363)}
+  .tnmapbox{border:1px solid var(--k-line,#e7e0cf);border-radius:4px;background:var(--k-cell,#faf9f6);overflow:hidden;margin-top:6px}
+  #taneMap{display:block;width:100%;height:auto}
+  #taneMap .edge{stroke:var(--k-line,#d6d3ca);stroke-width:1.5}
+  #taneMap .wedge{stroke:var(--k-line,#d6d3ca);stroke-width:1;stroke-dasharray:3 3}
+  #taneMap .me circle{fill:var(--k-fill,#16181d)} #taneMap .me text{fill:var(--k-onfill,#f5f4f0);font-size:14px;font-weight:bold}
+  #taneMap .tp circle.body{stroke:var(--k-panel,#fff);stroke-width:2}
+  #taneMap .tp.like circle.body{fill:var(--t-like)} #taneMap .tp.mix circle.body{fill:var(--t-mix)} #taneMap .tp.other circle.body{fill:var(--t-other)}
+  #taneMap .tp circle.glow{fill:none;stroke:var(--t-gold);stroke-width:3;filter:drop-shadow(0 0 5px var(--t-glow))}
+  #taneMap .tp text.cnt{fill:#16181d;font-size:13px;font-weight:bold}
+  #taneMap .tp text.lab{fill:var(--k-ink,#16181d);font-size:13px;font-weight:bold;paint-order:stroke;stroke:var(--k-cell,#faf9f6);stroke-width:4px;stroke-linejoin:round}
+  #taneMap .wd{fill:var(--k-mute,#5a5e66);font-size:12px;paint-order:stroke;stroke:var(--k-cell,#faf9f6);stroke-width:3px}
+  .tnpick{font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}
+  .tnpick small{color:var(--k-mute,#7a7363);margin-right:6px}
+  .tnpick b{font-size:calc(15px*var(--tk))}
+  h3.tnh{font-size:13px;margin:14px 0 0;color:var(--k-mute,#7a7363);font-weight:bold}
+  /* 画面いっぱい（見せ合い用）。ほかのカードはかくれる。字は大きくする */
+  #taneCard.big{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;margin:0;border:none;border-radius:0;box-shadow:none;overflow:auto;padding:16px 20px 40px;--tk:1.9}
+  #taneCard.big .hint{display:none}
+  #taneCard.big .tnmapbox{max-width:980px;margin-left:auto;margin-right:auto}
+  html.tane-big,html.tane-big body{overflow:hidden}
+  @media(max-width:620px){ #taneCard.big{--tk:1.35;padding:12px 12px 30px} }
   /* くわしい記録：たたんでおく（中身はそのまま。消していない） */
   details.more{margin:16px 0}
   details.more>summary{cursor:pointer;font-size:15px;font-weight:bold;padding:12px 14px;border:1px solid var(--k-line,#e7e0cf);border-radius:4px;background:var(--k-panel,#fff);list-style-position:inside}
@@ -250,6 +286,14 @@
     <div id="yomiBox"></div>
     <p class="hint" id="yomiSend" aria-live="polite" style="margin:6px 0 0"></p>
     <p class="hint">読み物の本だなで、日本語か英語でひとこと言えた本が、新しい順に出ます。「読破」は、日本語と英語の両方で言えた本です。点はつきません。 <a href="../yomimono/index.html">読み物の本だなをひらく →</a></p>
+  </div>
+
+  <!-- わたしのタネ：探求のタネさがしで自分が言った言葉の「ことばの雲」と「タネの地図」（2026-12-28 先生の依頼。自分のタブレットで見せ合う用）。
+       この端末の記録（tane_v1）を読むだけ。ここからは書かない・送らない（buildPayload には足していない）。 -->
+  <div class="card" id="taneCard">
+    <h2><span class="emoji">🌱</span>わたしのタネ<span class="tag">ことばの雲と、タネの地図</span></h2>
+    <div id="taneBox"></div>
+    <p class="hint">探求のタネさがしで、きみが AI に言った言葉だけでできています。何回も言った言葉ほど大きくなります。この端末の中の記録を読んで出しているだけで、先生には送りません。点も順位もありません。 <a href="../tane/index.html">探求のタネさがしをひらく ▶</a></p>
   </div>
 
   <!-- くわしい記録：単語・活用・模試・習熟度・英検。中身は前と同じで、たたんであるだけ（ひらいたかどうかは端末がおぼえる） -->
@@ -370,6 +414,7 @@
 <script src="../yomimono/core.js?v=1228e"></script>
 <script src="../yomimono/books.js?v=1228e"></script>
 <script src="../yomimono/send.js?v=1228e"></script>
+<script src="../tane/core.js?v=1228t"></script>
 <script>
 (function(){
   "use strict";
@@ -812,11 +857,53 @@
       top.map(row).join("")+(rest.length?'<details class="ikmore"><summary>前の本もひらく（あと '+rest.length+' 冊）</summary>'+rest.map(row).join("")+'</details>':"");
   }
 
+  /* ---------- わたしのタネ（2026-12-28 先生の依頼） ----------
+   * 探求のタネさがしの記録（tane_v1）を読んで、ことばの雲とタネの地図を出すだけ。ここからは何も書かない・送らない。
+   * ならべ方・字の大きさ・地図の形は tane/core.js（タネさがしのページと同じ部品）。数は足した数だけ。順位や人とのくらべは出さない。
+   * 「大きく見せる」は、このカードだけを画面いっぱいにする（見せ合い・一斉表示用。名前や点数は入らない）。記録には関係しない。 */
+  var taneBig=false, taneNarrow=null;
+  function setTaneBig(on){
+    taneBig=!!on; var c=$("taneCard"); if(!c) return;
+    c.classList.toggle("big",taneBig); document.documentElement.classList.toggle("tane-big",taneBig);
+    renderTane(); if(taneBig) c.scrollTop=0;
+  }
+  function renderTane(){
+    var box=$("taneBox"), TN=window.TaneCore; if(!box) return;
+    if(!TN||!TN.cloudView||!TN.mapSvg){ box.innerHTML='<p class="hint">読みこめませんでした。</p>'; return; }
+    try{
+      var st=lsJSON("tane_v1");
+      if(!st||!Array.isArray(st.sessions)) st={sessions:[],pick:"",proj:{}};
+      var topics=TN.summarize(st), words=TN.cloudView(st), pick=TN.cleanTitle(st.pick||"");
+      var proj=(pick&&st.proj&&st.proj[pick])||null, toi=proj?TN.toiNow(proj):"", goal=proj?TN.goalById(proj.goal):null;
+      if(!topics.length&&!pick){
+        if(taneBig){ setTaneBig(false); return; }
+        box.innerHTML='<p class="hint" style="margin:0">まだ記録がありません。探求のタネさがしで AI と話して、出てきた【タネの記録】を貼ると、ここに自分のことばの雲と地図が出ます。</p>'; return; }
+      var h='<div class="tnbar"><button type="button" class="tnbtn" id="taneBigBtn">'+(taneBig?"✕ とじる":"🔍 大きく見せる")+'</button>'+
+        '<span class="tnleg"><span><i class="ll"></i>自分が書いた話題</span><span><i class="lm"></i>アプリがまぜた話題</span><span><i class="lg"></i>火がついた話題</span></span></div>';
+      h+='<div class="tncloud">'+(words.length?words.map(function(x){
+          return '<span class="w '+gEsc(x.kind)+'" style="font-size:calc('+x.fs+'px*var(--tk))">'+gEsc(x.w)+(x.n>1?'<sup>'+x.n+'</sup>':'')+'</span>'; }).join(" ")
+        :'<span class="tnnone">（ことばの雲に入る言葉は、まだありません）</span>')+'</div>';
+      if(pick) h+='<p class="tnpick"><small>いま掘っている話題</small><b>'+gEsc(pick)+'</b>'+(goal?'　<small>行き先</small>'+gEsc(goal.icon+" "+goal.name):'')+'</p>';
+      if(toi) h+='<p class="tnpick"><small>いまの問い</small><b>'+gEsc(toi)+'</b></p>';
+      if(topics.length){
+        var narrow=box.clientWidth>0&&box.clientWidth<560, M=TN.mapSvg(topics,narrow?440:760,narrow?600:560); taneNarrow=narrow;
+        h+='<h3 class="tnh">タネの地図（丸が大きいほど、たくさんしゃべった話題。数字は言った言葉の数）</h3>'+
+          '<div class="tnmapbox"><svg id="taneMap" viewBox="0 0 '+M.W+' '+M.H+'" role="img" aria-label="タネの地図">'+M.inner+'</svg></div>'+
+          (M.total>M.shown?'<p class="tnnone" style="margin:6px 0 0">話題が多いので、よく話した '+M.shown+' こを出しています（全部で '+M.total+' こ）。</p>':'');
+      }
+      box.innerHTML=h;
+      $("taneBigBtn").addEventListener("click",function(){ setTaneBig(!taneBig); });
+    }catch(e){ box.innerHTML='<p class="hint">タネさがしの記録を読めませんでした。</p>'; }
+  }
+  document.addEventListener("keydown",function(e){ if(taneBig&&(e.key==="Escape"||e.key==="Esc")) setTaneBig(false); });
+  window.addEventListener("resize",function(){ var b=$("taneBox"); if(!b||taneNarrow===null) return; var n=b.clientWidth>0&&b.clientWidth<560; if(n!==taneNarrow) renderTane(); });
+
   function renderAll(){
     renderGlance();
     renderDays();
     renderIken();
     renderYomi();
+    renderTane();
     collect(); renderWords(DATA.w); renderKatsuyo(DATA.k); renderMogi(DATA.m); renderEiken(DATA.e); renderShuku(DATA.s);
     renderComment();
   }

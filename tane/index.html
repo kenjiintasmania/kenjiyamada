@@ -7,7 +7,7 @@
 <title>探求のタネさがし</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>🌱</text></svg>">
 <!--
-  tane/index.html ─ 探求のタネさがし（v1・2026-12-23）
+  tane/index.html ─ 探求のタネさがし（v2・2026-12-28）
 
    先生の依頼（2026-12-22）：STEAM教育用の「答えを言わない探求用のAIプロンプト」をアプリに合流させる。
      ・AIが、本人の関心事と関係ないことも混ぜて話題に出し、どこで対話の往復がくり返されるかを見る。
@@ -18,6 +18,8 @@
    ★記録はこの端末の中だけ（tane_v1）。先生には送らない。ほかのページの記録は読まない・変えない。
    ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
    ★探究カルテ（aimode/mypage.html）は別の持ち物なので、さわっていない。ここからはリンクするだけ。
+   ★2026-12-28：3と行き先のあいだに「4 えらんだ話題を、問いにする」を足した（問いを3つ書いて1つえらぶ。AIは答えを言わず、問いをしぼる質問だけ返す）。
+     点はつけない。書かなくても5（行き先）に進める。問いは tane_v1 の proj[話題].toi に入る。マイページ（me/）は、この記録を読んで出すだけ。
 -->
 <style>
   :root{
@@ -121,6 +123,18 @@
   .goal .g2{font-size:12.5px;color:var(--mute);display:block}
   .goal .g3{font-size:12px;color:var(--green);font-weight:bold;display:block;margin-top:4px;min-height:1em}
   .goal.on{border-color:var(--fill);box-shadow:inset 0 0 0 1.5px var(--fill)}
+
+  /* ---- 問いに育てる ---- */
+  .toi{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .toi label.pk{flex:0 0 auto;display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:bold;color:var(--mute);cursor:pointer;white-space:nowrap}
+  .toi label.pk input{width:18px;height:18px;margin:0}
+  .toi input.q,#toiFinal{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--cell);font-size:15px}
+  .toi.on input.q{border-color:var(--fill);box-shadow:inset 0 0 0 1px var(--fill)}
+  .toi .n{flex:0 0 auto;width:22px;text-align:center;font-weight:bold;color:var(--mute)}
+  @media(max-width:520px){ .toi{flex-wrap:wrap} .toi input.q{flex:1 1 calc(100% - 30px)} .toi label.pk{margin-left:30px} }
+  .toinow{font-size:15px;font-weight:bold;border-left:4px solid var(--gold);background:var(--cell);border-radius:0 4px 4px 0;padding:8px 11px;margin-top:12px;overflow-wrap:anywhere}
+  .toinow small{display:block;font-size:12px;font-weight:normal;color:var(--mute)}
+  h3.mini{font-size:14px;margin:16px 0 0}
 
   /* ---- 道筋 ---- */
   .path{display:flex;align-items:center;gap:0;margin:12px 0 4px}
@@ -237,10 +251,32 @@
     <div id="pickMsg"></div>
   </div>
 
-  <!-- ============ ④ ゴール ============ -->
+  <!-- ============ ④ 問いに育てる（2026-12-28） ============ -->
+  <div class="card hide" id="toiCard">
+    <h2><span class="no">4</span>えらんだ話題を、問いにする</h2>
+    <p class="sub" id="toiSub"></p>
+    <div id="toiRows"></div>
+    <p class="hint">書けたら、いちばん調べてみたい問いの「これにする」をおします。1つだけ書いてもOK。あとで変えられます。</p>
+    <div class="row">
+      <button class="btn" id="btnToiOpen" type="button" disabled>📋 コピーして、問いをしぼるAIを開く</button>
+      <button class="btn ghost" id="btnToiCopy" type="button" disabled>コピーだけ</button>
+      <span class="okmsg" id="toiMsg"></span>
+    </div>
+    <p class="hint">このAIは、問いの答えを言いません。きみの問いを書きなおすこともしません。自分で調べられる大きさにしぼるための質問だけをします。AIと話すときの約束は、1と同じです。</p>
+    <details id="toiDetails"><summary>AIに貼る文を見る</summary>
+      <textarea class="pt" id="toiText" readonly></textarea>
+    </details>
+    <h3 class="mini">AIと話して問いが変わったら、ここに書きなおす（書かなくてもOK）</h3>
+    <div class="toi"><input class="q" id="toiFinal" maxlength="60" placeholder="例：〜は、〜すると、どうなる？" autocomplete="off"></div>
+    <div id="toiNow"></div>
+    <p class="hint">問いに点はつきません。書かなくても、下の5に進めます。問いはこの端末の中だけに残ります。先生には送りません。</p>
+  </div>
+
+  <!-- ============ ⑤ ゴール ============ -->
   <div class="card hide" id="goalCard">
-    <h2><span class="no">4</span>どこへ持っていくか、自分で決める</h2>
+    <h2><span class="no">5</span>どこへ持っていくか、自分で決める</h2>
     <p class="sub" id="goalSub"></p>
+    <div id="goalToi"></div>
     <div class="goals" id="goals"></div>
     <div id="roadBox" class="hide">
       <div class="path" id="path"></div>
@@ -258,6 +294,7 @@
         <li>「ヒント」や番号だけの返事、「テーマを変える」「休憩する」のように進み方をえらんだだけの返事は、言葉の数に入れません。休憩のときのキーワードはAIがえらぶので、記録にも数にも入れません。</li>
         <li>「火がついた」＝1回の対話の中で、その話題について3回以上しゃべった。一度つくと消えません。</li>
         <li>「問い」＝言葉に「？」か「なぜ・どうして・なんで・どうやって」が入っている数。</li>
+        <li>4の問いは、書いた文をそのまま端末に残すだけです。数えません。点もつけません。4のAIは、問いの答えも、しぼった問いの文も出さず、質問だけをします。4を書かなくても5に進めます。</li>
         <li>数は足していくだけなので、丸も言葉も小さくなりません。順位や、人とくらべる表示はありません。</li>
         <li>記録はこの端末の中だけです。先生には送りません。</li>
       </ul>
@@ -274,7 +311,7 @@
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="core.js?v=1225b"></script>
+<script src="core.js?v=1228t"></script>
 <script>
 (function(){
 "use strict";
@@ -393,14 +430,10 @@ function renderDetail(topics){
 
 /* ---------- ことばの雲 ---------- */
 function renderCloud(){
-  var arr=C.cloud(S), box=$("cloud");
+  var arr=C.cloudView(S), box=$("cloud");   // ならべ方と字の大きさは core.js（マイページの「わたしのタネ」と同じ）
   if(!arr.length){ box.innerHTML='<span class="empty" style="padding:8px">（まだ空です）</span>'; return; }
-  var max=arr[0].n;
-  /* 大きい言葉がまん中に来るよう、多い順を左右にふり分ける */
-  var mid=[], i; for(i=0;i<arr.length;i++){ if(i%2) mid.push(arr[i]); else mid.unshift(arr[i]); }
-  box.innerHTML=mid.map(function(x){
-    var fs=14+Math.round(22*Math.sqrt((x.n-1)/Math.max(1,max-1||1)));
-    return '<span class="w '+x.kind+'" style="font-size:'+Math.min(fs,36)+'px">'+esc(x.w)+(x.n>1?'<sup>'+x.n+'</sup>':'')+'</span>';
+  box.innerHTML=arr.map(function(x){
+    return '<span class="w '+x.kind+'" style="font-size:'+x.fs+'px">'+esc(x.w)+(x.n>1?'<sup>'+x.n+'</sup>':'')+'</span>';
   }).join(" ");
 }
 
@@ -409,7 +442,7 @@ function setPick(title){
   title=C.cleanTitle(title); if(!title) return;
   S.pick=title; if(!S.proj[title]) S.proj[title]={ goal:"", steps:{} };
   save(); render();
-  $("goalCard").scrollIntoView({behavior:"smooth",block:"start"});
+  $("toiCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderChips(topics){
   var box=$("chips"), names=topics.map(function(t){ return t.title; });
@@ -425,7 +458,60 @@ function renderChips(topics){
 $("btnFree").addEventListener("click",function(){ var v=$("freeTopic").value; if(C.cleanTitle(v)){ $("freeTopic").value=""; setPick(v); } else $("freeTopic").focus(); });
 $("freeTopic").addEventListener("keydown",function(e){ if(e.key==="Enter") $("btnFree").click(); });
 
-/* ---------- ④ ゴールと道筋 ---------- */
+/* ---------- ④ 問いに育てる（2026-12-28） ----------
+   問いを3つ書いて、1つえらぶ。数えない。点もつけない。書かなくても5に進める。
+   打っている途中で入力らんを作りなおすと字が消えるので、らんは話題が変わったときだけ作りなおす。 */
+var toiFor=null;
+function curProj(){ return S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}}); }
+function toiSave(t){ curProj().toi={ qs:t.qs, pick:t.pick, final:t.final }; save(); }
+function toiRead(){   // 画面のらん → 記録の形
+  var qs=[], pick=-1, i;
+  for(i=0;i<C.RULES.toiN;i++){ qs.push(C.cleanToi($("toiQ"+i).value)); if($("toiR"+i).checked&&qs[i]) pick=i; }
+  return { qs:qs, pick:pick, final:C.cleanToi($("toiFinal").value) };
+}
+function toiStatus(){  // らんは作りなおさず、まわりの表示だけ合わせる
+  var t=C.toiOf(curProj()), i, any=t.qs.some(Boolean)||!!t.final, now=C.toiNow(curProj());
+  for(i=0;i<C.RULES.toiN;i++){
+    $("toiR"+i).disabled=!t.qs[i]; $("toiR"+i).checked=(t.pick===i);
+    $("toiRow"+i).classList.toggle("on",t.pick===i);
+  }
+  $("btnToiOpen").disabled=!any; $("btnToiCopy").disabled=!any;
+  $("toiText").value = any ? C.toiPrompt(S.pick,curProj()) : "（上に問いを1つ書くと、ここに文が出ます）";
+  $("toiNow").innerHTML = now ? '<div class="toinow"><small>いまの問い'+(t.final?"（書きなおした問い）":"（えらんだ問い）")+'</small>'+esc(now)+'</div>' : "";
+  var gt=$("goalToi"); if(gt) gt.innerHTML = now ? '<div class="toinow" style="margin:0 0 12px"><small>いまの問い</small>'+esc(now)+'</div>' : "";
+}
+function renderToi(){
+  var card=$("toiCard"); if(!S.pick){ card.classList.add("hide"); toiFor=null; return; }
+  card.classList.remove("hide");
+  if(toiFor!==S.pick){
+    var t=C.toiOf(curProj()), h="", i;
+    for(i=0;i<C.RULES.toiN;i++)
+      h+='<div class="toi" id="toiRow'+i+'"><span class="n">'+(i+1)+'</span>'
+        +'<input class="q" id="toiQ'+i+'" maxlength="'+C.RULES.toiMax+'" autocomplete="off" placeholder="'+["例：なぜ〜なの？","例：〜したら、どうなる？","例：〜と〜は、どこがちがう？"][i%3]+'" value="'+esc(t.qs[i])+'">'
+        +'<label class="pk"><input type="radio" name="toiPick" id="toiR'+i+'"> これにする</label></div>';
+    $("toiRows").innerHTML=h; $("toiFinal").value=t.final; $("toiMsg").textContent=""; $("toiDetails").open=false;
+    $("toiSub").textContent="「"+S.pick+"」について、知りたいこと・ためしてみたいことを、問いの形で"+C.RULES.toiN+"つ書きます。上手に書かなくてOK。「？」で終わる文にするだけです。";
+    for(i=0;i<C.RULES.toiN;i++){
+      $("toiQ"+i).addEventListener("input",function(){ toiSave(toiRead()); toiStatus(); });
+      $("toiR"+i).addEventListener("change",function(){ toiSave(toiRead()); toiStatus(); });
+    }
+    toiFor=S.pick;
+  }
+  toiStatus();
+}
+$("toiFinal").addEventListener("input",function(){ if(!S.pick) return; toiSave(toiRead()); toiStatus(); });
+function toiFlash(msg){ $("toiMsg").textContent=msg; setTimeout(function(){ if($("toiMsg").textContent===msg) $("toiMsg").textContent=""; },4000); }
+$("btnToiOpen").addEventListener("click",function(){
+  var p=C.toiPrompt(S.pick,curProj()); if(!p) return;
+  try{ window.open(AI_URL,"_blank","noopener"); }catch(e){}
+  copyText(p).then(function(){ toiFlash("コピーしました → 開いたAIに貼り付け（Ctrl+V）"); },function(){ toiFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("toiDetails").open=true; });
+});
+$("btnToiCopy").addEventListener("click",function(){
+  var p=C.toiPrompt(S.pick,curProj()); if(!p) return;
+  copyText(p).then(function(){ toiFlash("コピーしました ✓"); },function(){ toiFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("toiDetails").open=true; });
+});
+
+/* ---------- ⑤ 行き先と道筋 ---------- */
 function renderGoal(){
   var card=$("goalCard"); if(!S.pick){ card.classList.add("hide"); return; }
   card.classList.remove("hide");
@@ -462,7 +548,7 @@ function renderGoal(){
 /* ---------- 全体 ---------- */
 function render(){
   var topics=C.summarize(S);
-  renderMap(topics); renderCloud(); renderChips(topics); renderGoal();
+  renderMap(topics); renderCloud(); renderChips(topics); renderToi(); renderGoal();
 }
 $("btnExport").addEventListener("click",function(){
   var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}), a=document.createElement("a");
@@ -471,7 +557,7 @@ $("btnExport").addEventListener("click",function(){
 $("btnWipe").addEventListener("click",function(){
   if(MIHON) return;
   if(confirm("この端末の「探求のタネさがし」の記録を全部消します。もとにもどせません。消しますか？")){
-    try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
+    try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; toiFor=null; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
 });
 window.addEventListener("resize",function(){ var n=$("mapBox").clientWidth<560; if(mapNarrow!==null&&n!==mapNarrow) render(); });
 if(MIHON){ $("mihon").classList.remove("hide"); $("lnkMihon").textContent="見本をとじる"; $("lnkMihon").setAttribute("href","index.html"); selected="アリの行列"; }

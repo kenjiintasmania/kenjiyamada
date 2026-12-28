@@ -25,6 +25,12 @@
  *   ・記録はこの端末の中だけ（tane_v1）。先生には送らない。
  *   ・対話は日本語（探究カルテと同じ）。
  *   ・道具の使い方や書き方の決まり（手順）は、聞かれたらAIが教えてよい。問いの答えは言わない。
+ *
+ * ■ 問いに育てる段（2026-12-28 追加。先生の「やってみて」で作った。中身は仮）
+ *   ・話題をえらんだあと、その話題について問いを3つ書き、1つえらぶ（RULES.toiN）。1つだけ書いても進める。
+ *   ・AIに貼る文（toiPrompt）：AIは問いの答えも、しぼった問いの文も出さない。調べられる大きさにしぼる質問だけを、1回に1つ返す。
+ *   ・AIと話したあとの問いは、生徒が自分で書きなおす（書かなくてもよい）。点はつけない。数えない。
+ *   ・問いは proj[話題].toi に入れる（この端末の中だけ）。書かなくても、行き先（つくる／つたえる／とどける）はえらべる。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -39,7 +45,9 @@
     quoteMax: 60,      // 1つの発言として読む長さ（文字）
     titleMax: 14,      // 話題の名前の長さ（文字）
     mapTopics: 14,     // 地図に出す話題の数（多いときは、よく話した順）
-    cloudWords: 70     // ことばの雲に出す語の数
+    cloudWords: 70,    // ことばの雲に出す語の数
+    toiN: 3,           // 「問いに育てる」で書く問いの数
+    toiMax: 60         // 問い1つの長さ（文字）
   };
 
   /* まぜる話題のもと。分野がかたよらないよう、分野ごとに分けてある（1回の対話では、ちがう分野から1つずつ）。 */
@@ -243,7 +251,12 @@
           var prevEdge = !prev || !prev.word || PARTICLE[prev.w];            // 前が文の切れ目か助詞
           var nextEdge = !next || !next.word || PARTICLE[next.w];            // 後ろが文の切れ目か助詞
           var nk = (w.match(RE_KANJI) || []).length;
-          if (/^[ァ-ヶー]+$/.test(w) || /^[A-Za-z0-9]+$/.test(w)) { push(w); continue; }
+          if (/^[ァ-ヶー]+$/.test(w)) {
+            /* マイク｜ラ、オフ｜サイド のように、カタカナの語が途中で切れていたら、つないで1語にする */
+            while (list[i + 1] && list[i + 1].word && /^[ァ-ヶー]+$/.test(list[i + 1].w)) { w += list[i + 1].w; i++; }
+            push(w); continue;
+          }
+          if (/^[A-Za-z0-9]+$/.test(w)) { push(w); continue; }
           if (nk >= 2) {
             /* 温暖｜化、観察｜者 のように、漢字1字のしっぽが切れていたら、つないで1語にする */
             if (/^[一-龯々]+$/.test(w) && next && next.word && /^[一-龯]$/.test(next.w)) { w += next.w; i++; }
@@ -379,6 +392,80 @@
       + SAFETY.replace(/\n$/, "");
   }
 
+  /* ---------- 見せるための形（2026-12-28。タネさがしのページと、マイページの「わたしのタネ」が同じものを出すため） ---------- */
+  function escXml(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* ことばの雲のならべ方と字の大きさ。大きい言葉がまん中に来るよう、多い順を左右にふり分ける。fs＝字の大きさ（14〜36）。 */
+  function cloudView(state) {
+    var arr = cloud(state), mid = [], i, max = arr.length ? arr[0].n : 1;
+    for (i = 0; i < arr.length; i++) { if (i % 2) mid.push(arr[i]); else mid.unshift(arr[i]); }
+    return mid.map(function (x) {
+      var fs = 14 + Math.round(22 * Math.sqrt((x.n - 1) / Math.max(1, max - 1 || 1)));
+      return { w: x.w, n: x.n, kind: x.kind, fs: Math.min(fs, 36) };
+    });
+  }
+  /* 地図を、おせない絵（SVGの中身の文字列）として出す。マイページ用。クラス名はタネさがしのページの地図と同じ。 */
+  function mapSvg(topics, W, H) {
+    var L = layout(topics || [], W, H), e = "", n = "";
+    L.nodes.forEach(function (nd) {
+      e += '<line class="edge" x1="' + L.cx + '" y1="' + L.cy + '" x2="' + nd.x + '" y2="' + nd.y + '"/>';
+      nd.words.forEach(function (w) {
+        var wx = Math.max(34, Math.min(L.W - 34, w.x)), wy = Math.max(14, Math.min(L.H - 8, w.y));
+        e += '<line class="wedge" x1="' + nd.x + '" y1="' + nd.y + '" x2="' + wx + '" y2="' + wy + '"/>';
+        n += '<text class="wd" x="' + wx + '" y="' + (wy + 4) + '" text-anchor="middle">' + escXml(w.w) + '</text>';
+      });
+      var below = nd.y <= L.cy + 1, ly = below ? nd.y - nd.r - 8 : nd.y + nd.r + 17;
+      n += '<g class="tp ' + escXml(nd.kind) + '">'
+        + (nd.lit ? '<circle class="glow" cx="' + nd.x + '" cy="' + nd.y + '" r="' + (nd.r + 4) + '"/>' : '')
+        + '<circle class="body" cx="' + nd.x + '" cy="' + nd.y + '" r="' + nd.r + '"/>'
+        + '<text class="cnt" x="' + nd.x + '" y="' + (nd.y + 4.5) + '" text-anchor="middle">' + nd.n + '</text>'
+        + '<text class="lab" x="' + Math.max(56, Math.min(L.W - 56, nd.x)) + '" y="' + ly + '" text-anchor="middle">' + escXml(nd.title) + '</text></g>';
+    });
+    var me = '<g class="me"><circle cx="' + L.cx + '" cy="' + L.cy + '" r="30"/><text x="' + L.cx + '" y="' + (L.cy + 5) + '" text-anchor="middle">わたし</text></g>';
+    return { W: L.W, H: L.H, shown: L.nodes.length, total: (topics || []).length, inner: '<g>' + e + '</g><g>' + n + '</g>' + me };
+  }
+
+  /* ---------- 問いに育てる段（2026-12-28） ----------
+     toi＝{ qs:["","",""], pick:-1〜2, final:"" }。qs＝生徒が書いた問い、pick＝えらんだ問いの番号、final＝AIと話したあとで書きなおした問い。
+     数えない。点もつけない。形がこわれた記録（古い端末・手で書きかえた記録）は、空として読む。 */
+  function cleanToi(t) {
+    return String(t == null ? "" : t).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, RULES.toiMax);
+  }
+  function toiOf(proj) {
+    var src = (proj && proj.toi) || {}, qs = [], i, pick;
+    for (i = 0; i < RULES.toiN; i++) qs.push(cleanToi(Array.isArray(src.qs) ? src.qs[i] : ""));
+    pick = (typeof src.pick === "number" && src.pick >= 0 && src.pick < RULES.toiN && Math.floor(src.pick) === src.pick && qs[src.pick]) ? src.pick : -1;
+    return { qs: qs, pick: pick, final: cleanToi(src.final) };
+  }
+  /* いまの問い＝書きなおした問いがあればそれ、なければえらんだ問い。どちらも無ければ空。 */
+  function toiNow(proj) {
+    var t = toiOf(proj);
+    return t.final || (t.pick >= 0 ? t.qs[t.pick] : "");
+  }
+  /* AIに貼る文。問いが1つも書かれていなければ空（ボタンは出さない）。 */
+  function toiPrompt(topic, proj) {
+    var t = toiOf(proj), title = cleanTitle(topic), list = t.qs.filter(Boolean);
+    if (!title || (!list.length && !t.final)) return "";
+    var pick = t.pick >= 0 ? t.qs[t.pick] : (list.length === 1 ? list[0] : "");
+    return "あなたは、中学生のわたしの探求のパートナーです。\n"
+      + "わたしが掘りたい話題：「" + title + "」\n"
+      + (list.length ? "わたしが書いた問い：\n" + list.map(function (q, i) { return (i + 1) + ". " + q; }).join("\n") + "\n" : "")
+      + (pick ? "この中で、いちばん調べてみたい問い：「" + pick + "」\n"
+              : (list.length ? "いちばん調べてみたい問いは、まだえらんでいない。最初に、どれにするかをわたしに聞く。\n" : ""))
+      + (t.final ? "いま書きなおしている問い：「" + t.final + "」（ここから、さらにしぼりたい）\n" : "")
+      + "【たのみたいこと】\n"
+      + "この問いを、中学生のわたしが自分で調べたり、ためしたりできる大きさにしぼりたい。そのための質問だけをしてほしい。\n"
+      + "【約束（必ず守る）】\n"
+      + "・日本語で話す。むずかしい言葉は使わない。あなたの1回の発言は3文まで。前置きはしない。\n"
+      + "・答えを教えない。問いの答え、答えにつながる知識や説明は、あなたが出さない。\n"
+      + "・わたしの問いを、あなたが書きなおさない。しぼった問いの文も、あなたは出さない。新しい問いは、わたしが自分の言葉で書く。\n"
+      + "・質問は1回に1つだけ。聞くのは、たとえば次のこと。どこの、だれの、いつの話にするか。何と何をくらべるか。何を見たり数えたりすれば分かりそうか。何日あればできそうか。家や学校にある物でできるか。\n"
+      + "・わたしの問いを、よい・わるいで言わない。点もつけない。\n"
+      + "・わたしが「わからない」と言ったら、答えではなく、えらべる形の質問にする（「AとBなら、どちらに近い？」のように）。\n"
+      + "・質問を3回から5回したら、「いまの問いを、1文で書いてみて」と言う。わたしが書いたら、その文を一字も変えずにくり返して、「この問いでいく？ もう少ししぼる？」と聞く。\n"
+      + "・わたしが「この問いでいく」と言ったら、「タネさがしのページにもどって、4に書いておこう」と言って、そこで終わる。\n"
+      + SAFETY.replace(/\n$/, "");
+  }
+
   /* 道筋の進み具合。proj＝{goal, steps:{make:[{done,memo}],…}}。できた段の数は、足すだけ。 */
   function progress(proj, goalId) {
     var g = goalById(goalId), arr = (proj && proj.steps && proj.steps[goalId]) || [], done = 0;
@@ -411,7 +498,8 @@
         ] }
       ],
       pick: "アリの行列",
-      proj: { "アリの行列": { goal: "make", steps: { make: [{ done: true, memo: "アリを観察したい人が、行列をこわさずに近くで見られなくてこまっている" }, { done: true, memo: "とう明な道を3つかいた" }] } } }
+      proj: { "アリの行列": { toi: { qs: ["アリは、どうやって行列の道を決めるの？", "えさを動かしたら、行列はどうなる？", "雨の日もアリは行列を作る？"], pick: 1, final: "えさを30cm動かすと、アリの行列は何分で新しい道になる？" },
+        goal: "make", steps: { make: [{ done: true, memo: "アリを観察したい人が、行列をこわさずに近くで見られなくてこまっている" }, { done: true, memo: "とう明な道を3つかいた" }] } } }
     };
   }
 
@@ -421,6 +509,8 @@
     pickMix: pickMix, makeRound: makeRound, buildPrompt: buildPrompt, looksLikePrompt: looksLikePrompt,
     extractQuotes: extractQuotes, parseRecord: parseRecord, isQuestion: isQuestion, tokens: tokens,
     summarize: summarize, cloud: cloud, layout: layout, goalById: goalById, stepPrompt: stepPrompt, progress: progress,
+    cleanToi: cleanToi, toiOf: toiOf, toiNow: toiNow, toiPrompt: toiPrompt,
+    cloudView: cloudView, mapSvg: mapSvg,
     demoState: demoState, SAFETY: SAFETY, HINT: HINT
   };
 });
