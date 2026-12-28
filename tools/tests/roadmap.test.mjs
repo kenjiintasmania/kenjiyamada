@@ -50,6 +50,11 @@ ok('枠の名前に「伴走役」を使わない（教師はいつも伴走役�
   assert.ok(!txt.includes('ことばの雲'));
   assert.ok(txt.includes('ワードクラウド'));
 });
+ok('「わたしのタネ」「話のタネ」は、ワードクラウドの解説（副題）だけの言葉。先生用のページでは物の名前に使わない（2026-12-28 先生の直し）', () => {
+  const txt = JSON.stringify(R.BOXES) + JSON.stringify(S.STAGES);
+  assert.ok(!txt.includes('わたしのタネ'));
+  assert.ok(!txt.includes('話のタネ'));
+});
 ok('枠は 2本 × 5つの時期 に1つずつ。中の「やること」は1〜4行で、短い', () => {
   assert.equal(R.BOXES.length, 10);
   R.LANES.forEach(l => R.PHASES.forEach(p => assert.equal(R.BOXES.filter(b => b.lane === l.id && b.phase === p.id).length, 1, l.id + '/' + p.id)));
