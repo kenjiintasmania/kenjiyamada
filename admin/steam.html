@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>STEAM ロードマップ｜先生用</title>
+<title>STEAM 進捗状況表｜先生用</title>
 <!--
-  先生用「STEAM ロードマップ」（先生の依頼 2026-12-28）
+  先生用「STEAM 進捗状況表」（先生の依頼 2026-12-28）
     「STEAMは教師用マニュアルも必要　マニュアルを兼ねた進捗状況表がほしい
       英語アプリのクラス表示とは別に、クラス全体/学校全体にどこまで指導したかというフローチャート/ロードマップ」
-  ・学校全体＝たてが段、よこがクラスの表。マスをおすと きょう の日付が入り、もう一度おすと消える。
-  ・クラス別＝そのクラスのフローチャート。「次はここ」が分かる。
-  ・段の名前をおすと、指導の中身（ねらい・伝えること・見せる画面・先生が話す所・済みの目安）が開く＝マニュアル。
+    同じ日の返事：「クラス別は開けば具体的で担任が助かってよい　学年別はクリア状況表示一覧にして開かないほうがいい
+      そして、やはりロードマップというページが別にほしい」→ 横長のロードマップは admin/roadmap.html（別のページ）。
+  ・学年別＝たてが段、よこがクラス（学年ごとにまとめる）のクリア状況の一覧。見るだけ。マニュアルは開かない・日付も入れない。
+    クラスの名前をおすと、そのクラスの「クラス別」に移る。
+  ・クラス別＝そのクラスのフローチャート。「次はここ」が分かる。実施日はここで入れる（「きょう実施した」・もう一度で取り消し）。
+    段の名前をおすと、指導の中身（ねらい・伝えること・見せる画面・先生が話す所・済みの目安）が開く＝マニュアル。
+  ・steam.html#s=段のしるし で開くと、クラス別でその段のマニュアルを開いた形になる（ロードマップのページからのリンク用）。
   ・段の中身は admin/steam_data.js の1枚だけ。記録の決まりは admin/steam_core.js（試験は tools/tests/steam_core.test.mjs）。
   ・記録は、この端末の中だけ（localStorage）。どこにも送らない。GAS もシートも使わない。書き出し（ファイル）と読みこみで持ち運ぶ。
     シートで共有する形の設計は admin/steam_core.js の頭に書いた（まだ入れていない）。
@@ -58,7 +62,7 @@
   .tag.soon{border-style:dashed;border-color:#9a968c;color:#4a4c52;background:#efede6;font-weight:700}
   .tag.kari{border-style:dashed}
 
-  /* 学校全体の表 */
+  /* 学年別の一覧（見るだけ） */
   .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
   table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
   th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -81,7 +85,12 @@
   td.n b{color:var(--ink);font-size:15px}
   tfoot td,tfoot th{background:#efede6;font-weight:700;border-bottom:0;text-align:center;font-size:13px}
   tfoot th.st{background:#efede6}
-  tr.man>td{background:var(--cell);padding:0;position:static}
+  span.stb{min-height:0;padding:4px 0}
+  span.cell{display:inline-flex;align-items:center;justify-content:center;min-height:34px}
+  thead th.gh{background:#e3dfd3}
+  .gb{border-left:2px solid #bdb9ad}
+  button.ch{display:block;width:100%;border:0;background:none;min-height:44px;padding:2px 4px;font-size:13px;font-weight:700;color:var(--lk)}
+  button.ch small{color:var(--sub)}
   .empty{padding:18px 14px;font-size:14.5px}
 
   /* クラスの一覧を直す */
@@ -156,6 +165,7 @@
   @media print{
     body{background:#fff}
     .tools,.bar,#msg,#cls,.sec.io,.car,button.sm,.chips{display:none!important}
+    button.ch{color:var(--ink)}
     thead th,th.st,td.st{position:static}
     .scroll{overflow:visible;border:0}
     .nd,.g,tr{break-inside:avoid}
@@ -166,10 +176,11 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>STEAM ロードマップ</h1>
-    <p>先生用｜どこまで指導したか（クラス別・学校全体）と、段ごとの指導の中身</p>
+    <h1>STEAM 進捗状況表</h1>
+    <p>先生用｜どこまで指導したか（学年別・クラス別）と、段ごとの指導の中身</p>
   </header>
   <div class="tools"><span>先生用のほかのページ：</span>
+    <a href="roadmap.html" target="_blank" rel="noopener">STEAM ロードマップ（横長の図）</a>
     <a href="seito.html" target="_blank" rel="noopener">生徒のようす</a>
     <a href="race.html" target="_blank" rel="noopener">この7日間レース</a>
     <a href="index.html" target="_blank" rel="noopener">受付の管理</a>
@@ -181,7 +192,7 @@
 
   <div class="bar">
     <div class="tabs" role="group" aria-label="表示の切りかえ">
-      <button type="button" id="tabAll" aria-pressed="true">学校全体</button>
+      <button type="button" id="tabAll" aria-pressed="true">学年別</button>
       <button type="button" id="tabOne" aria-pressed="false">クラス別</button>
     </div>
     <div class="sp">
@@ -226,7 +237,7 @@
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script src="steam_data.js?v=1"></script>
-<script src="steam_core.js?v=1"></script>
+<script src="steam_core.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -295,43 +306,58 @@
     return h + "</div>";
   }
 
-  /* ---- 学校全体（表） ---- */
+  /* ---- 学年別（クリア状況の一覧。見るだけ。マニュアルは開かない・日付も入れない） ---- */
+  function stageLabel(s) {
+    return '<span class="stb"><span class="no">' + D.noOf(s.id) + '</span><span class="nm">' + esc(s.short) + " " + tags(s) + "</span></span>";
+  }
   function renderAll() {
-    var cs = state.classes, n = cs.length, h = "";
-    h += '<p class="lead">たてが段、よこがクラスです。<b>マスをおすと、きょうの日付が入ります。もう一度おすと消えます。</b>段の名前をおすと、指導の中身が開きます。</p>';
-    h += '<div class="scroll"><table><thead><tr><th class="st" scope="col">段</th>';
-    cs.forEach(function (c) { h += '<th scope="col">' + esc(c.name) + "<small>" + C.countClass(state, c.id, IDS) + " / " + IDS.length + " 段</small></th>"; });
-    h += (n ? '<th class="n" scope="col">済みのクラス</th>' : '<th scope="col" style="text-align:left;font-weight:400">クラスがまだありません</th>') + "</tr></thead><tbody>";
+    var gs = C.groupByGrade(state), cs = [], first = {}, n = state.classes.length, h = "";
+    gs.forEach(function (g) { g.classes.forEach(function (c, i) { cs.push(c); if (!i) first[c.id] = true; }); });
+    var showG = gs.length > 1 || (gs.length === 1 && gs[0].key !== "");
+    var gb = function (c) { return showG && first[c.id] ? " gb" : ""; };
+    h += '<p class="lead"><b>学年ごとの、クリア状況の一覧です（見るだけ）。</b>実施日を入れるのと、段の中身を読むのは「クラス別」で。' + (n ? "クラスの名前をおすと、そのクラスに移ります。" : "") + "</p>";
+    h += '<div class="scroll"><table><thead>';
+    if (showG) {
+      h += '<tr><th class="st" scope="col" rowspan="2">段</th>';
+      gs.forEach(function (g) { h += '<th class="gh gb" scope="colgroup" colspan="' + g.classes.length + '">' + esc(g.label) + "<small>" + g.classes.length + " クラス</small></th>"; });
+      h += '<th class="n gb" scope="col" rowspan="2">済みのクラス</th></tr><tr>';
+    } else h += '<tr><th class="st" scope="col">段</th>';
+    cs.forEach(function (c) {
+      h += '<th scope="col" class="' + gb(c).trim() + '"><button type="button" class="ch" data-act="go" data-c="' + c.id + '" aria-label="' + esc(c.name) + ' のクラス別に移る">' + esc(c.name) +
+        "<small>" + C.countClass(state, c.id, IDS) + " / " + IDS.length + " 段</small></button></th>";
+    });
+    if (!showG) h += n ? '<th class="n" scope="col">済みのクラス</th>' : '<th scope="col" style="text-align:left;font-weight:400">クラスがまだありません</th>';
+    h += "</tr></thead><tbody>";
     var nexts = {}; cs.forEach(function (c) { nexts[c.id] = C.nextOf(state, c.id, IDS); });
     D.GROUPS.forEach(function (g) {
       h += '<tr class="grp"><th colspan="' + (n + 2) + '" scope="colgroup">' + esc(g.name) + "<small>" + esc(g.lead) + "</small></th></tr>";
       D.stagesOf(g.id).forEach(function (s) {
-        h += '<tr><td class="st">' + stageBtn(s, true) + "</td>";
+        h += '<tr><th class="st" scope="row">' + stageLabel(s) + "</th>";
         cs.forEach(function (c) {
           var d = C.dayAt(state, c.id, s.id), nx = !d && nexts[c.id] === s.id;
-          h += '<td class="c"><button type="button" class="cell' + (d ? " on" : nx ? " nx" : "") + '" data-act="tg" data-c="' + c.id + '" data-s="' + s.id + '" aria-pressed="' + (d ? "true" : "false") +
-            '" aria-label="' + esc(c.name + "・" + s.short + "・" + (d ? fmt(d) + " 実施" : nx ? "まだ（次はここ）" : "まだ")) + '">' + (d ? esc(fmt(d)) : nx ? "次" : "・") + "</button></td>";
+          h += '<td class="c' + gb(c) + '"><span class="cell' + (d ? " on" : nx ? " nx" : "") + '" title="' + esc(c.name + "・" + s.short + "・" + (d ? fmt(d) + " 実施" : nx ? "まだ（次はここ）" : "まだ")) + '">' +
+            (d ? esc(fmt(d)) : nx ? "次" : "・") + "</span></td>";
         });
-        h += n ? '<td class="n"><b>' + C.countStage(state, s.id) + "</b> / " + n + "</td>" : (s === D.STAGES[0] ? '<td class="empty"><button type="button" class="pri" data-act="cls">クラスを足す</button></td>' : "<td></td>");
+        h += n ? '<td class="n' + (showG ? " gb" : "") + '"><b>' + C.countStage(state, s.id) + "</b> / " + n + "</td>" : (s === D.STAGES[0] ? '<td class="empty"><button type="button" class="pri" data-act="cls">クラスを足す</button></td>' : "<td></td>");
         h += "</tr>";
-        if (allOpen || opened[s.id]) h += '<tr class="man"><td colspan="' + (n + 2) + '">' + manual(s) + "</td></tr>";
       });
     });
     h += "</tbody>";
     if (n) {
       h += '<tfoot><tr><th class="st" scope="row">済みの段</th>';
-      cs.forEach(function (c) { h += "<td>" + C.countClass(state, c.id, IDS) + " / " + IDS.length + "</td>"; });
-      h += "<td></td></tr></tfoot>";
+      cs.forEach(function (c) { h += '<td class="' + gb(c).trim() + '">' + C.countClass(state, c.id, IDS) + " / " + IDS.length + "</td>"; });
+      h += '<td class="' + (showG ? "gb" : "") + '"></td></tr></tfoot>';
     }
     h += "</table></div>";
-    if (!n) h += '<p class="lead" style="margin-top:10px">クラスを足さなくても、段の名前をおせば、マニュアルとして読めます。</p>';
+    if (n && gs.length && gs[gs.length - 1].key === "" && showG) h += '<p class="lead" style="margin-top:10px">「そのほか」は、名前から学年が読めなかったクラスです（「2年1組」「2-1」「中2」のように、頭に学年を書くと学年にまとまります）。</p>';
+    if (!n) h += '<p class="lead" style="margin-top:10px">クラスを足さなくても、「クラス別」で段の名前をおせば、マニュアルとして読めます。</p>';
     return h;
   }
 
   /* ---- クラス別（フローチャート） ---- */
   function node(s, c, nextId) {
     var d = c ? C.dayAt(state, c.id, s.id) : "", nx = c && !d && nextId === s.id, on = allOpen || opened[s.id];
-    var h = '<div class="nd' + (d ? " on" : "") + (nx ? " nx" : "") + (s.app === "soon" ? " soon" : "") + '"><div class="hd">' + stageBtn(s, false) + "</div>";
+    var h = '<div id="nd_' + s.id + '" class="nd' + (d ? " on" : "") + (nx ? " nx" : "") + (s.app === "soon" ? " soon" : "") + '"><div class="hd">' + stageBtn(s, false) + "</div>";
     h += '<div class="ft">';
     if (c) {
       if (d) h += '<span class="dn">✓ ' + esc(fmt(d)) + ' 実施</span><button type="button" class="sm" data-act="tg" data-c="' + c.id + '" data-s="' + s.id + '">取り消す</button>';
@@ -352,7 +378,7 @@
           (ns ? "｜次：" + D.noOf(nx) + " " + esc(ns.short) : "｜ひとまわり済み") + "</span></button>";
       });
       h += "</div>";
-      h += '<p class="lead"><b>' + esc(c.name) + "</b> のロードマップです。済んだ段で「きょう実施した」をおします。前の日付を入れるときは、段の名前をおして中の「実施日」から。</p>";
+      h += '<p class="lead"><b>' + esc(c.name) + "</b> の進み具合です。済んだ段で「きょう実施した」をおします。前の日付を入れるときは、段の名前をおして中の「実施日」から。</p>";
     } else {
       h += '<p class="lead">クラスがまだありません。<button type="button" class="sm pri" data-act="cls">クラスを足す</button>　足さなくても、段の名前をおせば、マニュアルとして読めます。</p>';
     }
@@ -389,6 +415,7 @@
     $("tabAll").setAttribute("aria-pressed", view === "all" ? "true" : "false");
     $("tabOne").setAttribute("aria-pressed", view === "one" ? "true" : "false");
     $("btnOpen").textContent = allOpen ? "マニュアルをぜんぶ閉じる" : "マニュアルをぜんぶ開く";
+    $("btnOpen").hidden = view === "all";       /* 学年別では、マニュアルは開かない */
     $("view").innerHTML = view === "all" ? renderAll() : renderOne();
     renderCls();
     $("btnBack").hidden = !lsGet(C.BAK);
@@ -407,6 +434,7 @@
       var again2 = document.querySelector('[data-act="tg"][data-c="' + cid + '"][data-s="' + sid + '"]'); if (again2) again2.focus();
     }
     else if (act === "pick") { cur = cid; render(); }
+    else if (act === "go") { cur = cid; view = "one"; render(); }
     else if (act === "cls") { showCls(true); }
     else if (act === "mv") { commit(C.moveClass(state, cid, Number(b.getAttribute("data-d")), today())); }
     else if (act === "rm") {
@@ -438,7 +466,8 @@
   $("tabOne").addEventListener("click", function () { view = "one"; render(); });
   $("btnCls").addEventListener("click", function () { showCls($("cls").hidden); });
   $("btnOpen").addEventListener("click", function () { allOpen = !allOpen; opened = {}; render(); });
-  $("btnPrint").addEventListener("click", function () { if (!allOpen) { allOpen = true; opened = {}; render(); } window.print(); });
+  /* 印刷：学年別は一覧だけ。クラス別は、マニュアルをぜんぶ開いてから。 */
+  $("btnPrint").addEventListener("click", function () { if (view === "one" && !allOpen) { allOpen = true; opened = {}; render(); } window.print(); });
   $("addForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var r = C.addClass(state, $("addName").value, today());
@@ -483,9 +512,13 @@
     state = readState(); render();
   });
 
+  /* ロードマップのページから「#s=段のしるし」で来たときは、クラス別でその段を開いて見せる。 */
+  var hm = /^#s=([A-Za-z0-9_]+)$/.exec((window.location && window.location.hash) || ""), jump = hm && D.stageById(hm[1]) ? hm[1] : "";
+  if (jump) { view = "one"; opened[jump] = true; }
   lsGet(C.KEY);
   if (!canSave) noSave();
   render();
+  if (jump) { var je = $("nd_" + jump); if (je && je.scrollIntoView) je.scrollIntoView(); }
 })();
 </script>
 </body>

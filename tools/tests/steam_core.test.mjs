@@ -1,10 +1,11 @@
-/* tools/tests/steam_core.test.mjs ─ STEAM ロードマップ（先生用）の決まりのテスト（ブラウザ不要）
+/* tools/tests/steam_core.test.mjs ─ STEAM 進捗状況表（先生用。admin/steam.html）の決まりのテスト（ブラウザ不要）
  * 使い方：node tools/tests/steam_core.test.mjs
  *
  * 守りたいこと：
  *   ・先生の骨組みの7段は、先生の言葉のまま、先生のならびで入っている（2026-12-28）。
  *   ・「見せる画面」の行き先は、ほんとうにあるページ。アプリにまだ無い段は「準備中」と分かる。
- *   ・記録はクラス単位の実施日とメモだけ。マスは おして入り、もう一度おして消える。
+ *   ・記録はクラス単位の実施日とメモだけ。おして入り、もう一度おして消える（入れるのはクラス別）。
+ *   ・学年別は、クリア状況の一覧。見るだけで、マニュアルは開かない（先生の返事 2026-12-28）。
  *   ・読みこみは消さずに足す。こわれたファイルでも、いまの記録はこわれない。
  *   ・ページは どこにも送らない。合言葉は無い。生徒のトップに入口を出さない。
  *   ・画面の文が、クラスが無いとき・あるときの両方で作れる（かんたんな作りものの画面で動かす）。
@@ -204,6 +205,18 @@ ok('読みこみのメモ：こちらが空なら入る。両方にあれば、�
   assert.equal(m.added.memos, 2);
   assert.equal(C.merge(m.state, other, T0).added.memos, 0);
 });
+ok('学年でまとめる：名前の頭から学年を読む。読めない名前は「そのほか」で最後', () => {
+  const g = (x) => C.gradeOf(x);
+  assert.deepEqual(['2年1組', '２年A組', '三年2組', '2-1', '2A', '２の３', '1年'].map(g), ['2', '2', '3', '2', '2', '2', '1']);
+  assert.deepEqual(['中2', '高1', '中学2年B組'].map(g), ['中2', '高1', '中2']);
+  assert.deepEqual(['1組', '英語講座', '3', '', '7年', '<b>'].map(g), ['', '', '', '', '', '']);
+  let s = C.empty(); ['3年1組', '1年2組', '探求講座', '1年1組', '2年1組'].forEach(x => { s = C.addClass(s, x, T0).state; });
+  const gs = C.groupByGrade(s);
+  assert.deepEqual(gs.map(x => x.label), ['1年', '2年', '3年', 'そのほか']);
+  assert.deepEqual(gs[0].classes.map(c => c.name), ['1年2組', '1年1組']);      // まとまりの中は、一覧のならびのまま
+  assert.equal(gs.reduce((a, x) => a + x.classes.length, 0), 5);              // 1クラスも落とさない
+  assert.deepEqual(C.groupByGrade(C.empty()), []);
+});
 ok('日付の見せ方：ことしは 月/日、ちがう年は年つき', () => {
   assert.equal(C.fmtDay('2026-12-08', 2026), '12/8'); assert.equal(C.fmtDay('2025-04-01', 2026), '2025/4/1'); assert.equal(C.fmtDay('x', 2026), '');
   assert.equal(C.dayOf(new Date(2027, 0, 5, 23, 59)), '2027-01-05');
@@ -232,42 +245,71 @@ ok('生徒のトップに入口を出していない。生徒ひとりずつの�
 });
 
 /* かんたんな作りものの画面で、ページの中の文を動かす（ブラウザの代わり。見た目は確かめられない）。 */
-function boot(saved) {
+function boot(saved, hash) {
   const store = new Map(Object.entries(saved || {})), els = {}, handlers = {}, wh = {};
   const el = (id) => els[id] || (els[id] = { id, hidden: false, innerHTML: '', textContent: '', value: '', className: '', files: null, attrs: {},
     setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
     addEventListener(t, f) { (this.h = this.h || {})[t] = f; }, focus() {}, click() {} });
   const document = { getElementById: el, activeElement: null, querySelector: () => null, body: { appendChild() {} },
     addEventListener(t, f) { handlers[t] = f; }, createElement: () => el('_tmp') };
-  const window = { SteamData: D, SteamCore: C, confirm: () => true, print() {}, addEventListener(t, f) { wh[t] = f; } };
+  const window = { SteamData: D, SteamCore: C, confirm: () => true, print() { window.printed = (window.printed || 0) + 1; }, addEventListener(t, f) { wh[t] = f; }, location: { hash: hash || '' } };
   const localStorage = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => { store.delete(k); } };
   vm.runInNewContext(SCRIPT, { window, document, localStorage, Date, JSON, String, Number, Math, Object, Array, setTimeout, URL: {}, Blob: function () {}, FileReader: function () {} });
   const press = (attrs) => handlers.click({ target: { closest: () => ({ getAttribute: k => (k in attrs ? attrs[k] : null) }) } });
   const change = (attrs, value) => handlers.change({ target: { value, getAttribute: k => (k in attrs ? attrs[k] : null) } });
   return { els, el, store, press, change, html: () => els.view.innerHTML, state: () => C.clean(JSON.parse(store.get(C.KEY) || 'null')) };
 }
-ok('クラスが無くても、14段がならび、マニュアルとして読める', () => {
+ok('クラスが無くても、14段がならぶ。クラス別では、マニュアルとして読める', () => {
   const p = boot();
   D.STAGES.forEach(s => assert.ok(p.html().includes(s.short), s.id));
   assert.ok(!/undefined|NaN|\[object/.test(p.html()));
   assert.ok(p.html().includes('クラスがまだありません'));
+  p.els.tabOne.h.click();
   p.els.btnOpen.h.click();
   D.STAGES.forEach(s => { assert.ok(p.html().includes('id="mn_' + s.id + '"'), s.id); assert.ok(p.html().includes(s.aim), s.id); });
   assert.ok(p.html().includes('まだ誰も試していません'));
   assert.ok(p.html().includes('準備中'));
   assert.ok(!/undefined|NaN|\[object/.test(p.html()));
 });
-ok('学校全体：マスをおすと日付が入って残り、もう一度おすと消える。「もとにもどす」で もどる', () => {
+ok('学年別：クリア状況の一覧。見るだけで、マニュアルも開かず、日付も入れない。学年ごとにまとまる', () => {
   const p = boot();
-  p.el('addName').value = '2年1組'; p.els.addForm.h.submit({ preventDefault() {} });
-  p.el('addName').value = '2年2組'; p.els.addForm.h.submit({ preventDefault() {} });
-  assert.deepEqual(p.state().classes.map(c => c.name), ['2年1組', '2年2組']);
-  assert.ok(p.html().includes('2年1組') && p.html().includes('済みのクラス'));
+  ['2年1組', '3年1組', '2年2組'].forEach(x => { p.el('addName').value = x; p.els.addForm.h.submit({ preventDefault() {} }); });
+  assert.deepEqual(p.state().classes.map(c => c.name), ['2年1組', '3年1組', '2年2組']);
+  let h = p.html();
+  assert.ok(h.includes('クリア状況の一覧') && h.includes('済みのクラス'));
+  assert.ok(!h.includes('data-act="open"'), '学年別で、マニュアルを開くボタンが出ている');
+  assert.ok(!h.includes('data-act="tg"'), '学年別で、日付を入れるボタンが出ている');
+  assert.ok(!h.includes('id="mn_') && !h.includes('type="date"'));
+  assert.equal(p.els.btnOpen.hidden, true);
+  assert.equal((h.match(/class="gh gb"/g) || []).length, 2);                 // 2年・3年
+  assert.ok(h.indexOf('2年2組') < h.indexOf('3年1組'), '学年ごとにまとまっていない');
+  /* 「マニュアルをぜんぶ開く」をおしても、学年別には出ない。印刷も一覧のまま。 */
+  p.els.btnOpen.h.click(); assert.ok(!p.html().includes('id="mn_')); p.els.btnOpen.h.click();
+  p.els.btnPrint.h.click(); assert.ok(!p.html().includes('id="mn_'));
+  /* 実施日はクラス別で入れる。入れたものは、学年別の一覧に出る。 */
+  p.press({ 'data-act': 'go', 'data-c': 'c1' });
+  assert.ok(p.html().includes('<b>2年1組</b> の進み具合') && p.html().includes('data-act="tg"'));
+  assert.equal(p.els.btnOpen.hidden, false);
   p.press({ 'data-act': 'tg', 'data-c': 'c1', 'data-s': 'literacy' });
   const day = C.dayOf(new Date());
   assert.equal(C.dayAt(p.state(), 'c1', 'literacy'), day);
-  assert.ok(p.html().includes('class="cell on"'));
-  assert.ok(p.html().includes('<b>1</b> / 2'));
+  p.els.tabAll.h.click(); h = p.html();
+  assert.ok(h.includes('class="cell on"') && h.includes('<b>1</b> / 3'));
+  assert.ok(h.includes('class="cell nx"'));
+  assert.ok(!/undefined|NaN|\[object/.test(h));
+});
+ok('学年が読めない名前だけのときは、学年の見出しを出さない（表はそのまま読める）', () => {
+  const p = boot();
+  ['A組', 'B組'].forEach(x => { p.el('addName').value = x; p.els.addForm.h.submit({ preventDefault() {} }); });
+  assert.ok(!p.html().includes('class="gh gb"') && p.html().includes('A組') && p.html().includes('済みのクラス'));
+  p.el('addName').value = '1年1組'; p.els.addForm.h.submit({ preventDefault() {} });
+  assert.ok(p.html().includes('そのほか') && p.html().indexOf('1年1組') < p.html().indexOf('A組'));
+});
+ok('クラス別：おすと日付が入って残り、もう一度おすと消える。「もとにもどす」で もどる。日付も直せる', () => {
+  const p = boot({ [C.KEY]: JSON.stringify(two()), [C.UI]: JSON.stringify({ view: 'one', cur: 'c1' }) });
+  p.press({ 'data-act': 'tg', 'data-c': 'c1', 'data-s': 'literacy' });
+  const day = C.dayOf(new Date());
+  assert.equal(C.dayAt(p.state(), 'c1', 'literacy'), day);
   p.press({ 'data-act': 'tg', 'data-c': 'c1', 'data-s': 'literacy' });
   assert.equal(C.dayAt(p.state(), 'c1', 'literacy'), '');
   assert.ok(p.els.msg.innerHTML.includes('もとにもどす'));
@@ -276,6 +318,13 @@ ok('学校全体：マスをおすと日付が入って残り、もう一度お�
   p.change({ 'data-day': 'c2', 'data-s': 'modes' }, '2026-11-05');
   assert.equal(C.dayAt(p.state(), 'c2', 'modes'), '2026-11-05');
   assert.ok(!/undefined|NaN|\[object/.test(p.html()));
+});
+ok('ロードマップから「#s=段」で来ると、クラス別でその段のマニュアルが開いている。知らない段は何もしない', () => {
+  const p = boot(null, '#s=tane_start');
+  assert.ok(p.html().includes('id="mn_tane_start"') && p.html().includes('id="nd_tane_start"'));
+  assert.ok(!p.html().includes('id="mn_literacy"'));
+  const q = boot(null, '#s=zzz"><b>');
+  assert.ok(!q.html().includes('id="mn_') && q.html().includes('クリア状況の一覧'));
 });
 ok('クラス別：フローチャートに「次はここ」が出る。2本ならびと、もどる矢印がある', () => {
   let s = two(); s = C.toggle(s, 'c1', 'literacy', T0);
@@ -287,7 +336,7 @@ ok('クラス別：フローチャートに「次はここ」が出る。2本な
   assert.ok(h.includes('class="fork"') && h.includes('class="back"') && h.includes('にもどって'));
   assert.ok(h.includes('✓ ') && h.includes('取り消す'));
   p.press({ 'data-act': 'pick', 'data-c': 'c2' });
-  assert.ok(p.html().includes('<b>2年2組</b> のロードマップ'));
+  assert.ok(p.html().includes('<b>2年2組</b> の進み具合'));
   p.press({ 'data-act': 'rm', 'data-c': 'c2' });
   assert.deepEqual(p.state().classes.map(c => c.name), ['2年1組']);
   assert.ok(!/undefined|NaN|\[object/.test(p.html()));
@@ -297,6 +346,7 @@ ok('メモは打つと残り、クラスの名前に記号が入っても画面�
   p.el('addName').value = '<b>"1組"</b>'; p.els.addForm.h.submit({ preventDefault() {} });
   assert.ok(!p.html().includes('<b>"1組"')); assert.ok(p.html().includes('&lt;b&gt;'));
   p.change({ 'data-memo': 'literacy' }, '</textarea><script>x</script>');
+  p.els.tabOne.h.click();
   p.press({ 'data-act': 'open', 'data-s': 'literacy' });
   assert.equal(p.state().memo.literacy, '</textarea><script>x</script>');
   assert.ok(!p.html().includes('<script>x'));

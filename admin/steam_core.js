@@ -1,4 +1,4 @@
-/* admin/steam_core.js ─ STEAM ロードマップ（先生用）の記録の決まり（画面を持たない。試験は tools/tests/steam_core.test.mjs）
+/* admin/steam_core.js ─ STEAM 進捗状況表（先生用。admin/steam.html）の記録の決まり（画面を持たない。試験は tools/tests/steam_core.test.mjs）
  * ------------------------------------------------------------------
  * ■ 何を残すか
  *   ・クラスの一覧（先生が自分で足す。学年と組は導入先ごとにちがうので、ここでは決めない）。
@@ -191,12 +191,38 @@
     return { state: touch(s, today), added: added };
   }
 
+  /* ---- 学年でまとめる（学年別の一覧のため） ----
+     クラスの名前の頭から学年を読む。「2年1組」「２年A組」「三年2組」「2-1」「2A」「中2」「高1」は読める。
+     「1組」「英語講座」のように学年が分からない名前は ""（そのほか）。名前の付け方は先生の自由なので、読めなくても何も失わない。 */
+  var KANJI = { "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6 };
+  function gradeOf(name) {
+    var s = String(name == null ? "" : name).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[Ａ-Ｚａ-ｚ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\s+/g, "");
+    var m = /^(中|高|小)?(?:学|校)?([1-6一二三四五六])(年|[-‐－−ー・の]|[A-Za-z]|$)?/.exec(s);
+    if (!m) return "";
+    if (!m[1] && m[3] === undefined) return "";      /* 「1組」「3」など：学年とは決められない */
+    if (!m[1] && m[3] === "") return "";
+    var n = KANJI[m[2]] || Number(m[2]);
+    return (m[1] || "") + n;
+  }
+  function gradeLabel(key) { return !key ? "そのほか" : /^[1-6]$/.test(key) ? key + "年" : key; }
+  /* 返すのは [{ key, label, classes:[…] }]。学年の小さい順、学年が読めないクラスは最後。まとまりの中は、クラスの一覧のならびのまま。 */
+  function groupByGrade(state) {
+    var map = {}, keys = [];
+    (state.classes || []).forEach(function (c) { var k = gradeOf(c.name); if (!map[k]) { map[k] = []; keys.push(k); } map[k].push(c); });
+    var num = function (k) { return k ? Number(k.slice(-1)) : 99; }, pre = function (k) { return k.length > 1 ? "小中高".indexOf(k.charAt(0)) + 1 : 0; };
+    keys.sort(function (a, b) { return (pre(a) - pre(b)) || (num(a) - num(b)); });
+    if (map[""]) { keys = keys.filter(function (k) { return k !== ""; }); keys.push(""); }
+    return keys.map(function (k) { return { key: k, label: gradeLabel(k), classes: map[k] }; });
+  }
+
   return {
     KEY: KEY, BAK: BAK, UI: UI, NAME_MAX: NAME_MAX, MEMO_MAX: MEMO_MAX, CLASS_MAX: CLASS_MAX,
     isDay: isDay, dayOf: dayOf, fmtDay: fmtDay, cleanName: cleanName, empty: empty, clean: clean,
     classById: classById, classByName: classByName, addClass: addClass, renameClass: renameClass, removeClass: removeClass, moveClass: moveClass,
     dayAt: dayAt, setDay: setDay, toggle: toggle, setMemo: setMemo,
     countClass: countClass, countStage: countStage, nextOf: nextOf, totalMarks: totalMarks,
+    gradeOf: gradeOf, gradeLabel: gradeLabel, groupByGrade: groupByGrade,
     exportText: exportText, exportName: exportName, parseImport: parseImport, merge: merge
   };
 });
