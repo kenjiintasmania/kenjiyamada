@@ -22,6 +22,11 @@
    「＝ か V か」（2026-12-26）：日本語のお題を見て、先に枠（＝／V）を1キーでえらび、すぐ英文を打つ練習。
      えらぶ「はやさ」と「正確さ」を同じ2本のバーで出す。減点は無い。ピラミッドの形と面積には入れない。
      数えかたは typing/eqv_core.js、お題と枠は typing/data/course1.js の odai・frame（お題は仮。枠は 9・10・17番だけ先生が決めた）。お題のあるコースでだけ出る。
+
+   「聞いて打つ」「自分の文」（2026-12-28）：画面は typing/extra.js、数えかたは typing/kiku_core.js、文の集めかたは typing/mine_core.js。
+     聞いて打つ … 端末の読み上げで英文を流し、聞こえたとおりに打つ。マイクは使わない。記録は別（typing_kiku_v1）。ピラミッドには入れない。
+     自分の文 … ヒントを見た文、会話の記録から足した言い方、自分で足した文。文ごとにランプが3つ（typing_mine_v1）。
+     どちらも端末にだけ残る。先生へは送らない（受け側は変えていない）。
 -->
 <style>
   :root{
@@ -175,7 +180,39 @@
   .again .fr{display:inline-block;font-weight:bold;border:1px solid var(--ink);border-radius:4px;padding:0 7px;margin:0 4px}
   .again .en{color:var(--mute);font-size:12.5px}
   #eqBars{margin-top:10px}
-  #cap{position:absolute;left:0;bottom:0;width:100%;height:46px;opacity:0;border:0;padding:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent}
+  #cap,#xcap{position:absolute;left:0;bottom:0;width:100%;height:46px;opacity:0;border:0;padding:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent}
+  /* ---- 「聞いて打つ」「自分の文」（typing/extra.js） ---- */
+  #xstage{position:relative;cursor:text}
+  #kkBars{margin-top:10px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .rate{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;color:var(--mute)}
+  .rate button{font:inherit;font-size:13px;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 10px}
+  .rate button[aria-pressed="true"]{background:var(--fill);color:var(--onfill);border-color:var(--fill);font-weight:bold}
+  .prompt .xen{font-family:var(--mono)}
+  .prompt .xja{font-size:15px;color:var(--mute);line-height:1.5;margin-top:2px}
+  .prompt .one.sm{font-size:30px;letter-spacing:.08em}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  @media(max-width:560px){.modes{grid-template-columns:1fr}}
+  .modes button{font:inherit;cursor:pointer;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:9px 12px;line-height:1.4}
+  .modes button:hover{border-color:var(--ink)}
+  .modes button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+  .modes button b{display:block;font-size:14.5px}
+  .modes button span{display:block;font-size:12px;color:var(--mute)}
+  .modes button small{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-height:1.4em}
+  .lamps{display:inline-flex;gap:3px;margin-right:8px;vertical-align:1px}
+  .lamps i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid var(--off);background:transparent}
+  .lamps i.on{background:var(--gold);border-color:var(--gold)}
+  .mlist{list-style:none;margin:8px 0 0;padding:0}
+  .mlist li{display:flex;gap:6px 8px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);color:var(--ink)}
+  .mlist li.none{color:var(--mute)}
+  .mlist li .en{font-size:14.5px}
+  .mlist li small{flex:1 1 160px;font-size:12px;color:var(--mute)}
+  .mlist li .star{color:var(--gold)}
+  .mine details{margin-top:12px}
+  .mine .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .mine .addrow input{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--cell);color:var(--ink);flex:1 1 220px;min-width:0}
+  .mine .addrow input.en{font-family:var(--mono)}
+  .hint.ok{color:var(--green);font-weight:bold}
 
   /* ---- 結果 ---- */
   .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -253,6 +290,58 @@
     </div>
   </div>
 
+  <div class="card" id="kkCard">
+    <h2>🎧 聞いて打つ（聞こえた英文を打つ・1回2分）</h2>
+    <p class="hint" style="margin-top:0">このコースの英文が、読み上げで流れます。画面に英文は出ません。聞こえたとおりに打ちます。記号（. , ' ! ? "）は自動で入り、大文字と小文字はどちらで打っても進みます。<b>Enterキー</b>で何回でも聞き直せます。マイクは使いません。</p>
+    <div id="kkBars" class="detail"></div>
+    <div class="legend">
+      <span><i class="la"></i>正確さ（1回目で打てた文字の割合）</span>
+      <span><i class="ls"></i>はやさ（60WPMで満点。聞く時間もふくむ）</span>
+    </div>
+    <div class="row">
+      <button class="btn" id="kkStart" type="button">やってみる</button>
+      <span class="rate" id="kkRate" role="group" aria-label="読み上げの速さ">速さ
+        <button type="button" data-r="slow" aria-pressed="false">🐢 ゆっくり</button>
+        <button type="button" data-r="norm" aria-pressed="true">🐇 ふつう</button></span>
+      <button class="btn ghost sm" id="kkTest" type="button">🔊 音をためす</button>
+    </div>
+    <p class="hint" id="kkRec"></p>
+    <p class="hint">聞こえないときは、端末の音量とイヤホンを確かめよう。ピラミッドとは別に、一番広かった回が残ります。</p>
+    <div class="note hide" id="kkNo"></div>
+  </div>
+
+  <div class="card mine" id="mnCard">
+    <h2>📌 自分の文（<span id="mnCount"></span>）</h2>
+    <p class="hint" style="margin-top:0">フェイズ2〜5・ゴッドモード・聞いて打つで <b>ヒントを見た文</b>は、ここに自動で入ります。会話の記録から見つかった言い方や、自分で言いたい文も足せます。ヒント無しで打ちきると、その文にランプがつきます。ランプは消えません。</p>
+    <div class="modes" id="mnModes" role="group" aria-label="自分の文を打つ">
+      <button type="button" data-mode="copy"><b>見て写す</b><span>英文を見て、そのまま写す</span><small></small></button>
+      <button type="button" data-mode="kiku"><b>🎧 聞いて打つ</b><span>読み上げを聞いて打つ</span><small></small></button>
+      <button type="button" data-mode="one"><b>1文字目だけ</b><span>日本語と、最初の1文字だけ</span><small></small></button>
+    </div>
+    <p class="hint" id="mnEmpty">まだ文がありません。フェイズ2より上でヒント（Tabキー）を使うと、その文が入ります。下の「自分で文を足す」からも入れられます。</p>
+    <details class="hide" id="mnCand">
+      <summary id="mnCandSum"></summary>
+      <p class="hint">「＋」をおした言い方だけが入ります。場面で会話のものは、ミッションがまだのカードにのっている言い方です。カタカナで届いた言い方は AI が英語にしたもので、アプリは正しさを確かめていません。</p>
+      <ul class="mlist" id="mnCandList"></ul>
+      <div class="row"><button class="btn ghost sm" id="mnCandAll" type="button">ぜんぶ足す</button></div>
+    </details>
+    <details>
+      <summary id="mnListSum">文の一覧</summary>
+      <p class="hint">ランプは左から：見て写せた／聞いて打てた／1文字目だけで打てた。</p>
+      <ul class="mlist" id="mnList"></ul>
+    </details>
+    <details>
+      <summary>自分で文を足す</summary>
+      <p class="hint">会話で言いたかったのに言えなかった文を、英語で入れます。教科書やノートの文、先生に直してもらった文を入れよう（英語が正しいかは、アプリは確かめません）。</p>
+      <div class="addrow">
+        <input class="en" id="mnEn" type="text" lang="en" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="I want to be a vet." aria-label="英文">
+        <input id="mnJa" type="text" maxlength="80" autocomplete="off" placeholder="日本語の意味（入れなくてもよい）" aria-label="日本語の意味">
+        <button class="btn ghost" id="mnAdd" type="button">足す</button>
+      </div>
+      <p class="hint" id="mnMsg" aria-live="polite"></p>
+    </details>
+  </div>
+
   <div class="card">
     <details>
       <summary>やりかた</summary>
@@ -267,6 +356,8 @@
         <li>ピラミッドには、フェイズごとに一番広かった回が残ります。あとの回で形がへることはありません。</li>
         <li>「＝ か V か」は、お題の日本語を見て、先に <b>F</b>（＝）か <b>J</b>（V）で枠をえらび、すぐ英文を打ちます。ちがう枠をえらんでも点はへりません。合っている枠が光るので、そちらをえらぶと進みます。</li>
         <li>「＝ か V か」のバーは、えらぶはやさ（1問1.5秒で満点）と、1回目でえらべた割合です。5問より少ないときは、5問のうちの割合になります。ピラミッドとは別に、一番広かった回が残ります。</li>
+        <li>「聞いて打つ」は、読み上げを聞いて打ちます。「はじめる」をおした時からタイマーが動きます。記号は自動で入り、はやさと正確さは、自分で打った文字（英字・数字・空白）だけで出します。聞き直しは何回しても、記録は変わりません。</li>
+        <li>「自分の文」は、ヒントを見た文や、自分で足した文を、その文だけで打つ場所です。ランプは、ヒント無しで打ちきった時につきます。バーは残しません。</li>
         <li id="keepNote">記録はこの端末にだけ残ります。</li>
       </ul>
     </details>
@@ -321,6 +412,47 @@
   </div>
 </div>
 
+<!-- ============ 聞いて打つ・自分の文：打つ（typing/extra.js） ============ -->
+<div id="xplay" class="hide">
+  <div class="card">
+    <div class="playtop">
+      <b id="x_title"></b>
+      <span id="x_prog"></span>
+      <span class="sp"></span>
+      <span>残り <span class="left" id="x_left">2:00</span></span>
+    </div>
+    <div class="tbar"><i id="x_bar"></i></div>
+    <div id="xstage">
+      <div class="prompt" id="x_prompt"></div>
+      <div class="typed" id="x_typed"></div>
+      <input id="xcap" type="text" inputmode="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="ここに打つ">
+    </div>
+    <div class="note hide" id="x_ime">日本語入力になっています。半角英数（直接入力）に切りかえて打ってください。</div>
+    <div class="row">
+      <button class="btn hide" id="x_go" type="button">はじめる（スペースキー）</button>
+      <button class="btn hide" id="x_say" type="button">🔊 もう一度聞く（Enterキー）</button>
+      <button class="btn ghost sm" id="x_hint" type="button">ヒント（Tabキー）</button>
+      <span class="sp"></span>
+      <button class="btn ghost sm" id="x_quit" type="button">やめる（記録しない）</button>
+    </div>
+    <p class="hint" id="x_help"></p>
+  </div>
+</div>
+
+<!-- ============ 聞いて打つ・自分の文：結果 ============ -->
+<div id="xresult" class="hide">
+  <div class="card">
+    <h2 id="xr_title"></h2>
+    <div id="xr_bars" class="detail"></div>
+    <div class="kpi" id="xr_kpi"></div>
+    <div id="xr_msg"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="xr_again" type="button">もう1回</button>
+      <button class="btn ghost" id="xr_home" type="button">ホームにもどる</button>
+    </div>
+  </div>
+</div>
+
 <footer>高速例文タイピング v1</footer>
 </div>
 
@@ -332,6 +464,9 @@
 <script src="data/course2.js?v=1224a"></script>
 <script src="data/course3.js?v=1224a"></script>
 <script src="send.js?v=1226a"></script>
-<script src="typing.js?v=1228k"></script>
+<script src="kiku_core.js?v=1228a"></script>
+<script src="mine_core.js?v=1228a"></script>
+<script src="typing.js?v=1228m"></script>
+<script src="extra.js?v=1228a"></script>
 </body>
 </html>

@@ -7,6 +7,8 @@
  *                    god:{time, sents, wpm},
  *                    eqv:{best:{一番広かった回}, runs:回数} } } }   ← 「＝ か V か」（えらんでから打つ練習・2026-12-26）。お題のあるコースだけ
  * 「＝ か V か」の数えかたは typing/eqv_core.js。ピラミッドの形と面積には入れない（別の練習なので、まぜない）。
+ * 「聞いて打つ」と「自分の文」（2026-12-28）は typing/extra.js が受け持つ（保存キーは typing_kiku_v1・typing_mine_v1 で別）。
+ *   このファイルがするのは3つだけ：ホームを描いたあとに知らせる／フェイズ2〜でヒントを見た文を、終わった時に渡す／画面の部品を貸す（TypingScreen）。
  * ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -142,6 +144,7 @@
     }
     $("phaseList").innerHTML = h;
     renderEqCard(c);
+    if (window.TypingExtra) TypingExtra.renderHome();   // 「聞いて打つ」「自分の文」のカード（typing/extra.js）
   }
 
   /* 「＝ か V か」のカード：お題のあるコース（いまはコース1）でだけ出す。ピラミッドとは別の記録。 */
@@ -157,6 +160,8 @@
 
   /* ---------- 打つ画面 ---------- */
   var run = null, phase = 0, timer = null, composing = false;
+  var helped = {};                      // この回で、ヒントか うすい文字を見た文の番号（フェイズ2〜とゴッドモード）。終わった時に「自分の文」へ渡す
+  function noteHelp() { if (run && !run.done && phase >= 2) helped[run.si] = true; }
   var eq = null, eqSents = [];          // 「＝ か V か」の1回ぶん（やっていないときは null）と、出す順にならべた文
 
   function isJa(s, i) { return phase === 2 ? s.chunks[i][2] === "v" : phase === 3 ? i <= s.vEnd : phase === 4; }
@@ -202,7 +207,7 @@
       : "打ちはじめると、2分のタイマーが動きます。";
   }
   function start(p) {
-    phase = p; eq = null; run = C.createRun(texts); composing = false;
+    phase = p; eq = null; run = C.createRun(texts); composing = false; helped = {};
     eqMode(false);
     $("p_title").textContent = phName(p);
     $("p_left").textContent = "2:00"; $("p_bar").style.width = "100%";
@@ -216,6 +221,7 @@
     if (!run || run.done) return;
     var res = C.key(run, ch, Date.now());
     if (res === "skip") return;
+    if (res === "miss" && C.assisted(run)) noteHelp();
     if (run.start !== null) $("p_help").classList.add("hide");
     if (run.done) { finishRun(); return; }
     renderPlay(res === "miss");
@@ -223,7 +229,7 @@
   function feedText(v) { v = C.norm(v); for (var i = 0; i < v.length; i++) feed(v.charAt(i)); }
   function useHint() {
     if (eq) { if (!eq.done && eq.stage === "type") { E.hint(eq); renderEq(""); } $("cap").focus(); return; }
-    if (!run || run.done) return; C.hint(run); renderPlay(false); $("cap").focus();
+    if (!run || run.done) return; noteHelp(); C.hint(run); renderPlay(false); $("cap").focus();
   }
   function quit() { clearInterval(timer); run = null; eq = null; renderHome(); show("home"); }
 
@@ -353,6 +359,9 @@
       }
       save(o);
       if (window.TypingSend) TypingSend.flush();   // 先生の一覧用に、いまの形だけを届ける（typing/send.js）
+      /* ヒントを見た文は「自分の文」にも入れる（別の保存キー。ピラミッドの記録は変えない。送らない）。 */
+      var mine = window.TypingExtra ? TypingExtra.stumbles(course, Object.keys(helped), p === GOD ? "ゴッドモード" : "フェイズ" + p) : 0;
+      if (mine) msgs.push(["calm", "ヒントを見た" + mine + "文は「自分の文」に入っています。ホームの「自分の文」で、その文だけをもう一度打てます。"]);
     } else msgs.push(["calm", "まだ打っていないので、記録はしていません。"]);
 
     $("r_title").textContent = phName(p);
@@ -435,6 +444,14 @@
     fc.addEventListener("change", function () { set("mado_year", fc.value); go(); });
     fn.addEventListener("input", function () { fn.value = han(fn.value); set("mado_num", fn.value); go(); });
   })();
+
+  /* typing/extra.js（聞いて打つ・自分の文）に貸す、画面の部品。 */
+  window.TypingScreen = {
+    home: function () { renderHome(); show("home"); },
+    hide: function () { ["home", "play", "result"].forEach(function (x) { $(x).classList.add("hide"); }); },
+    course: function () { return course; }, courseNo: courseNo,
+    typedHTML: typedHTML, detailRow: detailRow, detailAxis: detailAxis, esc: esc, sec: sec
+  };
 
   renderHome();
   if (window.TypingSend) TypingSend.flush();
