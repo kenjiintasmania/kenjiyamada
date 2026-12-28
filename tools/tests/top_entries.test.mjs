@@ -103,7 +103,10 @@ ok('メイン表示：上におすすめと新着。下は 読む・聞く・書
   const pos = ['読む', '聞く', '書く', '話す', '土台'].map(w => main.indexOf(w));
   pos.forEach((p, i) => { assert.ok(p >= 0); if (i) assert.ok(p > pos[i - 1]); });
   const news = E.newest(E.visible([]), 3).map(e => e.id);
-  assert.equal(news[0], 'yomimono', '新着のいちばん上は、いちばん新しい読み物の本だな');
+  /* 新着のいちばん上は、added がいちばん新しい行（ページを足すたびに書きかえなくてよいように、日付で見る）。 */
+  const latest = E.visible([]).reduce((m, e) => (e.added > m ? e.added : m), '');
+  assert.equal(E.ENTRIES.find(e => e.id === news[0]).added, latest, '新着のいちばん上は、いちばん新しく足したページ');
+  assert.ok(news.includes('yomimono'), '読み物の本だなも新着に出る');
 });
 ok('難易度順：7級から2級までの段と「どの級でも」。読み物・英検・場面で会話は、級の段からその級に直接入る', () => {
   const html = V.level(store({})), hs = hrefs(html);

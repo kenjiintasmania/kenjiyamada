@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<title>学びの教科書｜勉強の仕方の勉強　生き方の訓練</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='84'>📗</text></svg>">
+<!--
+  manabi/index.html ─ 学びの教科書　～勉強の仕方の勉強　生き方の訓練～（2026-12-28）
+
+   先生が決めたこと（2026-12-28「この形で作る」）：
+     ・8章。1章ずつ「短い解説＋場面の問題1つ」。理論の名前と出どころは、先生向けの小さなメモに回す。
+     ・本文は小中学生の言葉。小1〜2の漢字はそのまま、それより上の漢字が入る語は漢字にルビ（assets/ruby.js）。
+     ・点は足すだけ（場面の問題で正解をえらぶと、その章の★が1つ）。減点も、ほかの生徒とくらべることもしない。
+
+   このページの決まり：
+     ・どこにも送らない（GAS も AIモードも使わない）。書くのは manabi_v1 の1つだけ。ほかのページの記録は読みも書きもしない。
+     ・中身はぜんぶ data.js。ここは描くだけ。試験は node tools/tests/manabi.test.mjs。
+-->
+<style>
+  :root{--ink:#16181d;--paper:#f5f4f0;--panel:#ffffff;--line:#d6d3ca;--mute:#5a5e66;--accent:#c23b22;--r:4px;
+    --st:#17663a;--st-bg:#eef6f1;--cell:#faf9f6;--gold:#a5720b;color-scheme:light}
+  html[data-theme="dark"]{filter:grayscale(.65);--ink:#e9ebef;--paper:#1a1d22;--panel:#23272e;--line:#383e49;--mute:#a9b0bd;--accent:#f0b545;
+    --st:#74d6a0;--st-bg:#1e3329;--cell:#1e2228;--gold:#f0c45a;color-scheme:dark}
+  *{box-sizing:border-box}
+  html{background:var(--paper)}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);line-height:1.75;padding:18px 14px 60px;-webkit-font-smoothing:antialiased;
+    font-family:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif}
+  ruby{ruby-align:center}
+  rt{font-size:.55em;font-weight:normal;color:var(--mute)}
+  .wrap{max-width:720px;margin:0 auto}
+  .back{font-size:13.5px;color:var(--mute);text-decoration:none}
+  .back:hover{color:var(--ink)}
+  h1{font-size:26px;margin:10px 0 0;letter-spacing:.04em;line-height:1.6}
+  .sub{font-size:15.5px;font-weight:700;margin:0;color:var(--mute)}
+  .intro{font-size:15px;margin:10px 0 0}
+  .intro p{margin:4px 0}
+  .stars{display:inline-block;margin:12px 0 0;font-size:15px;font-weight:700;color:var(--gold);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 14px}
+  .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
+  @media(max-width:480px){.toc{grid-template-columns:1fr}}
+  .toc a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:52px}
+  .toc a:hover{border-color:var(--ink)}
+  .toc .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .toc b{flex:1;font-size:15.5px;line-height:1.5}
+  .toc .lamp{flex:none;font-size:16px;color:var(--gold);min-width:1.2em;text-align:center}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin:18px 0 0;scroll-margin-top:12px}
+  .chap{font-size:13px;font-weight:700;color:var(--mute);margin:0}
+  .card h2{font-size:22px;margin:2px 0 0;line-height:1.6}
+  .word{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:0 10px;margin:4px 0 0;color:var(--mute)}
+  .lead{font-size:16px;font-weight:700;margin:8px 0 0}
+  .body p{font-size:16px;margin:8px 0 0}
+  .try{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--st);background:var(--st-bg);font-size:15px}
+  .try b{display:block;font-size:13px;color:var(--st)}
+  .q{margin:16px 0 0;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--cell)}
+  .q h3{font-size:15px;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .q .got{font-size:13px;color:var(--gold);font-weight:700}
+  .q .scene{font-size:15.5px;margin:6px 0 0}
+  .q .ask{font-size:16.5px;font-weight:700;margin:6px 0 0}
+  .opts{display:grid;gap:8px;margin:10px 0 0}
+  button{font:inherit;cursor:pointer;color:var(--ink)}
+  .opt{font-size:15.5px;font-weight:700;text-align:left;padding:12px 14px;min-height:50px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);line-height:1.7}
+  @media(hover:hover){.opt:hover{border-color:var(--ink)}}
+  .opt.right{border-color:var(--st);background:var(--st-bg);color:var(--st)}
+  .opt.seen{border-style:dashed}
+  .opt:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .fb{font-size:15px;margin:10px 0 0;min-height:1.6em}
+  .fb.ok{color:var(--st);font-weight:700}
+  .fb .more{display:block;font-weight:normal;color:var(--mute);font-size:13.5px;margin-top:4px}
+  .app{margin:12px 0 0;font-size:14px}
+  .app a{display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--panel)}
+  .app a:hover{border-color:var(--ink)}
+  details.memo{margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+  details.memo summary{cursor:pointer}
+  details.memo p{margin:6px 0 0}
+  details.memo ul{margin:6px 0 0;padding-left:1.2em}
+  .foot{font-size:13px;color:var(--mute);margin:22px 0 0}
+</style>
+<script>window.__THEME_PAGE="index";</script>
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html" id="back">← トップへ</a>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="intro" id="intro"></div>
+  <div class="stars" id="stars" aria-live="polite"></div>
+  <nav class="toc" id="toc" aria-label="もくじ"></nav>
+  <div id="chapters"></div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script src="../assets/ruby.js?v=1228m"></script>
+<script src="data.js?v=1228m"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.ManabiData, R = window.Ruby, U = D.UI;
+  var esc = R.esc, rb = R.html;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* 記録：manabi_v1 = { v:1, star:{ c1:"2026-12-28", … } }。★は足すだけ。消す所は作らない。 */
+  function load() {
+    try { var o = JSON.parse(localStorage.getItem(D.KEY) || "null"); if (o && typeof o === "object" && o.star && typeof o.star === "object") return o; } catch (e) {}
+    return { v: 1, star: {} };
+  }
+  function save(o) { try { localStorage.setItem(D.KEY, JSON.stringify(o)); } catch (e) {} }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  var rec = load();
+
+  function starCount() { var n = 0; D.CHAPTERS.forEach(function (c) { if (rec.star[c.id]) n++; }); return n; }
+  function drawStars() { $("stars").innerHTML = rb(U.star) + "：" + starCount() + " " + rb(U.starUnit); }
+  function chapLabel(c) { return rb(U.chap.replace("{n}", c.no)); }
+
+  $("title").innerHTML = rb(D.TITLE);
+  $("sub").innerHTML = rb(D.SUB);
+  $("intro").innerHTML = D.INTRO.map(function (s) { return "<p>" + rb(s) + "</p>"; }).join("");
+  $("foot").innerHTML = rb(U.note);
+  $("back").innerHTML = rb(U.top);
+
+  $("toc").innerHTML = D.CHAPTERS.map(function (c) {
+    return '<a href="#' + esc(c.id) + '"><span class="no">' + c.no + '</span><b>' + esc(c.e) + " " + rb(c.t) + '</b><span class="lamp" id="lamp_' + esc(c.id) + '"></span></a>';
+  }).join("");
+
+  $("chapters").innerHTML = D.CHAPTERS.map(function (c) {
+    var h = '<section class="card" id="' + esc(c.id) + '">';
+    h += '<p class="chap">' + chapLabel(c) + '</p>';
+    h += '<h2>' + esc(c.e) + " " + rb(c.t) + '</h2>';
+    if (c.word && R.plain(c.word) !== R.plain(c.t)) h += '<span class="word">' + rb(c.word) + '</span>';
+    h += '<p class="lead">' + rb(c.lead) + '</p>';
+    h += '<div class="body">' + c.body.map(function (s) { return "<p>" + rb(s) + "</p>"; }).join("") + '</div>';
+    h += '<div class="try"><b>' + rb(U.tryH) + '</b>' + rb(c.try) + '</div>';
+    h += '<div class="q"><h3><span>' + rb(U.qH) + '</span><span class="got" id="got_' + esc(c.id) + '"></span></h3>';
+    h += '<p class="scene">' + rb(c.q.scene) + '</p><p class="ask">' + rb(c.q.ask) + '</p><div class="opts">';
+    c.q.opts.forEach(function (o, i) {
+      h += '<button type="button" class="opt" data-c="' + esc(c.id) + '" data-i="' + i + '">' + rb(o.t) + '</button>';
+    });
+    h += '</div><div class="fb" id="fb_' + esc(c.id) + '" aria-live="polite"></div></div>';
+    if (c.app && c.app.length) h += '<div class="app">' + rb(U.appH) + "：" + c.app.map(function (a) { return '<a href="' + esc(a.href) + '">' + rb(a.t) + '</a>'; }).join("") + '</div>';
+    h += '<details class="memo"><summary>' + esc(U.memoH) + '</summary><p><b>' + esc(c.memo.name) + '</b></p><p>' + esc(c.memo.text) + '</p><ul>' +
+      c.memo.src.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul></details>';
+    return h + '</section>';
+  }).join("");
+
+  function drawLamp(c) {
+    var on = !!rec.star[c.id];
+    $("lamp_" + c.id).textContent = on ? "★" : "";
+    $("got_" + c.id).innerHTML = on ? rb(U.got) : "";
+  }
+  D.CHAPTERS.forEach(drawLamp);
+  drawStars();
+
+  function byId(id) { for (var i = 0; i < D.CHAPTERS.length; i++) if (D.CHAPTERS[i].id === id) return D.CHAPTERS[i]; return null; }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest(".opt");
+    if (!b) return;
+    var c = byId(b.getAttribute("data-c")), o = c && c.q.opts[+b.getAttribute("data-i")];
+    if (!o) return;
+    var fb = $("fb_" + c.id);
+    b.classList.add(o.ok ? "right" : "seen");
+    fb.className = "fb" + (o.ok ? " ok" : "");
+    fb.innerHTML = rb(o.fb) + (o.ok ? '<span class="more">' + rb(U.again) + '</span>' : "");
+    if (o.ok && !rec.star[c.id]) { rec.star[c.id] = today(); save(rec); drawLamp(c); drawStars(); }
+  });
+})();
+</script>
+</body>
+</html>
