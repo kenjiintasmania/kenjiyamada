@@ -598,7 +598,10 @@
       var n = Math.floor(Number(src.go.no) || 0);
       go = { no: (n >= 1 && n <= drafts.length) ? n : drafts.length, ts: Number(src.go.ts) };
     }
-    return { drafts: drafts, go: go, form: kkForm(src.form) };
+    /* らん（書きかけ）が空で、案があるときは、いちばん新しい案を入れる（第2案からは、前の案が入った状態でひらく）。 */
+    var form = kkForm(src.form);
+    if (drafts.length && !form.keys.length && KK_FIELDS.every(function (d) { return !form[d.id]; })) form = kkForm(drafts[drafts.length - 1]);
+    return { drafts: drafts, go: go, form: form };
   }
   function kkSame(a, b) {
     a = kkForm(a); b = kkForm(b);

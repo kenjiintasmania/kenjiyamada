@@ -55,6 +55,8 @@ console.log("— 企画書の段：案は足すだけ。GOは生徒がおした�
   ok(!/タネ|地図|マインドマップ/.test(p), "AIに貼る文に、使わない呼び名が無い");
   const d=C.demoState(), k=C.kkOf(d), ch=C.kkChoices(C.summarize(d),d);
   ok(k.drafts.length===2 && k.go===null, "見本の記録に、企画書が2案（GOはまだ）");
+  ok(k.form.who===k.drafts[1].who && k.form.keys.join("|")===k.drafts[1].keys.join("|"), "書きかけが空なら、らんには いちばん新しい案が入る");
+  ok(C.kkOf({kikaku:{drafts:d.kikaku.drafts,form:{keys:[],who:"書きかけ",what:"",how:"",quality:""}}}).form.who==="書きかけ", "書きかけがあれば、それを出す");
   ok(ch.topics.some(x=>x.w==="アリの行列") && ch.words.length>0 && !ch.words.some(w=>ch.topics.some(t2=>t2.w===w.w)), "キーワードの候補＝話題と、自分が言った言葉（重ならない）");
 }
 
