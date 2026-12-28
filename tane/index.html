@@ -17,7 +17,7 @@
      ・そこで初めて、つくる（実物）／つたえる（発表）／とどける（世界に発信）を、生徒が自分で決める。
    方針：減点しない。順位や人とのくらべは出さない。数は足すだけなので、ワードクラウドも道筋もへらない。
 
-   ★記録はこの端末の中（tane_v1）。先生へ送るのは、4の企画書だけ（send.js・受け側 jigaku-44〜。学年＋番号で送る。名前は送らない）。
+   ★記録はこの端末の中（tane_v1）。先生へ送るのは、4の企画書と、段階の日付だけ（send.js・受け側 jigaku-45〜。学年＋番号で送る。名前は送らない）。
      ワードクラウドの記録、問い、行き先のメモは送らない。ほかのページの記録は読まない・変えない。
    ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
    ★探究カルテ（aimode/mypage.html）は別の持ち物なので、さわっていない。ここからはリンクするだけ。
@@ -28,7 +28,12 @@
        → アプリが1文につないで企画書（第1案）にする（AIは使わない）。マイページと、先生のページ（admin/kikaku.html）に出る。
      ・第1案は決まりではない。企画書を付けた「AIに貼る文」でブラッシュアップし、らんを直して第2案として送る。案は全部残る。
      ・GOサインは、先生が言葉や紙などで出す（アプリは判定しない。承認のボタンも、承認を返す仕組みも無い）。
-       生徒が自分で「GOをもらった」をおすと、5（行き先）が開く。前から行き先をえらんでいた端末は、そのまま5が見える。
+   ★2026-12-28（先生の直し）：「GOはまだ　となぜわかる？　承認ボタン廃止だろ？　記録として言えるのは…生徒が実際にやった/記録にあることだけだろう」
+     ・「GOをもらった」のボタンはやめた。アプリは GO を記録しない。のこすのは、生徒が実際にやったことの日付だけ：
+       種さがし（ワードクラウドに記録を入れた日）／第N案提出／活動開始／中間発表案完成／最終発表案完成。
+     ・生徒が自分で「活動を始める」をおすと、その日が「活動開始」としてのこり、5（行き先）が開く。
+       前から行き先をえらんでいた端末は、そのまま5が見える。
+     ・5の下に「発表案の記録」：中間発表案・最終発表案ができたら、生徒が自分でおす（おした日がのこる。行き先の段は変えていない）。
 -->
 <style>
   :root{
@@ -156,7 +161,7 @@
   .kkdoc dd{margin:0}
   @media(max-width:520px){ .kkdoc dl{grid-template-columns:1fr} .kkdoc dd{margin-bottom:4px} }
   .kkdoc .keys span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;margin:0 4px 3px 0;font-size:12.5px;font-weight:bold;background:var(--panel)}
-  .tag.go{background:var(--green-bg);color:var(--green);display:inline-block;font-size:11.5px;font-weight:bold;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+  .tag.st{background:var(--green-bg);color:var(--green);display:inline-block;font-size:11.5px;font-weight:bold;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
   details.kkold{margin-top:10px;font-size:13.5px}
   details.kkold summary{cursor:pointer;font-weight:bold;color:var(--mute)}
   .who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
@@ -246,7 +251,7 @@
     <textarea id="inRaw" placeholder="ここに、AIが出した【タネの記録】を貼り付ける"></textarea>
     <div class="row">
       <button class="btn" id="btnAdd" type="button" disabled>ワードクラウドに入れる</button>
-      <span class="hint" style="margin:0">ワードクラウドの記録は、この端末の中だけに残ります。先生に送るのは、4の企画書だけです。</span>
+      <span class="hint" style="margin:0">ワードクラウドの記録は、この端末の中だけに残ります。先生に送るのは、4の企画書と、記録を入れた日などの日付だけです。話した中身は送りません。</span>
     </div>
     <div id="addMsg"></div>
   </div>
@@ -329,10 +334,10 @@
       <details id="kkDetails"><summary>AIに貼る文を見る</summary>
         <textarea class="pt" id="kkText" readonly></textarea>
       </details>
-      <h3 class="mini">GOサイン</h3>
-      <p class="hint" id="kkGoNote">企画書は、先生も見ています。先生から「これで行こう」とGOをもらったら、自分でおします。おすと、下に「5 どこへ持っていくか」が開きます。</p>
-      <div class="row" id="kkGoRow"><button class="btn" id="btnKkGo" type="button">GOをもらった</button></div>
-      <div id="kkGo"></div>
+      <h3 class="mini" id="kkStartH">活動開始</h3>
+      <p class="hint" id="kkStartNote">企画書は、先生も見ています。GOサインは、先生が言葉や紙などで出します（アプリには記録されません）。活動を始めるときに、自分で下のボタンをおします。おした日が「活動開始」として記録にのこり、下に「5 どこへ持っていくか」が開きます。</p>
+      <div class="row" id="kkStartRow"><button class="btn" id="btnKkStart" type="button">活動を始める</button></div>
+      <div id="kkStart"></div>
     </div>
   </div>
 
@@ -346,6 +351,12 @@
       <div class="path" id="path"></div>
       <div id="steps"></div>
       <p class="hint">「できた」は自分でおします。アプリは点をつけません。各段のAIも、答えは言いません（道具の使い方や書き方の決まりは、聞けば教えてくれます）。AIと話すときの約束は、1と同じです。</p>
+    </div>
+    <div id="kkMarks" class="hide">
+      <h3 class="mini" id="kkMarksH">発表案の記録</h3>
+      <p class="hint">中間発表案、最終発表案ができたら、自分でおします。おした日が記録にのこり、先生のページにも出ます。点はつきません。</p>
+      <div class="row" id="kkMidRow"><button class="btn ghost" id="btnKkMid" type="button">中間発表案ができた</button><span id="kkMid"></span></div>
+      <div class="row" id="kkFinRow"><button class="btn ghost" id="btnKkFin" type="button">最終発表案ができた</button><span id="kkFin"></span></div>
     </div>
   </div>
 
@@ -362,11 +373,12 @@
         <li>「問い」＝言葉に「？」か「なぜ・どうして・なんで・どうやって」が入っている数。</li>
         <li>4の企画書は、えらんだキーワードと4つのらんを、アプリが決まった形で1文につなぐだけです（AIは使いません）。数えません。点もつけません。案は、送るたびに第1案、第2案…と足していき、前の案は消えません。</li>
         <li>4のAIは、企画書を書きなおさず、なおした文も出さず、質問だけをします。</li>
-        <li>GOサインは、先生が言葉や紙などで出します。アプリは判定しません。「GOをもらった」は生徒が自分でおし、おした日が先生のページに出ます。</li>
+        <li>GOサインは、先生が言葉や紙などで出します。アプリは判定しませんし、記録もしません。</li>
+        <li>記録にのこる段階は、種さがし（ワードクラウドに、はじめて記録を入れた日）、第1案提出、第2案提出…、活動開始、中間発表案完成、最終発表案完成です。活動開始からの3つは、生徒が自分でおした日です。一度のこした日は、変わりません。</li>
         <li>前に4で書いた問いは、消していません。4に出ます。</li>
         <li>数は足していくだけなので、丸も言葉も小さくなりません。順位や、人とくらべる表示はありません。</li>
-        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日、GOをもらった日）だけです。学年と番号で送ります。名前は送りません。</li>
-        <li>ワードクラウドの記録（AIと話した言葉）、問い、5のメモは、この端末の中だけです。先生には送りません。</li>
+        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日）と、上の段階の日付だけです。学年と番号で送ります。名前は送りません。</li>
+        <li>ワードクラウドの中身（AIと話した言葉、話題）、問い、5のメモは、この端末の中だけです。先生には送りません。</li>
       </ul>
       <div class="row">
         <button class="btn ghost small" id="btnExport" type="button">記録を書き出す</button>
@@ -382,8 +394,8 @@
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script src="../assets/ruby.js?v=1228r"></script>
-<script src="core.js?v=1228m"></script>
-<script src="send.js?v=1228k"></script>
+<script src="core.js?v=1228p"></script>
+<script src="send.js?v=1228p"></script>
 <script>
 (function(){
 "use strict";
@@ -393,7 +405,7 @@ var $=function(id){ return document.getElementById(id); };
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 
 /* ---------- 記録（この端末の中だけ） ---------- */
-function blank(){ return { likes:[], sessions:[], pending:null, pick:"", proj:{}, kikaku:{ drafts:[], go:null, form:{} } }; }
+function blank(){ return { likes:[], sessions:[], pending:null, pick:"", proj:{}, kikaku:{ drafts:[], start:null, mid:null, fin:null, form:{} } }; }
 function load(){
   if(MIHON) return fill(C.demoState());
   try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.sessions)) return fill(s); }catch(e){}
@@ -445,6 +457,7 @@ $("btnAdd").addEventListener("click",function(){
   if(!p.topics.length){
     box.innerHTML='<div class="warn">「話題1｜…」の行が見つかりませんでした。AIに「まとめ」と言って出てきた【タネの記録】を、【ここまで】までコピーして貼ってください。（いまのは入れていません）</div>'; return; }
   S.sessions.push({ ts:Date.now(), topics:p.topics }); S.pending=null; save();
+  if(window.TaneSend&&!MIHON) TaneSend.flush();   // 先生に送るのは「種さがしをした日」の日付だけ（話した中身は送らない）
   var sum=C.summarize({sessions:[S.sessions[S.sessions.length-1]]}), lit=sum.filter(function(t){ return t.lit; });
   box.innerHTML='<div class="good">ワードクラウドに入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
     +(lit.length?'今回、火がついた話題：'+lit.map(function(t){ return "「"+esc(t.title)+"」"; }).join(""):'')+'</div>'
@@ -528,7 +541,8 @@ $("freeTopic").addEventListener("keydown",function(e){ if(e.key==="Enter") $("bt
 
 /* ---------- ④ 企画書を書く（2026-12-28 先生の依頼） ----------
    キーワード2〜3こ ＋ 4つのらん → アプリが1文につなぐ → 第1案。第2案からは、前の案が入った状態で開き、直して送る。案は足すだけ。
-   点はつけない。くらべない。GO はアプリが判定しない（先生が言葉や紙などで出し、生徒が自分で「GOをもらった」をおす）。
+   点はつけない。くらべない。GO はアプリが判定しないし、記録もしない（先生が言葉や紙などで出す）。
+   生徒が自分でおす記録は「活動開始」「中間発表案完成」「最終発表案完成」の3つ（おした日がのこる）。
    打っている途中で入力らんを作りなおすと字が消えるので、らんは最初に1回だけ作る。 */
 var R=window.Ruby||{ html:esc, plain:function(t){ return String(t); } };
 var KK_NUM=["②","③","④","⑤"];
@@ -536,7 +550,7 @@ function kk(){ return C.kkOf(S); }
 function curProj(){ return S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}}); }
 function kkDocHtml(d, opt){   // 企画書1つぶん
   opt=opt||{};
-  return '<div class="kkdoc"><h4>'+(opt.title?esc(opt.title):'第'+d.no+'案')+(d.ts?'<small>'+esc(C.kkDate(d.ts))+'</small>':'')+(opt.go?'<span class="tag go">GOをもらった案</span>':'')+'</h4>'
+  return '<div class="kkdoc"><h4>'+(opt.title?esc(opt.title):'第'+d.no+'案')+(d.ts?'<small>'+esc(C.kkDate(d.ts))+'</small>':'')+(opt.start?'<span class="tag st">この案で活動開始</span>':'')+'</h4>'
     +'<div class="keys">'+d.keys.map(function(w){ return '<span>'+esc(w)+'</span>'; }).join("")+'</div>'
     +'<div class="one">'+esc(d.text)+'</div>'
     +'<dl>'+C.KK_FIELDS.map(function(f){ return '<dt>'+R.html(f.ruby)+'</dt><dd>'+esc(d[f.id])+'</dd>'; }).join("")+'</dl></div>';
@@ -588,7 +602,7 @@ function kkStatus(){
   var k=kk(), n=k.drafts.length, f=C.kkForm(kkFormRead()), one=C.kkJoin(f), last=n?k.drafts[n-1]:null;
   $("kkOne").innerHTML = one ? '<div class="kkone"><small>アプリがつないだ1文（第'+(n+1)+'案）</small>'+esc(one)+'</div>' : "";
   $("btnKkAdd").textContent="第"+(n+1)+"案として送る";
-  $("kkFormH").innerHTML=R.html("｜第《だい》"+(n+1)+"｜案《あん》を｜書《か》く")+(k.go?'（GOのあとで直したいとき）':'');
+  $("kkFormH").innerHTML=R.html("｜第《だい》"+(n+1)+"｜案《あん》を｜書《か》く")+(k.start?'（活動開始のあとで直したいとき）':'');
   $("kkFormNote").textContent = !n ? "上手に書かなくてOK。第1案は、決まりではありません。あとでねり直して、第2案、第3案を送れます。"
     : "下のらんには、第"+n+"案を入れてあります。変えたい所だけ直して送ると、第"+(n+1)+"案になります。第"+n+"案は消えません。";
   $("kkAfter").classList.toggle("hide",!n);
@@ -597,8 +611,9 @@ function kkStatus(){
     $("kkBrushNote").textContent="第"+n+"案は、そのまま決まりではありません。企画書を付けた文をAIに貼って、質問に答えながら、ねり直します。変えたい所が見つかったら、上のらんを直して、第"+(n+1)+"案として送ります。";
     $("kkText").value=C.kkPrompt(last);
   }
-  $("kkGoRow").classList.toggle("hide",!!k.go);
-  $("kkGo").innerHTML = k.go ? '<div class="good">第'+k.go.no+'案で、GOをもらいました（'+esc(C.kkDate(k.go.ts))+'）。下の5で、どこへ持っていくかを決めます。</div>' : "";
+  $("kkStartH").innerHTML=R.html("｜活動開始《かつどうかいし》");
+  $("kkStartRow").classList.toggle("hide",!!k.start);
+  $("kkStart").innerHTML = k.start ? '<div class="good">活動開始：'+esc(C.kkDate(k.start.ts))+'（第'+k.start.no+'案）。下の5で、どこへ持っていくかを決めます。</div>' : "";
 }
 function renderKk(){
   var k=kk(), n=k.drafts.length, now=S.pick?C.toiNow(curProj()):"";
@@ -606,8 +621,8 @@ function renderKk(){
   var h="";
   if(n){
     var last=k.drafts[n-1], older=k.drafts.slice(0,n-1).reverse();
-    h='<h3 class="mini">'+R.html("きみの｜企画書《きかくしょ》")+'（第1案〜第'+n+'案）</h3>'+kkDocHtml(last,{go:k.go&&k.go.no===last.no});
-    if(older.length) h+='<details class="kkold"><summary>前の案を見る（'+older.length+'つ）</summary>'+older.map(function(d){ return kkDocHtml(d,{go:k.go&&k.go.no===d.no}); }).join("")+'</details>';
+    h='<h3 class="mini">'+R.html("きみの｜企画書《きかくしょ》")+'（第1案〜第'+n+'案）</h3>'+kkDocHtml(last,{start:k.start&&k.start.no===last.no});
+    if(older.length) h+='<details class="kkold"><summary>前の案を見る（'+older.length+'つ）</summary>'+older.map(function(d){ return kkDocHtml(d,{start:k.start&&k.start.no===d.no}); }).join("")+'</details>';
   }
   $("kkList").innerHTML=h;
   renderKkChips(); kkStatus(); kkSwapBox();
@@ -644,22 +659,33 @@ $("btnKkCopy").addEventListener("click",function(){
   var p=kkLastPrompt(); if(!p) return;
   copyText(p).then(function(){ kkCopyFlash("コピーしました ✓"); },function(){ kkCopyFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("kkDetails").open=true; });
 });
-/* GOサイン：アプリは判定しない。生徒が自分でおす。おした日が、先生のページに出る。 */
-$("btnKkGo").addEventListener("click",function(){
-  var k=kk(); if(!k.drafts.length||k.go) return;
-  if(!confirm("先生から、第"+k.drafts.length+"案にGOをもらいましたか？\nおすと、GOをもらった日が先生のページに出ます。あとから取り消せません。")) return;
-  if(!C.kkSetGo(S,Date.now())) return;
-  if(!S.pick){ var w=kk().drafts[kk().go.no-1].keys[0]; S.pick=w; if(!S.proj[w]) S.proj[w]={ goal:"", steps:{} }; }   // 行き先は、話題ごとに持つ。まだえらんでいなければ、1つめのキーワードで開く
+/* 活動開始：生徒が自分でおす。おした日が「活動開始」としてのこり、先生のページに出る。
+   先生のGOサインは、言葉や紙などで出すもの。アプリは記録しないし、ここでも聞かない。 */
+$("btnKkStart").addEventListener("click",function(){
+  var k=kk(); if(!k.drafts.length||k.start) return;
+  if(!confirm("第"+k.drafts.length+"案で、活動を始めますか？\n今日の日付が「活動開始」として記録にのこり、先生のページにも出ます。あとから取り消せません。")) return;
+  if(!C.kkMark(S,"start",Date.now())) return;
+  if(!S.pick){ var w=kk().drafts[kk().start.no-1].keys[0]; S.pick=w; if(!S.proj[w]) S.proj[w]={ goal:"", steps:{} }; }   // 行き先は、話題ごとに持つ。まだえらんでいなければ、1つめのキーワードで開く
   save(); render();
   $("goalCard").scrollIntoView({behavior:"smooth",block:"start"});
   if(window.TaneSend) TaneSend.flush();
+});
+/* 発表案の記録：中間発表案・最終発表案ができたら、生徒が自分でおす。おした日がのこる（順番は決めていない）。 */
+[["btnKkMid","mid","中間発表案"],["btnKkFin","fin","最終発表案"]].forEach(function(a){
+  $(a[0]).addEventListener("click",function(){
+    if(kk()[a[1]]) return;
+    if(!confirm(a[2]+"ができましたか？\n今日の日付が「"+a[2]+"完成」として記録にのこり、先生のページにも出ます。あとから取り消せません。")) return;
+    if(!C.kkMark(S,a[1],Date.now())) return;
+    save(); renderGoal();
+    if(window.TaneSend) TaneSend.flush();
+  });
 });
 /* 学年・番号：ほかのページと同じ保存キー（mado_year・mado_num）。入れたらすぐ、たまっている企画書を先生へ送る。 */
 function kkLabel(w){ var a=String(w).split("/"); return (/^\d+$/.test(a[0])?a[0]+"年":a[0])+(a[1]||"")+"番"; }
 function kkSwapBox(){
   var box=$("kkSwap"), x=(!MIHON&&window.TaneSend)?TaneSend.other():null;
   box.classList.toggle("hide",!x);
-  if(x) $("kkSwapMsg").textContent="この端末の企画書は、"+kkLabel(x.owner)+"の人が書いたものです。いま入っているのは "+kkLabel(x.who)+" です。番号を直しただけなら、下のボタンをおすと送れます。ちがう人のときは、送りません。";
+  if(x) $("kkSwapMsg").textContent="この端末の記録は、"+kkLabel(x.owner)+"の人のものです。いま入っているのは "+kkLabel(x.who)+" です。番号を直しただけなら、下のボタンをおすと送れます。ちがう人のときは、送りません。";
 }
 (function(){
   var fc=$("f_cls"), fn=$("f_num"), t=null;
@@ -682,13 +708,21 @@ function kkSwapBox(){
 
 /* ---------- ⑤ 行き先と道筋 ---------- */
 function renderGoal(){
-  /* 5は、GOをもらったあとに開く。前から行き先をえらんでいた端末は、そのまま見える（進んだ分をかくさない）。 */
+  /* 5は、生徒が「活動を始める」をおしたあとに開く。前から行き先をえらんでいた端末は、そのまま見える（進んだ分をかくさない）。 */
   var card=$("goalCard"), k=kk(), had=!!(S.pick&&S.proj[S.pick]&&S.proj[S.pick].goal);
-  if(!S.pick||!(k.go||had)){ card.classList.add("hide"); return; }
+  if(!S.pick||!(k.start||had)){ card.classList.add("hide"); return; }
   card.classList.remove("hide");
   var proj=S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}});
-  var gd=k.go?k.drafts[k.go.no-1]:null;
-  $("goalToi").innerHTML = gd ? '<div class="toinow" style="margin:0 0 12px"><small>GOをもらった企画書（第'+gd.no+'案）</small>'+esc(gd.text)+'</div>' : "";
+  var gd=k.start?k.drafts[k.start.no-1]:null;
+  $("goalToi").innerHTML = gd ? '<div class="toinow" style="margin:0 0 12px"><small>活動を始めた企画書（第'+gd.no+'案）</small>'+esc(gd.text)+'</div>' : "";
+  /* 発表案の記録（活動開始のあとに出す）。おした日だけを出す。おしていない方は、ボタンのまま。 */
+  $("kkMarks").classList.toggle("hide",!k.start);
+  $("kkMarksH").innerHTML=R.html("｜発表案《はっぴょうあん》の｜記録《きろく》");
+  [["Mid","mid","中間発表案完成"],["Fin","fin","最終発表案完成"]].forEach(function(a){
+    var v=k[a[1]];
+    $("btnKk"+a[0]).classList.toggle("hide",!!v);
+    $("kk"+a[0]).innerHTML = v ? '<span class="good" style="margin-top:0;display:inline-block">'+a[2]+'：'+esc(C.kkDate(v.ts))+'</span>' : "";
+  });
   $("goalSub").textContent="「"+S.pick+"」を、どの形にしたいですか。つくる・つたえる・とどける のどれでもOK。とちゅうで変えても、進んだ分は残ります。";
   $("goals").innerHTML=C.GOALS.map(function(g){
     var pr=C.progress(proj,g.id);

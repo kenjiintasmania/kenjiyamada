@@ -560,7 +560,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-44";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-45";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -612,7 +612,7 @@ function doPost(e){
     if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
     if (data.action === "race7"){ var rc=race7_(data); rc.ver=GAS_VERSION; return json(rc); }   // この7日間レース（admin/race.html）
     if (data.action === "overview"){ var ov=overview_(data); ov.ver=GAS_VERSION; return json(ov); }   // 生徒のようす（admin/seito.html・jigaku-35〜）
-    if (data.action === "kikaku"){ var kl=kikakuList_(data); kl.ver=GAS_VERSION; return json(kl); }   // 企画書の一覧（admin/kikaku.html・jigaku-44〜。読むだけ）
+    if (data.action === "kikaku"){ var kl=kikakuList_(data); kl.ver=GAS_VERSION; return json(kl); }   // 企画書と段階の一覧（admin/kikaku.html・jigaku-45〜。読むだけ）
     if (data.kind === "mastery")  return json(handleMastery(data));
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
@@ -623,7 +623,7 @@ function doPost(e){
     if (data.kind === "typing")   return json(handleTyping(data));  // 高速例文タイピングの「いまの形」（typing/send.js・jigaku-35〜）
     if (data.kind === "iken")     return json(handleIken(data));    // 意見スピーチ・作文（bunki/ の実践 第三段階・jigaku-41〜）
     if (data.kind === "yomimono") return json(handleYomimono(data));   // 読み物の本だな（yomimono/send.js・jigaku-42〜。耳から読むの数は jigaku-43〜）
-    if (data.kind === "kikaku")   return json(handleKikaku(data));   // STEAM探求の企画書（tane/send.js・jigaku-44〜）
+    if (data.kind === "kikaku")   return json(handleKikaku(data));   // STEAM探求の企画書と段階の日付（tane/send.js・jigaku-45〜）
     if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
@@ -2216,103 +2216,143 @@ function handleTalk5(d){
   } finally { lock.releaseLock(); }
 }
 
-/* ===== 企画書：STEAM探求（tane/send.js・jigaku-44〜・2026-12-28 先生の依頼） =====
- * 生徒が STEAM探求のページで書いた企画書を受けとる。タブ「企画書」に、1つの案で1行。
- * 列：受信日時／学年／番号／案／書いた日時／キーワード／誰に向けて／どういう内容を／どんな手法で／どれくらいのクオリティで／ひとことで／GOの日時／案ID
- * ・タブ「企画書」は自動で作られる。ほかのタブには書かない。名前の列は無い（「学年＋番号」でつき合わせる）。
- * ・案は足すだけ。もう入っている案（同じ学年・番号・案ID）は、書きかえない。同じものがもう一度来ても、何も足さない。
- *   案ID＝生徒の端末でその案を書いた時刻（ミリ秒）。端末の記録を消して第1案から書きなおした人は、新しい行として下に足される。
- * ・「ひとことで」は、アプリが4つのらんをつないだ1文（AIは使っていない）。点・評価・順位の列は無い。
- * ・「GOの日時」：先生のGOサインは、言葉や紙などで出す。アプリも、この受け口も、判定しない。承認を返す口も無い。
- *   生徒が自分で「GOをもらった」をおした日時を、その案の行に入れるだけ。一度入ったら書きかえない。
- * ・入っている案を、案ID で got に返す。アプリは got にあるものだけを送信ずみにする。GO が入っていれば go にその時刻を返す。
+/* ===== 企画書と段階の日付：STEAM探求（tane/send.js・jigaku-45〜・2026-12-28 先生の依頼） =====
+ * 生徒が STEAM探求のページで書いた企画書と、生徒が実際にやったことの日付を受けとる。
+ * ■ タブ「企画書」：1つの案で1行。
+ *   列：受信日時／学年／番号／案／書いた日時／キーワード／誰に向けて／どういう内容を／どんな手法で／どれくらいのクオリティで／ひとことで／案ID
+ *   ・案は足すだけ。もう入っている案（同じ学年・番号・案ID）は、書きかえない。同じものがもう一度来ても、何も足さない。
+ *     案ID＝生徒の端末でその案を書いた時刻（ミリ秒）。端末の記録を消して第1案から書きなおした人は、新しい行として下に足される。
+ *   ・「ひとことで」は、アプリが4つのらんをつないだ1文（AIは使っていない）。点・評価・順位の列は無い。
+ * ■ タブ「STEAM探求の記録」：1人で1行。段階の日付だけ。
+ *   列：更新日時／学年／番号／種さがし／活動開始／活動開始のときの案／中間発表案完成／最終発表案完成
+ *   ・種さがし＝ワードクラウドに、はじめて記録を入れた日時（日付だけが来る。AIと話した中身は来ない）。
+ *     活動開始・中間発表案完成・最終発表案完成＝生徒が自分でおした日時。
+ *   ・空いているらんに日時を入れるだけ。もう入っているらんは、書きかえない。記録の無い段階は、空らんのまま。
+ * ■ 先生のGOサインは、言葉や紙などで出す。アプリも、この受け口も、判定しないし、記録もしない。GOの列は無い。承認を返す口も無い
+ *   （先生の直し 2026-12-28：記録として言えるのは、生徒が実際にやったこと・記録にあることだけ）。
+ * ・どちらのタブも自動で作られる。ほかのタブには書かない。名前の列は無い（「学年＋番号」でつき合わせる）。
+ * ・入っている案を、案ID で got に返す。段階の日付は、いまシートに入っている時刻を marks に返す。アプリは、返ってきたものだけを送信ずみにする。
  * ・先頭が = + - @ の文字列は、' を付けて文字のまま入れる。 */
 var KIKAKU_SHEET = "企画書";
-var KIKAKU_HEADER = ["受信日時","学年","番号","案","書いた日時","キーワード","誰に向けて","どういう内容を","どんな手法で","どれくらいのクオリティで","ひとことで","GOの日時","案ID"];
+var KIKAKU_HEADER = ["受信日時","学年","番号","案","書いた日時","キーワード","誰に向けて","どういう内容を","どんな手法で","どれくらいのクオリティで","ひとことで","案ID"];
+var STEAMLOG_SHEET = "STEAM探求の記録";
+var STEAMLOG_HEADER = ["更新日時","学年","番号","種さがし","活動開始","活動開始のときの案","中間発表案完成","最終発表案完成"];
+var STEAMLOG_COL = {tane:3, start:4, startNo:5, mid:6, fin:7};   // 0から数えた列の番号
+function kikakuMs_(v){ if (v instanceof Date) return v.getTime(); var x = Number(v); return (x > 0) ? Math.floor(x) : 0; }
 function handleKikaku(d){
-  var header = KIKAKU_HEADER, GO = 11, ID = 12;   // 0から数えた列の番号（GOの日時／案ID）
+  var header = KIKAKU_HEADER, ID = 11;   // 0から数えた列の番号（案ID）
   var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
   if (!cls || !num) return {result:"error", message:"学年と番号を入れてね"};
   var drafts = (d.drafts && d.drafts.length) ? d.drafts : [];
-  var go = (d.go && typeof d.go === "object") ? d.go : null;
-  if (!drafts.length && !go) return {result:"ok", kikaku:1, rows:0, got:[], go:0};
-  var txt = function(v, n){ var s = String(v==null?"":v).replace(/[\r\n\t]+/g, " ").replace(/^\s+|\s+$/g, "").slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
   /* 時刻（ミリ秒）：2024年より前・2100年より先・数でないものは、受けとらない（端末の時計が少しずれていても受けとる）。 */
   var stamp = function(v){ var x = Math.floor(Number(v)); return (x > 1704067200000 && x < 4102444800000) ? x : 0; };
+  var mk = (d.marks && typeof d.marks === "object") ? d.marks : {};
+  var want = {tane:stamp(mk.tane), start:stamp(mk.start), mid:stamp(mk.mid), fin:stamp(mk.fin)};
+  var anyMark = !!(want.tane || want.start || want.mid || want.fin);
+  if (!drafts.length && !anyMark) return {result:"ok", kikaku:1, rows:0, got:[], marks:{}};
+  var txt = function(v, n){ var s = String(v==null?"":v).replace(/[\r\n\t]+/g, " ").replace(/^\s+|\s+$/g, "").slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
   var asCell = function(v){ return numOrBlank(v) === "" ? v : numOrBlank(v); };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
   try{
-    var sh = getSheet(KIKAKU_SHEET, header);
-    sh.getRange(1,1,1,header.length).setValues([header]);
-    // この生徒の、もう入っている案（案ID で見分ける）。at[案ID]＝シートの行番号
-    var last = sh.getLastRow(), at = {}, goAt = {};
-    if (last >= 2){
-      var old = sh.getRange(2, 1, last-1, header.length).getValues();
-      for (var i=0; i<old.length; i++){
-        if (String(old[i][1]).trim() === cls && String(old[i][2]).trim() === num){
-          var id0 = String(Math.floor(Number(old[i][ID])) || "");
-          if (id0 && at[id0] === undefined){ at[id0] = i + 2; goAt[id0] = old[i][GO]; }
+    var now = new Date(), got = [], n = 0;
+    if (drafts.length){
+      var sh = getSheet(KIKAKU_SHEET, header);
+      sh.getRange(1,1,1,header.length).setValues([header]);
+      // この生徒の、もう入っている案（案ID で見分ける）。at[案ID]＝シートの行番号
+      var last = sh.getLastRow(), at = {}, add = [];
+      if (last >= 2){
+        var old = sh.getRange(2, 1, last-1, header.length).getValues();
+        for (var i=0; i<old.length; i++){
+          if (String(old[i][1]).trim() === cls && String(old[i][2]).trim() === num){
+            var id0 = String(Math.floor(Number(old[i][ID])) || "");
+            if (id0 && at[id0] === undefined) at[id0] = i + 2;
+          }
         }
       }
-    }
-    var now = new Date(), add = [], got = [], n = 0;
-    for (var k=0; k<drafts.length && k<30; k++){
-      var r = drafts[k] || {}, ts = stamp(r.ts), no = Math.floor(Number(r.no));
-      if (!ts || !(no >= 1 && no <= 99)) continue;
-      if (at[String(ts)] !== undefined){ got.push(ts); continue; }      // もう入っている案は、書きかえない
-      var keys = [];
-      (r.keys && r.keys.length ? r.keys : []).forEach(function(w){   // キーワードは、つないでから1つのらんに入れる（' を付けるのは、つないだあと）
-        w = String(w==null?"":w).replace(/[\r\n\t]+/g, " ").replace(/^\s+|\s+$/g, "").slice(0, 14).replace(/／/g, "/");
-        if (w && keys.length < 3) keys.push(w); });
-      var who = txt(r.who, 40), what = txt(r.what, 60), how = txt(r.how, 60), q = txt(r.quality, 60);
-      if (!who || !what || !how || !q) continue;                          // 4つのらんがそろっていない案は、入れない
-      var keyCell = keys.join("／");
-      add.push([now, asCell(cls), asCell(num), no, new Date(ts), /^[=+\-@]/.test(keyCell) ? "'" + keyCell : keyCell, who, what, how, q, txt(r.text, 300), "", ts]);
-      at[String(ts)] = last + add.length; goAt[String(ts)] = "";
-      got.push(ts); n++;
-    }
-    if (add.length) sh.getRange(last+1, 1, add.length, header.length).setValues(add);
-    // GO：生徒が自分でおした日時を、その案の行に入れる。もう入っていたら、そのまま。
-    var goBack = 0;
-    if (go){
-      var gts = stamp(go.ts), row = at[String(stamp(go.dts))];
-      if (gts && row !== undefined){
-        var had = goAt[String(stamp(go.dts))];
-        if (had === "" || had == null) sh.getRange(row, GO+1).setValue(new Date(gts));
-        goBack = gts;
+      for (var k=0; k<drafts.length && k<30; k++){
+        var r = drafts[k] || {}, ts = stamp(r.ts), no = Math.floor(Number(r.no));
+        if (!ts || !(no >= 1 && no <= 99)) continue;
+        if (at[String(ts)] !== undefined){ got.push(ts); continue; }      // もう入っている案は、書きかえない
+        var keys = [];
+        (r.keys && r.keys.length ? r.keys : []).forEach(function(w){   // キーワードは、つないでから1つのらんに入れる（' を付けるのは、つないだあと）
+          w = String(w==null?"":w).replace(/[\r\n\t]+/g, " ").replace(/^\s+|\s+$/g, "").slice(0, 14).replace(/／/g, "/");
+          if (w && keys.length < 3) keys.push(w); });
+        var who = txt(r.who, 40), what = txt(r.what, 60), how = txt(r.how, 60), q = txt(r.quality, 60);
+        if (!who || !what || !how || !q) continue;                          // 4つのらんがそろっていない案は、入れない
+        var keyCell = keys.join("／");
+        add.push([now, asCell(cls), asCell(num), no, new Date(ts), /^[=+\-@]/.test(keyCell) ? "'" + keyCell : keyCell, who, what, how, q, txt(r.text, 300), ts]);
+        at[String(ts)] = last + add.length;
+        got.push(ts); n++;
       }
+      if (add.length) sh.getRange(last+1, 1, add.length, header.length).setValues(add);
     }
-    return {result:"ok", kikaku:1, rows:n, got:got, go:goBack};
+    // 段階の日付：1人1行。空いているらんに入れるだけ（もう入っているらんは、そのまま）。
+    var back = {};
+    if (anyMark){
+      var H = STEAMLOG_HEADER, C = STEAMLOG_COL, lg = getSheet(STEAMLOG_SHEET, H);
+      lg.getRange(1,1,1,H.length).setValues([H]);
+      var ll = lg.getLastRow(), rowNo = 0, cur = null;
+      if (ll >= 2){
+        var lv = lg.getRange(2, 1, ll-1, H.length).getValues();
+        for (var j=0; j<lv.length; j++){
+          if (String(lv[j][1]).trim() === cls && String(lv[j][2]).trim() === num){ rowNo = j + 2; cur = lv[j]; break; }
+        }
+      }
+      if (!cur){ cur = [now, asCell(cls), asCell(num), "", "", "", "", ""]; rowNo = ll + 1; }
+      var changed = (rowNo === ll + 1);
+      ["tane","start","mid","fin"].forEach(function(m){
+        var have = cur[C[m]];
+        if (want[m] && (have === "" || have == null)){
+          cur[C[m]] = new Date(want[m]); changed = true;
+          if (m === "start"){ var sn = Math.floor(Number(mk.startNo)); if (sn >= 1 && sn <= 99) cur[C.startNo] = sn; }
+        }
+      });
+      if (changed){ cur[0] = now; lg.getRange(rowNo, 1, 1, H.length).setValues([cur]); }
+      ["tane","start","mid","fin"].forEach(function(m){ back[m] = kikakuMs_(cur[C[m]]); });
+    }
+    return {result:"ok", kikaku:1, rows:n, got:got, marks:back};
   } finally { lock.releaseLock(); }
 }
 
-/* ===== 企画書の一覧：admin/kikaku.html（jigaku-44〜） =====
- * 先生が、学年ごとに「だれが第何案まで送ったか・GOをもらった日・企画書の中身」を見るための読み出し。
+/* ===== 企画書と段階の一覧：admin/kikaku.html（jigaku-45〜） =====
+ * 先生が、学年ごとに「記録にある段階とその日付・企画書の中身」を見るための読み出し。
  * ・読むだけ。どのタブにも書かない。合言葉は要らない（生徒のようす・この7日間レースと同じ入り方）。
- * ・番号でまとめて返す。名前は返さない（このタブに名前の列は無い）。返すのは、生徒が書いた企画書の文。
+ * ・番号でまとめて返す。名前は返さない（タブに名前の列は無い）。返すのは、生徒が書いた企画書の文と、段階の日付。
+ *   記録の無い段階は 0 で返す（画面では空らんにする）。GOは記録していないので、返さない。
  * ・新しいほうから5000行だけ見る。順位や、ほかの人とのくらべは作らない。ならべ方は画面にまかせる。
  * ・承認や差しもどしを書きこむ口は無い（先生のGOは、言葉や紙などで出す）。 */
 function kikakuList_(d){
   var cls = String(d.cls||"").trim();
   if (!cls) return {result:"error", message:"学年をえらんでください"};
-  var sh = getSS().getSheetByName(KIKAKU_SHEET), who = {}, list = [];
+  var ss = getSS(), sh = ss.getSheetByName(KIKAKU_SHEET), lg = ss.getSheetByName(STEAMLOG_SHEET), who = {}, list = [];
+  var one = function(num){ if (!who[num]){ who[num] = {num:num, drafts:[], tane:0, start:0, startNo:0, mid:0, fin:0}; list.push(who[num]); } return who[num]; };
+  var str = function(v){ return String(v==null?"":v).replace(/^'/, ""); };
   if (sh && sh.getLastRow() >= 2){
     var last = sh.getLastRow(), from = Math.max(2, last - 5000 + 1);
     var rows = sh.getRange(from, 1, last - from + 1, Math.min(KIKAKU_HEADER.length, sh.getMaxColumns())).getValues();
-    var ms = function(v){ if (v instanceof Date) return v.getTime(); var x = Number(v); return (x > 0) ? Math.floor(x) : 0; };
-    var str = function(v){ return String(v==null?"":v).replace(/^'/, ""); };
     for (var i=0; i<rows.length; i++){
       var r = rows[i];
       if (String(r[1]).trim() !== cls) continue;
       var num = String(r[2]==null?"":r[2]).trim(); if (!num) continue;
-      if (!who[num]){ who[num] = {num:num, drafts:[]}; list.push(who[num]); }
-      who[num].drafts.push({ no:Math.floor(Number(r[3])) || 0, ts:ms(r[12]) || ms(r[4]),
+      one(num).drafts.push({ no:Math.floor(Number(r[3])) || 0, ts:kikakuMs_(r[11]) || kikakuMs_(r[4]),
         keys:str(r[5]).split("／").filter(function(w){ return w; }),
-        who:str(r[6]), what:str(r[7]), how:str(r[8]), quality:str(r[9]), text:str(r[10]), go:ms(r[11]) });
+        who:str(r[6]), what:str(r[7]), how:str(r[8]), quality:str(r[9]), text:str(r[10]) });
     }
-    list.forEach(function(s){ s.drafts.sort(function(a, b){ return a.ts - b.ts; }); });
-    list.sort(function(a, b){ var x = Number(a.num), y = Number(b.num); return (isNaN(x) || isNaN(y)) ? (a.num < b.num ? -1 : 1) : x - y; });
   }
+  if (lg && lg.getLastRow() >= 2){
+    var ll = lg.getLastRow(), lf = Math.max(2, ll - 5000 + 1), C = STEAMLOG_COL;
+    var lv = lg.getRange(lf, 1, ll - lf + 1, Math.min(STEAMLOG_HEADER.length, lg.getMaxColumns())).getValues();
+    for (var j=0; j<lv.length; j++){
+      var q = lv[j];
+      if (String(q[1]).trim() !== cls) continue;
+      var n2 = String(q[2]==null?"":q[2]).trim(); if (!n2) continue;
+      var w = one(n2);
+      ["tane","start","mid","fin"].forEach(function(m){ if (!w[m]) w[m] = kikakuMs_(q[C[m]]); });
+      if (!w.startNo) w.startNo = Math.floor(Number(q[C.startNo])) || 0;
+    }
+  }
+  list.forEach(function(s){ s.drafts.sort(function(a, b){ return a.ts - b.ts; }); });
+  list.sort(function(a, b){ var x = Number(a.num), y = Number(b.num); return (isNaN(x) || isNaN(y)) ? (a.num < b.num ? -1 : 1) : x - y; });
   return {result:"ok", kikaku:1, cls:cls, list:list};
 }

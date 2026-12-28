@@ -27,7 +27,7 @@
  *     置く場所が無い言葉は出さない（重ねない）。字の大きさは 1回＝12、1回ふえるごとに＋3、5回以上は24（RULES.wordFs…）。
  *     ほかの言葉の回数では変わらない（＝あとから小さくならない）。
  *   ・道筋はゴールごとに5段。段は自分で「できた」をおす（アプリは判定しない）。
- *   ・記録はこの端末の中（tane_v1）。先生に送るのは、企画書の段の企画書だけ（tane/send.js）。ワードクラウドの記録・問い・行き先のメモは送らない。
+ *   ・記録はこの端末の中（tane_v1）。先生に送るのは、企画書の段の企画書と、段階の日付（種さがしをした日・活動開始・中間発表案完成・最終発表案完成）だけ（tane/send.js）。ワードクラウドの記録・問い・行き先のメモは送らない。
  *   ・対話は日本語（探究カルテと同じ）。
  *   ・道具の使い方や書き方の決まり（手順）は、聞かれたらAIが教えてよい。問いの答えは言わない。
  *
@@ -42,8 +42,12 @@
  *     「どれくらいクオリティで」出すかという入力欄を出す▶…打ち込んで送信すると、企画書が自動作成され、マイページと先生ページに届く」
  *     「その第一案を送信したとて、本人も担任もそのまま「採用」とするわけではなく、そこからブラッシュアップするために
  *       再び企画書を添付したブラッシュアップ用AIモードでブレストする　その後、企画書ページの２つ目のデータとして送信」
- *     「システムとしての承認は却下」（先生は言葉や紙などで GO を出す。アプリは判定しない。生徒が自分で「GOをもらった」をおす）
- *   ・企画書は tane_v1 の kikaku に入れる：{ drafts:[{no, ts, keys[], who, what, how, quality, text}], go:{no, ts}|null, form:{…書きかけ} }。
+ *     「システムとしての承認は却下」（先生は言葉や紙などで GO を出す。アプリは判定しない）
+ *   先生の直し（2026-12-28 午後）：「GOはまだ　となぜわかる？　承認ボタン廃止だろ？　記録として言えるのは　種さがし　第１案提出　第２案提出
+ *     活動開始　中間発表案完成　最終発表案完成　など生徒が実際にやった/記録にあることだけだろう」
+ *     → アプリは GO を記録しない（「GOをもらった」のボタンはやめた）。のこすのは、生徒が実際にやったことの日付だけ。
+ *       記録の無い段階は、空らん（「まだ」「未」とは書かない）。
+ *   ・企画書は tane_v1 の kikaku に入れる：{ drafts:[{no, ts, keys[], who, what, how, quality, text}], start:{no, ts}|null, mid:{ts}|null, fin:{ts}|null, form:{…書きかけ} }。
  *     案は足すだけ（前の案は書きかえない・消さない）。1文（text）は、アプリが4つのらんをつないで作る（AIは使わない）。
  *   ・AIに貼る文（kkPrompt）：AIは企画書を書きなおさない。質問を1回に1つするだけ。
  *   ・仮の値：キーワードは2〜3こ、らんの長さ、1文のつなぎ方、見本、AIに貼る文（すべて下の「企画書の段」にまとめてある）。
@@ -532,7 +536,8 @@
 
   /* ---------- 企画書の段（2026-12-28 先生の依頼） ----------
      キーワード2〜3こ ＋ 4つのらん → アプリが1文につなぐ → 第1案。第2案からは、前の案を直して送る。案は足すだけ。
-     点はつけない。くらべない。アプリは GO を判定しない（先生が言葉や紙などで出し、生徒が自分で「GOをもらった」をおす）。 */
+     点はつけない。くらべない。アプリは GO を判定しないし、記録もしない（先生が言葉や紙などで出す）。
+     記録にのこすのは、生徒が実際にやったことの日付だけ（種さがし／第N案提出／活動開始／中間発表案完成／最終発表案完成）。 */
   var KK_FIELDS = [
     { id: "who",     label: "誰に向けて",               ruby: "｜誰《だれ》に｜向《む》けて",                 max: 40, ph: "例：学区の小学生" },
     { id: "what",    label: "どういう内容を",           ruby: "どういう｜内容《ないよう》を",               max: 60, ph: "例：ゲーム業界人へのインタビュー報告" },
@@ -585,6 +590,16 @@
     return isNaN(d.getTime()) || !ts ? "" : d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
   }
   /* 記録（tane_v1 の kikaku）→ そろえた形。形がこわれた記録は、空として読む。案の番号は、ならびの順に 1 から付けなおす。 */
+  /* 記録にのこす段階（先生のページに出るのは、生徒が実際にやって、記録にあるものだけ）。
+     tane＝ワードクラウドに記録を入れた日／draft＝企画書の案を送った日（案ごと）／
+     start＝活動開始／mid＝中間発表案完成／fin＝最終発表案完成（この3つは、生徒が自分でおした日）。
+     先生のGOサインは、言葉や紙などで出すもの。アプリは記録しない。 */
+  var KK_MARKS = [
+    { id: "start", label: "活動開始" },
+    { id: "mid",   label: "中間発表案完成" },
+    { id: "fin",   label: "最終発表案完成" }
+  ];
+  function kkStamp(v) { var x = Math.floor(Number(v)); return x > 0 ? x : 0; }
   function kkOf(state) {
     var src = (state && state.kikaku) || {}, drafts = [];
     (Array.isArray(src.drafts) ? src.drafts : []).forEach(function (d) {
@@ -593,15 +608,33 @@
       f.no = drafts.length + 1; f.ts = Number(d.ts) || 0; f.text = kkJoin(f);
       drafts.push(f);
     });
-    var go = null;
-    if (src.go && typeof src.go === "object" && Number(src.go.ts) > 0 && drafts.length) {
-      var n = Math.floor(Number(src.go.no) || 0);
-      go = { no: (n >= 1 && n <= drafts.length) ? n : drafts.length, ts: Number(src.go.ts) };
+    /* 活動開始：案があるときだけ。どの案のときに始めたか（no）も持つ。
+       （2026-12-28 の数時間だけ出ていた「GOをもらった」の記録 go は、活動開始として読む。おすと行き先の段が開く、という同じ働きだったため） */
+    var st = (src.start && typeof src.start === "object") ? src.start : (src.go && typeof src.go === "object") ? src.go : null, start = null;
+    if (st && kkStamp(st.ts) && drafts.length) {
+      var n = Math.floor(Number(st.no) || 0);
+      start = { no: (n >= 1 && n <= drafts.length) ? n : drafts.length, ts: kkStamp(st.ts) };
     }
+    var one = function (v) { return (v && typeof v === "object" && kkStamp(v.ts)) ? { ts: kkStamp(v.ts) } : null; };
     /* らん（書きかけ）が空で、案があるときは、いちばん新しい案を入れる（第2案からは、前の案が入った状態でひらく）。 */
     var form = kkForm(src.form);
     if (drafts.length && !form.keys.length && KK_FIELDS.every(function (d) { return !form[d.id]; })) form = kkForm(drafts[drafts.length - 1]);
-    return { drafts: drafts, go: go, form: form };
+    return { drafts: drafts, start: start, mid: one(src.mid), fin: one(src.fin), form: form };
+  }
+  /* 種さがしをした日：ワードクラウドに、はじめて記録を入れた時刻（無ければ 0）。送るのは、この日付だけ。 */
+  function kkTaneTs(state) {
+    var t = 0;
+    ((state && state.sessions) || []).forEach(function (s) { var x = kkStamp(s && s.ts); if (x && (!t || x < t)) t = x; });
+    return t;
+  }
+  /* 記録にある段階を、順にならべる（記録の無い段階は入れない）。
+     [{ id:"tane"|"draft"|"start"|"mid"|"fin", label, ts, no? }] */
+  function kkStages(state) {
+    var k = kkOf(state), out = [], t = kkTaneTs(state);
+    if (t) out.push({ id: "tane", label: "種さがし", ts: t });
+    k.drafts.forEach(function (d) { out.push({ id: "draft", label: "第" + d.no + "案提出", ts: d.ts, no: d.no }); });
+    KK_MARKS.forEach(function (m) { var v = k[m.id]; if (v) out.push({ id: m.id, label: m.label, ts: v.ts, no: v.no }); });
+    return out;
   }
   function kkSame(a, b) {
     a = kkForm(a); b = kkForm(b);
@@ -619,11 +652,14 @@
     state.kikaku = k;
     return { ok: true, why: "", draft: f };
   }
-  /* 「GOをもらった」：いちばん新しい案に、もらった日時を付ける。一度付けたら変えない（足すだけ）。 */
-  function kkSetGo(state, ts) {
+  /* 生徒が自分でおす記録：start（活動開始）・mid（中間発表案完成）・fin（最終発表案完成）。
+     その日時をのこすだけ。一度のこしたら変えない（足すだけ）。活動開始は、案が1つ以上あるときだけ。 */
+  function kkMark(state, id, ts) {
     var k = kkOf(state);
-    if (!k.drafts.length || k.go) return false;
-    k.go = { no: k.drafts.length, ts: Number(ts) || Date.now() };
+    if (!KK_MARKS.some(function (m) { return m.id === id; }) || k[id]) return false;
+    var t = kkStamp(ts) || Date.now();
+    if (id === "start") { if (!k.drafts.length) return false; k.start = { no: k.drafts.length, ts: t }; }
+    else k[id] = { ts: t };
     state.kikaku = k;
     return true;
   }
@@ -718,7 +754,7 @@
       kikaku: { drafts: [
         { ts: now - 1 * d + 3600000, keys: ["アリの行列", "うわさの広がり方"], who: "クラスの人", what: "アリの行列とうわさの広がり方がにているかを調べた報告", how: "実験の動画を見せる発表", quality: "見た人が自分でもためしたくなる" },
         { ts: now - 1 * d + 7200000, keys: ["アリの行列", "うわさの広がり方"], who: "理科がにがてな小学生", what: "アリの行列とうわさの広がり方がにているかを、砂糖の実験で調べた報告", how: "実験の動画を見せる発表", quality: "見た小学生が自分でもためしたくなる" }
-      ], go: null }
+      ], start: null, mid: null, fin: null }
     };
   }
 
@@ -730,7 +766,7 @@
     summarize: summarize, cloud: cloud, layout: layout, mapSize: mapSize, wordFs: wordFs, goalById: goalById, stepPrompt: stepPrompt, progress: progress,
     cleanToi: cleanToi, toiOf: toiOf, toiNow: toiNow, toiPrompt: toiPrompt,
     KK_FIELDS: KK_FIELDS, kkClean: kkClean, kkKeys: kkKeys, kkForm: kkForm, kkMissing: kkMissing, kkJoin: kkJoin, kkDate: kkDate, kkOf: kkOf, kkSame: kkSame,
-    kkAdd: kkAdd, kkSetGo: kkSetGo, kkText: kkText, kkPrompt: kkPrompt, kkSample: kkSample, kkChoices: kkChoices,
+    kkAdd: kkAdd, kkMark: kkMark, KK_MARKS: KK_MARKS, kkTaneTs: kkTaneTs, kkStages: kkStages, kkText: kkText, kkPrompt: kkPrompt, kkSample: kkSample, kkChoices: kkChoices,
     mapSvg: mapSvg,
     demoState: demoState, SAFETY: SAFETY, HINT: HINT
   };

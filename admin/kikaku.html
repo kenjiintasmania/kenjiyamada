@@ -7,19 +7,23 @@
 <title>STEAM探求の企画書｜先生用</title>
 <!--
   先生用「STEAM探求の企画書」（先生の依頼 2026-12-28）。
-  ・生徒が STEAM探求（tane/）の「4 企画書を書く」で送った企画書を、学年ごとに読むだけのページ。
-    受け側（tools/score_gas.gs の action:"kikaku"・jigaku-44〜）のタブ「企画書」を読む。このページからは、どこにも書かない。
+  ・生徒が STEAM探求（tane/）で実際にやったことの記録（段階と日付）と、送った企画書を、学年ごとに読むだけのページ。
+    受け側（tools/score_gas.gs の action:"kikaku"・jigaku-45〜）のタブ「企画書」「STEAM探求の記録」を読む。このページからは、どこにも書かない。
+  ・★出すのは、記録にあることだけ（先生の直し 2026-12-28「記録として言えるのは…生徒が実際にやった/記録にあることだけだろう」）。
+    段階：種さがし／第1案提出／第2案提出（第3案からも同じ）／活動開始／中間発表案完成／最終発表案完成。日付つき。
+    記録の無い段階は、空らん（「まだ」「未」とは書かない）。
   ・★承認のボタンは無い。GOサインは、先生が言葉・紙・印刷・クラスルームなど、やりやすい方法で生徒に出す。
-    生徒が自分の画面で「GOをもらった」をおすと、その日がここに出る（先生がこのページで何かをおす必要は無い）。
+    アプリもシートも、GOは記録しない。だから、このページにGOのことは出ない。
   ・名前は出ない（受け側が持っていない）。学年と番号だけ。合言葉は要らない。生徒の画面からはリンクしていない。
   ・ならびは番号の順。順位や点は出さない。「同じキーワードの人数」は、いちばん新しい案のキーワードで数える。
+  ・上の数は「いちばん先の記録が、その段階の人」の人数。おすと、その人だけになる。
   ・番号をおすと、第1案から最新までがひらく。前の案から変わった所に色がつく。
-  ・印刷：1人の企画書を A4 1枚に出す（PDFにするときは、印刷の行き先を「PDFに保存」にする）。
+  ・印刷：1人の企画書を A4 1枚に出す（PDFにするときは、印刷の行き先を「PDFに保存」にする）。GOサインのらんは、先生が手で書く空らん。
   ・タブレットやスマホの幅でも読める（表ではなく、1人1まいのカード）。
   ・?mihon=1 を付けると、見本のデータで形だけ見られる（シートは読まない）。
 -->
 <style>
-  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--sub:#62666e;--line:#dedcd4;--off:#c4c1b8;--ek:#3f77c4;--go:#1d6b35;--gobg:#e7f5ea;--mk:#fff0a8;--cell:#faf9f6}
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--sub:#62666e;--line:#dedcd4;--off:#c4c1b8;--ek:#3f77c4;--ok:#1d6b35;--okbg:#e7f5ea;--mk:#fff0a8;--cell:#faf9f6}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;line-height:1.55}
   .wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px}
@@ -34,11 +38,13 @@
   .tools span{color:var(--sub)}
   #note{margin:12px 0 0;padding:9px 13px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px;font-size:14px}
   #note.warn{border-left-color:#c79a00;background:#fffaea}
-  #sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-  #sum div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--ink));border-radius:6px;padding:7px 11px}
+  #sum{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 12px}
+  #sum button{display:block;text-align:left;min-height:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px;padding:7px 10px}
+  #sum button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   #sum b{display:block;font-size:22px;line-height:1.2}
   #sum b small{font-size:12px;font-weight:400;color:var(--sub);margin-left:3px}
-  #sum span{font-size:12px;color:var(--sub)}
+  #sum span{display:block;font-size:12px;color:var(--sub)}
+  #sum button.on small,#sum button.on span{color:#fff}
   h2{font-size:14px;margin:16px 0 6px;color:var(--sub);font-weight:700}
   #keys{display:flex;flex-wrap:wrap;gap:6px}
   #keys button{min-height:34px;font-size:13.5px;border-radius:999px;padding:0 12px}
@@ -58,7 +64,13 @@
   .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--sub);align-items:center}
   .meta b{color:var(--ink);font-size:14px}
   .tag{display:inline-block;border-radius:999px;padding:0 9px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--cell);color:var(--sub)}
-  .tag.go{background:var(--gobg);color:var(--go);border-color:#b9dfc3}
+  .tag.on{background:var(--okbg);color:var(--ok);border-color:#b9dfc3}
+  /* 段階のならび：記録のある段階に日付。記録の無い段階は、空らん。 */
+  .stg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
+  .stg span{display:block;border:1px solid var(--line);border-radius:6px;padding:2px 8px 3px;font-size:11.5px;color:var(--sub);background:var(--cell);min-width:64px}
+  .stg span b{display:block;font-size:13.5px;color:var(--ink);min-height:1.5em;font-weight:700}
+  .stg span.on{background:var(--okbg);border-color:#b9dfc3;color:var(--ok)}
+  div.st{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:start}
   .one{font-size:14.5px;font-weight:700;margin:3px 0 0;overflow-wrap:anywhere}
   .kw{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 0}
   .kw span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:0 9px;background:var(--cell)}
@@ -88,6 +100,7 @@
     #sum{grid-template-columns:repeat(3,1fr);gap:6px}
     #sum b{font-size:19px}
     details.st>summary{grid-template-columns:50px 1fr;padding:9px 10px}
+    div.st{grid-template-columns:50px 1fr;padding:9px 10px}
     .dr dl{grid-template-columns:1fr}
     .dr dt{margin-top:4px}
   }
@@ -128,11 +141,11 @@
     <a href="../tane/index.html" target="_blank" rel="noopener">STEAM探求（生徒の画面）</a>
   </div>
   <div id="note">シートから読んでいます…</div>
+  <h2 id="sumH" hidden>いちばん先の記録が、その段階の人（おすと、その人だけになります）</h2>
   <div id="sum"></div>
   <h2 id="keysH" hidden>同じキーワードの人数（いちばん新しい案で数えています。おすと、その人だけになります）</h2>
   <div id="keys"></div>
   <div class="filt" id="filt" hidden>
-    <label><input type="checkbox" id="onlyYet">GOがまだの人だけ</label>
     <span id="shown"></span>
   </div>
   <div id="list"></div>
@@ -142,7 +155,7 @@
 <div id="sheet" aria-hidden="true"></div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="../tane/core.js?v=1228m"></script>
+<script src="../tane/core.js?v=1228p"></script>
 <script>
 (function(){
   "use strict";
@@ -150,7 +163,16 @@
   var TN = window.TaneCore || {}, S = window.SCHOOL || {};
   var FIELDS = TN.KK_FIELDS || [{id:"who",label:"誰に向けて"},{id:"what",label:"どういう内容を"},{id:"how",label:"どんな手法で"},{id:"quality",label:"どれくらいのクオリティで"}];
   var MIHON = /[?&]mihon=1/.test(location.search);
-  var data = null, keyOn = "", openNum = {};
+  var data = null, keyOn = "", stageOn = "", openNum = {};
+  /* 上の数のわけ方（段階の順で、いちばん先の記録）。記録にある言葉だけを使う。 */
+  var GROUPS = [
+    { id:"tane",  label:"種さがし" },
+    { id:"d1",    label:"第1案提出" },
+    { id:"d2",    label:"第2案からの提出" },
+    { id:"start", label:"活動開始" },
+    { id:"mid",   label:"中間発表案完成" },
+    { id:"fin",   label:"最終発表案完成" }
+  ];
 
   function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function post(obj){
@@ -191,17 +213,25 @@
     return out + (on ? "</mark>" : "");
   }
 
-  /* 受け側の返事を、画面で使う形にそろえる。番号ごとに、案を書いた順。GOは、GOの日時が入っている案。 */
+  /* 受け側の返事を、画面で使う形にそろえる。番号ごとに、案を書いた順。
+     段階（stages）は、記録にあるものにだけ日付を入れる。記録の無い段階は ts が 0（画面では空らん）。 */
   function prep(list){
+    var ms = function(v){ var x = Math.floor(Number(v)); return x > 0 ? x : 0; };
     var rows = (list || []).map(function(x){
       var ds = (x.drafts || []).filter(function(d){ return d && d.ts; }).sort(function(p, q){ return p.ts - q.ts; });
       ds.forEach(function(d, i){ d.no = i + 1; d.keys = (d.keys || []).map(String).filter(Boolean); });
-      var go = null; ds.forEach(function(d){ if (d.go && !go) go = { no:d.no, ts:d.go }; });
-      return { num:Number(x.num) || 0, drafts:ds, last:ds[ds.length-1] || null, go:go };
-    }).filter(function(r){ return r.last; }).sort(function(p, q){ return p.num - q.num; });
+      var r = { num:Number(x.num) || 0, drafts:ds, last:ds[ds.length-1] || null,
+        tane:ms(x.tane), start:ms(x.start), startNo:Math.floor(Number(x.startNo)) || 0, mid:ms(x.mid), fin:ms(x.fin) };
+      var st = [{ id:"tane", label:"種さがし", ts:r.tane }];
+      for (var i = 0; i < Math.max(2, ds.length); i++) st.push({ id:"d", label:"第" + (i+1) + "案提出", ts:ds[i] ? ds[i].ts : 0 });
+      st.push({ id:"start", label:"活動開始", ts:r.start }, { id:"mid", label:"中間発表案完成", ts:r.mid }, { id:"fin", label:"最終発表案完成", ts:r.fin });
+      r.stages = st;
+      r.at = r.fin ? "fin" : r.mid ? "mid" : r.start ? "start" : ds.length >= 2 ? "d2" : ds.length ? "d1" : r.tane ? "tane" : "";
+      return r;
+    }).filter(function(r){ return r.at; }).sort(function(p, q){ return p.num - q.num; });
     /* 同じキーワードの人数：いちばん新しい案のキーワードで、1人を1回だけ数える */
     var keys = [];
-    rows.forEach(function(r){ r.last.keys.forEach(function(w){
+    rows.forEach(function(r){ if (r.last) r.last.keys.forEach(function(w){
       var hit = null; keys.forEach(function(k){ if (!hit && same(k.w, w)) hit = k; });
       if (!hit){ hit = { w:w, nums:[] }; keys.push(hit); }
       if (hit.nums.indexOf(r.num) < 0) hit.nums.push(r.num);
@@ -215,19 +245,24 @@
     var kw = d.keys.map(function(w){ var isNew = prev && !prev.keys.some(function(p){ return same(p, w); });
       return '<span>' + (isNew ? '<mark>' + esc(w) + '</mark>' : esc(w)) + '</span>'; }).join("");
     return '<div class="dr' + (cur ? ' cur' : '') + '"><h3>第' + d.no + '案<small>' + esc(mdhm(d.ts)) + '</small>' +
-      (d.go ? '<span class="tag go">GO ' + esc(md(d.go)) + '</span>' : '') + '</h3>' +
+      ((r.start && r.startNo === d.no) ? '<span class="tag on">この案で活動開始 ' + esc(md(r.start)) + '</span>' : '') + '</h3>' +
       '<div class="kw">' + kw + '</div>' +
       '<p class="one">' + (prev ? diffHtml(prev.text, d.text) : esc(d.text)) + '</p><dl>' +
       FIELDS.map(function(f){ var ch = prev && String(prev[f.id]) !== String(d[f.id]);
         return '<dt' + (ch ? ' class="ch"' : '') + '>' + esc(f.label) + '</dt><dd>' + (prev ? diffHtml(prev[f.id], d[f.id]) : esc(d[f.id])) + '</dd>'; }).join("") +
       '</dl>' + (cur ? '' : '<button type="button" data-print="' + r.num + '" data-no="' + d.no + '">🖨 この案を印刷</button>') + '</div>';
   }
+  /* 段階のならび。記録のある段階には日付、記録の無い段階は空らん（何も書かない）。 */
+  function stagesHtml(r){
+    return '<div class="stg">' + r.stages.map(function(s){
+      return '<span' + (s.ts ? ' class="on"' : '') + '>' + esc(s.label) + '<b>' + esc(md(s.ts)) + '</b></span>'; }).join("") + '</div>';
+  }
   function rowHtml(r){
-    var d = r.last, ds = r.drafts.slice().reverse();
+    var d = r.last;
+    if (!d) return '<div class="st" data-num="' + r.num + '"><div class="no">' + r.num + '<small>番</small></div><div>' + stagesHtml(r) + '</div></div>';
+    var ds = r.drafts.slice().reverse();
     return '<details class="st" data-num="' + r.num + '"' + (openNum[r.num] ? ' open' : '') + '><summary>' +
-      '<div class="no">' + r.num + '<small>番</small></div><div>' +
-      '<div class="meta"><b>第' + d.no + '案</b><span>最新 ' + esc(md(d.ts)) + '</span>' +
-        (r.go ? '<span class="tag go">GO ' + esc(md(r.go.ts)) + '（第' + r.go.no + '案）</span>' : '<span class="tag">GOはまだ</span>') + '</div>' +
+      '<div class="no">' + r.num + '<small>番</small></div><div>' + stagesHtml(r) +
       '<p class="one">' + esc(d.text) + '</p>' +
       '<div class="kw">' + d.keys.map(function(w){ var n = keyCount(w); return '<span>' + esc(w) + (n > 1 ? '<i>同じ ' + n + '人</i>' : '') + '</span>'; }).join("") + '</div>' +
       '</div></summary><div class="body">' +
@@ -237,43 +272,43 @@
       '</div></details>';
   }
   function render(){
-    var rows = data ? data.rows : [], yet = $("onlyYet").checked;
-    var goN = rows.filter(function(r){ return r.go; }).length;
-    $("sum").innerHTML = data ? (
-      '<div><b>' + rows.length + '<small>人</small></b><span>企画書を送った人</span></div>' +
-      '<div style="--c:var(--go)"><b>' + goN + '<small>人</small></b><span>GOをもらった人</span></div>' +
-      '<div style="--c:var(--ek)"><b>' + (rows.length - goN) + '<small>人</small></b><span>ブラッシュアップ中の人</span></div>') : "";
+    var rows = data ? data.rows : [];
+    $("sumH").hidden = !rows.length;
+    $("sum").innerHTML = rows.length ? GROUPS.map(function(g){
+      var n = rows.filter(function(r){ return r.at === g.id; }).length;
+      return '<button type="button" data-g="' + g.id + '"' + (stageOn === g.id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b>' + n + '<small>人</small></b><span>' + esc(g.label) + '</span></button>'; }).join("") : "";
     var hasKeys = !!(data && data.keys.length);
     $("keysH").hidden = !hasKeys; $("filt").hidden = !rows.length;
     $("keys").innerHTML = hasKeys ? data.keys.map(function(k){
       return '<button type="button" data-k="' + esc(k.w) + '"' + (keyOn && same(keyOn, k.w) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(k.w) + '<b>' + k.nums.length + '人</b></button>'; }).join("") : "";
     var show = rows.filter(function(r){
-      if (yet && r.go) return false;
-      if (keyOn && !r.last.keys.some(function(w){ return same(w, keyOn); })) return false;
+      if (stageOn && r.at !== stageOn) return false;
+      if (keyOn && !(r.last && r.last.keys.some(function(w){ return same(w, keyOn); }))) return false;
       return true; });
     $("list").innerHTML = show.map(rowHtml).join("");
     $("shown").textContent = rows.length ? (show.length === rows.length ? "" : rows.length + "人のうち " + show.length + "人を出しています") : "";
     var em = $("empty");
-    if (data && !rows.length){ em.hidden = false; em.textContent = clsName($("cls").value) + "の企画書は、まだ届いていません。生徒が STEAM探求の「4 企画書を書く」で送ると、ここに出ます。"; }
+    if (data && !rows.length){ em.hidden = false; em.textContent = clsName($("cls").value) + "の記録は、シートにありません。生徒が STEAM探求でワードクラウドに記録を入れるか、「4 企画書を書く」で送ると、ここに出ます。"; }
     else if (data && !show.length){ em.hidden = false; em.textContent = "あてはまる人はいません。"; }
     else em.hidden = true;
     $("legend").innerHTML = data ? (
       "番号をおすと、第1案から最新までがひらきます。ならびは番号の順です。点や順位はありません。<br>" +
-      "GOの日は、生徒が自分の画面で「GOをもらった」をおした日です。このページに、承認のボタンはありません。GOサインは、言葉でも、印刷した紙でも、クラスルームでも、やりやすい方法で出せます。<br>" +
-      "印刷は1人ぶんを A4 1枚に出します。PDFにするときは、印刷の行き先を「PDFに保存」にします。名前はシートに無いので、出ません（学年と番号だけ）。") : "";
+      "出しているのは、記録にあることだけです。種さがしは、ワードクラウドにはじめて記録を入れた日。第1案提出、第2案提出…は、その案を送った日。活動開始、中間発表案完成、最終発表案完成は、生徒が自分の画面でおした日です。記録の無い段階は、空らんです。<br>" +
+      "GOサインは、アプリにもシートにも記録されません。言葉でも、印刷した紙でも、クラスルームでも、やりやすい方法で出せます。このページに、承認のボタンはありません。<br>" +
+      "印刷は1人ぶんを A4 1枚に出します。GOサインのらんは、手で書く空らんです。PDFにするときは、印刷の行き先を「PDFに保存」にします。名前はシートに無いので、出ません（学年と番号だけ）。") : "";
   }
 
   /* 印刷：1人の、えらんだ案を A4 1枚に */
   function printOne(num, no){
     var r = null; (data ? data.rows : []).forEach(function(x){ if (x.num === num) r = x; });
     if (!r) return;
-    var d = r.drafts[no - 1] || r.last, go = (r.go && r.go.no === d.no) ? r.go : null;
+    var d = r.drafts[no - 1] || r.last; if (!d) return;
     $("sheet").innerHTML = '<h1>企画書</h1>' +
       '<div class="ph"><span>' + esc(clsName($("cls").value)) + '　' + r.num + '番　　名前（　　　　　　　　　　）</span><span>第' + d.no + '案　' + esc(ymd(d.ts)) + '</span></div>' +
       '<p class="pk">キーワード：' + esc(d.keys.join("　／　")) + '</p>' +
       '<p class="pone">' + esc(d.text) + '</p>' +
       '<table>' + FIELDS.map(function(f){ return '<tr><th>' + esc(f.label) + '</th><td>' + esc(d[f.id]) + '</td></tr>'; }).join("") + '</table>' +
-      '<p class="pgo">GOサイン：' + (go ? esc(ymd(go.ts)) + '（本人が「GOをもらった」をおした日）' : '　　　月　　　日') + '</p>' +
+      '<p class="pgo">GOサイン：　　　月　　　日</p>' +   // いつも空らん（先生が手で書く。アプリはGOを記録しない）
       '<div class="pmemo">メモ</div>' +
       '<p class="pfoot">STEAM探求　種さがし/ネタさがし</p>';
     window.print();
@@ -281,28 +316,33 @@
 
   function sample(){
     var t = Date.parse("2026-12-21T10:00:00+09:00"), D = 86400000;
-    function mk(ts, keys, who, what, how, quality, go){ var f = { keys:keys, who:who, what:what, how:how, quality:quality };
-      return { ts:ts, keys:keys, who:who, what:what, how:how, quality:quality, text:TN.kkJoin ? TN.kkJoin(f) : "", go:go || 0 }; }
+    function mk(ts, keys, who, what, how, quality){ var f = { keys:keys, who:who, what:what, how:how, quality:quality };
+      return { ts:ts, keys:keys, who:who, what:what, how:how, quality:quality, text:TN.kkJoin ? TN.kkJoin(f) : "" }; }
     return [
-      { num:3, drafts:[ mk(t, ["ゲーム","健康"], "クラスのみんな", "ゲームと健康の関係", "ポスター", "みんなが読める"),
-                        mk(t+2*D, ["ゲーム","健康","小学生"], "学区の小学生", "ゲームと目の健康の関係", "ポスターとクイズ", "小学生が家でためせる", t+4*D) ] },
-      { num:7, drafts:[ mk(t+D, ["ゲーム","仕事"], "学区の小学生", "ゲーム業界人へのインタビュー報告", "公開授業", "先生も助かる"),
-                        mk(t+3*D, ["ゲーム","仕事","小学生"], "学区の小学生", "ゲーム業界人へのインタビュー報告", "公開授業（中学生からのメディアリテラシー授業）", "小学校の先生も助かる、ありがたがる") ] },
-      { num:12, drafts:[ mk(t+D, ["サッカー","お金"], "サッカー部の後輩", "プロ選手の収入と引退後の仕事", "スライド発表", "進路を考える材料になる") ] },
-      { num:15, drafts:[ mk(t+2*D, ["アリの行列","うわさの広がり方"], "理科がにがてな人", "アリの行列とうわさの広がり方のにている所", "動画", "1分で分かる"),
-                         mk(t+3*D, ["アリの行列","うわさの広がり方"], "理科がにがてな1年生", "アリの行列とうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる"),
-                         mk(t+5*D, ["アリの行列","うわさの広がり方","SNS"], "理科がにがてな1年生", "アリの行列とSNSのうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる", t+6*D) ] }
+      { num:3, tane:t-3*D, start:t+4*D, startNo:2, mid:t+12*D,
+        drafts:[ mk(t, ["ゲーム","健康"], "クラスのみんな", "ゲームと健康の関係", "ポスター", "みんなが読める"),
+                 mk(t+2*D, ["ゲーム","健康","小学生"], "学区の小学生", "ゲームと目の健康の関係", "ポスターとクイズ", "小学生が家でためせる") ] },
+      { num:7, tane:t-2*D,
+        drafts:[ mk(t+D, ["ゲーム","仕事"], "学区の小学生", "ゲーム業界人へのインタビュー報告", "公開授業", "先生も助かる"),
+                 mk(t+3*D, ["ゲーム","仕事","小学生"], "学区の小学生", "ゲーム業界人へのインタビュー報告", "公開授業（中学生からのメディアリテラシー授業）", "小学校の先生も助かる、ありがたがる") ] },
+      { num:12, tane:t-D,
+        drafts:[ mk(t+D, ["サッカー","お金"], "サッカー部の後輩", "プロ選手の収入と引退後の仕事", "スライド発表", "進路を考える材料になる") ] },
+      { num:15, tane:t-4*D, start:t+6*D, startNo:3, mid:t+14*D, fin:t+25*D,
+        drafts:[ mk(t+2*D, ["アリの行列","うわさの広がり方"], "理科がにがてな人", "アリの行列とうわさの広がり方のにている所", "動画", "1分で分かる"),
+                 mk(t+3*D, ["アリの行列","うわさの広がり方"], "理科がにがてな1年生", "アリの行列とうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる"),
+                 mk(t+5*D, ["アリの行列","うわさの広がり方","SNS"], "理科がにがてな1年生", "アリの行列とSNSのうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる") ] },
+      { num:21, tane:t+2*D, drafts:[] }
     ];
   }
 
   function load(){
-    data = null; keyOn = ""; render();
-    if (MIHON){ data = prep(sample()); note("見本のデータです（シートは読んでいません）。アドレスの ?mihon=1 を外すと、本物の企画書を読みます。", true); render(); return; }
+    data = null; keyOn = ""; stageOn = ""; render();
+    if (MIHON){ data = prep(sample()); note("見本のデータです（シートは読んでいません）。アドレスの ?mihon=1 を外すと、本物の記録を読みます。", true); render(); return; }
     note("シートから読んでいます…");
     post({ action:"kikaku", kind:"admin", cls:$("cls").value }).then(function(res){
       if (res && res.result === "ok" && res.kikaku && res.list){ data = prep(res.list); note(""); render(); return; }
       var m = String((res && res.message) || "");
-      if (/未知の kind/.test(m)){ note("受け側がまだ古い版（" + (res.ver || "jigaku-43 以前") + "）です。score_gas.gs（jigaku-44）を貼り直して再デプロイすると、ここに企画書が出ます。それまでに生徒が書いた企画書は、生徒の端末に残っていて、あとからまとめて届きます。", true); return; }
+      if (/未知の kind/.test(m)){ note("受け側がまだ古い版（" + (res.ver || "jigaku-43 以前") + "）です。score_gas.gs（jigaku-45）を貼り直して再デプロイすると、ここに記録が出ます。それまでに生徒が書いた企画書は、生徒の端末に残っていて、あとからまとめて届きます。", true); return; }
       note("読めませんでした。" + m, true);
     }).catch(function(e){ note("読めませんでした。" + (e && e.message ? e.message : ""), true); });
   }
@@ -313,7 +353,10 @@
   $("cls").value = q && classes.indexOf(decodeURIComponent(q)) >= 0 ? decodeURIComponent(q) : classes[classes.length - 1];
   $("cls").addEventListener("change", function(){ openNum = {}; load(); });
   $("load").addEventListener("click", load);
-  $("onlyYet").addEventListener("change", render);
+  $("sum").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-g]") : null; if (!b) return;
+    var g = b.getAttribute("data-g"); stageOn = (stageOn === g) ? "" : g; render();
+  });
   $("keys").addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("button[data-k]") : null; if (!b) return;
     var k = b.getAttribute("data-k"); keyOn = (keyOn && same(keyOn, k)) ? "" : k; render();

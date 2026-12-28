@@ -1,27 +1,33 @@
-/* tane/send.js ─ STEAM探求の「企画書」を、先生のシートへ とどける（2026-12-28 先生の依頼）
+/* tane/send.js ─ STEAM探求の「企画書」と「段階の日付」を、先生のシートへ とどける（2026-12-28 先生の依頼）
  * ------------------------------------------------------------------
- * 送るもの ：企画書の案（第1案、第2案…）ごとに 案の番号・書いた時刻・キーワード・4つのらん・アプリがつないだ1文。
- *            「GOをもらった」をおしていたら、どの案でもらったかと、その時刻。
+ * 送るもの ：①企画書の案（第1案、第2案…）ごとに 案の番号・書いた時刻・キーワード・4つのらん・アプリがつないだ1文。
+ *            ②段階の日付：種さがしをした日（ワードクラウドに、はじめて記録を入れた時刻）、
+ *              生徒が自分でおした「活動開始」（どの案のときか）・「中間発表案完成」・「最終発表案完成」の時刻。
  *            名前は送らない。「学年＋番号」でシートとつき合わせる。
- *            ワードクラウドの記録（AIと話した言葉）、問い、行き先のメモは送らない（今までどおり、この端末の中だけ）。
- * いつ送る ：STEAM探求・マイページを開いたとき、案を送ったとき、「GOをもらった」をおしたとき、学年や番号を入れたとき。
- *            まだ届いていない案だけを、まとめて送る。
- * 受け側   ：tools/score_gas.gs の kind:"kikaku"（jigaku-44〜）。タブ「企画書」に、1つの案で1行。
- *            もう入っている案は書きかえない。入っている案を got（案を書いた時刻）で返す。got にあるものだけを送信ずみにする。
+ *            ワードクラウドの中身（AIと話した言葉・話題）、問い、行き先のメモは送らない（今までどおり、この端末の中だけ）。
+ *            ★先生のGOサインは、言葉や紙などで出すもの。アプリは記録しないので、送らない
+ *              （先生の直し 2026-12-28：記録として言えるのは、生徒が実際にやったこと・記録にあることだけ）。
+ * いつ送る ：STEAM探求・マイページを開いたとき、ワードクラウドに記録を入れたとき、案を送ったとき、
+ *            「活動を始める」「中間発表案ができた」「最終発表案ができた」をおしたとき、学年や番号を入れたとき。
+ *            まだ届いていないものだけを、まとめて送る。
+ * 受け側   ：tools/score_gas.gs の kind:"kikaku"（jigaku-45〜）。タブ「企画書」に、1つの案で1行。
+ *            段階の日付は、タブ「STEAM探求の記録」に、1人1行（空いているらんに、日付を入れるだけ）。
+ *            もう入っているものは書きかえない。入っている案を got（案を書いた時刻）で、入っている日付を marks で返す。
+ *            返ってきたものだけを送信ずみにする。
  * ★古い受け側には送らない：
- *   先に、受け側の版だけを聞く（action:"policy"。読むだけの問い合わせ）。版が jigaku-44 より前のうちは、1つも送らない。
+ *   先に、受け側の版だけを聞く（action:"policy"。読むだけの問い合わせ）。版が jigaku-45 より前のうちは、1つも送らない。
  *   記録は端末に残り、受け側が新しくなったあと、次にページを開いたとき（開いたままなら10分たってから）に、まとめて届く。
  * 送らないとき：実証モード（?site=…）、見本（?mihon=1）、学年か番号が無い端末、前の人が書いた企画書（下の ★）。
- * 端末に書くもの：tane_kikaku_sent_v1（どの案が届いたかの控え）と、tane_kikaku_owner_v1（この企画書が、どの学年・番号の人のものか）。
+ * 端末に書くもの：tane_kikaku_sent_v1（何が届いたかの控え）と、tane_kikaku_owner_v1（この企画書が、どの学年・番号の人のものか）。
  *            tane_v1 は読むだけ。
  * ★1台を何人かで使うとき：
- *   企画書のある端末で、学年・番号が前とちがう人のものになったら、送らずに止める（other）。
+ *   企画書か段階の日付のある端末で、学年・番号が前とちがう人のものになったら、送らずに止める（other）。
  *   STEAM探求のページが「同じ人（番号を直した）」かどうかを聞く。同じ人なら、いまの学年・番号で送る。
- *   ちがう人のときは、この端末の企画書はその人のものではないので、送らない（番号をもどすと、また送れる）。
+ *   ちがう人のときは、この端末の記録はその人のものではないので、送らない（番号をもどすと、また送れる）。
  * ------------------------------------------------------------------ */
 (function () {
   "use strict";
-  var KEY = "tane_v1", SENT = "tane_kikaku_sent_v1", OWNER = "tane_kikaku_owner_v1", NEED = 44, RETRY_MS = 10 * 60 * 1000;
+  var KEY = "tane_v1", SENT = "tane_kikaku_sent_v1", OWNER = "tane_kikaku_owner_v1", NEED = 45, RETRY_MS = 10 * 60 * 1000;
   var busy = null, oldAt = 0, oldVer = "", failed = false;
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function han(x) { return String(x || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, ""); }
@@ -33,21 +39,28 @@
 
   /* 端末の企画書（そろえた形）。こわれた記録は、空として読む。 */
   function kikaku() {
-    var C = window.TaneCore; if (!C || !C.kkOf) return { drafts: [], go: null };
+    var C = window.TaneCore; if (!C || !C.kkOf) return { drafts: [], marks: {} };
     var s = null; try { s = JSON.parse(ls(KEY) || "null"); } catch (e) { s = null; }
-    return C.kkOf(s || {});
+    var k = C.kkOf(s || {});
+    /* 段階の日付（この端末の記録にあるものだけ）。tane＝種さがしをした日 */
+    k.marks = { tane: C.kkTaneTs ? C.kkTaneTs(s || {}) : 0, start: k.start ? k.start.ts : 0, mid: k.mid ? k.mid.ts : 0, fin: k.fin ? k.fin.ts : 0 };
+    return k;
   }
+  var MARKS = ["tane", "start", "mid", "fin"];
+  function hasAny(k) { return !!(k.drafts.length || MARKS.some(function (m) { return k.marks[m]; })); }
   /* 届いた控え。学年か番号が変わっていたら、前の控えは使わない。 */
   function sent(id) {
     var o; try { o = JSON.parse(ls(SENT) || "{}") || {}; } catch (e) { o = {}; }
-    if (!o || typeof o !== "object" || o.who !== whoOf(id)) return { who: whoOf(id), got: {}, go: 0, ver: 0 };
+    if (!o || typeof o !== "object" || o.who !== whoOf(id)) return { who: whoOf(id), got: {}, marks: {}, ver: 0 };
     if (!o.got || typeof o.got !== "object") o.got = {};
-    o.go = Number(o.go) || 0; o.ver = Number(o.ver) || 0;
+    if (!o.marks || typeof o.marks !== "object") o.marks = {};
+    o.ver = Number(o.ver) || 0;
     return o;
   }
   function keep(o) { try { localStorage.setItem(SENT, JSON.stringify(o)); } catch (e) {} }
   function pending(k, was) { return k.drafts.filter(function (d) { return d.ts && !was.got[String(d.ts)]; }); }
-  function goWaits(k, was) { return !!(k.go && was.go !== k.go.ts); }
+  /* まだ届いていない段階の日付（この端末にあって、控えの時刻とちがうもの） */
+  function markWaits(k, was) { return MARKS.filter(function (m) { return k.marks[m] && Number(was.marks[m]) !== k.marks[m]; }); }
   function wire(d) { return { no: d.no, ts: d.ts, keys: d.keys, who: d.who, what: d.what, how: d.how, quality: d.quality, text: d.text }; }
 
   /* ---------- この企画書は、だれのものか ---------- */
@@ -57,10 +70,10 @@
     return "";
   }
   function setOwner(w) { try { localStorage.setItem(OWNER, w); } catch (e) {} }
-  /* 企画書があって、持ち主と、いま入っている学年・番号がちがうとき {owner, who}。そうでなければ null。 */
+  /* 企画書か段階の日付があって、持ち主と、いま入っている学年・番号がちがうとき {owner, who}。そうでなければ null。 */
   function other() {
     try {
-      if (trial() || mihon() || !kikaku().drafts.length) return null;
+      if (trial() || mihon() || !hasAny(kikaku())) return null;
       var id = ident(); if (!id.cls || !id.num) return null;
       var o = owner(), w = whoOf(id);
       return (!o || o === w) ? null : { owner: o, who: w };
@@ -83,7 +96,7 @@
       if (!id.cls || !id.num) return "noid";
       if (other()) return "other";
       var was = sent(id);
-      if (!pending(k, was).length && !goWaits(k, was)) return "ok";
+      if (!pending(k, was).length && !markWaits(k, was).length) return "ok";
       return (oldAt && !busy) ? "old" : "yet";
     } catch (e) { return "yet"; }
   }
@@ -101,12 +114,12 @@
       if (trial()) return P("trial");
       if (mihon()) return P("mihon");
       var id = ident(), k = kikaku();
-      if (!k.drafts.length) { setOwner(id.cls && id.num ? whoOf(id) : ""); note(); return P("none"); }   // まだ企画書の無い端末は、いまの人のもの
+      if (!hasAny(k)) { setOwner(id.cls && id.num ? whoOf(id) : ""); note(); return P("none"); }   // まだ何の記録も無い端末は、いまの人のもの
       if (!id.cls || !id.num) { note(); return P("noid"); }
       if (other()) { note(); return P("other"); }
       if (owner() !== whoOf(id)) setOwner(whoOf(id));
-      var was = sent(id), todo = pending(k, was), goTodo = goWaits(k, was);
-      if (!todo.length && !goTodo) { note(); return P("ok"); }
+      var was = sent(id), todo = pending(k, was), mTodo = markWaits(k, was);
+      if (!todo.length && !mTodo.length) { note(); return P("ok"); }
       if (busy) return busy.then(function () { return flush(); });   // 送っている最中に次が来たら、終わってからもう一度くらべる
       if (oldAt && Date.now() - oldAt < RETRY_MS) { note(); return P("old"); }
       var url = window.SITE ? SITE.gasFor("summary", "") : "";
@@ -119,9 +132,10 @@
           return "fail";
         }
         oldAt = 0;
-        var gd = k.go ? k.drafts[k.go.no - 1] : null;
-        var payload = { kind: "kikaku", cls: id.cls, num: id.num, drafts: todo.map(wire),
-          go: (k.go && gd) ? { no: k.go.no, ts: k.go.ts, dts: gd.ts } : null };
+        var marks = {};
+        mTodo.forEach(function (m) { marks[m] = k.marks[m]; });
+        if (marks.start && k.start) marks.startNo = k.start.no;          // どの案のときに始めたか
+        var payload = { kind: "kikaku", cls: id.cls, num: id.num, drafts: todo.map(wire), marks: marks };
         if (window.SITE) SITE.tag(payload);
         return post(url, payload).then(function (j) {
           if (!(j && j.result === "ok" && j.kikaku === 1)) {
@@ -133,10 +147,11 @@
           var now = sent(id), has = {};
           todo.forEach(function (d) { has[String(d.ts)] = 1; });
           (j.got || []).forEach(function (g) { g = String(g); if (has[g]) now.got[g] = 1; });   // 送ったもののうち、受け側が「入っている」と返したものだけ
-          if (k.go && Number(j.go) === k.go.ts) now.go = k.go.ts;
+          var back2 = (j.marks && typeof j.marks === "object") ? j.marks : {};
+          mTodo.forEach(function (m) { if (Number(back2[m]) > 0) now.marks[m] = k.marks[m]; });   // 受け側のらんに日付が入っているものだけ
           now.ver = v; now.at = Date.now(); keep(now);
           var rest = kikaku();
-          return (pending(rest, now).length || goWaits(rest, now)) ? "part" : "ok";
+          return (pending(rest, now).length || markWaits(rest, now).length) ? "part" : "ok";
         });
       }).then(done, function () { return done("fail"); });
       note();
