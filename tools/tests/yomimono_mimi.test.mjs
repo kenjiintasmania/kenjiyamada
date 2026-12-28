@@ -156,7 +156,7 @@ console.log("— 1冊を最後まで（当てる・ちがうほうを押す・�
   ok(m.n === 11 && m.q === 13 && m.f === 1 && m.c === 1 && m.at > 0, "端末の耳の記録に、数が残る " + JSON.stringify(m));
   ok(!("yomimono_v1" in d.store) && !d.writes.includes("yomimono_v1") && !d.writes.includes("yomimono_sent_v1"), "感想の記録には、何も書かない");
   d.tick(5000); await Promise.resolve();
-  ok(d.fetches.length === 0, "先生のシートには、何も送らない（学年・番号が入っていても）");
+  ok(d.fetches.length === 1 && /"action":"policy"/.test(d.fetches[0]) && !/"cls"|"mn"/.test(d.fetches[0]), "最後まで聞いたら、受け側の版を聞く（版が読めないうちは、数も学年・番号も送らない） " + d.fetches.length);
   // 本だなにもどる
   d.go("");
   ok(d.shown("viewShelf") && d.els.shelves.innerHTML.includes("耳でつかめた <b>11／13</b>") && d.els.shelves.innerHTML.includes('class="ear first"'), "本だなの入口に、数と金色の印");
@@ -218,7 +218,7 @@ console.log("— 本を先に開いた・感想を先に言った本は「耳が
   ok(/<b>12<\/b> ／ 12/.test(d.html()) && d.html().includes("金色"), "2冊目に、読む前に耳から入った");
   ok(d.store.yomimono_v1 === before, "感想の記録は、1字も変わらない");
   d.tick(5000); await Promise.resolve();
-  ok(d.fetches.length === 0, "何も送らない");
+  ok(d.fetches.length >= 1 && d.fetches.every((b) => /"action":"policy"/.test(b) && !/"cls"|"mn"/.test(b)), "版を聞くだけ。版が読めないうちは、耳の数を送らない " + d.fetches.length);
 }
 
 console.log("— 先生のためし読み（?open=all）：ぜんぶ開く・何も残さない —");

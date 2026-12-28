@@ -37,7 +37,7 @@
      ・感想で次の本が開く決まりは変えない。耳は、開いている本ならいつでも入れる（本だなの本の下と、本のページの上に入口）。
      ・読む前に耳から入った本は、耳の印が金色になる。
      ・耳の記録は localStorage「yomimono_mimi_v1」（感想の記録 yomimono_v1 とは別。感想の記録には手を入れない）。
-       いまは端末にだけ残す（先生のシートへは、まだ送らない）。?open=all では残さない。
+       最後まで聞いた本の数は、先生のシートへも送る（send.js・受け側 jigaku-43〜。前の版のうちは端末に残して待つ）。?open=all では残さない・送らない。
      ・2択の文は books.js の mimi。mimi のある本にだけ、入口が出る（26冊ぜんぶにある）。決まりは core.js。
 
    仮のもの（先生が見てから変える所）
@@ -256,9 +256,9 @@
 </div>
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1228c"></script>
-<script src="books.js?v=1228c"></script>
-<script src="send.js?v=1228c"></script>
+<script src="core.js?v=1228d"></script>
+<script src="books.js?v=1228d"></script>
+<script src="send.js?v=1228d"></script>
 <script>
 (function(){
   "use strict";
@@ -447,7 +447,7 @@
 
   /* ---------- 耳から読む（2択） ----------
      E.phase：intro（はじめる前）→ play（2択を出して、音を流す）→ hit（つかめた）／wrong（正しい文が光って、もう一度流れる）→ … → end（バー）
-     音は、端末の読み上げ（speechSynthesis）。マイクもAIも使わない。どこにも送らない。 */
+     音は、端末の読み上げ（speechSynthesis）。マイクもAIも使わない。声や音は、どこにも送らない（送るのは、最後まで聞いた本の数だけ）。 */
   var E={id:"",list:[],sides:[],i:0,got:0,phase:"",armed:false,picked:-1,rate:"",seq:0,timer:null,lead:null,gap:null,before:null,saved:true};
   var TTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window), voice=null;
   function pickVoice(){
@@ -543,7 +543,8 @@
   function mimiFinish(){
     hush();
     E.phase="end"; E.before=C.mimiOf(mm,E.id); E.saved=true;
-    if(!openAll){ C.mimiDone(mm,E.id,E.got,E.list.length,Date.now()); E.saved=saveMimi(); $("saveNote").classList.toggle("hide",E.saved); }
+    if(!openAll){ C.mimiDone(mm,E.id,E.got,E.list.length,Date.now()); E.saved=saveMimi(); $("saveNote").classList.toggle("hide",E.saved);
+      if(E.saved&&window.YomiSend) YomiSend.flush(); }   // 耳でつかめた数を先生へ（send.js。受け側が jigaku-43 より前のうちは送らない）
     renderMimi();
     window.scrollTo(0,0);
   }

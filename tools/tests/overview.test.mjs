@@ -66,7 +66,7 @@ G.call({kind:"kaiwa", cls:"3", num:"7", rows:[{t:now-3600000, mode:"bamen", them
 const d=(n)=>{ const x=new Date(now+9*3600000-n*86400000); return x.toISOString().slice(0,10); };
 G.call({kind:"daylog", cls:"3", num:"12", sid:"s1", rows:[{d:d(1), app:"words", q:30, ok:20, nw:5},{d:d(10), app:"words", q:50, ok:40, nw:9}]});
 r=G.call({action:"overview", kind:"admin", cls:"3"});
-ok(r.result==="ok" && r.ver==="jigaku-42" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
+ok(r.result==="ok" && r.ver==="jigaku-43" && r.list.length===2, "3年の2人だけ返る "+JSON.stringify(r.list.map(x=>x.num)));
 ok(!/テスト|太郎|花子/.test(JSON.stringify(r)), "★名前は返さない");
 const a=r.list.find(x=>x.num==="7"), b=r.list.find(x=>x.num==="12");
 ok(a.sum.w_all===812 && a.sum.m_best===78 && a.sum.e_full===4.6 && a.sum.e_full_n===3, "成績まとめの数 "+JSON.stringify(a.sum));
@@ -109,7 +109,8 @@ console.log("— 読み物の本だな：1人・1冊で1行。空いているら
   let q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[bk()]});
   ok(q.result==="ok" && q.rows===1 && q.yomimono===1 && JSON.stringify(q.got)==='["7-1:ja"]', "日本語だけの本が1行入って、got で返る "+JSON.stringify(q));
   let s=G.dump(Y);
-  ok(s.length===2 && s[0].join("|")==="更新日時|学年|番号|級|巻|題|本文の語数|日本語の感想|日本語の日時|英語の感想|英語の日時|英語の語数|読破", "見出し13列 "+JSON.stringify(s[0]));
+  ok(s.length===2 && s[0].slice(0,13).join("|")==="更新日時|学年|番号|級|巻|題|本文の語数|日本語の感想|日本語の日時|英語の感想|英語の日時|英語の語数|読破", "前からある見出し13列は、場所も名前もそのまま "+JSON.stringify(s[0]));
+  ok(s[0].length===19 && s[0].slice(13).join("|")==="耳でつかめた数|耳の問題数|耳で聞いた回数|耳：はじめて最後まで|耳：いちばん新しい回|耳が先" && s[1].slice(13).join("")==="" && q.ears===1, "耳の6列は右はし（jigaku-43〜）。耳の数が無い本は空のまま "+JSON.stringify(s[0].slice(13)));
   ok(s[1][1]===3 && s[1][2]===7 && s[1][3]==="7級" && s[1][4]===1 && s[1][5]==="Kakitaro 1: The Persimmon Boy" && s[1][6]===139 && s[1][7]==="オオカミが本を読むのがおもしろかった"
      && s[1][8] instanceof Date && s[1][8].getTime()===1798370000000 && s[1][9]==="" && s[1][10]==="" && s[1][11]==="" && s[1][12]==="", "中身は、そのまま入る。英語のらんは空 "+JSON.stringify(s[1]));
   q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[bk()]});
@@ -140,6 +141,36 @@ console.log("— 読み物の本だな：1人・1冊で1行。空いているら
   s=G.dump(Y);
   ok(q.rows===2 && s.length===9 && JSON.stringify(q.got)==='["6-1:ja","5-1:ja","5-1:en"]', "形のおかしい行・空の行・同じ本の2つめは入れない "+JSON.stringify(q));
   ok(s[8][5]==="'=HACK()" && s[8][6]==="" && s[8][7]==="'+1 おもしろい" && s[8][9]==="'=SUM(A1) is fun" && s[8][10] instanceof Date && s[8][11]==="", "式は文字にする。はみ出た数は空にする。日時がおかしければ受信の時刻 "+JSON.stringify(s[8].slice(5)));
+  // 耳から読む（2択）の数（jigaku-43〜）。同じ行の右はしの6列だけを見る。
+  const ear=(o)=>Object.assign({id:"7-1", title:"Kakitaro 1: The Persimmon Boy", words:139, ja:"", jaAt:0, en:"", enAt:0, enWords:0, mn:9, mq:13, mc:1, mAt:1798380000000, mLa:1798380000000, mf:0}, o||{});
+  const row1=JSON.stringify(G.dump(Y)[1].slice(1,13));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear()]});
+  s=G.dump(Y);
+  ok(q.rows===1 && q.ears===1 && JSON.stringify(q.got)==='["7-1:ja","7-1:en","7-1:ear"]' && s.length===9 && JSON.stringify(s[1].slice(1,13))===row1
+     && s[1][13]===9 && s[1][14]===13 && s[1][15]===1 && s[1][16].getTime()===1798380000000 && s[1][17].getTime()===1798380000000 && s[1][18]==="", "★耳の数は、感想の入っている行の右へ。感想の12列は1字も変わらない "+JSON.stringify(s[1].slice(13)));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear()]});
+  ok(q.rows===0 && JSON.stringify(G.dump(Y))===JSON.stringify(s), "同じ数がもう一度来ても、何も変えない");
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear({mn:5, mc:2, mAt:1798370000000, mLa:1798381000000, mf:1})]});
+  s=G.dump(Y);
+  ok(q.rows===1 && s[1][13]===9 && s[1][15]===2 && s[1][16].getTime()===1798380000000 && s[1][17].getTime()===1798381000000 && s[1][18]==="", "★少ない数が来ても へらない。回数と新しい回だけ進む。はじめての時刻と「耳が先」は書きかえない "+JSON.stringify(s[1].slice(13)));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear({mn:13, mc:3, mLa:1798382000000})]});
+  ok(G.dump(Y)[1][13]===13 && G.dump(Y)[1][15]===3, "多い数が来たら、ふえる");
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear({mn:14, mq:20, mc:4, mLa:1798383000000})]});
+  s=G.dump(Y);
+  ok(s[1][13]===13 && s[1][14]===13 && s[1][15]===4, "問題数が変わったときは、割合の高いほうを残す（13/13 ＞ 14/20） "+JSON.stringify(s[1].slice(13,16)));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear({id:"4-1", title:"Run, Melon! 1", words:300, mn:20, mq:20, mc:1, mf:1})]});
+  s=G.dump(Y);
+  ok(q.rows===1 && s.length===10 && JSON.stringify(q.got)==='["4-1:ear"]' && s[9][3]==="4級" && s[9][7]==="" && s[9][9]==="" && s[9][12]==="" && s[9][13]===20 && s[9][18]==="✓", "耳だけの本は、感想のらんが空の新しい行。耳が先の印 "+JSON.stringify(s[9].slice(12)));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[bk({id:"4-1", title:"Run, Melon! 1", words:300, ja:"メロンが走るのがおもしろい", jaAt:1798384000000})]});
+  s=G.dump(Y);
+  ok(q.rows===1 && s.length===10 && s[9][7]==="メロンが走るのがおもしろい" && s[9][13]===20 && JSON.stringify(q.got)==='["4-1:ja","4-1:ear"]', "あとから感想が届いたら、同じ行に入る。耳の数はそのまま");
+  const b6=JSON.stringify(G.dump(Y));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear({id:"3-1", mn:30, mq:20}), ear({id:"3-2", mn:-1}), ear({id:"3-3", mq:0}), ear({id:"5-2", mq:999}), ear({id:"5-3", mn:"=1+1", mq:"x"}), ear({id:"6-2", mn:2.5})]});
+  ok(q.rows===0 && q.got.length===0 && JSON.stringify(G.dump(Y))===b6, "形のおかしい耳の数（数が問題数より多い・負・0問・大きすぎ・式・小数）は、入れない "+JSON.stringify(q));
+  q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[ear({id:"2-1", mc:"なぞ", mAt:"なぞ", mLa:5})]});
+  s=G.dump(Y);
+  ok(q.rows===1 && s[10][15]===1 && s[10][16] instanceof Date && s[10][17] instanceof Date && s[10][17].getTime()>=s[10][16].getTime(), "回数や時刻がおかしければ、1回・受信の時刻にする "+JSON.stringify(s[10].slice(13)));
+  ok(b4===others(), "★耳の数を入れても、ほかのタブは、どれも変わらない");
   ok(G.call({kind:"yomimono", cls:"", num:"7", rows:[bk()]}).result==="error", "学年が無ければ断る");
   q=G.call({kind:"yomimono", cls:"3", num:"7", rows:[]});
   ok(q.result==="ok" && q.rows===0 && q.yomimono===1 && q.got.length===0, "空で来たら、何もしない");

@@ -574,7 +574,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "trial-jigaku-42";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "trial-jigaku-43";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -645,7 +645,7 @@ function doPost(e){
     if (data.kind === "vote")     return json(handleVote(data));    // ディベート投票（vote/）
     if (data.kind === "typing")   return json(handleTyping(data));  // 高速例文タイピングの「いまの形」（typing/send.js・jigaku-35〜）
     if (data.kind === "iken")     return json(handleIken(data));    // 意見スピーチ・作文（bunki/ の実践 第三段階・jigaku-41〜）
-    if (data.kind === "yomimono") return json(handleYomimono(data));   // 読み物の本だな（yomimono/send.js・jigaku-42〜）
+    if (data.kind === "yomimono") return json(handleYomimono(data));   // 読み物の本だな（yomimono/send.js・jigaku-42〜。耳から読むの数は jigaku-43〜）
     if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
@@ -1766,20 +1766,36 @@ function handleIken(d){
  *   同じものがもう一度来ても、何も足さない。
  * ・このタブに入っている感想を、「本のしるし:ja」「本のしるし:en」（7-1:ja など）の形で got に返す。
  *   アプリは got にあるものだけを送信ずみにする（意見スピーチ・作文と同じ作法）。
- * ・本のしるしは 級-巻（7-1、p2-3、p2p-1、p1-1、1-1 など）。形のおかしい行は入れない。級の名前は、ここで付ける。 */
+ * ・本のしるしは 級-巻（7-1、p2-3、p2p-1、p1-1、1-1 など）。形のおかしい行は入れない。級の名前は、ここで付ける。
+ * ★耳から読む（2択）の数（jigaku-43〜・2026-12-28）：同じタブの右はしに6列足した。前からある13列は、場所も中身も動かさない。
+ *   「耳でつかめた数」「耳の問題数」「耳で聞いた回数」「耳：はじめて最後まで」「耳：いちばん新しい回」「耳が先」。
+ *   ・アプリは、最後まで聞いた本の 数(mn)・問題数(mq)・回数(mc)・時刻(mAt, mLa)・耳が先(mf) を、感想と同じ行にのせて送る。
+ *     感想がまだ無い本（耳だけ）も、1行になる（感想のらんは空）。あとで感想が届いたら、同じ行に入る。
+ *   ・点は引かない。数は、多いほうを残す（へらない）。回数も多いほう。「はじめて最後まで」と「耳が先」は、入ったら書きかえない。
+ *     問題数が前とちがうとき（本の2択を足した・直した）は、割合の高いほうを残す。
+ *   ・耳の数が入っている本を「本のしるし:ear」（7-1:ear など）で got に返す。返事には ears:1 を付ける（アプリが、受け側が新しいかを見る）。 */
 var YOMI_SHEET = "読み物";
 var YOMI_GRADES = { "7":"7級", "6":"6級", "5":"5級", "4":"4級", "3":"3級", "p2":"準2級", "p2p":"準2級プラス", "2":"2級", "p1":"準1級", "1":"1級" };
 function handleYomimono(d){
   var header = ["更新日時","学年","番号","級","巻","題","本文の語数","日本語の感想","日本語の日時","英語の感想","英語の日時","英語の語数","読破"];
-  var JA = 7, EN = 9;   // 0から数えた列の番号（日本語の感想／英語の感想）
+  var JA = 7, EN = 9, DONE = 12;   // 0から数えた列の番号（日本語の感想／英語の感想／読破）
+  var EAR = header.length;         // 耳の6列は、前からある13列の右（0から数えて13〜18）
+  header = header.concat(["耳でつかめた数","耳の問題数","耳で聞いた回数","耳：はじめて最後まで","耳：いちばん新しい回","耳が先"]);
   var cls = String(d.cls||"").trim(), num = String(d.num||"").trim();
   if (!cls || !num) return {result:"error", message:"学年と番号を入れてね"};
   var rows = (d.rows && d.rows.length) ? d.rows : [];
-  if (!rows.length) return {result:"ok", rows:0, yomimono:1, got:[]};
+  if (!rows.length) return {result:"ok", rows:0, yomimono:1, ears:1, got:[]};
   // ★先頭が = + - @ の文字列は式として動いてしまうので、' を付けて文字のまま入れる。
   var txt = function(v, n){ var s = String(v==null?"":v).replace(/^\s+|\s+$/g, "").slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
   var n0 = function(v, max){ var x = numOrBlank(v); return (x === "" || x < 0 || x > max) ? "" : x; };
   var filled = function(v){ return v !== "" && v != null; };
+  /* 耳の数：問題数 1〜80、つかめた数 0〜問題数、回数 1〜999。形のおかしいものは、耳のぶんだけ入れない。 */
+  var earOf = function(r){
+    var q = n0(r.mq, 80), n = n0(r.mn, 80), c = n0(r.mc, 999);
+    if (q === "" || q < 1 || n === "" || n > q || q !== Math.floor(q) || n !== Math.floor(n)) return null;
+    return {n:n, q:q, c:(c === "" || c < 1) ? 1 : Math.floor(c), at:r.mAt, la:r.mLa, f:!!r.mf};
+  };
+  var ms = function(v){ return (v instanceof Date) ? v.getTime() : 0; };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) return {result:"busy", message:"いま混みあっています。あとで送りなおします"};
   try{
@@ -1804,28 +1820,56 @@ function handleYomimono(d){
       var vol = Number(m[2]);
       if ((m[1] === "p1" || m[1] === "1") && vol !== 1) continue;        // 準1級と1級は、1冊だけ
       var id = m[0], gname = YOMI_GRADES[m[1]], key = gname + "|" + vol;
-      var ja = txt(r.ja, 400), en = txt(r.en, 400);
-      if (!ja && !en) continue;
+      var ja = txt(r.ja, 400), en = txt(r.en, 400), ear = earOf(r);
+      if (!ja && !en && !ear) continue;
       if (at[key] === -1) continue;                                        // 同じ本が2回来たら、先のほうだけ
       if (at[key] !== undefined){
         var cur = old[at[key]], rowNo = at[key] + 2, hasJa = filled(cur[JA]), hasEn = filled(cur[EN]), ch = false;
         if (ja && !hasJa){ sh.getRange(rowNo, JA+1, 1, 2).setValues([[ja, when(r.jaAt)]]); cur[JA] = ja; hasJa = true; ch = true; }
         if (en && !hasEn){ sh.getRange(rowNo, EN+1, 1, 3).setValues([[en, when(r.enAt), n0(r.enWords, 400)]]); cur[EN] = en; hasEn = true; ch = true; }
+        var hasEar = filled(cur[EAR+1]);
+        if (ear){
+          /* 耳の6列だけを見る。数は多いほう（問題数がちがえば割合の高いほう）、回数は多いほう、新しい回は あとのほう。
+             「はじめて最後まで」と「耳が先」は、入っていたら書きかえない。 */
+          var e0 = cur.slice(EAR, EAR+6), e1 = e0.slice();
+          if (!hasEar){
+            var t1 = when(ear.at), t2 = when(ear.la);
+            e1 = [ear.n, ear.q, ear.c, t1, (t2.getTime() < t1.getTime()) ? t1 : t2, ear.f ? "✓" : ""];
+          } else {
+            var cn = Number(e0[0]) || 0, cq = Number(e0[1]) || 1, cc = Number(e0[2]) || 1;
+            if (ear.q === cq ? ear.n > cn : (ear.n / ear.q > cn / cq)){ e1[0] = ear.n; e1[1] = ear.q; }
+            if (ear.c > cc) e1[2] = ear.c;
+            if (!filled(e0[3])) e1[3] = when(ear.at);
+            var la1 = when(ear.la);
+            if (!filled(e0[4]) || la1.getTime() > ms(e0[4])) e1[4] = la1;
+          }
+          var same = true;
+          for (var x=0; x<6; x++){ if ((e0[x] instanceof Date ? e0[x].getTime() : e0[x]) !== (e1[x] instanceof Date ? e1[x].getTime() : e1[x])) same = false; }
+          if (!same){
+            sh.getRange(rowNo, EAR+1, 1, 6).setValues([e1]);
+            for (var y=0; y<6; y++) cur[EAR+y] = e1[y];
+            ch = true;
+          }
+          hasEar = true;
+        }
         if (ch){
           sh.getRange(rowNo, 1).setValue(now);
-          if (hasJa && hasEn) sh.getRange(rowNo, header.length).setValue("✓");
+          if (hasJa && hasEn) sh.getRange(rowNo, DONE+1).setValue("✓");
           n++;
         }
         if (hasJa) got.push(id + ":ja");
         if (hasEn) got.push(id + ":en");
+        if (hasEar) got.push(id + ":ear");
         at[key] = -1;
       } else {
         at[key] = -1;
         add.push([now, numOrBlank(cls) === "" ? cls : numOrBlank(cls), numOrBlank(num) === "" ? num : numOrBlank(num),
           gname, vol, txt(r.title, 80), n0(r.words, 5000),
-          ja, ja ? when(r.jaAt) : "", en, en ? when(r.enAt) : "", en ? n0(r.enWords, 400) : "", (ja && en) ? "✓" : ""]);
+          ja, ja ? when(r.jaAt) : "", en, en ? when(r.enAt) : "", en ? n0(r.enWords, 400) : "", (ja && en) ? "✓" : ""]
+          .concat(ear ? (function(){ var t1 = when(ear.at), t2 = when(ear.la); return [ear.n, ear.q, ear.c, t1, (t2.getTime() < t1.getTime()) ? t1 : t2, ear.f ? "✓" : ""]; })() : ["","","","","",""]));
         if (ja) got.push(id + ":ja");
         if (en) got.push(id + ":en");
+        if (ear) got.push(id + ":ear");
         n++;
       }
     }
@@ -1834,7 +1878,7 @@ function handleYomimono(d){
       if (sh.getMaxRows() < last + add.length) sh.insertRowsAfter(sh.getMaxRows(), last + add.length - sh.getMaxRows());
       sh.getRange(last+1, 1, add.length, header.length).setValues(add);
     }
-    return {result:"ok", rows:n, yomimono:1, got:got};
+    return {result:"ok", rows:n, yomimono:1, ears:1, got:got};
   } finally { lock.releaseLock(); }
 }
 

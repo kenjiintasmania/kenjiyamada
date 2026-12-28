@@ -208,18 +208,71 @@ console.log("— 前の版から使っている端末・記録の無い端末 �
   ok((await e.S.flush()) === "ok" && NEW.dump("読み物")[1][2] === 20, "最初の感想は、そのまま届く");
 }
 
-console.log("— 耳から読む（2択）の記録：送らない。本だなの切りかえでは、いっしょに しまう・出す —");
+console.log("— 耳から読む（2択）の記録：最後まで聞いた本の数を送る（受け側 jigaku-43〜）。本だなの切りかえでは、いっしょに しまう・出す —");
 { const NEW = loadGas({ src: NOW_SRC }), before = tabs(NEW);
   const ears = (list) => { const m = C.readMimi(null), st = C.readStore(null);
     list.forEach(([id, n, q], i) => { C.mimiStart(m, st, id, 1798370000000 + i); if (q) C.mimiDone(m, id, n, q, 1798370001000 + i); }); return C.writeMimi(m); };
   // 耳の記録だけがある端末（感想はまだ無い）
   const A = ears([["7-1", 11, 13]]);
   const d = device({ gas: NEW, ls: { mado_year: "3", mado_num: "12", yomimono_mimi_v1: A } });
-  ok((await d.S.flush()) === "none" && d.sentLog.length === 0 && before === tabs(NEW), "耳の記録だけでは、何も送らない（版も聞かない）");
-  ok(d.store.yomimono_owner_v1 === "3/12" && d.S.status() === "none", "この本だなは 3年12番の人のもの");
-  // 感想が通っても、送るものに耳の記録は入らない
+  ok(d.S.status() === "yet" && (await d.S.flush()) === "ok" && JSON.stringify(kinds(d)) === '["action:policy","yomimono"]', "耳の記録だけの本も、版を聞いてから届く " + JSON.stringify(kinds(d)));
+  let y = NEW.dump("読み物");
+  ok(y.length === 2 && y[0].length === 19 && y[0].slice(0, 13).join("|") === "更新日時|学年|番号|級|巻|題|本文の語数|日本語の感想|日本語の日時|英語の感想|英語の日時|英語の語数|読破"
+     && y[0].slice(13).join("|") === "耳でつかめた数|耳の問題数|耳で聞いた回数|耳：はじめて最後まで|耳：いちばん新しい回|耳が先", "★前からある13列はそのまま。耳の6列は右はし " + JSON.stringify(y[0].slice(13)));
+  ok(y[1][1] === 3 && y[1][2] === 12 && y[1][3] === "7級" && y[1][4] === 1 && y[1][5] === C.find(BOOKS, "7-1").title && y[1][7] === "" && y[1][9] === "" && y[1][12] === ""
+     && y[1][13] === 11 && y[1][14] === 13 && y[1][15] === 1 && y[1][16] instanceof Date && y[1][16].getTime() === 1798370001000 && y[1][17].getTime() === 1798370001000 && y[1][18] === "✓",
+     "耳だけの本＝感想のらんは空。数・問題数・回数・時刻・耳が先 が入る " + JSON.stringify(y[1].slice(12)));
+  ok(d.store.yomimono_owner_v1 === "3/12" && d.S.status() === "ok" && JSON.parse(d.store.yomimono_sent_v1).ear["7-1"] === "11/13/1" && JSON.parse(d.store.yomimono_sent_v1).ver === 43, "この本だなは 3年12番の人のもの。届いた控えに耳の数");
+  let n0 = d.sentLog.length;
+  ok((await d.S.flush()) === "ok" && d.sentLog.length === n0, "届いた耳の数は、送りなおさない");
+  // あとから感想が通ったら、同じ行に入る。耳の数は動かない
   d.store.yomimono_v1 = records([["7-1", "オオカミがネコをこわがるのがおもしろい", ""]]);
-  ok((await d.S.flush()) === "ok" && !JSON.stringify(d.sentLog).includes("mimi") && NEW.dump("読み物")[0].length === 13, "感想は届く。耳の記録は付けない。タブの列もふえない");
+  ok((await d.S.flush()) === "ok", "感想も届く");
+  y = NEW.dump("読み物");
+  ok(y.length === 2 && y[1][7] === "オオカミがネコをこわがるのがおもしろい" && y[1][13] === 11 && y[1][15] === 1 && y[1][18] === "✓", "同じ行に感想が入る。耳の数はそのまま " + JSON.stringify(y[1].slice(7)));
+  // もう一度聞いて、数がふえた → 送りなおす。へった回では、数は へらない
+  { const m = C.readMimi(d.store.yomimono_mimi_v1); C.mimiDone(m, "7-1", 13, 13, 1798370900000); d.store.yomimono_mimi_v1 = C.writeMimi(m); }
+  ok(d.S.status() === "yet" && (await d.S.flush()) === "ok", "やりなおして数がふえたら、もう一度送る");
+  y = NEW.dump("読み物");
+  ok(y.length === 2 && y[1][13] === 13 && y[1][14] === 13 && y[1][15] === 2 && y[1][16].getTime() === 1798370001000 && y[1][17].getTime() === 1798370900000 && y[1][18] === "✓"
+     && y[1][7] === "オオカミがネコをこわがるのがおもしろい", "数は多いほう・回数は2・はじめての時刻はそのまま・新しい回の時刻が入る " + JSON.stringify(y[1].slice(13)));
+  { const m = C.readMimi(d.store.yomimono_mimi_v1); C.mimiDone(m, "7-1", 4, 13, 1798370950000); d.store.yomimono_mimi_v1 = C.writeMimi(m); }
+  ok((await d.S.flush()) === "ok" && NEW.dump("読み物")[1][13] === 13 && NEW.dump("読み物")[1][15] === 3, "★少ない回のあとも、数は へらない（点は引かない）。回数だけふえる");
+  ok(tabs(NEW) !== before && JSON.stringify(NEW.sheets().filter((n) => n !== "読み物").map((n) => [n, NEW.dump(n)])) === JSON.stringify(JSON.parse(before).filter((t) => t[0] !== "読み物")), "★ほかのタブは、どれも変わらない");
+  // とちゅうでやめた本（最後まで聞いていない）は、送らない
+  { const h = device({ gas: NEW, ls: { mado_year: "3", mado_num: "15", yomimono_mimi_v1: ears([["7-1", 0, 0]]) } }); const b5 = tabs(NEW);
+    ok((await h.S.flush()) === "none" && h.sentLog.length === 0 && b5 === tabs(NEW) && h.store.yomimono_owner_v1 === "3/15", "とちゅうまでの耳の記録だけでは、何も送らない（版も聞かない）"); }
+  // 受け側がまだ jigaku-42：感想は今までどおり届く。耳の数は送らずに待つ
+  { const V42 = NOW_SRC.replace(/var GAS_VERSION = "jigaku-\d+";/, 'var GAS_VERSION = "jigaku-42";').replace("ear = earOf(r);", "ear = null;").replace(/ ears:1,/g, "");
+    ok(/jigaku-42/.test(V42) && /ear = null;/.test(V42) && !/yomimono:1, ears:1/.test(V42), "jigaku-42 の模型が作れている");
+    const G42 = loadGas({ src: V42 });
+    const ls = { mado_year: "3", mado_num: "16", yomimono_mimi_v1: ears([["7-1", 9, 13], ["6-1", 15, 18]]), yomimono_v1: records([["7-1", "オオカミがネコをこわがるのがおもしろい", ""]]) };
+    const p = device({ gas: G42, ls });
+    ok((await p.S.flush()) === "old" && JSON.stringify(kinds(p)) === '["action:policy","yomimono"]' && !JSON.stringify(p.sentLog).includes('"mn"') && p.sentLog[1].rows.length === 1, "感想だけを、今までの形で送る。耳の数は付けない " + JSON.stringify(kinds(p)));
+    let z = G42.dump("読み物");
+    ok(z.length === 2 && z[1][7] === "オオカミがネコをこわがるのがおもしろい" && (z[1][13] === "" || z[1][13] === undefined) && p.S.status() === "old" && Object.keys(JSON.parse(p.store.yomimono_sent_v1).ear).length === 0, "感想は届く。耳の数は、端末に残って待つ");
+    n0 = p.sentLog.length;
+    ok((await p.S.flush()) === "old" && p.sentLog.length === n0, "開いたままのあいだは、聞きなおさない（10分おく）");
+    // 耳だけの人：版を聞くだけで、何も送らない
+    const q2 = device({ gas: G42, ls: { mado_year: "3", mado_num: "17", yomimono_mimi_v1: ears([["7-1", 9, 13]]) } });
+    ok((await q2.S.flush()) === "old" && JSON.stringify(kinds(q2)) === '["action:policy"]' && G42.dump("読み物").length === 2, "耳だけの人は、版を聞くだけ");
+    // 先生が貼りなおした（jigaku-43）あと、ページを開きなおす → たまっていた耳の数が届く
+    const G43 = loadGas({ src: NOW_SRC });
+    G43.call({ kind: "yomimono", cls: "3", num: "16", rows: p.sentLog[1].rows });      // 貼りなおす前に入っていた感想の行（13列の時代の行）
+    const p2 = device({ gas: G43, ls: p.store });
+    ok((await p2.S.flush()) === "ok" && JSON.stringify(kinds(p2)) === '["action:policy","yomimono"]', "開きなおすと、版を聞いて、耳の数がまとめて届く " + JSON.stringify(kinds(p2)));
+    z = G43.dump("読み物");
+    ok(z.length === 3 && z[1][7] === "オオカミがネコをこわがるのがおもしろい" && z[1][13] === 9 && z[1][14] === 13 && z[2][3] === "6級" && z[2][13] === 15 && z[2][14] === 18 && z[2][7] === "", "前からある行の右に耳の数。耳だけの本は新しい行 " + JSON.stringify(z.slice(1).map((r) => r.slice(13, 16))));
+    ok(z[1][18] === "✓" && z[2][18] === "✓", "耳が先の印が入る " + JSON.stringify([z[1][18], z[2][18]]));
+    // 本を開いてから耳に入った本は、耳が先の印が付かない
+    { const m = C.readMimi(null), st0 = C.readStore(null); C.mimiSeen(m, "5-1", 1798370000000); C.mimiStart(m, st0, "5-1", 1798370001000); C.mimiDone(m, "5-1", 10, 19, 1798370002000);
+      const r = device({ gas: G43, ls: { mado_year: "3", mado_num: "18", yomimono_mimi_v1: C.writeMimi(m) } });
+      ok((await r.S.flush()) === "ok" && G43.dump("読み物")[3][13] === 10 && G43.dump("読み物")[3][14] === 19 && G43.dump("読み物")[3][18] === "", "読んでから耳に入った本は、耳が先の印なし " + JSON.stringify(G43.dump("読み物")[3].slice(13))); }
+    // 版を 43 とおぼえている端末が、42 にもどった受け側に当たった → 耳の数は届いたことにしない
+    const p3 = device({ gas: G42, ls: Object.assign({}, p2.store) });
+    { const m = C.readMimi(p3.store.yomimono_mimi_v1); C.mimiDone(m, "7-1", 12, 13, 1798371000000); p3.store.yomimono_mimi_v1 = C.writeMimi(m); }
+    ok((await p3.S.flush()) === "old" && JSON.parse(p3.store.yomimono_sent_v1).ear["7-1"] === "9/13/1" && JSON.parse(p3.store.yomimono_sent_v1).ver === 42 && p3.S.status() === "old", "受け側が前の版にもどっていたら、耳の数は「届いた」にしない");
+  }
   // 別の人（耳の記録だけの本だなでも、聞く）
   const e = device({ gas: NEW, ls: { mado_year: "3", mado_num: "12", yomimono_mimi_v1: A, yomimono_owner_v1: "3/12" } });
   e.store.mado_num = "13";
