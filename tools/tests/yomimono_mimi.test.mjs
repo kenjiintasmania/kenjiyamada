@@ -89,10 +89,10 @@ console.log("— 本だな：耳の入口は、開いている・2択のある�
   ok(d.shown("viewShelf") && !d.shown("viewMimi"), "はじめは本だな");
   ok(sh.includes('href="#m=7-1"') && sh.includes("2択 13問"), "7級の1冊目に、耳の入口（2択 13問）");
   ok(!sh.includes('href="#m=7-2"') && !sh.includes('href="#m=7-3"'), "まだ開いていない2冊目・3冊目には出ない");
-  ok(!sh.includes('href="#m=6-1"'), "2択をまだ書いていない本には出ない");
-  ok(d.els.earSoon.textContent === "（いまは3冊。ほかの本は準備中です）", "使い方に「いまは3冊」 " + d.els.earSoon.textContent);
+  ok(sh.includes('href="#m=6-1"') && sh.includes('href="#m=2-1"') && !sh.includes('href="#m=6-2"'), "ほかの段も、開いている1冊目にだけ出る");
+  ok(d.els.earSoon.textContent === "", "26冊ぜんぶに2択があるので「準備中」の一言は出ない " + d.els.earSoon.textContent);
   d.go("#m=7-2"); ok(d.shown("viewShelf") && !d.shown("viewMimi"), "開いていない本の耳には、入れない（本だなにもどる）");
-  d.go("#m=6-1"); ok(d.shown("viewShelf") && !d.shown("viewMimi"), "2択の無い本の耳にも、入れない");
+  d.go("#m=9-9"); ok(d.shown("viewShelf") && !d.shown("viewMimi"), "無い本の耳にも、入れない");
   ok(d.writes.length === 0 && d.spoken.length === 0, "ここまでで、端末には何も書かない。音も出さない");
 }
 

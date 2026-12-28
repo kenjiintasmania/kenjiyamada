@@ -342,10 +342,18 @@ const WITH_EAR = BOOKS.filter((b) => C.hasMimi(b));
 const wordsOf = (s) => C.normEn(s).split(" ").map((w) => w.replace(/^'+|'+$/g, "")).filter(Boolean);
 const loose = (w) => w.replace(/'s$/, "").replace(/(es|s)$/, "");
 /* 文をつなぐだけの語（言いかえの文で使ってよい。聞きとる所ではない）。 */
+const EASY = { 7: 1, 6: 1, 5: 1, 4: 1, 3: 1 };
 const GLUE = {}; "the a an is are am he she it they his her i you we says say in on to of very not and".split(" ").forEach((w) => { GLUE[w] = 1; });
 t("耳：柿太郎の3冊には2択がある。数は、1冊目13・2冊目12・3冊目18", () => {
   assert.deepEqual(["7-1", "7-2", "7-3"].map((id) => C.mimiList(B(id)).length), [13, 12, 18]);
   assert.equal(C.hasMimi({ id: "x-1", paras: [] }), false);
+});
+t("耳：26冊ぜんぶに2択がある。1冊は10問より多く、級が上がると1冊あたりの数はへらない", () => {
+  assert.equal(WITH_EAR.length, BOOKS.length);
+  BOOKS.forEach((b) => assert.ok(C.mimiList(b).length >= 10, b.id));
+  const order = ["7", "6", "5", "4", "3", "p2", "p2p", "2", "p1", "1"];
+  const avg = order.map((g) => { const bs = BOOKS.filter((b) => b.grade === g); return bs.reduce((n, b) => n + C.mimiList(b).length, 0) / bs.length; });
+  for (let i = 1; i < avg.length; i++) assert.ok(avg[i] >= avg[i - 1], order[i] + " " + avg[i] + " < " + avg[i - 1]);
 });
 t("耳：流す場面の文を順につなぐと、その本の英語の本文ぜんぶになる（ぬけ・ずれ無し）", () => {
   WITH_EAR.forEach((b) => {
@@ -363,7 +371,8 @@ t("耳：2択は、英語だけ・短い・正しい文とはずれの文がち�
       assert.ok(Math.abs(C.countWords(m.ok) - C.countWords(m.ng)) <= 2, at + " 2つの文の長さがちがいすぎる");
       assert.ok(/[.!?]["']?$/.test(m.ok) && /[.!?]["']?$/.test(m.ng), at + " 文の終わり");
       assert.ok(!seen[C.normEn(m.ok)], at + " 同じ正しい文"); seen[C.normEn(m.ok)] = 1;
-      assert.ok(C.countWords(m.say) <= 30, at + " 流す文が長すぎる");
+      /* 1回に流す長さ：7〜3級は30語まで。準2級から上は、本文の1文が長い（1文で38語まで）ので45語まで。 */
+      assert.ok(C.countWords(m.say) <= (EASY[b.grade] ? 30 : 45), at + " 流す文が長すぎる");
     });
   });
 });
@@ -393,6 +402,11 @@ t("耳：はずれの文は、流れる場面の中に、そのままの形で�
 t("耳：1冊目のはずれは、原作どおりの語（Momotaro・peach・dog・monkey・kibi dango）", () => {
   const ng = C.mimiList(B("7-1")).map((m) => m.ng).join(" ");
   ["Momotaro", "peach", "dog", "monkey", "kibi dango"].forEach((w) => assert.ok(ng.indexOf(w) >= 0, w));
+});
+t("耳：ほかの段の1冊目のはずれにも、原作の語が入っている（Taro・turtle／crane／shepherd／hunters／gate／tiger）", () => {
+  const ngOf = (id) => C.mimiList(B(id)).map((m) => m.ng).join(" ");
+  [["6-1", ["Taro", "turtle"]], ["5-1", ["crane"]], ["4-1", ["shepherd"]], ["3-1", ["hunters"]], ["p2-1", ["gate"]], ["p2p-1", ["tiger"]]]
+    .forEach((x) => x[1].forEach((w) => assert.ok(ngOf(x[0]).indexOf(w) >= 0, x[0] + " " + w)));
 });
 t("耳：読み上げに渡す形（大文字だけの語は1字ずつ読ませない・… は間にする）", () => {
   assert.equal(C.sayText('"WAAAH!" A big voice!'), '"Waaah!" A big voice!');
