@@ -161,3 +161,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
 .scard rt{font-size:.58em;font-weight:normal}
 .scard.rb li{line-height:2.05;font-size:14.5px}
 .scard.rb .lvh{line-height:2.05;font-size:13.5px}
+/* 表現集の K7・K6 の場面（ルビつき） */
+details.rg ruby{ruby-align:center}
+details.rg rt{font-size:.58em;font-weight:normal}
+details.rg[data-lv="K7"] li.hr .ja,details.rg[data-lv="K6"] li.hr .ja{line-height:2;font-size:14px}
+details.rg[data-lv="K7"] summary,details.rg[data-lv="K6"] summary{line-height:2}

@@ -62,5 +62,9 @@ ok(/<script src="\.\.\/assets\/ruby\.js[^"]*"><\/script>\s*<script src="ruby76\.
 ok(/<script src="\.\.\/assets\/ruby\.js[^"]*"><\/script>\s*<script src="bamen_ruby76\.js[^"]*"><\/script>\s*<script src="kaiwa\.js/.test(bm), '場面で会話: kaiwa.js より前に 道具と表を読みこむ');
 ok(/\/\^K\[67\]\$\/\.test\(lv\)/.test(kw) && /rb\(m\[0\]\)/.test(kw) && /rb\(x\[1\]\)/.test(kw) && /rb\(S\.LEVELS\[lv\]\.hint\)/.test(kw), '場面で会話: K7・K6 のカードの3か所だけで使う');
 
+const hy = read('kaiwa/hyogen.js');
+ok(/function kidJa\(lv\)/.test(hy) && /jf\(g\.t\)/.test(hy) && /rows\(g\.items, jf\)/.test(hy) && /<script src="hyogen\.js/.test(bm), '場面で会話: 表現集も、K7・K6 の場面の見出しと意味だけで使う');
+ok(R.table(TABLES['場面で会話'])('道案内：町で、場所への行き方を教える') === '<ruby>道案内<rt>みちあんない</rt></ruby>：町で、<ruby>場所<rt>ばしょ</rt></ruby>への行き方を教える', '場面で会話: 表現集の見出しに ルビ');
+
 console.log((fail ? '✗ ' : '✓ ') + 'ruby76: ' + pass + ' 件OK' + (fail ? ' / ' + fail + ' 件NG' : ''));
 process.exit(fail ? 1 : 0);

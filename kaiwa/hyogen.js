@@ -247,17 +247,19 @@
 
   /* ---------- 描く ---------- */
   // 1行：🔊・英語・日本語。「～」の入った型は、読み上げても意味が通らないので 🔊 を出さない
-  function row(en, ja) {
+  /* K7・K6 の場面だけ、日本語を ルビつきで出す（表 bamen_ruby76.js に無い文と、ほかのレベル・ほかのページは今までどおり）。2026-12-28 */
+  function kidJa(lv) { return (window.Ruby && window.BAMEN_RUBY76 && /^K[67]$/.test(lv || "")) ? window.Ruby.table(window.BAMEN_RUBY76) : esc; }
+  function row(en, ja, jf) {
     var can = TTS && en.indexOf("～") < 0 && !/\bA\b.*\bB\b/.test(en);
     return '<li class="hr">' + (can ? '<button type="button" class="say" data-say="' + esc(sayText(en)) + '" aria-label="英語を聞く">🔊</button>' : '<span class="say none"></span>') +
-      '<span class="en" lang="en">' + esc(en) + '</span><span class="ja">' + esc(ja) + "</span></li>";
+      '<span class="en" lang="en">' + esc(en) + '</span><span class="ja">' + (jf || esc)(ja) + "</span></li>";
   }
-  function rows(items) { return '<ul class="hl">' + items.map(function (x) { return row(x[0], x[1]); }).join("") + "</ul>"; }
+  function rows(items, jf) { return '<ul class="hl">' + items.map(function (x) { return row(x[0], x[1], jf); }).join("") + "</ul>"; }
   function group(g) {
-    var body;
+    var body, jf = kidJa(g.lv);
     if (g.kind === "memo") body = '<ul class="memo">' + g.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
-    else body = rows(g.items);
-    return '<details class="rg"' + (g.id ? ' data-g="' + esc(g.id) + '"' : "") + (g.lv ? ' data-lv="' + esc(g.lv) + '"' : "") + '><summary>' + esc(g.t) + ' <span class="cnt">' + g.items.length + "</span></summary>" +
+    else body = rows(g.items, jf);
+    return '<details class="rg"' + (g.id ? ' data-g="' + esc(g.id) + '"' : "") + (g.lv ? ' data-lv="' + esc(g.lv) + '"' : "") + '><summary>' + jf(g.t) + ' <span class="cnt">' + g.items.length + "</span></summary>" +
       (g.note ? '<p class="rn">' + esc(g.note) + "</p>" : "") + body + "</details>";
   }
   function flowHtml() {
