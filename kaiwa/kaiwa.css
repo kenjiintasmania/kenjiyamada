@@ -156,3 +156,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
 .scard li{margin:2px 0}
 .scard .tw{margin:0 0 10px;font-weight:bold}
 .scard .lvh{margin:0;color:var(--gray);font-size:12.5px}
+/* K7・K6 のカード（ルビつき）。行の間を広げ、字を少し大きくする。2026-12-28 */
+.scard ruby{ruby-align:center}
+.scard rt{font-size:.58em;font-weight:normal}
+.scard.rb li{line-height:2.05;font-size:14.5px}
+.scard.rb .lvh{line-height:2.05;font-size:13.5px}

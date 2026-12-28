@@ -1282,11 +1282,14 @@
       var C = sceneCard(scSel.value), lv = C ? C.lv : lvSel.value, ms = C ? C.ms : S.FREE_MS, h = "";
       if ($("k_freeRow")) $("k_freeRow").classList.toggle("hide", !!C);
       if (!box) return;
-      h += "<b>この場面のミッション</b>（AIは教えてくれません。会話の中で、自分からやってみよう）<ol>" + ms.map(function (m) { return "<li>" + esc(m[0]) + "</li>"; }).join("") + "</ol>";
+      /* K7・K6 だけ、ミッション・表現の意味・ひとことを ルビつきで出す（表 bamen_ruby76.js に無い文は今までどおり）。AIに送る文と記録は bamen_data.js のまま。2026-12-28 */
+      var rb = (window.Ruby && window.BAMEN_RUBY76 && /^K[67]$/.test(lv)) ? window.Ruby.table(window.BAMEN_RUBY76) : esc;
+      h += "<b>この場面のミッション</b>（AIは教えてくれません。会話の中で、自分からやってみよう）<ol>" + ms.map(function (m) { return "<li>" + rb(m[0]) + "</li>"; }).join("") + "</ol>";
       if (C && C.twist) h += '<p class="tw">とちゅうで、こまったことが1つ起きます。どうするかを英語で伝えよう。</p>';
-      if (C) h += "<b>使える表現</b><ul>" + C.ph.map(function (x) { return '<li><span lang="en">' + esc(x[0]) + "</span>　" + esc(x[1]) + "</li>"; }).join("") + "</ul>";
-      if (!(C && C.twist && /こまったこと/.test(S.LEVELS[lv].hint))) h += '<p class="lvh">' + esc(S.LEVELS[lv].hint) + "</p>";
+      if (C) h += "<b>使える表現</b><ul>" + C.ph.map(function (x) { return '<li><span lang="en">' + esc(x[0]) + "</span>　" + rb(x[1]) + "</li>"; }).join("") + "</ul>";
+      if (!(C && C.twist && /こまったこと/.test(S.LEVELS[lv].hint))) h += '<p class="lvh">' + rb(S.LEVELS[lv].hint) + "</p>";
       box.innerHTML = h;
+      box.classList.toggle("rb", rb !== esc);
     }
     lvSel.addEventListener("change", function () { try { localStorage.setItem(LV_KEY, lvSel.value); } catch (e) {} fill(); show(); build(); });
     scSel.addEventListener("change", function () { show(); build(); });

@@ -153,6 +153,9 @@
   .para{margin:14px 0}
   .para .en{font-family:var(--read);font-size:19.5px;line-height:1.75;margin:0}
   .para .ja{font-size:14px;line-height:1.7;color:var(--mute);margin:4px 0 0;padding-left:10px;border-left:3px solid var(--line)}
+  ruby{ruby-align:center}
+  .para .ja.rb{font-size:15px;line-height:2.15}
+  .para .ja rt{font-size:.58em;font-weight:normal}
   .lockline{font-size:13px;color:var(--mute);margin:10px 0 0}
   .yay{border:1px solid var(--green);border-left-width:6px;border-radius:6px;background:var(--green-bg);color:var(--ink);padding:10px 13px;margin:14px 0 0;font-size:14.5px}
   .yay b{color:var(--green)}
@@ -258,6 +261,9 @@
 <script src="../assets/site.js?v=1224a"></script>
 <script src="core.js?v=1228e"></script>
 <script src="books.js?v=1228e"></script>
+<!-- 7級・6級の訳に ルビを出すための道具と表（books.js は変えない）。2026-12-28 -->
+<script src="../assets/ruby.js?v=1228r"></script>
+<script src="ruby76.js?v=1228r"></script>
 <script src="send.js?v=1228e"></script>
 <script>
 (function(){
@@ -265,6 +271,11 @@
   var C=window.YomiCore, BOOKS=window.YOMI_BOOKS||[];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  /* 7級・6級の本だけ、訳を ルビつきで出す（先生の依頼 2026-12-28「問いと会話と訳も6〜7級については修正しよう」）。
+     表（ruby76.js）に無い文と、5級から上の本は、今までどおり。books.js・感想の判定（keysJa）・記録・送信には さわらない。 */
+  var rb76=(window.Ruby&&window.YOMI_RUBY76)?window.Ruby.table(window.YOMI_RUBY76):null;
+  function kid76(b){ return !!(rb76&&b&&(b.grade==="7"||b.grade==="6")); }
+  function jaHTML(b,t){ return kid76(b)?rb76(t):esc(t); }
 
   var openAll=/[?&]open=all(&|$)/.test(location.search);   // 先生のためし読み：ぜんぶ開けて、端末には何も書かない
   var HUE={"7":28,"6":50,"5":96,"4":152,"3":190,"p2":214,"p2p":262,"2":322,"p1":0,"1":44};
@@ -389,7 +400,7 @@
     }
     h+=wordsBlock(b);
     h+='<div class="story" id="story">';
-    b.paras.forEach(function(pa){ h+='<div class="para"><p class="en" lang="en">'+esc(pa[0])+'</p>'+(s.trans?'<p class="ja">'+esc(pa[1])+'</p>':'')+'</div>'; });
+    b.paras.forEach(function(pa){ h+='<div class="para"><p class="en" lang="en">'+esc(pa[0])+'</p>'+(s.trans?'<p class="ja'+(kid76(b)?' rb':'')+'">'+jaHTML(b,pa[1])+'</p>':'')+'</div>'; });
     h+='</div>';
     if(!s.trans) h+='<p class="lockline">🔒 日本語訳は、下でひとこと言えたら開きます。</p>';
     h+='<div id="yay">'+(yay?'<div class="yay" role="status">'+yay+'</div>':'')+'</div>';

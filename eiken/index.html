@@ -235,6 +235,9 @@
     background:var(--tcb);border-radius:999px;padding:5px 12px;margin-bottom:12px;}
   .prog{font-size:13px;color:var(--muted);margin-bottom:9px;font-weight:600;}
   .q{font-size:17px;margin-bottom:12px;line-height:1.55;font-weight:600;}
+  ruby{ruby-align:center}
+  .q rt,.ch rt,.ansrow rt{font-size:.55em;font-weight:normal;color:var(--muted)}
+  .q:has(rt){line-height:2.05}
   .sent{font-family:var(--en);font-size:21px;line-height:1.65;margin:0 0 16px;color:#27313e;
     background:var(--brand-bg);border-radius:12px;padding:13px 16px;font-weight:600;}
   .choices{display:flex;flex-direction:column;gap:9px;}
@@ -353,6 +356,9 @@
 <script src="data/bank2.js?v=1016a"></script>
 <!-- 類似問題の追加ぶん（2026-12-17）。bank2.js と同じ形で BANK に連結する -->
 <script src="data/bank3.js?v=1217a"></script>
+<!-- 7級・6級の 問いの文と日本語の選択肢に ルビを出すための道具と表（元の問題データは変えない）。2026-12-28 -->
+<script src="../assets/ruby.js?v=1228r"></script>
+<script src="data/ruby76.js?v=1228r"></script>
 <script>
 (function(){
   var APP_VER = "v0.29";
@@ -1332,6 +1338,10 @@
   /* ============================ 採点ユーティリティ ============================ */
   function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function enHTML(s){return esc(s).replace(/Y/g,'<span class="y">Y</span>');}
+  /* 7級・6級だけ、問いの文と日本語の選択肢を ルビつきで出す（先生の依頼 2026-12-28「問いと会話と訳も6〜7級については修正しよう」）。
+     表（data/ruby76.js）に無い文と、5級から上は、今までどおり。問題データ・正解・採点・記録には さわらない。 */
+  var rb76=(window.Ruby&&window.EIKEN_RUBY76)?window.Ruby.table(window.EIKEN_RUBY76):null;
+  function kidJa(s){ return (rb76&&(S.grade==="7"||S.grade==="6"))?rb76(s):esc(s); }
   function normSpell(x){return (x||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z]+/g," ").trim().replace(/\s+/g," ");}
   function normExact(x){return (x||"").trim().replace(/[\/／　]+/g," ").replace(/\s+/g," ");}
   // fill判定: "ok"(完全一致) / "warn"(綴りはOKだが記号・大文字ずれ) / "ng" / null(空)
@@ -1715,7 +1725,7 @@
       body=''+
         (S.q.p?renderPassage(S.q.p):'')+
         '<div class="tech" style="--tc:'+gmn.c+';--tcb:'+gmn.cbg+'">'+gmn.icon+' '+esc(gmn.desc)+'</div>'+
-        '<div class="q">'+esc(S.q.q||"")+'</div>'+
+        '<div class="q">'+kidJa(S.q.q||"")+'</div>'+
         (S.q.en?'<div class="sent">'+enHTML(S.q.en)+'</div>':'')+
         renderInput(S.q)+
         '<div id="fb"></div>'+
@@ -1763,7 +1773,7 @@
     var order=shuffle(q.ch.map(function(_,i){return i;}));
     return '<div class="choices">'+order.map(function(orig,disp){
       var c=q.ch[orig];
-      return '<button class="ch'+enCls+'" data-i="'+orig+'"><span class="mk">'+(disp+1)+'</span><span class="txt">'+(q.chJp?esc(c):enHTML(c))+'</span></button>';
+      return '<button class="ch'+enCls+'" data-i="'+orig+'"><span class="mk">'+(disp+1)+'</span><span class="txt">'+(q.chJp?kidJa(c):enHTML(c))+'</span></button>';
     }).join("")+'</div>';
   }
 
@@ -1806,7 +1816,7 @@
           else if(ki===pick)all[k].classList.add("wrong");
           else all[k].classList.add("dim");
         }
-        onResult(ok, ok?"ok":"ng", '正答：<span class="'+(q.chJp?'':'en')+'">'+(q.chJp?esc(q.ch[q.a]):enHTML(q.ch[q.a]))+'</span>');
+        onResult(ok, ok?"ok":"ng", '正答：<span class="'+(q.chJp?'':'en')+'">'+(q.chJp?kidJa(q.ch[q.a]):enHTML(q.ch[q.a]))+'</span>');
       });
       S.check=null;
       buildActions(isTest, null);
@@ -1916,7 +1926,7 @@
       '</div>'+
       '<div class="ratebar"><i style="width:'+Math.round(t.idx/t.queue.length*100)+'%"></i></div>'+
       (S.q.p?renderPassage(S.q.p):'')+
-      '<div class="q" style="margin-top:10px;">'+esc(S.q.q||"")+'</div>'+
+      '<div class="q" style="margin-top:10px;">'+kidJa(S.q.q||"")+'</div>'+
       (S.q.en?'<div class="sent">'+enHTML(S.q.en)+'</div>':'')+
       renderInput(S.q)+
       '<div id="fb"></div>'+
