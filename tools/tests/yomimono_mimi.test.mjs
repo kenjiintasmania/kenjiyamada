@@ -67,7 +67,7 @@ function device(opts) {
     shown: (id) => !els[id].classList.contains("hide"),
     click(attrs) { const t = { getAttribute: (k) => (k in attrs ? attrs[k] : null), parentNode: els.viewMimi };
       els.viewMimi._on.click.forEach((fn) => fn.call(els.viewMimi, { target: t })); },
-    key(k) { let stopped = false; (docOn.keydown || []).forEach((fn) => fn({ key: k, preventDefault() { stopped = true; } })); return stopped; },
+    key(k, repeat) { let stopped = false; (docOn.keydown || []).forEach((fn) => fn({ key: k, repeat: !!repeat, preventDefault() { stopped = true; } })); return stopped; },
     /* いま画面に出ている2つの文（左・右の順）と、その見た目のしるし。 */
     pair() { const out = [], re = /<button class="([^"]*)" type="button" lang="en" data-m="pick" data-side="(\d)">([^<]*)<\/button>/g; let m;
       while ((m = re.exec(els.viewMimi.innerHTML))) out[Number(m[2])] = { cls: m[1], text: unesc(m[3]) };
@@ -138,6 +138,7 @@ console.log("— 1冊を最後まで（当てる・ちがうほうを押す・�
   ok(d.html().includes("4 ／ 13") && d.html().includes("つかめた 1"), "「次へ」で、待たずに進める");
   // 4問目：キーボード
   d.arm(); const side = d.pair().findIndex((x) => x.text === Q[3].ok);
+  ok(d.key(side === 0 ? "ArrowLeft" : "ArrowRight", true) === false && d.html().includes("4 ／ 13") && d.html().includes("つかめた 1"), "押しっぱなしのくり返しは数えない（聞かずに進まない）");
   ok(d.key(side === 0 ? "ArrowLeft" : "ArrowRight") === true && d.html().includes("つかめた 2"), "キーボードの ← → でも押せる");
   d.tick(330);
   // 5問目：速さを切りかえる・もう一度きく

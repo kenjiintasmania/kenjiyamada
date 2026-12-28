@@ -256,9 +256,9 @@
 </div>
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
-<script src="core.js?v=1228d"></script>
-<script src="books.js?v=1228d"></script>
-<script src="send.js?v=1228d"></script>
+<script src="core.js?v=1228e"></script>
+<script src="books.js?v=1228e"></script>
+<script src="send.js?v=1228e"></script>
 <script>
 (function(){
   "use strict";
@@ -617,9 +617,10 @@
     else if(m==="rate") mimiSetRate(t.getAttribute("data-r"));
     else if(m==="test"){ prime(); speak("Hello! Can you hear me?",null); }
   });
-  /* キーボード：← か 1 で左の文、→ か 2 で右の文。 */
+  /* キーボード：← か 1 で左の文、→ か 2 で右の文。
+     押しっぱなしのくり返し（e.repeat）は数えない。押したままで、聞かずに最後まで進んでしまうため。 */
   document.addEventListener("keydown",function(e){
-    if(!E.id||E.phase!=="play"||e.ctrlKey||e.metaKey||e.altKey) return;
+    if(!E.id||E.phase!=="play"||e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
     if(e.key==="ArrowLeft"||e.key==="1"){ e.preventDefault(); mimiPick(0); }
     else if(e.key==="ArrowRight"||e.key==="2"){ e.preventDefault(); mimiPick(1); }
   });
