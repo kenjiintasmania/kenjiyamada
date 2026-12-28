@@ -44,7 +44,7 @@ K.replay(r); K.replay(r);
 t = type(r, "I am Satoru", 0, 100);
 const a = K.result(r);
 ok(a.replays === 2 && a.once === 0 && a.sents === 1, "聞き直した文は「1回聞いただけ」には入らない");
-ok(a.first === a.chars && a.ap === Math.round(a.chars / C.RULES.MIN_CHARS * 100), "聞き直しても、正確さは変わらない（一発の字は全部）");
+ok(a.first === a.chars && a.chars === 11 && a.ap === Math.round(11 / 17 * 100), "聞き直しても、正確さは変わらない（一発の字は全部。2文で17文字の材料のうち11文字）: " + a.ap);
 K.hint(r);
 ok(r.helped[1] === true && r.helped[0] === false, "ヒントを見た文に印がつく");
 type(r, "we run", t, 100);
@@ -72,7 +72,8 @@ const c0 = C.createRun(["I am Satoru."]);
 ok(K.key(r, "i", 100) === "miss" && C.key(c0, "i", 100) === "miss", "小文字の i は、ちがい（ゆるめない）");
 let tt = 100; for (const ch of "I am Satoru.") { tt += 100; K.key(r, ch, tt); C.key(c0, ch, tt); }
 const x1 = K.result(r), x0 = C.result(c0);
-ok(x1.wpm === x0.wpm && x1.acc === x0.acc && x1.chars === x0.chars && x1.first === x0.first && x1.sp === x0.sp && x1.ap === x0.ap && r.auto === 0, "数は core の result と同じ");
+ok(x1.wpm === x0.wpm && x1.chars === x0.chars && x1.first === x0.first && x1.sp === x0.sp && x1.ms === x0.ms && r.auto === 0, "はやさ・文字数・一発の数は core の result と同じ");
+ok(x1.first === 11 && x1.acc === Math.round(11 / 12 * 1000) / 10, "正確さだけは、短い材料では材料の文字数（12）で割る: " + x1.acc);
 
 console.log("— 3つのコースの文が、ぜんぶ「聞いて打つ」で打ちきれる —");
 for (const f of ["course1.js", "course2.js", "course3.js"]) {
@@ -81,6 +82,23 @@ for (const f of ["course1.js", "course2.js", "course3.js"]) {
   for (const s of S) for (const ch of letters(s.en).toLowerCase()) { now += 10; K.key(run, ch, now); }
   const q = K.result(run);
   ok(run.t.complete && q.sents === S.length && q.first === q.chars && q.chars === S.reduce((n, s) => n + letters(s.en).length, 0), f + "：小文字と空白だけで " + S.length + " 文を打ちきれる");
+}
+
+console.log("— 短い材料（自分の文が1〜2文）の正確さ —");
+{
+  let r = K.createRun(["I want to be a vet."], { exact: true }), now = 0;
+  for (const ch of "I want to be a vet.") { now += 200; K.key(r, ch, now); }
+  ok(K.result(r).acc === 100 && K.result(r).ap === 100, "1文（19文字）を一発で写しきると 100: " + K.result(r).acc);
+  r = K.createRun(["I want to be a vet."]); K.begin(r, 0); now = 0;
+  for (const ch of "i want to be a vet") { now += 200; K.key(r, ch, now); }
+  ok(K.result(r).acc === 100, "聞いて打つでも、1文を一発で打ちきると 100: " + K.result(r).acc);
+  r = K.createRun(["I want to be a vet."], { exact: true }); K.key(r, "I", 100); K.finish(r, 5000);
+  ok(K.result(r).acc < 10, "1文字だけ打った回は 100 にならない: " + K.result(r).acc);
+  const S = course("course1.js").sentences; r = K.createRun(S.map((s) => s.en)); K.begin(r, 0); now = 0;
+  for (const ch of letters(S[0].en).toLowerCase()) { now += 200; K.key(r, ch, now); }
+  K.finish(r, now + 1);
+  const q = K.result(r);
+  ok(q.acc === Math.round(q.first / 60 * 1000) / 10, "コースの文では、これまでどおり 60 文字が下限: " + q.acc);
 }
 
 console.log("— ならべかえ・速さ —");

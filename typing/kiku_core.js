@@ -14,6 +14,7 @@
  *   ・自動で入った記号は「打てた文字」に入れない。はやさ も 正確さ も、自分で打った文字（英字・数字・空白）だけで出す。
  *   ・時計は「はじめる」をおした時から動く（聞いている時間も はやさ に入る）。
  *   ・聞き直しは何回でもできる。回数は数えるが、はやさ・正確さ・記録の入れかえには使わない（引かない）。
+ *   ・正確さを割る文字数の下限は core と同じ 60 文字。材料ぜんぶが 60 文字より少ない時（自分の文が1〜2文）は、材料の文字数を下限にする。
  *   ・「1回聞いただけで打てた文」＝聞き直しもヒントも うすい文字も無しで打ちきった文の数。足し算だけ。
  *   ・ヒントか うすい文字（同じ場所で3回ちがったとき）を見た文は helped に印がつく。その文は「自分の文」の材料になる。
  *
@@ -113,7 +114,11 @@
     var t = run.t, b = C.result(t), R = C.RULES;
     var typed = Math.max(0, t.typed - run.auto), first = Math.max(0, t.first - run.autoFirst);
     var wpm = b.ms >= 1000 ? (typed / R.CHARS_PER_WORD) / (b.ms / 60000) : 0;
-    var acc = typed ? first / Math.max(typed, R.MIN_CHARS) : 0;
+    /* 正確さを割る数の下限は TypingCore と同じ MIN_CHARS。ただし材料ぜんぶでそれより少ない時（自分の文が1〜2文の時）は、
+       材料ぜんぶの文字数を下限にする。短い材料を一発で打ちきったら 100 になる。コースの文（300文字以上）では、何も変わらない。 */
+    var all = 0;
+    for (var k = 0; k < t.texts.length; k++) for (var j = 0; j < t.texts[k].length; j++) if (run.exact || !isAuto(t.texts[k].charAt(j))) all++;
+    var acc = typed ? first / Math.max(typed, Math.min(R.MIN_CHARS, all)) : 0;
     var once = 0, help = [];
     for (var i = 0; i < t.texts.length; i++) {
       if (run.helped[i]) help.push(i);
