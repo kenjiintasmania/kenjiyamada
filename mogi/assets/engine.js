@@ -64,7 +64,11 @@ function el(tag, cls, html){
 function render(exam, mount){
   EXAM = exam; ITEMS = [];
   mount.innerHTML = "";
-  exam.sections.forEach(sec=> mount.appendChild(renderSection(sec)));
+  exam.sections.forEach(sec=>{
+    mount.appendChild(renderSection(sec));
+    /* 入試型：大問の終わりに「解き方チェック」（assets/howcheck.js）。採点・記録にはかかわらない */
+    if(exam.howCheck && window.HowCheck){ const b = window.HowCheck.block(exam, sec); if(b) mount.appendChild(b); }
+  });
   computeTotal();
 }
 
