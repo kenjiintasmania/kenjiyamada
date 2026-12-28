@@ -48,8 +48,8 @@
 
   /* 難易度順の行。読み物の本だな（yomimono/core.js の SHELVES）と同じ級・同じ学年のめやす。 */
   var LEVELS = [
-    { id: "7", name: "7級", sub: "小学校中学年くらい", kid: true, kname: "7きゅう" },
-    { id: "6", name: "6級", sub: "小学校高学年くらい", kid: true, kname: "6きゅう" },
+    { id: "7", name: "7級", sub: "小学校中学年くらい", kid: true, kname: "7きゅう", ksub: "小学校 中学年くらい" },
+    { id: "6", name: "6級", sub: "小学校高学年くらい", kid: true, kname: "6きゅう", ksub: "小学校 高学年くらい" },
     { id: "5", name: "5級", sub: "中学1年くらい" },
     { id: "4", name: "4級", sub: "中学2年くらい" },
     { id: "3", name: "3級", sub: "中学3年くらい" },

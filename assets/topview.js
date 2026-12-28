@@ -199,7 +199,7 @@
       });
       return r + '</div>';
     }
-    E.LEVELS.forEach(function (L) { h += row(L.kid ? (L.kname || L.name) : L.name, L.sub, cellsFor(list, L.id, !!L.kid), L.kid ? "lv-kid" : ""); });
+    E.LEVELS.forEach(function (L) { h += row(L.kid ? (L.kname || L.name) : L.name, L.kid ? (L.ksub || L.sub) : L.sub, cellsFor(list, L.id, !!L.kid), L.kid ? "lv-kid" : ""); });
     var any = cellsFor(list, null);
     h += row("どの級でも", "いつでも使える", any, "lv-any");
     h += '</div>';

@@ -328,6 +328,8 @@
   /* まずはここから は ひらがな なので、灯の箱を広くして、見出しは2行にする。 */
   .lampbox.kid,.steps-h.kid span{width:88px}
   .steps-h.kid span{white-space:normal;line-height:1.25}
+  /* ひらがな多めの所は、言葉の切れ目（空白）で行をかえる。言葉のとちゅうでは折らない（入りきらないときだけ折る）。 */
+  .startbox span,.steps-h.kid span,.steps-h.kid + .steps .tx,.steps-h.kid ~ .v-note,.steps-h.kid ~ .foot-row .diag,.lv-lead,.lv-kid{word-break:keep-all;overflow-wrap:anywhere}
   .lamp{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--cell)}
   .lamp.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 0 4px rgba(245,179,1,.22),0 0 14px rgba(245,179,1,.7)}
   .plan-h{margin-top:22px}
@@ -416,9 +418,9 @@
 <script src="kaiwa/kaiwa.js?v=1228k"></script>
 <script src="typing/core.js?v=1223a"></script>
 <script src="typing/send.js?v=1226a"></script>
-<script src="assets/entries.js?v=1228e"></script>
+<script src="assets/entries.js?v=1228f"></script>
 <script src="shindan/core.js?v=1228a"></script>
-<script src="assets/topview.js?v=1228e"></script>
+<script src="assets/topview.js?v=1228f"></script>
 <script>
 /* 4つの表示：入口の表（assets/entries.js）から、えらばれた表示を描く（assets/topview.js）。
    えらんだ表示だけを端末におぼえる（top_view_v1）。学習の記録は読むだけで、ここからは書かない。
