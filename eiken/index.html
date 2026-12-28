@@ -1397,6 +1397,9 @@
   }
   function loadGrade(){try{return localStorage.getItem(GRADE_KEY)||"3";}catch(e){return "3";}}
   function saveGrade(g){try{localStorage.setItem(GRADE_KEY,g);}catch(e){}}
+  /* トップ画面の難易度順から来たとき（?g=5 など）は、その級をえらんだ状態でひらく。ここでは保存しない（級のボタンをおしたときだけ保存）。2026-12-28 */
+  function urlGrade(){ var m=null; try{ m=/[?&]g=([a-z0-9]+)(&|$)/.exec(location.search); }catch(e){}
+    if(!m) return ""; for(var i=0;i<GRADES.length;i++) if(GRADES[i].id===m[1]) return m[1]; return ""; }
 
   /* ---- 実力レベルの目安（直近の判定テスト結果から算出） ---- */
   var LASTTEST_KEY="mado_loop_lasttest_v1";
@@ -1583,7 +1586,7 @@
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 
   /* ============================ アプリ状態 ============================ */
-  var S={ grade:loadGrade(), screen:"home", genre:"vocab",
+  var S={ grade:urlGrade()||loadGrade(), screen:"home", genre:"vocab",
           q:null, picked:-1, answered:false,
           recent:{},               // ジャンルごとの直近出題index（連続同問対策）
           session:null, dataFocus:null, dataBack:"home", dataNewRec:null,

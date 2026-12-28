@@ -28,7 +28,10 @@
     texts = course.sentences.map(function (s) { return s.en; });
   }
   function courseNo() { return COURSES.indexOf(course) + 1; }
-  (function () { var id; try { id = (JSON.parse(localStorage.getItem("typing_v1") || "{}") || {}).course; } catch (e) {} setCourse(id || course.id); })();
+  /* トップ画面の「まずはここから」などから来たとき（?course=c1）は、そのコースでひらく。ここでは保存しない（2026-12-28）。 */
+  (function () { var id, q = null; try { id = (JSON.parse(localStorage.getItem("typing_v1") || "{}") || {}).course; } catch (e) {}
+    try { q = /[?&]course=(c\d+)(&|$)/.exec(location.search); } catch (e) {}
+    setCourse(id || course.id); if (q) setCourse(q[1]); })();
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

@@ -11,7 +11,7 @@
   - 公開URL: https://kenjiintasmania.github.io/kenjiyamada/
 - 生徒アプリ：`words/`（単語）・`mogi/`（模試）・`eiken/`（英検）・`me/`（マイページ）・
   `challenge/`（挑戦モード）・`kaiwa/`（AI会話）・`vote/`（ディベート投票）・`admin/`（先生用）。
-- トップ画面（`index.html`）は木の形：6つの分類 → その中のアプリ（分類をおすと下にひらく）。アプリを足すときは、どれかの分類の中に入れる。
+- トップ画面（`index.html`）は、入口を1枚の表（`assets/entries.js`）から描く（2026-12-28）。表示は4つ（メイン／難易度順／まずはここから／おすすめ）で、本人が切りかえ、端末がおぼえる（`top_view_v1`）。**アプリを足すときは、`assets/entries.js` の `ENTRIES` に1行足す**（技能・級・追加日を書く。4つの表示すべてに出る）。`index.html` に入口を直接は書かない。描くところは `assets/topview.js`、試験は `node tools/tests/top_entries.test.mjs`（どの表示でも入口が消えないことを見ている）。
 - **導入先（学校・自治体）ごとに変えるものは `assets/school.js` だけに書く**（送信先・学年の選択肢・実証用・トップに出さないメニュー）。
   各画面に送信先のURLを直書きしない（`SITE.gasFor()` で受け取る。直書きは `check_gas_contract` が落とす）。新しいページは `school.js → site.js` の順に読む。
 - 品質ゲート：`node tools/check_exams.mjs`（全模試100点・構造・話者連続・答えバレ・読解の選択肢のかたより・

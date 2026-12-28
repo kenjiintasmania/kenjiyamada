@@ -149,8 +149,11 @@ let leak = [];
 })(OUT);
 
 /* index.html から張られているのに、同梱も除外宣言もされていないディレクトリを落とす */
+/* 2026-12-28 から、トップ画面の入口は assets/entries.js の表から描く。表の行き先も数える。 */
 const linked = [...fs.readFileSync(path.join(ROOT,"index.html"),"utf8")
-  .matchAll(/href="([a-z_]+)\//g)].map(m=>m[1]);
+  .matchAll(/href="([a-z_]+)\//g)].map(m=>m[1])
+  .concat([...fs.readFileSync(path.join(ROOT,"assets","entries.js"),"utf8")
+  .matchAll(/href:\s*"([a-z_]+)\//g)].map(m=>m[1]));
 const missed = [...new Set(linked)].filter(d=> !INCLUDE.includes(d) && !SKIP_LINKED[d]);
 if(missed.length){
   console.error("✗ index.html から張られているのに同梱していません: "+missed.join(", ")+

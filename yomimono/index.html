@@ -342,7 +342,7 @@
     $("earSoon").textContent=withEar<BOOKS.length?"（いまは"+withEar+"冊。ほかの本は準備中です）":"";
     $("finalTop").innerHTML=C.finished(st)?finalPanel():"";
     C.SHELVES.forEach(function(sh){
-      h+='<div class="shelf" style="--h:'+HUE[sh.id]+'"><div class="sh"><b>'+esc(sh.name)+'</b><span>'+esc(sh.sub)+'</span></div><div class="books">';
+      h+='<div class="shelf" id="shelf-'+sh.id+'" style="--h:'+HUE[sh.id]+'"><div class="sh"><b>'+esc(sh.name)+'</b><span>'+esc(sh.sub)+'</span></div><div class="books">';
       for(var v=1;v<=C.VOLS;v++) h+=tile(C.bookId(sh.id,v),pr);
       h+='</div></div>';
     });
@@ -626,9 +626,10 @@
   });
   window.addEventListener("pagehide",hush);
 
-  /* ---------- 行き先（#b=7-1 で本、#m=7-1 で耳から読む、それ以外は本だな） ---------- */
+  /* ---------- 行き先（#b=7-1 で本、#m=7-1 で耳から読む、それ以外は本だな） ----------
+     #lv=5 は本だなをひらいて、その級の段まで送るだけ（トップ画面の難易度順・まずはここから の入口。2026-12-28）。何も書かない。 */
   function route(){
-    var hs=location.hash||"", m=/^#b=([a-z0-9]+-\d+)$/.exec(hs), em=/^#m=([a-z0-9]+-\d+)$/.exec(hs), id=m?m[1]:"", eid=em?em[1]:"";
+    var hs=location.hash||"", lvm=/^#lv=([a-z0-9]+)$/.exec(hs), m=/^#b=([a-z0-9]+-\d+)$/.exec(hs), em=/^#m=([a-z0-9]+-\d+)$/.exec(hs), id=m?m[1]:"", eid=em?em[1]:"";
     var s=id?C.state(BOOKS,st,id,openAll):null, es=eid?C.state(BOOKS,st,eid,openAll):null;
     if(id!==cur){ draft={ja:"",en:""}; ask={ja:"",en:""}; yay=""; }
     hush(); E.id=""; E.phase="";
@@ -645,6 +646,7 @@
       $("viewBook").classList.add("hide"); $("viewMimi").classList.add("hide"); $("viewShelf").classList.remove("hide");
     }
     window.scrollTo(0,0);
+    if(lvm&&!cur){ var sl=document.getElementById("shelf-"+lvm[1]); if(sl&&sl.scrollIntoView) sl.scrollIntoView({block:"start"}); }
   }
 
   $("viewBook").addEventListener("click",function(e){

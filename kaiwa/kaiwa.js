@@ -1144,6 +1144,8 @@
     lvSel.innerHTML = S.LEVEL_ORDER.map(function (k) { return '<option value="' + k + '">' + esc(S.LEVELS[k].ja) + "</option>"; }).join("");
     lvSel.value = S.LEVELS[S.LEVEL_FIRST] ? S.LEVEL_FIRST : S.LEVEL_ORDER[0];
     try { var sv = localStorage.getItem(LV_KEY); if (sv && S.LEVELS[sv]) lvSel.value = sv; } catch (e) {}
+    /* トップ画面の難易度順・まずはここから から来たとき（?lv=L1 など）は、そのレベルでひらく。ここでは保存しない（自分でえらびなおしたときだけ保存）。2026-12-28 */
+    try { var qv = /[?&]lv=([A-Z0-9]+)(&|$)/.exec(location.search); if (qv && S.LEVELS[qv[1]]) lvSel.value = qv[1]; } catch (e) {}
     function fill() {
       var lv = lvSel.value, h = "";
       S.KIND_ORDER.forEach(function (k) {

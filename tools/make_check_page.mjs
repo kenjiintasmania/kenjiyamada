@@ -122,7 +122,9 @@ const PAGES = [
 /* index.html が張っているのに一覧に無いディレクトリがあれば落とす（gojun がそれで抜けていた）。
    aimode は別スレッド所有で実証の対象外なので、ここで明示的に除く。 */
 {
-  const linked = [...r('index.html').matchAll(/href="([a-z_]+)\//g)].map(m => m[1]);
+  /* 2026-12-28 から、トップ画面の入口は assets/entries.js の表から描く。表の行き先も数える。 */
+  const linked = [...r('index.html').matchAll(/href="([a-z_]+)\//g)].map(m => m[1])
+    .concat([...r('assets/entries.js').matchAll(/href:\s*"([a-z_]+)\//g)].map(m => m[1]));
   const covered = new Set(PAGES.map(p => p.path.split('/')[0]));
   const skip = new Set(['aimode']);
   const miss = [...new Set(linked)].filter(d => !covered.has(d) && !skip.has(d));
