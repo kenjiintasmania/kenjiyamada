@@ -1,7 +1,7 @@
 /* kaiwa/hyogen.js ─ AI会話の4つのページの上のほうに出す「表現集」（自学・予習用。2026-12-11 先生の依頼。2026-12-16 ページの上へ移動）
  *
  *   ウォーミングアップ   … お題ごとの表現（kaiwa.js の WARM と同じ表現に、日本語の意味を付ける）
- *   グアテマラ交流       … はじめて会う相手との会話で使える表現
+ *   世界交流             … はじめて会う相手との会話で使える表現（もとの名前はグアテマラ交流。国の名前は今回の相手に合わせる）
  *   ディベート例文音読   … ディベートの用語と、場面ごとの言い方
  *   ディベート実践       … ミニディベートの流れ（教科書の順）・その流れにそった助言・よくあるテーマ
  *   場面で会話           … こまったときの表現と、場面カードごとの表現（bamen_data.js から。えらんだレベルの場面だけ出す）
@@ -42,7 +42,18 @@
     return out;
   }
 
-  /* ---------- グアテマラ交流 ---------- */
+  /* ---------- 世界交流（もとの名前はグアテマラ交流） ----------
+   * 「相手の国のことを聞く」の国の名前は、今回の相手（kaiwa.js の Kaiwa.aite()）に合わせる。相手がかわったら、そのまとまりだけ描き直す。 */
+  function kuniItems() {
+    var P = null; try { P = window.Kaiwa && window.Kaiwa.aite ? window.Kaiwa.aite() : null; } catch (e) { P = null; }
+    var en = P ? P.en : "your country", ja = P ? P.ja : "あなたの国";
+    return [
+      ["What language do you speak?", "何語を話すの？"], ["What time is it in " + en + " now?", ja + "は今、何時？"],
+      ["What food is popular in " + en + "?", ja + "ではどんな食べ物が人気？"], ["What sports are popular in " + en + "?", ja + "ではどんなスポーツが人気？"],
+      ["What do you eat for breakfast?", "朝ごはんに何を食べるの？"], ["What do you do after school?", "放課後は何をするの？"],
+      ["What is your school like?", "あなたの学校はどんな学校？"], ["Please tell me about your town.", "あなたの町のことを教えて"]];
+  }
+  function kuniGroup() { return { id: "kuni", t: "相手の国のことを聞く", note: "国の名前は、今回の相手の国に合わせてあります。", items: kuniItems() }; }
   var G_GUATEMALA = [
     { t: "はじめのあいさつ・自己紹介", items: [
       ["Hello!", "こんにちは"], ["Nice to meet you.", "はじめまして"], ["Nice to meet you too.", "こちらこそ、はじめまして"],
@@ -57,15 +68,11 @@
       ["How about you?", "あなたはどう？"], ["And you?", "あなたは？"], ["What do you think?", "どう思う？"]] },
     { t: "いろいろな質問をする", note: "相手が「〜したよ」「〜できるよ」「〜に行ったことがあるよ」と言ったら、質問するチャンスです。", items: [
       ["What did you do last weekend?", "先週末は何をした？"], ["Did you watch TV yesterday?", "昨日テレビを見た？"],
-      ["Can you play the guitar?", "ギターはひける？"], ["Can you speak Spanish?", "スペイン語は話せる？"],
+      ["Can you play the guitar?", "ギターはひける？"], ["Can you speak Japanese?", "日本語は話せる？"],
       ["Have you ever been to Japan?", "日本に来たことはある？"], ["Have you ever eaten sushi?", "すしを食べたことはある？"],
       ["Where do you live?", "どこに住んでいるの？"], ["When do you play soccer?", "いつサッカーをするの？"],
       ["How do you go to school?", "どうやって学校に行くの？"], ["Why do you like it?", "どうしてそれが好きなの？"]] },
-    { t: "グアテマラのことを聞く", items: [
-      ["What language do you speak?", "何語を話すの？"], ["What time is it in Guatemala now?", "グアテマラは今、何時？"],
-      ["What food is popular in Guatemala?", "グアテマラではどんな食べ物が人気？"], ["What sports are popular in Guatemala?", "グアテマラではどんなスポーツが人気？"],
-      ["What do you eat for breakfast?", "朝ごはんに何を食べるの？"], ["What do you do after school?", "放課後は何をするの？"],
-      ["What is your school like?", "あなたの学校はどんな学校？"], ["Please tell me about your town.", "あなたの町のことを教えて"]] },
+    kuniGroup(),
     { t: "日本のことを話す", items: [
       ["In Japan, we wear school uniforms.", "日本では、制服を着ます"], ["We clean our classroom every day.", "毎日、教室をそうじします"],
       ["We eat school lunch in the classroom.", "教室で給食を食べます"], ["I'm on the soccer team.", "サッカー部に入っています"],
@@ -250,7 +257,7 @@
     var body;
     if (g.kind === "memo") body = '<ul class="memo">' + g.items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
     else body = rows(g.items);
-    return '<details class="rg"' + (g.lv ? ' data-lv="' + esc(g.lv) + '"' : "") + '><summary>' + esc(g.t) + ' <span class="cnt">' + g.items.length + "</span></summary>" +
+    return '<details class="rg"' + (g.id ? ' data-g="' + esc(g.id) + '"' : "") + (g.lv ? ' data-lv="' + esc(g.lv) + '"' : "") + '><summary>' + esc(g.t) + ' <span class="cnt">' + g.items.length + "</span></summary>" +
       (g.note ? '<p class="rn">' + esc(g.note) + "</p>" : "") + body + "</details>";
   }
   function flowHtml() {
@@ -340,6 +347,14 @@
       return;
     }
     if (box.classList.contains("quiz")) { li = t.closest ? t.closest("li.hr") : null; if (li) li.classList.toggle("shown"); }
+  });
+
+  // 世界交流：相手の国がかわったら、「相手の国のことを聞く」のまとまりだけ描き直す（ひらいていたら、ひらいたまま）
+  if (mode === "guatemala") document.addEventListener("kaiwa:aite", function () {
+    var old = box.querySelector('details.rg[data-g="kuni"]'); if (!old) return;
+    var tmp = document.createElement("div"); tmp.innerHTML = group(kuniGroup());
+    var neu = tmp.firstChild; if (!neu) return;
+    neu.open = old.open; old.parentNode.replaceChild(neu, old);
   });
 
   // 場面で会話：えらんだレベルの場面の表現だけを見せる（レベルの印の無いまとまりは、いつも見せる）

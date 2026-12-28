@@ -1,4 +1,4 @@
-/* kaiwa/kaiwa.js ─ AI会話（ウォーミングアップ・グアテマラ交流・ディベート例文音読・ディベート実践・場面で会話）
+/* kaiwa/kaiwa.js ─ AI会話（ウォーミングアップ・世界交流（もとの名前はグアテマラ交流）・ディベート例文音読・ディベート実践・場面で会話）
  *
  * 各モードのページ（warmup.html / guatemala.html / ondoku.html / debate.html / bamen.html）が共通で使う。
  * 「場面で会話」の場面カード（60枚）は bamen_data.js にある。そのページだけが読みこむ（ほかのページでは window.KAIWA_SCENES は無い）。
@@ -20,7 +20,7 @@
   function $(id) { return document.getElementById(id); }
 
   /* カタカナ英語も英語として受け取る（2026-12-21 先生の指示「マイクの認識がひどくて会話が続かない。カタカナ英語も英語に変換して」）。
-   * 入れるのは グアテマラ交流・ディベート実践（下の VOICE といっしょに）と、例文音読（pOndoku の中に日本語で）。
+   * 入れるのは 世界交流・ディベート実践（下の VOICE といっしょに）と、例文音読（pOndoku の中に日本語で）。
    * ウォーミングアップ（pWarmup）には入れない（先生の指示で、そのまま）。 */
   var KATAKANA = [
     "[Katakana English is English]",
@@ -32,7 +32,7 @@
   ];
 
   /* 最後のまとまり（MY LINES）で、カタカナで届いて英語に直せた語を [カ: …] で書かせる（2026-12-21 先生の指示「語数だけ半分に」）。
-   * アプリは [カ: …] の中の語を 0.5語として「英語の語数」に入れる（talkStats）。入れるのは グアテマラ交流・ディベート実践。勝敗の基準は変えない。 */
+   * アプリは [カ: …] の中の語を 0.5語として「英語の語数」に入れる（talkStats）。入れるのは 世界交流・ディベート実践。勝敗の基準は変えない。 */
   var KANA_LINES = [
     "・One addition to MY LINES: when a message, or a part of it, arrived in katakana and you could read it as English, add that English at the END of the line like this:  [カ: I like soccer]",
     "  Put ONLY the words that arrived in katakana inside [カ: ]. Never put words there that already arrived in English letters. Never add it to a message you could not understand.",
@@ -107,16 +107,136 @@
     return p.join("\n");
   }
 
-  /* ---------- 1) グアテマラ交流（はじめて会う同い年との会話） ---------- */
-  function pGuatemala() {
+  /* ---------- 交流の相手（毎回ちがう国の、同い年の子） ----------
+   * 2026-12-28 先生の依頼「毎回世界の国を変えて対話相手が出現するように」「相手の文化によって質問や関心が変わるように（単にランダムでもいい）」
+   *            「常にMateoくんが出る段階は終わろう」。他校では、交流の相手がグアテマラとは限らない。
+   * ・国は COUNTRIES から。おまかせ（ランダム）が基本で、さいきん会った国はさける。生徒が国をえらぶこともできる（guatemala.html の欄）。
+   * ・ここに書くのは国の名前だけ。その国の暮らしや文化の中身は書かない（まちがった決めつけを貼る文に入れないため）。
+   *   AI には「その国で育った1人の子として、自分の暮らしから話す。国ぜんたいのことを言い切らない」とたのむ。
+   * ・名前は AI が決める。同じ名前ばかりにならないよう、「その国でよくある名前を6つ思いうかべて、n番めを使う」とたのむ（n はアプリがランダムに出す）。
+   * ・相手が話したがる話題（TOPICS）を、毎回2つランダムにわたす。質問や関心が毎回かわる。
+   * ・使うのは 世界交流（モードの鍵は guatemala のまま）と ディベート実践。記録の鍵・シートに届くモードの名前は変えていない。
+   * ・国は五十音順。en は "in ～" に続けられる形（the が要る国は the を付けておく）。g は地球の絵文字（国旗の絵文字は出ない端末がある）。 */
+  var COUNTRIES = [
+    { k: "us", en: "the United States", ja: "アメリカ", g: "🌎" }, { k: "uk", en: "the United Kingdom", ja: "イギリス", g: "🌍" },
+    { k: "it", en: "Italy", ja: "イタリア", g: "🌍" }, { k: "in", en: "India", ja: "インド", g: "🌏" },
+    { k: "id", en: "Indonesia", ja: "インドネシア", g: "🌏" }, { k: "eg", en: "Egypt", ja: "エジプト", g: "🌍" },
+    { k: "au", en: "Australia", ja: "オーストラリア", g: "🌏" }, { k: "gh", en: "Ghana", ja: "ガーナ", g: "🌍" },
+    { k: "ca", en: "Canada", ja: "カナダ", g: "🌎" }, { k: "kr", en: "South Korea", ja: "韓国", g: "🌏" },
+    { k: "gt", en: "Guatemala", ja: "グアテマラ", g: "🌎" }, { k: "ke", en: "Kenya", ja: "ケニア", g: "🌍" },
+    { k: "es", en: "Spain", ja: "スペイン", g: "🌍" }, { k: "th", en: "Thailand", ja: "タイ", g: "🌏" },
+    { k: "cn", en: "China", ja: "中国", g: "🌏" }, { k: "de", en: "Germany", ja: "ドイツ", g: "🌍" },
+    { k: "tr", en: "Turkey", ja: "トルコ", g: "🌍" }, { k: "nz", en: "New Zealand", ja: "ニュージーランド", g: "🌏" },
+    { k: "np", en: "Nepal", ja: "ネパール", g: "🌏" }, { k: "ph", en: "the Philippines", ja: "フィリピン", g: "🌏" },
+    { k: "fi", en: "Finland", ja: "フィンランド", g: "🌍" }, { k: "br", en: "Brazil", ja: "ブラジル", g: "🌎" },
+    { k: "fr", en: "France", ja: "フランス", g: "🌍" }, { k: "vn", en: "Vietnam", ja: "ベトナム", g: "🌏" },
+    { k: "pe", en: "Peru", ja: "ペルー", g: "🌎" }, { k: "pl", en: "Poland", ja: "ポーランド", g: "🌍" },
+    { k: "za", en: "South Africa", ja: "南アフリカ", g: "🌍" }, { k: "mx", en: "Mexico", ja: "メキシコ", g: "🌎" },
+    { k: "ma", en: "Morocco", ja: "モロッコ", g: "🌍" }, { k: "mn", en: "Mongolia", ja: "モンゴル", g: "🌏" }
+  ];
+  var TOPICS = [
+    { en: "school lunch, and the food you eat at home", ja: "学校の昼ごはんと、家のごはん" },
+    { en: "your school day: subjects, clubs, the way to school", ja: "学校の1日（教科・クラブ・通学）" },
+    { en: "sports and games you play after school", ja: "放課後のスポーツや遊び" },
+    { en: "music and dance", ja: "音楽とダンス" },
+    { en: "festivals and holidays in your family", ja: "お祭りと休みの日" },
+    { en: "the weather and the seasons where you live", ja: "天気と季節" },
+    { en: "animals and nature near your home", ja: "家の近くの動物や自然" },
+    { en: "your family and your weekends", ja: "家族と週末" },
+    { en: "the languages you speak, and words in your language", ja: "話すことば" },
+    { en: "your town", ja: "住んでいる町" },
+    { en: "games, comics and TV shows", ja: "ゲーム・まんが・テレビ" },
+    { en: "your dream for the future, and places you want to visit", ja: "将来の夢と、行ってみたい場所" },
+    { en: "Japan: things you have heard about it and want to ask me", ja: "日本について聞いてみたいこと" }
+  ];
+  /* 相手のおぼえ書き（この端末だけ。送信しない）： { guatemala: {k, sex, n, tp:[a,b], t, used}, debate: {…}, recent: [国の鍵…] }
+   * used ＝ 貼る文をコピーした（会話が始まっているはず）。コピーしたあとでページが読みこみ直されても、記録するまでは同じ相手のまま（6時間まで）。
+   * 記録したら、次の相手にかわる。 */
+  var AITE_KEY = "kaiwa_aite_v1", AITE_MODES = { guatemala: 1, debate: 1 }, AITE_KEEP_MS = 6 * 3600 * 1000, AITE_RECENT = 12;
+  var aiteNow = {};
+  function countryOf(k) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].k === k) return COUNTRIES[i]; return null; }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function aiteLoad() {
+    var o; try { o = JSON.parse(localStorage.getItem(AITE_KEY) || "{}"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object" || Array.isArray(o)) o = {};
+    o.recent = Array.isArray(o.recent) ? o.recent.filter(function (k) { return !!countryOf(k); }) : [];
+    return o;
+  }
+  function aiteSave(o) { try { localStorage.setItem(AITE_KEY, JSON.stringify(o)); } catch (e) {} }
+  function okPartner(p) {
+    return !!(p && typeof p === "object" && countryOf(p.k) && (p.sex === "girl" || p.sex === "boy") && p.n >= 1 && p.n <= 6 && p.n === Math.floor(p.n) &&
+      Array.isArray(p.tp) && p.tp.length === 2 && p.tp[0] !== p.tp[1] && !!TOPICS[p.tp[0]] && !!TOPICS[p.tp[1]]);
+  }
+  // k ＝ 国の鍵（えらんだとき）。空なら、さいきん会った国（と avoid）をさけてランダム
+  function pickPartner(k, avoid) {
+    var C = countryOf(k);
+    if (!C) {
+      var no = aiteLoad().recent.slice(-AITE_RECENT).concat(avoid ? [avoid] : []);
+      var pool = COUNTRIES.filter(function (c) { return no.indexOf(c.k) < 0; });
+      if (!pool.length) pool = COUNTRIES.filter(function (c) { return c.k !== avoid; });
+      C = pool[rnd(pool.length)];
+    }
+    var a = rnd(TOPICS.length), b = rnd(TOPICS.length - 1); if (b >= a) b++;
+    return { k: C.k, sex: rnd(2) ? "girl" : "boy", n: 1 + rnd(6), tp: [a, b] };
+  }
+  function aiteMode(mode) { mode = mode || window.KAIWA_MODE; return AITE_MODES[mode] ? mode : "guatemala"; }
+  // いまの相手。まだ決まっていなければ、会話のとちゅうの相手（コピーずみ・6時間以内）をもどすか、新しくえらぶ
+  function aiteCur(mode) {
+    mode = aiteMode(mode);
+    if (aiteNow[mode]) return aiteNow[mode];
+    var st = aiteLoad(), p = st[mode];
+    if (okPartner(p) && p.used && Date.now() - (Number(p.t) || 0) < AITE_KEEP_MS) return (aiteNow[mode] = p);
+    return aiteNext(mode, "");
+  }
+  function aiteNext(mode, k) {
+    mode = aiteMode(mode);
+    var p = pickPartner(k, aiteNow[mode] ? aiteNow[mode].k : ""), st = aiteLoad();
+    p.t = Date.now(); p.used = false; st[mode] = p; aiteSave(st);
+    return (aiteNow[mode] = p);
+  }
+  // 貼る文をコピーしたとき：この相手と会話が始まった、とおぼえる（さいきん会った国にも入れる）
+  function aiteMark(mode) {
+    mode = aiteMode(mode);
+    var p = aiteCur(mode), st = aiteLoad();
+    p.used = true; p.t = Date.now(); st[mode] = p;
+    if (st.recent[st.recent.length - 1] !== p.k) st.recent.push(p.k);
+    st.recent = st.recent.slice(-COUNTRIES.length);
+    aiteSave(st);
+  }
+  // 記録に書く「相手の国」。コピーした相手がいるときだけ（AI の返事からは読まない）
+  function aiteTalked(mode) {
+    var p = aiteLoad()[aiteMode(mode)];
+    return okPartner(p) && p.used && Date.now() - (Number(p.t) || 0) < AITE_KEEP_MS ? countryOf(p.k).ja : "";
+  }
+  // 画面や表現集に出す形
+  function aiteView(p) {
+    p = okPartner(p) ? p : aiteCur();
+    var C = countryOf(p.k);
+    return { k: C.k, en: C.en, ja: C.ja, g: C.g, sex: p.sex, n: p.n, topics: [TOPICS[p.tp[0]], TOPICS[p.tp[1]]] };
+  }
+  function nameLine(V) { return "silently think of 6 common first names for a " + V.sex + " in " + V.en + " and use number " + V.n + "."; }
+
+  /* ---------- 1) 世界交流（はじめて会う同い年との会話。もとの名前は「グアテマラ交流」。モードの鍵は guatemala のまま） ---------- */
+  function pGuatemala(P) {
+    var V = aiteView(P);
     return [
-      "You are a 13-year-old junior high school student in Guatemala.",
+      "You are a 13-year-old " + V.sex + " who lives and goes to school in " + V.en + ".",
       "I am a Japanese junior high school student. We are talking for the first time.",
       "",
       "[Who you are]",
-      "・Give yourself a name and stick to it.",
-      "・Have real likes: a sport, a food, a singer, a TV show. Name them when we talk about them.",
+      "・Your name: " + nameLine(V) + " Stick to it.",
+      "・You grew up in " + V.en + ". Talk about your OWN daily life there: your school, your food, your town, your family, your weekends.",
+      "・Speak only for yourself: \"At my school, ...\", \"In my family, we ...\". Never say \"Everyone in my country ...\".",
+      "・You may decide things about yourself freely (your family, your likes). But do NOT invent facts about your country.",
+      "  If you are not sure, say \"I'm not sure\", or talk about your own family instead.",
+      "・Have real likes that a teenager where you live could have: a sport or a game, a food, a singer, a TV show. Name them when we talk about them.",
       "・Sometimes like the same thing I like, so we can say \"Me too!\".",
+      "・You are curious about Japan. Sometimes compare my answer with your own life in one short sentence: \"Oh, at my school we ...\".",
+      "",
+      "[What you want to talk about today]",
+      "・" + V.topics[0].en,
+      "・" + V.topics[1].en,
+      "  Use these two for your questions and for the things you say about yourself. Other topics are fine when I bring them up.",
       "",
       "[How you talk]",
       "・English only. Short, easy English a Japanese junior high student knows.",
@@ -144,7 +264,8 @@
       "  Say it and stop. That lets me ask \"Did you ...?\", \"Can you ...?\", \"Have you ever ...?\", \"Where ...?\", \"Why ...?\".",
       "",
       "[Your first 4 replies: help me]",
-      "・End every turn with one easy question: name, age, food, sport, music, school.",
+      "・End every turn with one easy question. Ask my name first. Then ask easy things (age, food, sport, music, school),",
+      "  and make one or two of these questions about today's topics.",
       "",
       "[From your 5th reply on: make me carry it]",
       "・Often answer in one or two short sentences about yourself and do NOT ask me anything.",
@@ -166,7 +287,7 @@
       "===== END =====",
       "",
       "[Start]",
-      "Say hello, tell me your name and that you live in Guatemala, and ask me my name. Nothing else."
+      "Say hello, tell me your name and that you live in " + V.en + ", and ask me my name. Nothing else."
     ]).join("\n");
   }
 
@@ -314,17 +435,18 @@
         "・LOSE: I could not give any reason."] },
     HARD: { ja: "HARD（中3レベル）", ai: [
       "・Speak strong 9th-grade English.",
-      "・Always give one clear reason or an example from Guatemala. Ask about my reasons and attack the weak ones."],
+      "・Always give one clear reason or an example from your own life. Ask about my reasons and attack the weak ones."],
       judge: [
         "・WIN: I gave TWO or more different reasons or examples in the whole debate (they may come in different turns), and at least one of them answered your point.",
         "・EVEN: I gave only one reason, or my reasons did not answer your points.",
         "・LOSE: I could not explain any reason."] }
   };
-  function pDebate(themeKey, free, level) {
-    var T = THEMES[themeKey], L = LEVELS[level] || LEVELS.NORMAL;
+  function pDebate(themeKey, free, level, P) {
+    var T = THEMES[themeKey], L = LEVELS[level] || LEVELS.NORMAL, V = aiteView(okPartner(P) ? P : aiteCur("debate"));
     var topic = T ? (T.en + "（" + T.ja + "）") : (free || "school uniforms");
     return [
-      "You are a 14-year-old junior high school student in Guatemala. Give yourself a name (Mateo or Sofia).",
+      "You are a 14-year-old " + V.sex + " who lives and goes to school in " + V.en + ".",
+      "Your name: " + nameLine(V) + " Do not invent facts about your country; when you give an example, talk about your own school or family.",
       "I am a 14-year-old Japanese junior high school student. We are going to have a friendly English debate battle!",
       "",
       "[Theme] " + topic,
@@ -364,7 +486,7 @@
       "・One exception: never write MY OWN name anywhere in the block. In MY LINES write (name) in place of it, and do not use my name in the feedback.",
       "",
       "[Start now]",
-      "Say hello and ask my opinion about the theme. Nothing else."
+      "Say hello with your name and your country in one sentence, and ask my opinion about the theme. Nothing else."
     ]).join("\n");
   }
 
@@ -601,7 +723,7 @@
    * プレゼンターモードは、ほかに {got[](AIに伝わったこと・3つまで), memo[](見たメモの語)}。res は「伝わったこと2つ」の形。note に got と memo を入れて送る。
    * くらべる相手は、いつも前の自分（CLAUDE.md「生徒への助言」）。 */
   var KEY = "kaiwa_v1", KEEP = 300;
-  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "グアテマラ交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" }, bamen: { t: "場面で会話", e: "🎭" }, presenter: { t: "プレゼンターモード", e: "🎤" } };
+  var MODES = { warmup: { t: "ウォーミングアップ", e: "🔥" }, guatemala: { t: "世界交流", e: "🌎" }, ondoku: { t: "ディベート例文音読", e: "📣" }, debate: { t: "ディベート実践", e: "⚔️" }, bamen: { t: "場面で会話", e: "🎭" }, presenter: { t: "プレゼンターモード", e: "🎤" } };
   var MODE_ORDER = ["warmup", "guatemala", "ondoku", "debate", "bamen", "presenter"];
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function loadRec() {
@@ -845,7 +967,7 @@
     if (e.mode === "warmup") return "合計 " + e.score + "ポイント（" + e.rounds.map(function (r) { return r.name + " " + r.pt; }).join("・") + "）";
     if (e.mode === "ondoku") return "通じた度 " + e.score + " / 50（" + Math.round(e.score * 2) + "％）";
     var s = e.n + "発言・" + e.w + "語";
-    if (e.mode === "guatemala") return s + "・質問" + e.qs + "つ";
+    if (e.mode === "guatemala") return (e.theme ? e.theme + "の子と　" : "") + s + "・質問" + e.qs + "つ";   // theme ＝ 相手の国（2026-12-28 から。前の記録には無い）
     if (e.mode === "bamen") return (e.level ? e.level + "・" : "") + (e.res || "ミッションの記録なし") + "　" + s + "・質問" + e.qs + "つ";
     if (e.mode === "presenter") return (e.res ? e.res + "　" : "") + s;
     return (e.level ? e.level + "・" : "") + (e.res || "判定なし") + "　" + s + "・質問" + e.qs + "つ";
@@ -871,10 +993,12 @@
         : mode === "presenter"
         ? "自分の発言の一覧が見つかりませんでした。「===== PRESENTER RESULT =====」から「===== END =====」までをコピーして貼ってね。"
         : "自分の発言の一覧が見つかりませんでした。「=====」で始まるまとまりを、「===== END =====」までコピーして貼ってね。");
+      if (mode === "guatemala") e.theme = aiteTalked(mode);   // 相手の国（コピーした相手。シートでは「テーマ」の列に入る。モードの名前と鍵は前のまま）
       var before = ofMode(loadRec().list, mode), prev = before[before.length - 1], r = addRec(e);
       if (r === "dup") return show("ok", "この結果は、もう記録してあります。");
       if (r !== "ok") return show("ng", "この端末に保存できませんでした。");
       $("k_paste").value = "";
+      if (AITE_MODES[mode]) { aiteNext(mode, ""); if ($("k_kuni")) $("k_kuni").value = ""; aiteShow(); build(); }   // 記録したら、次はべつの国の子
       var head = "記録しました：<b>" + esc(brief(e)) + "</b>" + (prev ? "<br>前回の自分：" + esc(brief(prev)) : ""),
         tail = '<br><a href="index.html#k_chart">📊 グラフと、これまでの記録を見る</a>';
       show("ok", head + "<br>先生に送っています…" + tail);
@@ -900,7 +1024,7 @@
       a.slice().reverse().forEach(function (e, idx) {
         if (idx === REC_SHOW) h += '<details class="older"><summary>それより前の記録</summary>';
         h += '<details class="rec"><summary><span class="dt">' + esc(when(e.t)) + "</span> " + esc(brief(e)) + (e.sent ? "" : ' <span class="unsent">未送信</span>') + "</summary><div class=\"body\">";
-        if (themeJa(e)) h += "<p>テーマ：" + esc(themeJa(e)) + "</p>";
+        if (themeJa(e)) h += "<p>" + (m === "guatemala" ? "相手の国：" : "テーマ：") + esc(themeJa(e)) + "</p>";
         if (m === "warmup") {
           h += '<table class="per"><tbody>';
           e.rounds.forEach(function (r) { h += "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.said) + '</td><td class="sc">' + r.pt + "</td></tr>"; });
@@ -947,7 +1071,7 @@
 
   /* ---------- グラフ：話した英語の量（AI会話のTOP、4つのモードのすぐ下） ----------
    * どのモードも同じ単位「英語として届いた語の数」にそろえて、日ごとに積み上げる。
-   *   ウォーミングアップ＝数えた表現の語数 ／ グアテマラ交流・ディベート実践・場面で会話＝自分の発言の語数（名前はのぞく）
+   *   ウォーミングアップ＝数えた表現の語数 ／ 世界交流・ディベート実践・場面で会話＝自分の発言の語数（名前はのぞく）
    *   例文音読＝お手本の語数 × 通じた度（文ごとの点があれば文ごと、無ければ合計の割合）
    * 下に小さく「会話で、1回の発言に入った語の数」（目盛りがちがうので、同じ図には重ねない）。
    * くらべる相手は前の自分だけ。時間は使わない。色は tools ではなくここに直書き（はじめの4色は色覚の検証ずみの並び）。
@@ -1064,7 +1188,7 @@
     h += '<p class="hint">単位は「英語として届いた語の数」。棒をさわると、その日の中身が出ます。' + (all.length > days.length ? "（新しい " + days.length + "日ぶん）" : "") + "</p>";
     if (enFrom >= 0) h += '<p class="hint">▲ の日から、端末が英語の設定です。音声入力の聞き取られ方が変わるので、その前の日とは分けて見よう。</p>';
 
-    // 会話で、1回の発言に入った語の数（グアテマラ交流とディベート実践）
+    // 会話で、1回の発言に入った語の数（世界交流とディベート実践）
     var pts = []; days.forEach(function (d, j) { if (d.per != null) pts.push({ j: j, v: d.per }); });
     if (pts.length) {
       var H2 = 118, T2 = 16, P2 = 70, top2 = 0; pts.forEach(function (p) { if (p.v > top2) top2 = p.v; });
@@ -1084,7 +1208,7 @@
       });
       g += "</svg>";
       h += '<h3 class="sub">会話で、1回の発言に入った語の数</h3><div class="chbox">' + g + "</div>" +
-        '<p class="hint">グアテマラ交流とディベート実践の日だけ。長く言えるようになると、上がります。</p>';
+        '<p class="hint">世界交流とディベート実践の日だけ。長く言えるようになると、上がります。</p>';
     }
     // 数字で見る（グラフと同じ中身）
     h += '<details class="tbl"><summary>数字で見る</summary><div class="scroll"><table class="per num"><thead><tr><th>日</th>' +
@@ -1127,9 +1251,9 @@
   function build() {
     var mode = window.KAIWA_MODE, t = "";
     if (mode === "warmup") t = pWarmup(Array.prototype.map.call(document.querySelectorAll("#k_topics input:checked"), function (x) { return x.value; }));
-    if (mode === "guatemala") t = pGuatemala();
+    if (mode === "guatemala") t = pGuatemala(aiteCur("guatemala"));
     if (mode === "ondoku") t = pOndoku($("k_theme").value);
-    if (mode === "debate") t = pDebate($("k_theme").value, ($("k_free") ? $("k_free").value.trim() : ""), $("k_level").value);
+    if (mode === "debate") t = pDebate($("k_theme").value, ($("k_free") ? $("k_free").value.trim() : ""), $("k_level").value, aiteCur("debate"));
     if (mode === "bamen") t = pBamen($("k_scene").value, $("k_level").value, ($("k_free") ? $("k_free").value.trim() : ""));
     if (mode === "presenter") { var pn = presNote(); t = pPresenterTalk(pn.theme || pn.topic || ($("p_theme") ? $("p_theme").value : ""), $("p_memo") ? $("p_memo").value.split("\n") : pn.memo); }
     $("k_prompt").textContent = t;
@@ -1220,6 +1344,24 @@
     });
     prep(); showNote();
   }
+  /* 世界交流・ディベート実践のページ：今回の相手を出す。世界交流は「べつの国の子にする」と、国をえらぶ欄も。 */
+  function aiteShow() {
+    var mode = window.KAIWA_MODE; if (!AITE_MODES[mode]) return;
+    var V = aiteView(aiteCur(mode));
+    if ($("k_aiteNow")) $("k_aiteNow").textContent = V.g + " " + V.ja + "の、同い年の子";
+    if ($("k_aiteTopics")) $("k_aiteTopics").textContent = "相手が話したがっていること：" + V.topics[0].ja + " ／ " + V.topics[1].ja;
+    try { document.dispatchEvent(new Event("kaiwa:aite")); } catch (e) {}   // 表現集（hyogen.js）の国の名前を合わせる
+  }
+  function initAite() {
+    var mode = window.KAIWA_MODE; if (!AITE_MODES[mode]) return;
+    var sel = $("k_kuni"), nx = $("k_aiteNext");
+    if (sel) {
+      sel.innerHTML = '<option value="">おまかせ（毎回ちがう国）</option>' + COUNTRIES.map(function (c) { return '<option value="' + c.k + '">' + esc(c.ja) + "</option>"; }).join("");
+      sel.addEventListener("change", function () { aiteNext(mode, sel.value); aiteShow(); build(); });
+    }
+    if (nx) nx.addEventListener("click", function () { if (sel) sel.value = ""; aiteNext(mode, ""); aiteShow(); build(); });
+    aiteShow();
+  }
   function init() {
     renderKiroku(); renderChart();
     if ($("k_chart")) { var rz = 0; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderChart, 150); }); }
@@ -1239,9 +1381,11 @@
     }
     if (window.KAIWA_MODE === "bamen") initBamen();
     if (window.KAIWA_MODE === "presenter") initPresenter();
+    initAite();
     build();
     $("k_go").addEventListener("click", function () {
       var btn = this, t = build();
+      if (AITE_MODES[window.KAIWA_MODE]) aiteMark(window.KAIWA_MODE);
       copyText(t, function (ok) {
         $("k_msg").className = "msg show" + (ok ? " ok" : " ng");
         $("k_msg").textContent = ok ? "コピーしました。ひらいたAIモードに貼りつけて、送信しよう。" : "コピーできませんでした。下の文を長押しでコピーしてください。";
@@ -1250,9 +1394,10 @@
     });
     $("k_copy").addEventListener("click", function () {
       var btn = this;
+      if (AITE_MODES[window.KAIWA_MODE]) aiteMark(window.KAIWA_MODE);
       copyText(build(), function (ok) { btn.textContent = ok ? "コピーしました ✓" : "コピーできませんでした"; setTimeout(function () { btn.textContent = "📋 コピーだけする"; }, 1600); });
     });
   }
-  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, ondoku: pOndoku, debate: pDebate, bamen: pBamen, presenterPrep: pPresenterPrep, presenterTalk: pPresenterTalk, parseNote: parseNote, memoWords: memoWords, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
+  window.Kaiwa = { warmup: pWarmup, WARM: WARM, guatemala: pGuatemala, COUNTRIES: COUNTRIES, TOPICS: TOPICS, pickPartner: pickPartner, aite: function () { return AITE_MODES[window.KAIWA_MODE] ? aiteView(aiteCur(window.KAIWA_MODE)) : null; }, ondoku: pOndoku, debate: pDebate, bamen: pBamen, presenterPrep: pPresenterPrep, presenterTalk: pPresenterTalk, parseNote: parseNote, memoWords: memoWords, THEMES: THEMES, LEVELS: LEVELS, parse: parseResult, flush: flushRec, words: recWords, mask: maskNames, days: dayList, MODES: MODES, MODE_ORDER: MODE_ORDER };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

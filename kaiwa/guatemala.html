@@ -3,23 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>グアテマラ交流｜AI会話</title>
+<title>世界交流｜AI会話</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🗣️</text></svg>">
-<!-- kaiwa/guatemala.html ─ AI会話「グアテマラ交流」。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
+<!-- kaiwa/guatemala.html ─ AI会話「世界交流」（もとの名前はグアテマラ交流。ファイル名とモードの鍵 guatemala は前のまま）。相手の国は毎回かわる。プロンプトは kaiwa.js が作る（このファイルは tools ではなく手で直してよい）。 -->
 <link rel="stylesheet" href="kaiwa.css?v=1222a">
 <script src="../assets/theme.js"></script>
 </head>
 <body>
 <div class="hero"><div class="wrap">
   <div class="crumbs"><a href="index.html">← AI会話</a></div>
-  <h1>🌎 グアテマラ交流</h1>
-  <p>はじめて会うグアテマラの同い年の子と、英語で会話する練習です。</p>
+  <h1>🌎 世界交流</h1>
+  <p>はじめて会う、世界のどこかの国の同い年の子と、英語で会話する練習です。相手の国は毎回かわります。</p>
 </div></div>
 <div class="wrap">
   <div class="startbar"><button type="button" class="btn" id="k_jumpStart">▶ すぐに始める</button><span class="hint">表現集は読まずに、下の「やり方」へとびます</span></div>
   <div id="k_ref"></div>
   <div class="card" id="k_start">
-    <h2>やり方</h2>
+    <h2>今回の相手</h2>
+    <p id="k_aiteNow" style="font-size:20px;font-weight:bold;margin:6px 0"></p>
+    <p class="hint" id="k_aiteTopics" style="margin:0 0 4px"></p>
+    <p class="hint" style="margin:0">名前は、会ってから聞いてみよう。記録すると、次はべつの国の子にかわります。</p>
+    <div class="row"><button type="button" class="btn ghost" id="k_aiteNext">🔄 べつの国の子にする</button></div>
+    <label for="k_kuni">国を自分でえらぶこともできます</label>
+    <select id="k_kuni"><option value="">おまかせ（毎回ちがう国）</option></select>
+    <h2 style="margin-top:22px">やり方</h2>
     <ol class="steps">
       <li>下のボタンを押す（プロンプトがコピーされて、AIモードがひらく）</li>
       <li>AIモードに貼りつけて送信する</li>
@@ -52,12 +59,12 @@
       <div class="row"><button class="btn ghost" id="k_copy">📋 コピーだけする</button></div>
     </details>
   </div>
-  <footer>AI会話 ／ グアテマラ交流</footer>
+  <footer>AI会話 ／ 世界交流</footer>
 </div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script>window.KAIWA_MODE="guatemala";</script>
-<script src="kaiwa.js?v=1228k"></script>
-<script src="hyogen.js?v=1222a"></script>
+<script src="kaiwa.js?v=1228w"></script>
+<script src="hyogen.js?v=1228w"></script>
 </body>
 </html>

@@ -95,7 +95,7 @@
       skill: "write", lv: ["4", "3"], added: "2026-06-26", cat: "c-words", bar: "#c23b22" },
 
     /* ---- 話す ---- */
-    { id: "kaiwa", href: "kaiwa/index.html", e: "🗣️", t: "AI会話", d: "ウォーミングアップ・グアテマラ交流・ディベート音読と実践。AIを相手に声で話す",
+    { id: "kaiwa", href: "kaiwa/index.html", e: "🗣️", t: "AI会話", d: "ウォーミングアップ・世界交流・ディベート音読と実践。AIを相手に声で話す",
       skill: "speak", lv: "any", added: "2026-12-08", cat: "c-talk", bar: "#4a6fe0" },
     { id: "bamen", href: "kaiwa/bamen.html", e: "🎭", t: "場面で会話", kt: "ばめんで 会話", d: "場面カードをえらんで、AIと会話。級ごとの8段",
       skill: "speak", lv: "each", lvHref: "kaiwa/bamen.html?lv={lv}", lvMap: KAIWA_LV,
