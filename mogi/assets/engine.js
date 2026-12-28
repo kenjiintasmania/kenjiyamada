@@ -188,7 +188,50 @@ function renderGroup(g){
   return wrap;
 }
 
+/* ---------- 解き方の吹き出し（入試型）----------
+   設問に how:{no,text} があるときだけ、「解き方」ボタンをつける。押すと設問の真上に吹き出しが開く。
+   はじめは閉じている。開くのは一度に1つだけ（別の吹き出しを開くと前のものは閉じる）。
+   開いた回数は記録しない（採点・日ごとの控え・送信にはかかわらない）。how の無い模試は何も変わらない。 */
+const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮";
+function howStyle(){
+  if(document.getElementById("how-style")) return;
+  const st=document.createElement("style"); st.id="how-style";
+  st.textContent =
+    ".how-bar{display:flex;justify-content:flex-end;margin:-2px 0 4px}"+
+    ".how-btn{font:inherit;font-size:12.5px;font-weight:bold;padding:3px 11px;border-radius:999px;cursor:pointer;"+
+      "border:1.5px solid #f0c36a;background:#fff8e6;color:#8a5a00}"+
+    ".how-btn[aria-expanded=true]{background:#f0c36a;color:#4a3000}"+
+    ".how-bubble{position:relative;margin:2px 0 14px;padding:9px 12px 9px 12px;border:2px solid #f0c36a;border-radius:14px;"+
+      "background:#fffdf3;font-size:14px;line-height:1.7;color:#3b3020}"+
+    ".how-bubble:after{content:'';position:absolute;left:26px;bottom:-11px;border:10px solid transparent;border-bottom:0;border-top-color:#f0c36a}"+
+    ".how-bubble:before{content:'';position:absolute;left:28px;bottom:-7px;border:8px solid transparent;border-bottom:0;border-top-color:#fffdf3;z-index:1}"+
+    ".how-no{font-weight:bold;color:#b06d00;margin-right:6px}";
+  document.head.appendChild(st);
+}
+function addHow(q, how){
+  const text = (typeof how==="string") ? how : (how && how.text);
+  if(!text) return;
+  howStyle();
+  const bar=el("div","how-bar");
+  const btn=el("button","how-btn","解き方"); btn.type="button"; btn.setAttribute("aria-expanded","false");
+  const no = (how && how.no) ? (CIRCLED[how.no-1]||how.no) : "";
+  const bub=el("div","how-bubble",(no?`<span class="how-no">${no}</span>`:"")+text); bub.style.display="none";
+  btn.addEventListener("click",()=>{
+    const open = bub.style.display==="none";
+    document.querySelectorAll(".how-bubble").forEach(b=>{ b.style.display="none"; });
+    document.querySelectorAll(".how-btn").forEach(b=>{ b.setAttribute("aria-expanded","false"); b.textContent="解き方"; });
+    if(open){ bub.style.display="block"; btn.setAttribute("aria-expanded","true"); btn.textContent="解き方をとじる"; }
+  });
+  bar.appendChild(btn);
+  q.insertBefore(bub, q.firstChild);
+  q.insertBefore(bar, q.firstChild);
+}
 function renderItem(it, ctx){
+  const q = renderItemCore(it, ctx);
+  if(it.how) addHow(q, it.how);
+  return q;
+}
+function renderItemCore(it, ctx){
   const q = el("div","q");
   const pt = it.pt||2;
   const stem = (it.label?`<span class="label">${it.label}</span>`:"") + (it.stem||"");
