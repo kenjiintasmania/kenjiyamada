@@ -39,7 +39,7 @@ const HOW = /*HOW_BEGIN*/{
 "31":  {"page":3, "no":1, "side":"top",   "at":[62,347],  "text":"②の雲の中の日本語から、Ann が知りたいことを１つに決める（結論を先に）。だれが→する→なにを→だれに に並べ、聞きたいこと（いつ）を先頭に出す。次の Kota の返事とつながるか読んで確かめる。４語以上。"},
 "32":  {"page":3, "no":2, "side":"top",   "at":[62,374],  "text":"③の雲の中から、Kota が Ann にたのみたいことを決める。お願いの形を思い出し、だれが→する→だれを に並べる。次の Ann の返事とつながるか確かめる。３語以上。"},
 
-"41":  {"page":4, "no":1, "side":"right", "at":[662,271], "text":"（あ）のうしろの because に印をつける（つなぎ語）。because のうしろ（雨が降らず植物が枯れた）は、（あ）の理由。その理由と合う気持ちの語をえらぶ。"},
+"41":  {"page":4, "no":1, "side":"right", "at":[662,271], "text":"（あ）のうしろの because に印をつける（つなぎ語）。because のうしろ（雨が降らず植物が枯れた）は、（あ）の理由。その理由に合う語をえらぶ。"},
 "42":  {"page":4, "no":2, "side":"right", "at":[662,313], "text":"組み合わせの問題は（い）から決める。直前の we decided to come here every morning（みんなで毎朝来た）と、Ken が毎日早起きしたことのつながりを考えて２つにしぼり、のこりを（え）の直前のトマトの様子で決める。"},
 "43":  {"page":4, "no":3, "side":"right", "at":[662,434], "text":"They は直前の文からさがす（指示語）。直前の Ken の文を ／ と → で区切り、→ の先にある「複数の人」を見つけて、３語で写す。"},
 "44":  {"page":4, "no":4, "side":"right", "at":[662,458], "text":"選択肢ごとに会話をさがす（内容一致）。時（何月から）、天気（雨が多いか少ないか）、だれの家族か、Ms. White の国、を確かめ、ちがう語が１つでもあれば×。"},
@@ -161,7 +161,7 @@ sections: [
     { type:"mcq", label:"(5)", pt:3, how:HOW["25"], stem:"ウェブサイトの画面と会話の内容として最も適当なものを選びなさい。",
       choices:[E("Tom will join English Story Time on August 3."),
                E("Mika and Tom are going to sign up for Making Bookmarks."),
-               E("Book Talk is held in the afternoon."),
+               E("Book Talk starts in the afternoon, so students can join it after lunch."),
                E("Volunteer Day is held in the Children's Room.")], answer:1 } ] }
 ]},
 
@@ -198,7 +198,7 @@ sections: [
     note:"〔注〕at first 最初は　die(d) 枯れる　decide(d) 決める　recipe 作り方　local 地元の　farmer(s) 農家の人　seed(s) 種　left leave（残す）の過去形",
     items:[
     { type:"mcq", label:"(1)", pt:2, how:HOW["41"], stem:"（あ）に入れるのに最も適当なものを選びなさい。",
-      choices:[E("easy"),E("difficult"),E("fun"),E("cheap")], answer:1, cols2:true },
+      choices:[E("easy"),E("difficult"),E("exciting"),E("expensive")], answer:1, cols2:true },
     { type:"mcq", label:"(2)", pt:3, how:HOW["42"], stem:"（い）、（え）に入れるのに最も適当なものの組み合わせを選びなさい。",
       choices:["（い）"+E("Even")+"　（え）"+E("I'm proud of them."), "（い）"+E("Even")+"　（え）"+E("I'm sorry about them."),
                "（い）"+E("Only")+"　（え）"+E("I'm proud of them."), "（い）"+E("Only")+"　（え）"+E("I'm sorry about them.")], answer:0 },
@@ -228,7 +228,7 @@ sections: [
       words:["first","bread","I","made"], answer:"first bread I made" },
     { type:"mcq", label:"(3)", pt:2, how:HOW["53"], stem:"下線部(あ)について、Rina が驚いた理由として最も適当なものを選びなさい。",
       choices:["Mr. Mori が毎日４時に仕事を始めているから。","店に客が一人も来なかったから。",
-               "Mr. Mori が店にいなかったから。","パンがすべて売り切れていたから。"], answer:0 },
+               "Mr. Mori がその日は店を休みにして、Rina を待っていたから。","パンがすべて売り切れていたから。"], answer:0 },
     { type:"jp", label:"(4)", pt:4, how:HOW["54"],
       stem:"次の文は、５の段落の Mr. Mori の言葉をまとめたものです。（ ① ）、（ ② ）に入る適当な日本語を書きなさい。<br>Mr. Mori が毎日一生けんめい働くのは、（　①　）からである。また、パンはただの食べ物ではなく、（　②　）ことができるものだと考えている。",
       model:"① 人々の笑顔が見たい　② だれかの朝を幸せにする",
