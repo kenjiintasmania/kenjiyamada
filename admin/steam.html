@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>STEAM ロードマップ｜先生用</title>
+<!--
+  先生用「STEAM ロードマップ」（先生の依頼 2026-12-28）
+    「STEAMは教師用マニュアルも必要　マニュアルを兼ねた進捗状況表がほしい
+      英語アプリのクラス表示とは別に、クラス全体/学校全体にどこまで指導したかというフローチャート/ロードマップ」
+  ・学校全体＝たてが段、よこがクラスの表。マスをおすと きょう の日付が入り、もう一度おすと消える。
+  ・クラス別＝そのクラスのフローチャート。「次はここ」が分かる。
+  ・段の名前をおすと、指導の中身（ねらい・伝えること・見せる画面・先生が話す所・済みの目安）が開く＝マニュアル。
+  ・段の中身は admin/steam_data.js の1枚だけ。記録の決まりは admin/steam_core.js（試験は tools/tests/steam_core.test.mjs）。
+  ・記録は、この端末の中だけ（localStorage）。どこにも送らない。GAS もシートも使わない。書き出し（ファイル）と読みこみで持ち運ぶ。
+    シートで共有する形の設計は admin/steam_core.js の頭に書いた（まだ入れていない）。
+  ・あつかうのはクラス単位の実施日と、先生のメモだけ。生徒ひとりずつの記録は出さない。
+  ・合言葉は無い。生徒の画面（トップの入口）からはリンクしていない。
+-->
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--sub:#62666e;--line:#dedcd4;--off:#c4c1b8;--cell:#faf9f6;
+    --ok:#2f9460;--okbg:#e6f3ec;--nx:#b98016;--nxbg:#fdf4dc;--lk:#3f77c4;--wn:#c79a00;--wnbg:#fffaea;--dg:#c2563e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;line-height:1.55}
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 56px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+  h1{font-size:21px;margin:0;font-weight:800;letter-spacing:.02em}
+  header p{margin:0;font-size:13px;color:var(--sub)}
+  button,select,input,textarea{font:inherit;color:var(--ink)}
+  button,select{font-size:15px;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:0 12px;cursor:pointer}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--lk);outline-offset:1px}
+  button.pri{background:var(--ink);color:#fff;font-weight:700;border-color:var(--ink)}
+  button.sm{font-size:13px;min-height:34px;padding:0 9px}
+  button.dg{color:var(--dg)}
+  input[type=text],input[type=date]{font-size:15px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:0 10px}
+  .tools{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:8px 0 0}
+  .tools a{color:var(--lk);text-decoration:none;font-weight:700}
+  .tools a:hover{text-decoration:underline}
+  .tools span{color:var(--sub)}
+  #note{margin:12px 0 0;padding:9px 13px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px;font-size:14px}
+  #note.warn{border-left-color:var(--wn);background:var(--wnbg)}
+  #msg{position:sticky;top:8px;z-index:20;margin:10px 0 0;padding:8px 12px;background:var(--ink);color:#fff;border-radius:6px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  #msg[hidden]{display:none}
+  #msg button{min-height:32px;font-size:13px;font-weight:700}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+  .tabs{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+  .tabs button{border:0;border-radius:0;min-height:40px;font-weight:700;color:var(--sub)}
+  .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .bar .sp{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+  .lead{font-size:13.5px;color:var(--sub);margin:0 0 10px}
+  .lead b{color:var(--ink)}
+
+  /* しるし（アプリの状態・仮の段） */
+  .tag{display:inline-block;font-size:11.5px;line-height:1.5;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--sub);background:var(--cell);white-space:nowrap;vertical-align:middle;font-weight:400}
+  .tag.ready{border-color:#bcd9c8;color:#1f6b45;background:var(--okbg)}
+  .tag.part{border-color:#e6d49a;color:#7a5a00;background:var(--nxbg)}
+  .tag.soon{border-style:dashed;border-color:#9a968c;color:#4a4c52;background:#efede6;font-weight:700}
+  .tag.kari{border-style:dashed}
+
+  /* 学校全体の表 */
+  .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  thead th{position:sticky;top:0;background:#efede6;font-size:13px;font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap;text-align:center;z-index:3}
+  thead th small{display:block;font-weight:400;color:var(--sub);font-size:11.5px}
+  th.st,td.st{position:sticky;left:0;background:var(--card);z-index:2;min-width:220px;max-width:330px;border-right:1px solid var(--line);text-align:left}
+  thead th.st{background:#efede6;z-index:4}
+  tr.grp th{background:#e9e6dc;font-size:13px;text-align:left;padding:5px 8px;position:sticky;left:0}
+  tr.grp th small{font-weight:400;color:var(--sub);margin-left:8px}
+  .stb{display:flex;gap:8px;align-items:flex-start;width:100%;border:0;background:none;padding:2px 0;min-height:40px;text-align:left;border-radius:4px}
+  .stb .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+  .stb .nm{font-weight:700;font-size:14px;line-height:1.4}
+  .stb .nm .tag{margin-left:4px}
+  .stb .car{margin-left:auto;color:var(--sub);font-size:12px;flex:none;padding-top:4px}
+  td.c{text-align:center;padding:4px;min-width:74px}
+  .cell{width:100%;min-width:64px;min-height:40px;border:1px dashed var(--off);background:transparent;color:var(--off);border-radius:6px;font-size:13.5px;padding:0 4px}
+  .cell.on{border:1px solid var(--ok);background:var(--okbg);color:#1f6b45;font-weight:800}
+  .cell.nx{border:2px solid var(--nx);color:var(--nx)}
+  td.n,th.n{text-align:center;white-space:nowrap;font-size:13px;color:var(--sub)}
+  td.n b{color:var(--ink);font-size:15px}
+  tfoot td,tfoot th{background:#efede6;font-weight:700;border-bottom:0;text-align:center;font-size:13px}
+  tfoot th.st{background:#efede6}
+  tr.man>td{background:var(--cell);padding:0;position:static}
+  .empty{padding:18px 14px;font-size:14.5px}
+
+  /* クラスの一覧を直す */
+  #cls{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0 0 12px}
+  #cls[hidden]{display:none}
+  #cls h2,.sec h2{font-size:15px;margin:0 0 8px}
+  #cls .add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #cls .add input{flex:1 1 180px;max-width:280px}
+  #cls ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  #cls li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
+  #cls li input{flex:1 1 150px;max-width:240px}
+  #cls li span{font-size:12.5px;color:var(--sub);margin-right:auto}
+  #cls .hint{font-size:12.5px;color:var(--sub);margin:8px 0 0}
+
+  /* クラス別（フローチャート） */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .chip{display:block;text-align:left;min-height:54px;padding:6px 12px;border-left:4px solid var(--ink)}
+  .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip b{display:block;font-size:15px}
+  .chip span{font-size:12px;color:var(--sub)}
+  .chip[aria-pressed=true] span{color:#d8d8dc}
+  .flow{max-width:860px;margin:0 auto}
+  .g{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px;position:relative}
+  .g>h2{font-size:15px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .g>h2 small{font-weight:400;color:var(--sub);font-size:12.5px}
+  .g.loop{padding-left:46px}
+  .g.loop::before{content:"";position:absolute;left:20px;top:58px;bottom:44px;border-left:3px dashed var(--off)}
+  .g.loop::after{content:"▶";position:absolute;left:21px;top:49px;font-size:12px;color:var(--sub)}
+  .back{margin:10px 0 0;font-size:13px;color:var(--sub);position:relative}
+  .back::before{content:"";position:absolute;left:-26px;top:10px;width:22px;border-top:3px dashed var(--off)}
+  .arr{text-align:center;color:var(--sub);font-size:18px;line-height:1;margin:6px 0}
+  .arr small{display:block;font-size:11.5px;margin-top:2px}
+  .fork{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .forkhd,.forkft{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;color:var(--sub);font-size:18px;line-height:1;margin:6px 0}
+  @media(max-width:560px){.fork{grid-template-columns:1fr}.forkhd,.forkft{grid-template-columns:1fr}.forkhd span+span,.forkft span+span{display:none}.fork .nd+.nd::before{content:"＋ ならべて始める";display:block;text-align:center;font-size:12px;color:var(--sub);margin:-4px 0 6px}}
+  .nd{border:1px solid var(--line);border-left:5px solid var(--off);border-radius:8px;background:var(--card)}
+  .nd.on{border-left-color:var(--ok)}
+  .nd.nx{border-left-color:var(--nx);box-shadow:0 0 0 2px var(--nxbg)}
+  .nd.soon{border-style:dashed;border-left-style:solid}
+  .nd .hd{display:flex;gap:8px;align-items:flex-start;padding:8px 10px 4px}
+  .nd .stb .nm{font-size:15px}
+  .nd .ft{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:2px 10px 9px 44px;font-size:13px}
+  .nd .ft .now{font-weight:800;color:var(--nx)}
+  .nd .ft .dn{font-weight:800;color:#1f6b45}
+  .nd .ft input[type=date]{height:34px;font-size:13.5px}
+  .nd .ft .tot{color:var(--sub)}
+
+  /* マニュアル（段の中身） */
+  .mn{padding:10px 14px 14px;border-top:1px solid var(--line);font-size:14.5px;display:grid;gap:10px;max-width:860px}
+  .mn h3{font-size:12.5px;margin:0 0 2px;color:var(--sub);font-weight:700;letter-spacing:.04em}
+  .mn .full{font-weight:800;font-size:15.5px;margin:0}
+  .mn p{margin:0}
+  .mn ul{margin:0;padding-left:1.2em}
+  .mn li{margin:2px 0}
+  .mn a{color:var(--lk);font-weight:700}
+  .mn .lk small{color:var(--sub);font-weight:400}
+  .mn .box{border:1px solid var(--line);border-radius:6px;padding:8px 11px;background:var(--card)}
+  .mn .box.bl{border-left:4px solid var(--lk)}
+  .mn .box.wn{border-left:4px solid var(--wn);background:var(--wnbg)}
+  .mn .box.ap{border-left:4px solid var(--off)}
+  .mn textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14.5px;line-height:1.5;resize:vertical;background:var(--card);margin-top:6px}
+  .mn .days{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .mn .days label{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
+  .mn .days input{height:34px;font-size:13.5px}
+  .mn .none{color:var(--sub)}
+
+  .sec{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:16px 0 0}
+  .sec p{margin:0 0 8px;font-size:13.5px;color:var(--sub)}
+  .sec .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--sub);margin:12px 2px 0}
+  .legend i{font-style:normal}
+  @media print{
+    body{background:#fff}
+    .tools,.bar,#msg,#cls,.sec.io,.car,button.sm,.chips{display:none!important}
+    thead th,th.st,td.st{position:static}
+    .scroll{overflow:visible;border:0}
+    .nd,.g,tr{break-inside:avoid}
+    .mn textarea{border:0;padding:0;min-height:0;resize:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>STEAM ロードマップ</h1>
+    <p>先生用｜どこまで指導したか（クラス別・学校全体）と、段ごとの指導の中身</p>
+  </header>
+  <div class="tools"><span>先生用のほかのページ：</span>
+    <a href="seito.html" target="_blank" rel="noopener">生徒のようす</a>
+    <a href="race.html" target="_blank" rel="noopener">この7日間レース</a>
+    <a href="index.html" target="_blank" rel="noopener">受付の管理</a>
+    <a href="../tane/index.html" target="_blank" rel="noopener">探求のタネさがし</a>
+    <a href="../index.html" target="_blank" rel="noopener">生徒用のトップ</a>
+  </div>
+  <div id="note">記録は、この端末の中だけに残ります。どこにも送りません。ほかの端末で見るとき、ほかの先生と合わせるときは、下の「書き出す」「読みこむ」を使ってください。</div>
+  <div id="msg" role="status" aria-live="polite" hidden></div>
+
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="表示の切りかえ">
+      <button type="button" id="tabAll" aria-pressed="true">学校全体</button>
+      <button type="button" id="tabOne" aria-pressed="false">クラス別</button>
+    </div>
+    <div class="sp">
+      <button type="button" id="btnCls" aria-expanded="false" aria-controls="cls">クラスを足す・直す</button>
+      <button type="button" id="btnOpen">マニュアルをぜんぶ開く</button>
+      <button type="button" id="btnPrint">印刷</button>
+    </div>
+  </div>
+
+  <div id="cls" hidden>
+    <h2>クラスの一覧</h2>
+    <form class="add" id="addForm">
+      <input type="text" id="addName" maxlength="16" placeholder="例：2年1組" aria-label="足すクラスの名前" autocomplete="off">
+      <button type="submit" class="pri">足す</button>
+    </form>
+    <ul id="clsList"></ul>
+    <p class="hint">名前は自由です（学年と組、講座名など）。消すと、そのクラスの実施日もいっしょに消えます。</p>
+  </div>
+
+  <div id="view"></div>
+
+  <div class="legend" aria-label="しるしの説明">
+    <i><span class="tag none">アプリなし</span> 先生が話す段</i>
+    <i><span class="tag ready">アプリあり</span> いまのアプリでできる</i>
+    <i><span class="tag part">一部あり</span> 足りない所がある</i>
+    <i><span class="tag soon">準備中</span> アプリにまだ無い</i>
+    <i><span class="tag kari">仮の段</span> 骨組みのあいだを埋めるために足した段</i>
+  </div>
+
+  <div class="sec io">
+    <h2>記録の持ち運び</h2>
+    <p>「書き出す」で、クラスの一覧・実施日・メモが1つのファイルになります。「読みこむ」は、いまの記録に合わせます（消さずに足します。同じマスに両方の日付があるときは、読みこんだほうの日付になります）。</p>
+    <div class="row">
+      <button type="button" id="btnExport">書き出す</button>
+      <button type="button" id="btnImport">読みこむ</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button type="button" id="btnBack" hidden>読みこむ前にもどす</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/site.js?v=1210s"></script>
+<script src="steam_data.js?v=1"></script>
+<script src="steam_core.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.SteamData, C = window.SteamCore;
+  var IDS = D.STAGES.map(function (s) { return s.id; });
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* ---- 記録（この端末の中だけ） ---- */
+  var canSave = true;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { canSave = false; return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { canSave = false; return false; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function readState() { var t = lsGet(C.KEY); if (!t) return C.empty(); try { return C.clean(JSON.parse(t)); } catch (e) { return C.empty(); } }
+  var state = readState(), prev = null;
+  var ui = (function () { try { return JSON.parse(lsGet(C.UI) || "{}") || {}; } catch (e) { return {}; } })();
+  var view = ui.view === "one" ? "one" : "all";
+  var cur = ui.cur || "";
+  var opened = {};           /* 開いているマニュアル（段の id） */
+  var allOpen = false;
+
+  function noSave() { $("note").className = "warn"; $("note").textContent = "この端末では記録を残せません（ブラウザの設定で、保存が止められているようです）。ページを閉じると消えるので、「書き出す」でファイルに残してください。"; }
+  function today() { return C.dayOf(new Date()); }
+  function thisYear() { return new Date().getFullYear(); }
+  function fmt(d) { return C.fmtDay(d, thisYear()); }
+  function saveUi() { lsSet(C.UI, JSON.stringify({ view: view, cur: cur })); }
+  function commit(next, text, undoable) {
+    if (undoable) prev = state;
+    state = next;
+    var ok = lsSet(C.KEY, JSON.stringify(state));
+    if (!ok) noSave();
+    if (text) say(text, undoable);
+    render();
+  }
+  function say(text, undoable) {
+    var m = $("msg"); m.hidden = false; m.innerHTML = "<span>" + esc(text) + "</span>" + (undoable ? '<button type="button" data-act="undo">もとにもどす</button>' : "") + '<button type="button" data-act="hide" aria-label="この知らせを閉じる">×</button>';
+  }
+
+  /* ---- 部品 ---- */
+  function tags(s) {
+    var a = D.APP[s.app] || D.APP.none;
+    return '<span class="tag ' + esc(s.app) + '" title="' + esc(a.sub) + '">' + esc(a.name) + "</span>" + (s.src === "soan" ? '<span class="tag kari" title="先生の骨組みには無く、あいだを埋めるために足した段です">仮の段</span>' : "");
+  }
+  function stageBtn(s, useShort) {
+    var on = allOpen || opened[s.id];
+    return '<button type="button" class="stb" data-act="open" data-s="' + s.id + '" aria-expanded="' + (on ? "true" : "false") + '">' +
+      '<span class="no">' + D.noOf(s.id) + '</span><span class="nm">' + esc(useShort ? s.short : s.t) + " " + tags(s) + '</span><span class="car">' + (on ? "とじる ▲" : "中身 ▼") + "</span></button>";
+  }
+  function manual(s) {
+    var a = D.APP[s.app] || D.APP.none, h = '<div class="mn" id="mn_' + s.id + '">';
+    if (s.short !== s.t) h += '<p class="full">' + esc(s.t) + "</p>";
+    h += "<div><h3>ねらい</h3><p>" + esc(s.aim) + "</p></div>";
+    h += "<div><h3>伝えること・やること</h3><ul>" + s.say.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    h += "<div><h3>見せる画面</h3>" + (s.show.length ? '<ul class="lk">' + s.show.map(function (x) {
+      return '<li><a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.t) + "</a>" + (x.note ? " <small>… " + esc(x.note) + "</small>" : "") + "</li>"; }).join("") + "</ul>"
+      : '<p class="none">アプリの画面は使いません。</p>') + "</div>";
+    if (s.warn) h += '<div class="box wn"><h3>授業の前に</h3><p>' + esc(s.warn) + "</p></div>";
+    h += '<div class="box bl"><h3>' + (s.blank ? "先生が話す所" : "先生のメモ") + "</h3>" + (s.blank ? "<p>" + esc(s.blank) + "</p>" : "") +
+      '<textarea data-memo="' + s.id + '" maxlength="' + C.MEMO_MAX + '" aria-label="' + esc(s.short) + ' のメモ" placeholder="' + (s.blank ? "ここで話すこと、使う資料などのメモ（この端末に残ります）" : "この段のメモ（この端末に残ります）") + '">' + esc(state.memo[s.id] || "") + "</textarea></div>";
+    h += '<div class="box ap"><h3>アプリの状態</h3><p><span class="tag ' + esc(s.app) + '">' + esc(a.name) + "</span> " + esc(a.sub) + "。" + (s.appNote ? esc(s.appNote) : "") + "</p></div>";
+    h += "<div><h3>済みの目安" + (s.doneKari ? ' <span class="tag kari">仮</span>' : "") + "</h3><p>" + esc(s.done) + "</p></div>";
+    if (state.classes.length) {
+      h += '<div><h3>実施日（日付を直すとき・前の日付を入れるとき）</h3><div class="days">' + state.classes.map(function (c) {
+        return "<label>" + esc(c.name) + ' <input type="date" data-day="' + c.id + '" data-s="' + s.id + '" value="' + esc(C.dayAt(state, c.id, s.id)) + '"></label>'; }).join("") + "</div></div>";
+    }
+    return h + "</div>";
+  }
+
+  /* ---- 学校全体（表） ---- */
+  function renderAll() {
+    var cs = state.classes, n = cs.length, h = "";
+    h += '<p class="lead">たてが段、よこがクラスです。<b>マスをおすと、きょうの日付が入ります。もう一度おすと消えます。</b>段の名前をおすと、指導の中身が開きます。</p>';
+    h += '<div class="scroll"><table><thead><tr><th class="st" scope="col">段</th>';
+    cs.forEach(function (c) { h += '<th scope="col">' + esc(c.name) + "<small>" + C.countClass(state, c.id, IDS) + " / " + IDS.length + " 段</small></th>"; });
+    h += (n ? '<th class="n" scope="col">済みのクラス</th>' : '<th scope="col" style="text-align:left;font-weight:400">クラスがまだありません</th>') + "</tr></thead><tbody>";
+    var nexts = {}; cs.forEach(function (c) { nexts[c.id] = C.nextOf(state, c.id, IDS); });
+    D.GROUPS.forEach(function (g) {
+      h += '<tr class="grp"><th colspan="' + (n + 2) + '" scope="colgroup">' + esc(g.name) + "<small>" + esc(g.lead) + "</small></th></tr>";
+      D.stagesOf(g.id).forEach(function (s) {
+        h += '<tr><td class="st">' + stageBtn(s, true) + "</td>";
+        cs.forEach(function (c) {
+          var d = C.dayAt(state, c.id, s.id), nx = !d && nexts[c.id] === s.id;
+          h += '<td class="c"><button type="button" class="cell' + (d ? " on" : nx ? " nx" : "") + '" data-act="tg" data-c="' + c.id + '" data-s="' + s.id + '" aria-pressed="' + (d ? "true" : "false") +
+            '" aria-label="' + esc(c.name + "・" + s.short + "・" + (d ? fmt(d) + " 実施" : nx ? "まだ（次はここ）" : "まだ")) + '">' + (d ? esc(fmt(d)) : nx ? "次" : "・") + "</button></td>";
+        });
+        h += n ? '<td class="n"><b>' + C.countStage(state, s.id) + "</b> / " + n + "</td>" : (s === D.STAGES[0] ? '<td class="empty"><button type="button" class="pri" data-act="cls">クラスを足す</button></td>' : "<td></td>");
+        h += "</tr>";
+        if (allOpen || opened[s.id]) h += '<tr class="man"><td colspan="' + (n + 2) + '">' + manual(s) + "</td></tr>";
+      });
+    });
+    h += "</tbody>";
+    if (n) {
+      h += '<tfoot><tr><th class="st" scope="row">済みの段</th>';
+      cs.forEach(function (c) { h += "<td>" + C.countClass(state, c.id, IDS) + " / " + IDS.length + "</td>"; });
+      h += "<td></td></tr></tfoot>";
+    }
+    h += "</table></div>";
+    if (!n) h += '<p class="lead" style="margin-top:10px">クラスを足さなくても、段の名前をおせば、マニュアルとして読めます。</p>';
+    return h;
+  }
+
+  /* ---- クラス別（フローチャート） ---- */
+  function node(s, c, nextId) {
+    var d = c ? C.dayAt(state, c.id, s.id) : "", nx = c && !d && nextId === s.id, on = allOpen || opened[s.id];
+    var h = '<div class="nd' + (d ? " on" : "") + (nx ? " nx" : "") + (s.app === "soon" ? " soon" : "") + '"><div class="hd">' + stageBtn(s, false) + "</div>";
+    h += '<div class="ft">';
+    if (c) {
+      if (d) h += '<span class="dn">✓ ' + esc(fmt(d)) + ' 実施</span><button type="button" class="sm" data-act="tg" data-c="' + c.id + '" data-s="' + s.id + '">取り消す</button>';
+      else h += (nx ? '<span class="now">次はここ</span>' : "") + '<button type="button" class="sm' + (nx ? " pri" : "") + '" data-act="tg" data-c="' + c.id + '" data-s="' + s.id + '">きょう実施した</button>';
+    }
+    if (state.classes.length) h += '<span class="tot">学校全体：' + C.countStage(state, s.id) + " / " + state.classes.length + " クラス</span>";
+    h += "</div>" + (on ? manual(s) : "") + "</div>";
+    return h;
+  }
+  function renderOne() {
+    var cs = state.classes, c = C.classById(state, cur) || cs[0] || null, h = "";
+    if (c) cur = c.id;
+    if (cs.length) {
+      h += '<div class="chips" role="group" aria-label="クラスをえらぶ">';
+      cs.forEach(function (x) {
+        var k = C.countClass(state, x.id, IDS), nx = C.nextOf(state, x.id, IDS), ns = nx ? D.stageById(nx) : null;
+        h += '<button type="button" class="chip" data-act="pick" data-c="' + x.id + '" aria-pressed="' + (c && x.id === c.id ? "true" : "false") + '"><b>' + esc(x.name) + "</b><span>" + k + " / " + IDS.length + " 段" +
+          (ns ? "｜次：" + D.noOf(nx) + " " + esc(ns.short) : "｜ひとまわり済み") + "</span></button>";
+      });
+      h += "</div>";
+      h += '<p class="lead"><b>' + esc(c.name) + "</b> のロードマップです。済んだ段で「きょう実施した」をおします。前の日付を入れるときは、段の名前をおして中の「実施日」から。</p>";
+    } else {
+      h += '<p class="lead">クラスがまだありません。<button type="button" class="sm pri" data-act="cls">クラスを足す</button>　足さなくても、段の名前をおせば、マニュアルとして読めます。</p>';
+    }
+    var nextId = c ? C.nextOf(state, c.id, IDS) : "";
+    h += '<div class="flow">';
+    D.GROUPS.forEach(function (g, gi) {
+      var ss = D.stagesOf(g.id);
+      if (gi > 0) {
+        var pg = D.GROUPS[gi - 1];
+        if (g.fork) h += '<div class="forkhd" aria-hidden="true"><span>↙</span><span>↘</span></div>';
+        else if (pg.fork) h += '<div class="forkft" aria-hidden="true"><span>↘</span><span>↙</span></div>';
+        else h += '<div class="arr" aria-hidden="true">↓</div>';
+      }
+      h += '<section class="g' + (g.loop ? " loop" : "") + '"><h2>' + esc(g.name) + "<small>" + esc(g.lead) + "</small></h2>";
+      if (g.fork) h += '<div class="fork">' + ss.map(function (s) { return node(s, c, nextId); }).join("") + "</div>";
+      else h += ss.map(function (s, i) { return (i ? '<div class="arr" aria-hidden="true">↓</div>' : "") + node(s, c, nextId); }).join("");
+      if (g.loop && ss.length) h += '<p class="back">↺ 次の問いへ：' + D.noOf(ss[0].id) + "「" + esc(ss[0].short) + "」にもどって、もうひとまわり。</p>";
+      h += "</section>";
+    });
+    return h + "</div>";
+  }
+
+  /* ---- クラスの一覧 ---- */
+  function renderCls() {
+    $("clsList").innerHTML = state.classes.map(function (c, i) {
+      return '<li><input type="text" maxlength="' + C.NAME_MAX + '" value="' + esc(c.name) + '" data-ren="' + c.id + '" aria-label="クラスの名前"><span>' + C.countClass(state, c.id, IDS) + " / " + IDS.length + " 段</span>" +
+        '<button type="button" class="sm" data-act="mv" data-c="' + c.id + '" data-d="-1"' + (i ? "" : " disabled") + ' aria-label="' + esc(c.name) + ' を前へ">前へ</button>' +
+        '<button type="button" class="sm" data-act="mv" data-c="' + c.id + '" data-d="1"' + (i < state.classes.length - 1 ? "" : " disabled") + ' aria-label="' + esc(c.name) + ' を後ろへ">後ろへ</button>' +
+        '<button type="button" class="sm dg" data-act="rm" data-c="' + c.id + '">消す</button></li>';
+    }).join("");
+  }
+
+  function render() {
+    $("tabAll").setAttribute("aria-pressed", view === "all" ? "true" : "false");
+    $("tabOne").setAttribute("aria-pressed", view === "one" ? "true" : "false");
+    $("btnOpen").textContent = allOpen ? "マニュアルをぜんぶ閉じる" : "マニュアルをぜんぶ開く";
+    $("view").innerHTML = view === "all" ? renderAll() : renderOne();
+    renderCls();
+    $("btnBack").hidden = !lsGet(C.BAK);
+    saveUi();
+  }
+
+  /* ---- 操作 ---- */
+  function showCls(on) { $("cls").hidden = !on; $("btnCls").setAttribute("aria-expanded", on ? "true" : "false"); if (on) $("addName").focus(); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
+    var act = b.getAttribute("data-act"), cid = b.getAttribute("data-c"), sid = b.getAttribute("data-s");
+    if (act === "open") { if (allOpen) { allOpen = false; IDS.forEach(function (i) { opened[i] = true; }); } opened[sid] = !opened[sid]; render(); var again = document.querySelector('[data-act="open"][data-s="' + sid + '"]'); if (again) again.focus(); }
+    else if (act === "tg") {
+      var c = C.classById(state, cid), s = D.stageById(sid), was = C.dayAt(state, cid, sid); if (!c || !s) return;
+      commit(C.toggle(state, cid, sid, today()), was ? c.name + "「" + s.short + "」の " + fmt(was) + " を消しました。" : c.name + "「" + s.short + "」に " + fmt(today()) + " を入れました。", true);
+      var again2 = document.querySelector('[data-act="tg"][data-c="' + cid + '"][data-s="' + sid + '"]'); if (again2) again2.focus();
+    }
+    else if (act === "pick") { cur = cid; render(); }
+    else if (act === "cls") { showCls(true); }
+    else if (act === "mv") { commit(C.moveClass(state, cid, Number(b.getAttribute("data-d")), today())); }
+    else if (act === "rm") {
+      var x = C.classById(state, cid); if (!x) return;
+      var k = C.countClass(state, cid, IDS);
+      if (!window.confirm("「" + x.name + "」を消します。" + (k ? "このクラスの実施日 " + k + " こも、いっしょに消えます。" : "") + "よろしいですか。")) return;
+      commit(C.removeClass(state, cid, today()), "「" + x.name + "」を消しました。", true);
+    }
+    else if (act === "undo") { if (prev) { var p = prev; prev = null; commit(p, "もとにもどしました。"); } }
+    else if (act === "hide") { $("msg").hidden = true; }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t.getAttribute) return;
+    var memo = t.getAttribute("data-memo"), ren = t.getAttribute("data-ren"), day = t.getAttribute("data-day");
+    if (memo) { state = C.setMemo(state, memo, t.value, today()); lsSet(C.KEY, JSON.stringify(state)); }
+    else if (ren) { var r = C.renameClass(state, ren, t.value, today()); if (r.error) { say(r.error); renderCls(); } else commit(r.state); }
+    else if (day) {
+      var sid = t.getAttribute("data-s"), c = C.classById(state, day), s = D.stageById(sid); if (!c || !s) return;
+      if (t.value && !C.isDay(t.value)) return;
+      commit(C.setDay(state, day, sid, t.value, today()), c.name + "「" + s.short + "」を " + (t.value ? fmt(t.value) + " にしました。" : "「まだ」にもどしました。"), true);
+    }
+  });
+  /* メモは、打っているあいだも残す（画面は描き直さない）。 */
+  document.addEventListener("input", function (e) {
+    var t = e.target, memo = t.getAttribute && t.getAttribute("data-memo"); if (!memo) return;
+    state = C.setMemo(state, memo, t.value, today()); lsSet(C.KEY, JSON.stringify(state));
+  });
+  $("tabAll").addEventListener("click", function () { view = "all"; render(); });
+  $("tabOne").addEventListener("click", function () { view = "one"; render(); });
+  $("btnCls").addEventListener("click", function () { showCls($("cls").hidden); });
+  $("btnOpen").addEventListener("click", function () { allOpen = !allOpen; opened = {}; render(); });
+  $("btnPrint").addEventListener("click", function () { if (!allOpen) { allOpen = true; opened = {}; render(); } window.print(); });
+  $("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var r = C.addClass(state, $("addName").value, today());
+    if (r.error) { say(r.error); return; }
+    $("addName").value = ""; if (!cur) cur = r.id;
+    commit(r.state, "「" + C.classById(r.state, r.id).name + "」を足しました。");
+    $("addName").focus();
+  });
+  $("btnExport").addEventListener("click", function () {
+    var text = C.exportText(state, today()), name = C.exportName(new Date());
+    try {
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      say("書き出しました（" + name + "）。ダウンロードの場所にあります。");
+    } catch (err) { say("この端末では、ファイルに書き出せませんでした。"); }
+  });
+  $("btnImport").addEventListener("click", function () { $("file").value = ""; $("file").click(); });
+  $("file").addEventListener("change", function () {
+    var f = $("file").files && $("file").files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onerror = function () { say("ファイルを読めませんでした。"); };
+    rd.onload = function () {
+      var p = C.parseImport(String(rd.result || "")); if (!p.ok) { say(p.error); return; }
+      var m = C.merge(state, p.state, today()), a = m.added;
+      lsSet(C.BAK, JSON.stringify(state));
+      commit(m.state, "読みこみました。足したクラス " + a.classes + "、足した実施日 " + a.marks + "、変わった実施日 " + a.changed + "、足したメモ " + a.memos + "。ちがっていたら、下の「読みこむ前にもどす」で。");
+    };
+    rd.readAsText(f);
+  });
+  $("btnBack").addEventListener("click", function () {
+    var t = lsGet(C.BAK); if (!t) return;
+    if (!window.confirm("読みこむ前の記録にもどします。読みこんだあとに入れた実施日やメモは消えます。よろしいですか。")) return;
+    var old; try { old = C.clean(JSON.parse(t)); } catch (e) { say("読みこむ前の記録を読めませんでした。"); return; }
+    lsDel(C.BAK);
+    commit(old, "読みこむ前の記録にもどしました。");
+  });
+  /* ほかのタブで直したときは、そちらに合わせる（メモを打っているあいだは描き直さない）。 */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== C.KEY) return;
+    var a = document.activeElement; if (a && a.getAttribute && a.getAttribute("data-memo")) return;
+    state = readState(); render();
+  });
+
+  lsGet(C.KEY);
+  if (!canSave) noSave();
+  render();
+})();
+</script>
+</body>
+</html>
