@@ -5,7 +5,9 @@
  * ■ 先生が決めたこと（2026-12-22）
  *   ・AIが、本人の関心事と一切関係ないことも混ぜて話題に出す。
  *     どこで本当の意味で探求が始まるか（対話の往復がくり返されるか）を見る。
- *   ・それをマインドマップとワードクラウドで表示し、生徒が自分の方向性を俯瞰する。
+ *   ・それを図で表示し、生徒が自分の方向性を俯瞰する。
+ *     （2026-12-28 先生の直し：図は1つ。まん中が「わたし」、まわりが話題、その外がその話題で言った言葉、を線でつないだ図で、
+ *       名前は「ワードクラウド」。言葉は、言った回数が多いほど大きく出す。言葉だけをならべた図は、やめた）
  *     好きなことでも意外なことでも、自由に選んでよい。
  *   ・そこで初めて、具体物をつくるのか、人に伝えるのか、世界に発信するのかを、生徒が自分で決める。
  *   ・AIは答えを言わない（探究カルテ aimode/mypage.html のプロンプトと同じ考え）。
@@ -21,6 +23,9 @@
  *   ・「火がついた」＝1回の対話の中で、その話題について生徒が3回以上しゃべった。
  *   ・「問い」＝生徒の言葉に ？ か「なぜ・どうして・なんで・どうやって」が入っている。
  *   ・ワードクラウドに入れるのは生徒の言葉だけ（AIの言葉は入れない）。
+ *   ・ワードクラウドに出す言葉は、話題ごとに多く言った順。火がついた話題は5こまで、ほかの話題は3こまで（RULES.wordsLit／wordsPlain）。
+ *     置く場所が無い言葉は出さない（重ねない）。字の大きさは 1回＝12、1回ふえるごとに＋3、5回以上は24（RULES.wordFs…）。
+ *     ほかの言葉の回数では変わらない（＝あとから小さくならない）。
  *   ・道筋はゴールごとに5段。段は自分で「できた」をおす（アプリは判定しない）。
  *   ・記録はこの端末の中だけ（tane_v1）。先生には送らない。
  *   ・対話は日本語（探究カルテと同じ）。
@@ -44,8 +49,13 @@
     litTurns: 3,       // 1回の対話で、この回数以上しゃべった話題＝火がついた
     quoteMax: 60,      // 1つの発言として読む長さ（文字）
     titleMax: 14,      // 話題の名前の長さ（文字）
-    mapTopics: 14,     // 地図に出す話題の数（多いときは、よく話した順）
-    cloudWords: 70,    // ワードクラウドに出す語の数
+    mapTopics: 14,     // ワードクラウドに出す話題の数（多いときは、よく話した順）
+    wordsLit: 5,       // ワードクラウドで、火がついた話題のまわりに出す言葉の数（多く言った順）
+    wordsPlain: 3,     // ワードクラウドで、そのほかの話題のまわりに出す言葉の数
+    wordFsMin: 12,     // 言葉の字の大きさ：1回だけ言った言葉
+    wordFsStep: 3,     // 言った回数が1回ふえるごとに、大きくするぶん
+    wordFsMax: 24,     // 言葉の字の大きさの上限（5回以上は同じ）
+    cloudWords: 70,    // cloud()（話題をまたいだ言葉の数）が返す語の数。画面では使っていない
     toiN: 3,           // 「問いに育てる」で書く問いの数
     toiMax: 60         // 問い1つの長さ（文字）
   };
@@ -218,7 +228,7 @@
   ("こと もの ため よう それ これ あれ ここ そこ どこ とき ところ さん です ます する いる ある なる ない から まで として という だけ など くらい ぐらい "
     + "本当 自分 わたし ぼく おれ きみ あなた そう どう なぜ なに 何 思う 思った 考える わかる わからない 知る いい よい でも けど だから たぶん かも みたい 感じ 気 人 ほう 中 前 後 今 次 まとめ べつに ふつう")
     .split(" ").forEach(function (w) { STOP[w] = 1; });
-  /* ワードクラウド・地図に出す語をえらぶ（2026-12-23 切れた語が出ないように直した）。
+  /* ワードクラウドに出す語をえらぶ（2026-12-23 切れた語が出ないように直した）。
      ブラウザの単語切り（Intl.Segmenter）は、活用した動詞を「使い｜にくい」「確か｜めたら」「分｜から｜なくなる」のように
      とちゅうで切る。切れたかけらを語として出さないよう、形がそろっているものだけを通す：
        ・漢字2字以上をふくむ語（最初・行列・気持ち）、カタカナ・英字の語 … そのまま通す
@@ -307,10 +317,12 @@
       tokens(e.quotes.join("。")).forEach(function (w) { if (sameTitle(w, e.title)) return; if (!f[w]) { f[w] = 0; ws.push(w); } f[w]++; });
       ws.sort(function (a, b) { return f[b] - f[a]; });
       e.words = ws.slice(0, 6);
+      e.wc = e.words.map(function (w) { return f[w]; });       // その話題の中で、その言葉を言った回数（words と同じならび）
     });
     return list;
   }
-  /* ワードクラウド：生徒の言葉だけ。kind＝その語をいちばん多く言った話題の種類（like／mix／other）。 */
+  /* 話題をまたいで言葉を数える：生徒の言葉だけ。kind＝その語をいちばん多く言った話題の種類（like／mix／other）。
+     2026-12-28：言葉だけをならべた図をやめたので、画面では使っていない（言葉の切り方の自動チェックが使う）。 */
   function cloud(state) {
     var f = {}, arr = [];
     ((state && state.sessions) || []).forEach(function (s) {
@@ -326,25 +338,70 @@
     return arr.slice(0, RULES.cloudWords);
   }
 
-  /* ---------- 地図のならべかた（まん中＝わたし、まわり＝話題、その外＝その話題で出た言葉） ---------- */
+  /* ---------- ワードクラウドのならべかた（まん中＝わたし、まわり＝話題、その外＝その話題で言った言葉。線でつなぐ） ----------
+     2026-12-28 先生の直し：この図ひとつを「ワードクラウド」と呼ぶ。言葉は、その話題の中で言った回数が多いほど大きい。
+     言葉は、よく話した話題から順に1こずつ置いていく。丸・話題の名前・ほかの言葉と重なる場所には置かない。
+     置ける場所が無ければ、その言葉は出さない（数は変えない。出す・出さないだけ）。 */
+  function textW(s, fs) { var w = 0, i; s = String(s); for (i = 0; i < s.length; i++) w += s.charCodeAt(i) < 0x2000 ? fs * 0.62 : fs * 1.02; return w; }
+  function wordFs(n) { n = Math.max(1, Math.floor(n) || 1); return Math.min(RULES.wordFsMax, RULES.wordFsMin + RULES.wordFsStep * (n - 1)); }
+  function boxHit(a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
+  /* 図の大きさ（SVG の中の長さ）。話題が多いときは、たてにのばして、丸と言葉の置き場を作る。narrow＝せまい画面（たて長にする）。 */
+  function mapSize(nTopics, narrow) {
+    var n = Math.min(RULES.mapTopics, Math.max(0, nTopics | 0)), step = n > 11 ? 2 : (n > 8 ? 1 : 0);
+    return narrow ? { W: 440, H: 600 + 110 * step } : { W: 760, H: 560 + 80 * step };
+  }
   function layout(topics, W, H) {
     W = W || 760; H = H || 560;
     var cx = W / 2, cy = H / 2, list = topics.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, RULES.mapTopics);
     /* よく話した話題がとなりどうしにかたまらないよう、多い・少ないを交互にならべる */
     var ring = [], lo = 0, hi = list.length - 1, flip = true;
     while (lo <= hi) { ring.push(flip ? list[lo++] : list[hi--]); flip = !flip; }
-    var N = ring.length || 1, R1 = Math.min(W, H) * 0.27, nodes = [];
+    var N = ring.length || 1, wide = W / H > 1, many = N > 8, nodes = [], boxes = [];
+    var rx = W / 2 - (wide ? 190 : 100), ry = H / 2 - 130;
+    function free(b) { for (var j = 0; j < boxes.length; j++) if (boxHit(boxes[j], b)) return false; return true; }
+    boxes.push([cx - 36, cy - 36, cx + 36, cy + 36]);                         // まん中の「わたし」
     ring.forEach(function (tp, i) {
       var ang = -Math.PI / 2 + (2 * Math.PI * i) / N;
       var r = Math.min(40, 13 + 6 * Math.sqrt(tp.n));
-      var x = cx + Math.cos(ang) * R1 * (W / H > 1 ? 1.25 : 1), y = cy + Math.sin(ang) * R1 * (W / H < 1 ? 1.4 : 1);
-      var nw = tp.lit ? 3 : (tp.n >= 1 ? 1 : 0), words = [];
-      (tp.words || []).slice(0, nw).forEach(function (w, k) {
-        var spread = (k - (nw - 1) / 2) * 0.34, a2 = ang + spread, d = r + 52 + (k % 2) * 14;
-        words.push({ w: w, x: x + Math.cos(a2) * d * (W / H > 1 ? 1.15 : 1), y: y + Math.sin(a2) * d });
-      });
-      nodes.push({ title: tp.title, kind: tp.kind, n: tp.n, q: tp.q, lit: tp.lit, x: x, y: y, r: r, ang: ang, words: words });
+      /* 話題が多いときは、あまり話していない話題（1つおき）を内がわの輪に入れて、となりとの間をあける */
+      var k = many && i % 2 ? 0.66 : 1;
+      var x = cx + Math.cos(ang) * rx * k, y = cy + Math.sin(ang) * ry * k;
+      boxes.push([x - r - 4, y - r - 4, x + r + 4, y + r + 4]);
+      nodes.push({ title: tp.title, kind: tp.kind, n: tp.n, q: tp.q, lit: tp.lit, x: x, y: y, r: r, ang: ang, lx: x, ly: y, words: [] });
     });
+    var order = nodes.map(function (nd, i) { return i; }).sort(function (a, b) { return nodes[b].n - nodes[a].n; });
+    /* 話題の名前：上半分の丸は丸の上、下半分の丸は丸の下。ほかの丸や名前と重なるときは、反対がわ→少し横へ、の順でさがす */
+    order.forEach(function (i) {
+      var nd = nodes[i], lw = textW(nd.title, 13) / 2 + 4, up = nd.y <= cy + 1, c, b, lx, ly;
+      var ys = up ? [nd.y - nd.r - 8, nd.y + nd.r + 17] : [nd.y + nd.r + 17, nd.y - nd.r - 8], xs = [0, -30, 30, -60, 60];
+      var pick = null;
+      for (c = 0; c < ys.length * xs.length && !pick; c++) {
+        ly = ys[Math.floor(c / xs.length) % ys.length]; lx = Math.max(lw + 2, Math.min(W - lw - 2, nd.x + xs[c % xs.length]));
+        if (ly < 16 || ly > H - 8) continue;
+        b = [lx - lw, ly - 13, lx + lw, ly + 4];
+        if (free(b)) pick = { lx: lx, ly: ly, b: b };
+      }
+      if (!pick) { lx = Math.max(lw + 2, Math.min(W - lw - 2, nd.x)); ly = ys[0]; pick = { lx: lx, ly: ly, b: [lx - lw, ly - 13, lx + lw, ly + 4] }; }
+      nd.lx = pick.lx; nd.ly = pick.ly; boxes.push(pick.b);
+    });
+    /* 言葉を置く場所の候補：丸から外むきの扇の中。近くて、まっすぐ外むきの場所から先にためす */
+    var cand = [], DA = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5], DD = many ? [26, 46, 66, 86] : [28, 50, 72, 94, 116], k;
+    DD.forEach(function (d) { DA.forEach(function (a) { cand.push({ a: a, d: d, c: d + 42 * Math.abs(a) }); }); });
+    cand.sort(function (p, q) { return p.c - q.c; });
+    function place(i) {
+      var nd = nodes[i], tp = ring[i], lim = tp.lit ? RULES.wordsLit : (tp.n >= 1 ? RULES.wordsPlain : 0);
+      if (k >= lim || !tp.words || k >= tp.words.length) return;
+      var w = tp.words[k], cnt = Math.max(1, Math.floor((tp.wc && tp.wc[k]) || 1)), fs = wordFs(cnt);
+      var hw = (textW(w, fs) + (cnt > 1 ? 10 : 0)) / 2 + 3, hh = fs * 0.62 + 1, c, px, py, b;
+      if (hw * 2 > W - 8) return;
+      for (c = 0; c < cand.length; c++) {
+        px = nd.x + Math.cos(nd.ang + cand[c].a) * (nd.r + cand[c].d) * (wide ? 1.15 : 1); py = nd.y + Math.sin(nd.ang + cand[c].a) * (nd.r + cand[c].d);
+        if (px < hw + 4 || px > W - hw - 4 || py < hh + 4 || py > H - hh - 4) continue;   // 図の外に出る場所は使わない
+        b = [px - hw, py - hh, px + hw, py + hh];
+        if (free(b)) { boxes.push(b); nd.words.push({ w: w, n: cnt, fs: fs, x: px, y: py }); return; }
+      }
+    }
+    for (k = 0; k < Math.max(RULES.wordsLit, RULES.wordsPlain); k++) order.forEach(place);
     return { cx: cx, cy: cy, W: W, H: H, nodes: nodes };
   }
 
@@ -392,36 +449,29 @@
       + SAFETY.replace(/\n$/, "");
   }
 
-  /* ---------- 見せるための形（2026-12-28。STEAM探求のページと、マイページのワードクラウドのカードが同じものを出すため） ---------- */
+  /* ---------- 見せるための形（2026-12-28。STEAM探求のページと、マイページのワードクラウドのカードが同じ図を出すため） ---------- */
   function escXml(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  /* ワードクラウドのならべ方と字の大きさ。大きい言葉がまん中に来るよう、多い順を左右にふり分ける。fs＝字の大きさ（14〜36）。 */
-  function cloudView(state) {
-    var arr = cloud(state), mid = [], i, max = arr.length ? arr[0].n : 1;
-    for (i = 0; i < arr.length; i++) { if (i % 2) mid.push(arr[i]); else mid.unshift(arr[i]); }
-    return mid.map(function (x) {
-      var fs = 14 + Math.round(22 * Math.sqrt((x.n - 1) / Math.max(1, max - 1 || 1)));
-      return { w: x.w, n: x.n, kind: x.kind, fs: Math.min(fs, 36) };
-    });
+  /* ワードクラウドを、おせない絵（SVGの中身の文字列）として出す。マイページ用。クラス名は STEAM探求のページの図と同じ。 */
+  function wordSvg(w, kind) {
+    return '<text class="wd ' + escXml(kind) + '" x="' + w.x + '" y="' + (w.y + w.fs * 0.35) + '" text-anchor="middle" style="font-size:' + w.fs + 'px">' + escXml(w.w)
+      + (w.n > 1 ? '<tspan class="wn" dx="1" dy="-' + Math.round(w.fs * 0.3) + '">' + w.n + '</tspan>' : '') + '</text>';
   }
-  /* 地図を、おせない絵（SVGの中身の文字列）として出す。マイページ用。クラス名は STEAM探求のページの地図と同じ。 */
   function mapSvg(topics, W, H) {
-    var L = layout(topics || [], W, H), e = "", n = "";
+    var L = layout(topics || [], W, H), e = "", n = "", shownW = 0;
     L.nodes.forEach(function (nd) {
       e += '<line class="edge" x1="' + L.cx + '" y1="' + L.cy + '" x2="' + nd.x + '" y2="' + nd.y + '"/>';
       nd.words.forEach(function (w) {
-        var wx = Math.max(34, Math.min(L.W - 34, w.x)), wy = Math.max(14, Math.min(L.H - 8, w.y));
-        e += '<line class="wedge" x1="' + nd.x + '" y1="' + nd.y + '" x2="' + wx + '" y2="' + wy + '"/>';
-        n += '<text class="wd" x="' + wx + '" y="' + (wy + 4) + '" text-anchor="middle">' + escXml(w.w) + '</text>';
+        e += '<line class="wedge" x1="' + nd.x + '" y1="' + nd.y + '" x2="' + w.x + '" y2="' + w.y + '"/>';
+        n += wordSvg(w, nd.kind); shownW++;
       });
-      var below = nd.y <= L.cy + 1, ly = below ? nd.y - nd.r - 8 : nd.y + nd.r + 17;
       n += '<g class="tp ' + escXml(nd.kind) + '">'
         + (nd.lit ? '<circle class="glow" cx="' + nd.x + '" cy="' + nd.y + '" r="' + (nd.r + 4) + '"/>' : '')
         + '<circle class="body" cx="' + nd.x + '" cy="' + nd.y + '" r="' + nd.r + '"/>'
         + '<text class="cnt" x="' + nd.x + '" y="' + (nd.y + 4.5) + '" text-anchor="middle">' + nd.n + '</text>'
-        + '<text class="lab" x="' + Math.max(56, Math.min(L.W - 56, nd.x)) + '" y="' + ly + '" text-anchor="middle">' + escXml(nd.title) + '</text></g>';
+        + '<text class="lab" x="' + nd.lx + '" y="' + nd.ly + '" text-anchor="middle">' + escXml(nd.title) + '</text></g>';
     });
     var me = '<g class="me"><circle cx="' + L.cx + '" cy="' + L.cy + '" r="30"/><text x="' + L.cx + '" y="' + (L.cy + 5) + '" text-anchor="middle">わたし</text></g>';
-    return { W: L.W, H: L.H, shown: L.nodes.length, total: (topics || []).length, inner: '<g>' + e + '</g><g>' + n + '</g>' + me };
+    return { W: L.W, H: L.H, shown: L.nodes.length, total: (topics || []).length, words: shownW, inner: '<g>' + e + '</g><g>' + n + '</g>' + me };
   }
 
   /* ---------- 問いに育てる段（2026-12-28） ----------
@@ -508,9 +558,9 @@
     zen2han: zen2han, cleanTitle: cleanTitle, sameTitle: sameTitle, shuffle: shuffle,
     pickMix: pickMix, makeRound: makeRound, buildPrompt: buildPrompt, looksLikePrompt: looksLikePrompt,
     extractQuotes: extractQuotes, parseRecord: parseRecord, isQuestion: isQuestion, tokens: tokens,
-    summarize: summarize, cloud: cloud, layout: layout, goalById: goalById, stepPrompt: stepPrompt, progress: progress,
+    summarize: summarize, cloud: cloud, layout: layout, mapSize: mapSize, wordFs: wordFs, goalById: goalById, stepPrompt: stepPrompt, progress: progress,
     cleanToi: cleanToi, toiOf: toiOf, toiNow: toiNow, toiPrompt: toiPrompt,
-    cloudView: cloudView, mapSvg: mapSvg,
+    mapSvg: mapSvg,
     demoState: demoState, SAFETY: SAFETY, HINT: HINT
   };
 });

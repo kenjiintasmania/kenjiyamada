@@ -81,7 +81,7 @@ ok('数える：回を重ねても数はへらない。一度ついた火は消�
   Object.keys(before).forEach(k => assert.ok(after[k].n >= before[k]));
   assert.equal(after['アリの行列'].lit, true);
 });
-ok('ワードクラウド：生徒の言葉だけ。AIの感想の言葉は入らない', () => {
+ok('言葉の数え方：生徒の言葉だけ。AIの感想の言葉は入らない', () => {
   const st = { sessions: [{ ts: 1, topics: C.parseRecord(RAW, round).topics }] };
   const ws = C.cloud(st).map(x => x.w);
   assert.ok(ws.includes('行列')); assert.ok(ws.includes('キーパー'));
@@ -89,10 +89,49 @@ ok('ワードクラウド：生徒の言葉だけ。AIの感想の言葉は入�
   assert.equal(C.cloud(st).find(x => x.w === 'キーパー').kind, 'like');
   assert.equal(C.cloud(st).find(x => x.w === '行列').kind, 'mix');
 });
-ok('地図：話題は画面の中におさまる', () => {
-  const L = C.layout(C.summarize(C.demoState()), 760, 560);
-  assert.ok(L.nodes.length >= 6);
-  L.nodes.forEach(nd => { assert.ok(nd.x - nd.r > 0 && nd.x + nd.r < 760, nd.title + ' x'); assert.ok(nd.y - nd.r > 0 && nd.y + nd.r < 560, nd.title + ' y'); });
+ok('ワードクラウド（線でつないだ図）：話題も言葉も図の中におさまり、重ならない', () => {
+  const heavy = { sessions: [{ ts: 1, topics: [] }] };
+  const base = ['キーパーは反応が速いのかな', 'キーパーの反応を動画で数えたい', '反応の速さは練習で変わる？', 'ルールを決める人はだれ？', '動画を見ると気持ちが変わる', '温暖化と関係があるかも', '観察ノートを作ってみたい', '実験の方法が分からない'];
+  ['サッカー', 'ゲーム実況', '犬', 'アリの行列', '深海の生きもの', 'ねむりと夢', '地図のゆがみ', '橋が落ちないわけ', 'うわさの広がり方', '色の名前', '雲の形', '0という数', '時間の感じ方', '絶滅した動物', 'あくびがうつる', '利き手']
+    .forEach((t, i) => { const q = []; for (let k = 0; k < (i % 4 === 0 ? 6 : i % 3 === 0 ? 3 : i % 2 ? 2 : 1); k++) q.push(base[(i + k) % base.length]); heavy.sessions[0].topics.push({ title: t, kind: i < 3 ? 'like' : 'mix', quotes: q }); });
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  [C.demoState(), heavy].forEach(st => [false, true].forEach(narrow => {
+    const topics = C.summarize(st), Z = C.mapSize(topics.length, narrow), L = C.layout(topics, Z.W, Z.H);
+    assert.ok(L.nodes.length >= 6 && L.nodes.length <= C.RULES.mapTopics);
+    const boxes = [];
+    L.nodes.forEach(nd => {
+      assert.ok(nd.x - nd.r > 0 && nd.x + nd.r < Z.W, nd.title + ' x'); assert.ok(nd.y - nd.r > 0 && nd.y + nd.r < Z.H, nd.title + ' y');
+      assert.ok(nd.ly > 10 && nd.ly < Z.H, nd.title + ' 名前のたて位置');
+      boxes.push([nd.x - nd.r, nd.y - nd.r, nd.x + nd.r, nd.y + nd.r]);
+    });
+    L.nodes.forEach(nd => {
+      const src = topics.find(t => t.title === nd.title);
+      assert.ok(nd.words.length <= (src.lit ? C.RULES.wordsLit : C.RULES.wordsPlain), nd.title + ' 言葉の数');
+      nd.words.forEach(w => {
+        assert.equal(w.fs, C.wordFs(w.n)); assert.equal(w.n, src.wc[src.words.indexOf(w.w)]);
+        const hw = w.w.length * w.fs * 0.5, bx = [w.x - hw, w.y - w.fs / 2, w.x + hw, w.y + w.fs / 2];   // 全角でも半角でも、これより小さくはない箱
+        assert.ok(bx[0] >= 0 && bx[2] <= Z.W && bx[1] >= 0 && bx[3] <= Z.H, nd.title + '／' + w.w + ' が図の外');
+        boxes.forEach(o => assert.ok(!hit(o, bx), nd.title + '／' + w.w + ' が重なる'));
+        boxes.push(bx);
+      });
+    });
+  }));
+  assert.ok(C.mapSize(14, false).H > C.mapSize(6, false).H && C.mapSize(14, true).H > C.mapSize(14, true).W);   // 話題が多いと、たてにのびる
+});
+ok('ワードクラウド：言葉の字の大きさは、その話題で言った回数で決まる（あとから小さくならない）', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 9, 0].map(C.wordFs), [12, 15, 18, 21, 24, 24, 12]);
+  const st = C.demoState(), dog = C.summarize(st).find(t => t.title === '犬');
+  assert.equal(dog.words[0], '言葉'); assert.equal(dog.wc[0], 3); assert.equal(dog.wc.length, dog.words.length);
+  const L1 = C.layout(C.summarize(st), 760, 640), w1 = L1.nodes.find(n => n.title === '犬').words.find(w => w.w === '言葉');
+  assert.equal(w1.fs, 18);
+  /* ほかの話題でたくさん言っても、この言葉は小さくならない。同じ話題でもう一度言えば、大きくなる */
+  st.sessions.push({ ts: 9, topics: [{ title: 'サッカー', kind: 'like', quotes: ['キーパー', 'キーパー', 'キーパー', 'キーパー', 'キーパー', 'キーパー'] }, { title: '犬', kind: 'like', quotes: ['言葉がふしぎ'] }] });
+  const t2 = C.summarize(st), L2 = C.layout(t2, 760, 640);
+  assert.equal(L2.nodes.find(n => n.title === '犬').words.find(w => w.w === '言葉').fs, 21);
+  assert.equal(L2.nodes.find(n => n.title === 'サッカー').words.find(w => w.w === 'キーパー').fs, 24);
+  assert.equal(L2.nodes.find(n => n.title === 'アリの行列').words[0].fs, L1.nodes.find(n => n.title === 'アリの行列').words[0].fs);
+  /* 回数の控えが無い古い形（words だけ）でも、いちばん小さい字で出る */
+  assert.equal(C.layout([{ title: 'a', kind: 'like', n: 2, q: 0, lit: false, words: ['行列'] }], 760, 560).nodes[0].words[0].fs, 12);
 });
 ok('道筋：3つのゴール×5段。プロンプトは答えを言わない', () => {
   assert.deepEqual(C.GOALS.map(g => g.id), ['make', 'tell', 'send']);
@@ -180,16 +219,15 @@ ok('問いに育てる：AIに貼る文は答えを言わない・問いを書�
   const d = C.demoState(); assert.ok(C.toiNow(d.proj[d.pick]).length > 0);
   assert.deepEqual(C.progress(d.proj[d.pick], 'make'), { done: 2, total: 5 });   // 問いを足しても、道筋の数は変わらない
 });
-ok('見せる形：ワードクラウドは同じ言葉・字は14〜36。地図の絵は記号をにがさない', () => {
-  const st = C.demoState(), v = C.cloudView(st), c = C.cloud(st);
-  assert.deepEqual(v.map(x => x.w).sort(), c.map(x => x.w).sort());
-  v.forEach(x => assert.ok(x.fs >= 14 && x.fs <= 36));
-  assert.equal(v.find(x => x.w === c[0].w).fs, Math.max(...v.map(x => x.fs)));
-  assert.deepEqual(C.cloudView({ sessions: [] }), []);
-  const m = C.mapSvg(C.summarize(st), 760, 560);
+ok('見せる形：マイページ用の絵（ワードクラウド）は、言葉に字の大きさと回数が入る。記号をにがさない', () => {
+  const st = C.demoState();
+  assert.equal(C.cloudView, undefined);   // 言葉だけをならべた図は、やめた（2026-12-28 先生の直し）
+  const m = C.mapSvg(C.summarize(st), 760, 640);
   assert.equal(m.shown, m.total); assert.ok(m.inner.includes('わたし') && m.inner.includes('アリの行列') && m.inner.includes('class="glow"'));
+  assert.ok(m.words >= 10 && (m.inner.match(/class="wd /g) || []).length === m.words);
+  assert.ok(m.inner.includes('style="font-size:18px">言葉<tspan class="wn"') && m.inner.includes('style="font-size:12px">砂糖</text>'));
   const bad = C.mapSvg([{ title: '<b>"x"&', kind: 'like', n: 2, q: 0, lit: false, words: ['<i>'] }], 760, 560);
-  assert.ok(!/<b>|<i>/.test(bad.inner) && bad.inner.includes('&lt;b&gt;&quot;x&quot;&amp;'));
+  assert.ok(!/<b>|<i>/.test(bad.inner) && bad.inner.includes('&lt;b&gt;&quot;x&quot;&amp;') && bad.inner.includes('&lt;i&gt;'));
   assert.equal(C.mapSvg([], 760, 560).shown, 0);
 });
 console.log(`\nSTEAM探求：${n} 件すべて通りました`);

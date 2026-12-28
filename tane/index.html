@@ -11,9 +11,11 @@
 
    先生の依頼（2026-12-22）：STEAM教育用の「答えを言わない探求用のAIプロンプト」をアプリに合流させる。
      ・AIが、本人の関心事と関係ないことも混ぜて話題に出し、どこで対話の往復がくり返されるかを見る。
-     ・それをマインドマップとワードクラウドで出し、生徒が自分の方向を見わたす。好きなことでも意外なことでも選んでよい。
+     ・それを図で出し、生徒が自分の方向を見わたす。好きなことでも意外なことでも選んでよい。
+       （2026-12-28 先生の直し：図は1つ。まん中が「わたし」、まわりが話題、その外がその話題で言った言葉、を線でつないだ図で、
+         名前は「ワードクラウド」、副題は「種さがし/ネタさがし」。言葉は、言った回数が多いほど大きい。言葉だけをならべた図は、やめた）
      ・そこで初めて、つくる（実物）／つたえる（発表）／とどける（世界に発信）を、生徒が自分で決める。
-   方針：減点しない。順位や人とのくらべは出さない。数は足すだけなので、地図も道筋もへらない。
+   方針：減点しない。順位や人とのくらべは出さない。数は足すだけなので、ワードクラウドも道筋もへらない。
 
    ★記録はこの端末の中だけ（tane_v1）。先生には送らない。ほかのページの記録は読まない・変えない。
    ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
@@ -74,7 +76,7 @@
   ol.how{font-size:13.5px;margin:0 0 10px;padding-left:20px}
   ol.how li{margin:2px 0}
 
-  /* ---- タネの地図 ---- */
+  /* ---- ワードクラウド（線でつないだ図。字の大きさは core.js が言った回数から決めて、1語ずつ style で入れる） ---- */
   .legend{font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:5px;vertical-align:-1px}
   .legend .ll{background:var(--like)} .legend .lm{background:var(--mix)} .legend .lo{background:var(--other)}
@@ -91,7 +93,9 @@
   #map .tp circle.sel{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
   #map .tp text.cnt{fill:#16181d;font-size:13px;font-weight:bold;font-variant-numeric:tabular-nums}
   #map .tp text.lab{fill:var(--ink);font-size:13px;font-weight:bold;paint-order:stroke;stroke:var(--cell);stroke-width:4px;stroke-linejoin:round}
-  #map .wd{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--cell);stroke-width:3px}
+  #map .wd{fill:var(--other-ink);font-weight:bold;paint-order:stroke;stroke:var(--cell);stroke-width:3px;stroke-linejoin:round}
+  #map .wd.like{fill:var(--like-ink)} #map .wd.mix{fill:var(--mix-ink)}
+  #map .wd .wn{font-size:9px;font-weight:normal;fill:var(--mute)}
   #map .tp:focus{outline:none} #map .tp:focus circle.body{stroke:var(--ink)}
   .empty{font-size:13.5px;color:var(--mute);padding:26px 14px;text-align:center}
   #detail{border:1px solid var(--line);border-radius:4px;padding:11px 13px;margin-top:10px;background:var(--cell)}
@@ -102,12 +106,6 @@
   #detail ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
   #detail li{margin:2px 0}
   #detail .nums{font-size:12.5px;color:var(--mute)}
-
-  /* ---- ワードクラウド ---- */
-  #cloud{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:center;padding:10px 4px;min-height:60px}
-  #cloud .w{font-weight:bold;line-height:1.25}
-  #cloud .w.like{color:var(--like-ink)} #cloud .w.mix{color:var(--mix-ink)} #cloud .w.other{color:var(--other-ink)}
-  #cloud .w sup{font-size:10px;font-weight:normal;color:var(--mute);margin-left:1px}
 
   /* ---- えらぶ ---- */
   .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -168,7 +166,7 @@
 <div class="hero"><div class="wrap">
   <div class="crumbs"><a href="../index.html">← 英語学習アプリ</a></div>
   <h1>🌱 STEAM探求</h1>
-  <p>AIといろいろな話題を話して、自分の「もっと知りたい」がどこにあるかを地図にします。AIは自分からは答えを言いません。「わからない」か「ヒント」と言ったときだけ、少し教えます。</p>
+  <p>AIといろいろな話題を話して、自分の「もっと知りたい」がどこにあるかを、ワードクラウドにします。AIは自分からは答えを言いません。「わからない」か「ヒント」と言ったときだけ、少し教えます。</p>
 </div></div>
 
 <div class="wrap">
@@ -177,7 +175,7 @@
   <!-- ============ ① 話題を用意してAIと話す ============ -->
   <div class="card">
     <h2><span class="no">1</span>好きなこと・気になることを書いて、AIと話す</h2>
-    <p class="sub">1つでも3つでもOK。きみが書いたことのほかに、アプリが関係なさそうな話題を3つまぜます。どれがまざったかは、あとで地図を見ると分かります。</p>
+    <p class="sub">1つでも3つでもOK。きみが書いたことのほかに、アプリが関係なさそうな話題を3つまぜます。どれがまざったかは、あとでワードクラウドを見ると分かります。</p>
     <div class="likes">
       <input id="like0" maxlength="14" placeholder="例：サッカー" autocomplete="off">
       <input id="like1" maxlength="14" placeholder="例：ゲーム実況" autocomplete="off">
@@ -213,41 +211,34 @@
     <p class="sub">読むのは〈 〉の中の、きみが言った言葉だけです。AIの感想は読みません。</p>
     <textarea id="inRaw" placeholder="ここに、AIが出した【タネの記録】を貼り付ける"></textarea>
     <div class="row">
-      <button class="btn" id="btnAdd" type="button" disabled>地図に入れる</button>
+      <button class="btn" id="btnAdd" type="button" disabled>ワードクラウドに入れる</button>
       <span class="hint" style="margin:0">記録はこの端末の中だけに残ります。先生には送りません。</span>
     </div>
     <div id="addMsg"></div>
   </div>
 
-  <!-- ============ タネの地図 ============ -->
+  <!-- ============ ワードクラウド（2026-12-28 先生の直し：線でつないだ図ひとつにまとめ、「ワードクラウド」と呼ぶ。副題つき。言葉だけをならべた図は消した） ============ -->
   <div class="card">
-    <h2>🗺️ タネの地図</h2>
-    <p class="sub">丸が大きい話題ほど、きみがたくさんしゃべった話題です。丸をおすと、そのとき言った言葉が出ます。</p>
+    <h2>☁️ ワードクラウド</h2>
+    <p class="h2sub">種さがし/ネタさがし</p>
+    <p class="sub">まん中が「わたし」、まわりの丸が話題、その外が、その話題できみが言った言葉です。たくさんしゃべった話題ほど丸が大きく、何回も言った言葉ほど字が大きくなります。丸をおすと、そのとき言った言葉が出ます。</p>
     <div class="legend">
       <span><i class="ll"></i>きみが書いた話題</span><span><i class="lm"></i>アプリがまぜた話題</span>
       <span><i class="lg"></i>火がついた（1回の対話で3回以上しゃべった）</span>
     </div>
-    <div id="mapBox"><div class="empty" id="mapEmpty">まだ地図は空です。1と2をやると、ここに話題がならびます。</div>
-      <svg id="map" class="hide" viewBox="0 0 760 560" role="img" aria-label="タネの地図"></svg></div>
+    <div id="mapBox"><div class="empty" id="mapEmpty">まだワードクラウドは空です。1と2をやると、ここに話題と言葉がならびます。</div>
+      <svg id="map" class="hide" viewBox="0 0 760 560" role="img" aria-label="ワードクラウド"></svg></div>
     <div id="detail" class="hide"></div>
     <div id="mapNote" class="hint"></div>
-  </div>
-
-  <!-- ============ ワードクラウド（2026-12-28 先生の直し：訳さず「ワードクラウド」と書く。副題つき） ============ -->
-  <div class="card">
-    <h2>☁️ ワードクラウド</h2>
-    <p class="h2sub">種さがし/ネタさがし</p>
-    <p class="sub">きみが実際に言った言葉だけでできています。何回も言った言葉ほど大きくなります。色は地図と同じです。</p>
-    <div id="cloud"><span class="empty" style="padding:8px">（まだ空です）</span></div>
   </div>
 
   <!-- ============ ③ えらぶ ============ -->
   <div class="card">
     <h2><span class="no">3</span>掘りたい話題を、自分でえらぶ</h2>
     <p class="sub">好きなことでも、意外だったことでも、どれでもOK。丸が小さい話題をえらんでもかまいません。あとで変えられます。</p>
-    <div class="chips" id="chips"><span class="hint" style="margin:0">地図に話題が入ると、ここにならびます。</span></div>
+    <div class="chips" id="chips"><span class="hint" style="margin:0">ワードクラウドに話題が入ると、ここにならびます。</span></div>
     <div class="free">
-      <input id="freeTopic" maxlength="14" placeholder="地図にないことをえらぶなら、ここに書く" autocomplete="off">
+      <input id="freeTopic" maxlength="14" placeholder="上にない話題をえらぶなら、ここに書く" autocomplete="off">
       <button class="btn ghost" id="btnFree" type="button">これにする</button>
     </div>
     <div id="pickMsg"></div>
@@ -290,7 +281,9 @@
   <div class="card">
     <details><summary>このページの数えかた（先生・くわしく知りたい人へ）</summary>
       <ul>
-        <li>地図とワードクラウドに入るのは、【タネの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
+        <li>ワードクラウドに入るのは、【タネの記録】の〈 〉の中（生徒の言葉）だけです。AIの言葉や感想は数えません。</li>
+        <li>丸のまわりの言葉は、その話題の中で多く言った順に出します。火がついた話題は5こまで、ほかの話題は3こまで。置く場所が無い言葉は出しません（重ねません）。丸をおすと、その話題でよく言った言葉を6こまで見られます。</li>
+        <li>言葉の字の大きさは、その話題の中で言った回数で決まります（1回＝いちばん小さい字、1回ふえるごとに少し大きく、5回以上は同じ大きさ）。ほかの言葉の回数では変わりません。</li>
         <li>AIには、どの話題が生徒の書いたものかを教えていません（話題リストは番号と名前だけ）。</li>
         <li>AIが答えを少し見せるのは、生徒が「わからない」か「ヒント」と言ったときだけです。「わからない」での自動のヒントは、1つの話題で1回だけです。</li>
         <li>「ヒント」や番号だけの返事、「テーマを変える」「休憩する」のように進み方をえらんだだけの返事は、言葉の数に入れません。休憩のときのキーワードはAIがえらぶので、記録にも数にも入れません。</li>
@@ -313,7 +306,7 @@
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="core.js?v=1228t"></script>
+<script src="core.js?v=1228w"></script>
 <script>
 (function(){
 "use strict";
@@ -376,37 +369,37 @@ $("btnAdd").addEventListener("click",function(){
     box.innerHTML='<div class="warn">「話題1｜…」の行が見つかりませんでした。AIに「まとめ」と言って出てきた【タネの記録】を、【ここまで】までコピーして貼ってください。（いまのは入れていません）</div>'; return; }
   S.sessions.push({ ts:Date.now(), topics:p.topics }); S.pending=null; save();
   var sum=C.summarize({sessions:[S.sessions[S.sessions.length-1]]}), lit=sum.filter(function(t){ return t.lit; });
-  box.innerHTML='<div class="good">地図に入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
+  box.innerHTML='<div class="good">ワードクラウドに入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
     +(lit.length?'今回、火がついた話題：'+lit.map(function(t){ return "「"+esc(t.title)+"」"; }).join(""):'')+'</div>'
     +(p.turns===0?'<div class="hint">〈 〉の中の言葉が1つも見つかりませんでした。AIの出した記録に〈 〉があるか見てください。</div>':'');
   $("inRaw").value=""; $("btnAdd").disabled=true; $("ptText").value=""; $("ptDetails").open=false;
   render();
 });
 
-/* ---------- 地図 ---------- */
+/* ---------- ワードクラウド（線でつないだ図） ---------- */
 function kindName(k){ return k==="like"?"きみが書いた話題":k==="mix"?"アプリがまぜた話題":"そのほかの話題"; }
 function svgEl(tag,attrs,text){ var e=document.createElementNS("http://www.w3.org/2000/svg",tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e; }
 function renderMap(topics){
   var svg=$("map"); while(svg.firstChild) svg.removeChild(svg.firstChild);
   var has=topics.length>0; $("mapEmpty").classList.toggle("hide",has); svg.classList.toggle("hide",!has);
   if(!has){ $("detail").classList.add("hide"); $("mapNote").textContent=""; return; }
-  /* せまい画面では、たて長の地図にして字の大きさを保つ */
-  var narrow=$("mapBox").clientWidth<560, L=C.layout(topics,narrow?440:760,narrow?600:560), gE=svgEl("g",{}), gN=svgEl("g",{});
+  /* せまい画面では、たて長の図にして字の大きさを保つ。話題が多いときは、たてにのびる（大きさは core.js の mapSize） */
+  var narrow=$("mapBox").clientWidth<560, Z=C.mapSize(topics.length,narrow), L=C.layout(topics,Z.W,Z.H), gE=svgEl("g",{}), gN=svgEl("g",{});
   svg.setAttribute("viewBox","0 0 "+L.W+" "+L.H); mapNarrow=narrow;
   L.nodes.forEach(function(nd){
     gE.appendChild(svgEl("line",{class:"edge",x1:L.cx,y1:L.cy,x2:nd.x,y2:nd.y}));
-    nd.words.forEach(function(w){
-      var wx=Math.max(34,Math.min(L.W-34,w.x)), wy=Math.max(14,Math.min(L.H-8,w.y));
-      gE.appendChild(svgEl("line",{class:"wedge",x1:nd.x,y1:nd.y,x2:wx,y2:wy}));
-      gN.appendChild(svgEl("text",{class:"wd",x:wx,y:wy+4,"text-anchor":"middle"},w.w));
+    nd.words.forEach(function(w){   // 言葉：字の大きさ（w.fs）は言った回数から。2回以上は、右かたに回数を小さく出す
+      gE.appendChild(svgEl("line",{class:"wedge",x1:nd.x,y1:nd.y,x2:w.x,y2:w.y}));
+      var tx=svgEl("text",{class:"wd "+nd.kind,x:w.x,y:w.y+w.fs*0.35,"text-anchor":"middle",style:"font-size:"+w.fs+"px"},w.w);
+      if(w.n>1) tx.appendChild(svgEl("tspan",{class:"wn",dx:1,dy:-Math.round(w.fs*0.3)},String(w.n)));
+      gN.appendChild(tx);
     });
     var g=svgEl("g",{class:"tp "+nd.kind,tabindex:"0",role:"button","aria-label":nd.title+"、きみの言葉 "+nd.n+" こ"});
     if(nd.lit) g.appendChild(svgEl("circle",{class:"glow",cx:nd.x,cy:nd.y,r:nd.r+4}));
     if(nd.title===selected) g.appendChild(svgEl("circle",{class:"sel",cx:nd.x,cy:nd.y,r:nd.r+9}));
     g.appendChild(svgEl("circle",{class:"body",cx:nd.x,cy:nd.y,r:nd.r}));
     g.appendChild(svgEl("text",{class:"cnt",x:nd.x,y:nd.y+4.5,"text-anchor":"middle"},String(nd.n)));
-    var below=nd.y<=L.cy+1, ly=below?nd.y-nd.r-8:nd.y+nd.r+17;
-    g.appendChild(svgEl("text",{class:"lab",x:Math.max(56,Math.min(L.W-56,nd.x)),y:ly,"text-anchor":"middle"},nd.title));
+    g.appendChild(svgEl("text",{class:"lab",x:nd.lx,y:nd.ly,"text-anchor":"middle"},nd.title));
     function pick(){ selected=nd.title; render(); }
     g.addEventListener("click",pick);
     g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
@@ -414,7 +407,7 @@ function renderMap(topics){
   });
   var me=svgEl("g",{class:"me"}); me.appendChild(svgEl("circle",{cx:L.cx,cy:L.cy,r:30})); me.appendChild(svgEl("text",{x:L.cx,y:L.cy+5,"text-anchor":"middle"},"わたし"));
   svg.appendChild(gE); svg.appendChild(gN); svg.appendChild(me);
-  $("mapNote").textContent = topics.length>L.nodes.length ? "話題が多いので、よく話した "+L.nodes.length+" こを出しています（全部で "+topics.length+" こ）。" : "丸の中の数字＝その話題できみが言った言葉の数。";
+  $("mapNote").textContent = topics.length>L.nodes.length ? "話題が多いので、よく話した "+L.nodes.length+" こを出しています（全部で "+topics.length+" こ）。" : "丸の中の数字＝その話題できみが言った言葉の数。まわりの言葉は、よく言った順に、入るぶんだけ出しています。";
   renderDetail(topics);
 }
 function renderDetail(topics){
@@ -424,19 +417,11 @@ function renderDetail(topics){
   var qs=t.quotes.slice(-8);
   box.innerHTML='<h3>'+esc(t.title)+'<span class="tag '+t.kind+'">'+kindName(t.kind)+'</span>'+(t.lit?'<span class="tag lit">🔥 火がついた</span>':'')+'</h3>'
     +'<div class="nums">きみの言葉 '+t.n+' こ／そのうち問い '+t.q+' こ／話した回数 '+t.rounds+' 回</div>'
+    +(t.words&&t.words.length?'<div class="nums">よく言った言葉：'+t.words.map(function(w,i){ var c=(t.wc&&t.wc[i])||1; return esc(w)+(c>1?'（'+c+'回）':''); }).join("、")+'</div>':'')
     +(qs.length?'<ul>'+qs.map(function(q){ return '<li>〈'+esc(q)+'〉</li>'; }).join("")+'</ul>'+(t.quotes.length>qs.length?'<div class="nums">（新しいほうから8こ）</div>':'')
-      :'<div class="nums" style="margin-top:6px">この話題では、まだ何も言っていません。小さいタネのままです。</div>')
+      :'<div class="nums" style="margin-top:6px">この話題では、まだ何も言っていません。小さい種のままです。</div>')
     +'<div class="row"><button class="btn small" id="btnPickSel" type="button">この話題を掘る</button></div>';
   $("btnPickSel").addEventListener("click",function(){ setPick(t.title); });
-}
-
-/* ---------- ワードクラウド ---------- */
-function renderCloud(){
-  var arr=C.cloudView(S), box=$("cloud");   // ならべ方と字の大きさは core.js（マイページのワードクラウドのカードと同じ）
-  if(!arr.length){ box.innerHTML='<span class="empty" style="padding:8px">（まだ空です）</span>'; return; }
-  box.innerHTML=arr.map(function(x){
-    return '<span class="w '+x.kind+'" style="font-size:'+x.fs+'px">'+esc(x.w)+(x.n>1?'<sup>'+x.n+'</sup>':'')+'</span>';
-  }).join(" ");
 }
 
 /* ---------- ③ えらぶ ---------- */
@@ -449,7 +434,7 @@ function setPick(title){
 function renderChips(topics){
   var box=$("chips"), names=topics.map(function(t){ return t.title; });
   var extra=Object.keys(S.proj).filter(function(k){ return names.indexOf(k)<0; });
-  if(!topics.length&&!extra.length){ box.innerHTML='<span class="hint" style="margin:0">地図に話題が入ると、ここにならびます。</span>'; }
+  if(!topics.length&&!extra.length){ box.innerHTML='<span class="hint" style="margin:0">ワードクラウドに話題が入ると、ここにならびます。</span>'; }
   else{
     box.innerHTML=topics.map(function(t){ return '<button type="button" class="chip '+t.kind+(t.lit?" lit":"")+(t.title===S.pick?" on":"")+'" data-t="'+esc(t.title)+'">'+esc(t.title)+'</button>'; }).join("")
       +extra.map(function(k){ return '<button type="button" class="chip'+(k===S.pick?" on":"")+'" data-t="'+esc(k)+'">'+esc(k)+'</button>'; }).join("");
@@ -550,7 +535,7 @@ function renderGoal(){
 /* ---------- 全体 ---------- */
 function render(){
   var topics=C.summarize(S);
-  renderMap(topics); renderCloud(); renderChips(topics); renderToi(); renderGoal();
+  renderMap(topics); renderChips(topics); renderToi(); renderGoal();
 }
 $("btnExport").addEventListener("click",function(){
   var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}), a=document.createElement("a");
