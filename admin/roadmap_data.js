@@ -17,6 +17,12 @@
  *     ことばの雲は訳さずワードクラウドとしたほうがわかりやすい」
  *   → 枠には「教師の立ち位置」ではなく「その時期の指導の中身」を書く。先生用のページでは「ワードクラウド」と書く。
  *
+ * 先生の直し（2026-12-28、つづき）：
+ *   「ロードマップは「種さがし」と漢字にするだけでいい　俺がせっかく植物に例えて流れを作ったのに、いまさらそこを変えるな
+ *     ページはSTEAM探求で」
+ *   → 探求・導入期の枠の名前は「種さがし」。種さがし → 種まきと水やり → 成果を見せる → 収穫 の流れは先生が作ったもの。枠の名前は変えない。
+ *     生徒のページ（tane/）は「STEAM探求」と呼ぶ。
+ *
  * ■ 形
  *   PHASES … 横軸（左から右へ、時間の順）。
  *   LANES  … 縦軸（上から）。
@@ -59,10 +65,10 @@
     { lane: "eigo", phase: "goal",  t: "最終発表", tSrc: "honnin", itemsSrc: "kari",
       items: ["英語でプレゼンする"], stages: [] },
 
-    /* ---- 探求（助走期・中間期・達成期の枠の名前と、達成期の中身は先生の言葉。ほかは仮） ---- */
+    /* ---- 探求（導入期・助走期・中間期・達成期の枠の名前と、達成期の中身は先生の言葉。ほかは仮） ---- */
     { lane: "tankyu", phase: "pre",   t: "探求理解", tSrc: "kari", itemsSrc: "kari",
-      items: ["先生がタネさがしを自分でやってみる", "AIと話すときの約束を確かめる"], stages: [] },
-    { lane: "tankyu", phase: "intro", t: "タネさがし", tSrc: "kari", itemsSrc: "kari",
+      items: ["先生がSTEAM探求を自分でやってみる", "AIと話すときの約束を確かめる"], stages: [] },
+    { lane: "tankyu", phase: "intro", t: "種さがし", tSrc: "honnin", itemsSrc: "kari",
       items: ["なぜ学ぶかを話す", "好きなことと関心のないことから", "ワードクラウドを作る"], stages: ["literacy", "english_ai", "enjoy", "tane_start"] },
     { lane: "tankyu", phase: "run",   t: "種まきと水やり", tSrc: "honnin", itemsSrc: "kari",
       items: ["ワードクラウドを見せ合う", "問いに育てる"], stages: ["share", "choose", "question", "inquire"] },

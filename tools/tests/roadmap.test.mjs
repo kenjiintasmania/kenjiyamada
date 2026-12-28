@@ -55,6 +55,21 @@ ok('「わたしのタネ」「話のタネ」は、ワードクラウドの解�
   assert.ok(!txt.includes('わたしのタネ'));
   assert.ok(!txt.includes('話のタネ'));
 });
+ok('探求の導入期の枠は「種さがし」（漢字。先生の言葉なので名前に仮のしるしは無い）。生徒のページは「STEAM探求」と呼ぶ（2026-12-28 先生の直し）', () => {
+  const b = R.boxAt('tankyu', 'intro');
+  assert.equal(b.t, '種さがし'); assert.equal(b.tSrc, 'honnin');
+  assert.deepEqual(R.BOXES.filter(x => x.lane === 'tankyu').map(x => x.t), ['探求理解', '種さがし', '種まきと水やり', '成果を見せる', '収穫']);
+  const boxes = JSON.stringify(R.BOXES);
+  assert.ok(!boxes.includes('タネさがし'));
+  assert.ok(!boxes.includes('ネタさがし'));
+  S.STAGES.forEach(st => (st.show || []).forEach(x => assert.ok(!/タネさがし/.test(x.t), x.t)));
+  assert.ok(S.STAGES.some(st => (st.show || []).some(x => x.t === 'STEAM探求' && /tane\/index\.html/.test(x.href))));
+  ['roadmap.html', 'steam.html'].forEach(f => {
+    const h = fs.readFileSync(path.join(ROOT, 'admin', f), 'utf8');
+    assert.ok(!h.includes('探求のタネさがし'), f);
+    assert.ok(h.includes('>STEAM探求</a>'), f);
+  });
+});
 ok('枠は 2本 × 5つの時期 に1つずつ。中の「やること」は1〜4行で、短い', () => {
   assert.equal(R.BOXES.length, 10);
   R.LANES.forEach(l => R.PHASES.forEach(p => assert.equal(R.BOXES.filter(b => b.lane === l.id && b.phase === p.id).length, 1, l.id + '/' + p.id)));
@@ -68,8 +83,8 @@ ok('先生の言葉でない所は「仮」と分かる（ぜんぶ先生の言�
   R.BOXES.forEach(b => { assert.ok(['honnin', 'kari'].includes(b.tSrc)); assert.ok(['honnin', 'kari'].includes(b.itemsSrc)); });
   assert.deepEqual(R.BOXES.filter(b => R.kariOf(b) === '').map(b => b.lane + '/' + b.phase), ['eigo/run', 'tankyu/goal']);
   assert.equal(R.BOXES.filter(b => b.lane === 'eigo' && R.kariOf(b) === '中身は仮').length, 4);
-  assert.deepEqual(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '中身は仮').map(b => b.phase), ['run', 'mid']);
-  assert.deepEqual(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '仮').map(b => b.phase), ['pre', 'intro']);
+  assert.deepEqual(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '中身は仮').map(b => b.phase), ['intro', 'run', 'mid']);
+  assert.deepEqual(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '仮').map(b => b.phase), ['pre']);
 });
 ok('枠の下の段は、ほんとうにある段。14段は、どれかの枠に1回は出る', () => {
   const used = new Set();
