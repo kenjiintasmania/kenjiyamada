@@ -317,6 +317,14 @@
   .steps small{display:block;font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
   .steps .kind{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:1px 9px;margin-bottom:3px;border:1px solid var(--line);color:var(--mute)}
   .steps .kind.k-strong{color:var(--accent);border-color:var(--accent)}
+  /* 灯の列：上に見出し「挑戦状況」、灯の下に「挑戦済み」「未挑戦」（2026-12-28・先生の依頼）。
+     見出しは灯の箱と同じ幅で右はしにそろえる（せまい画面でも、灯の真上に来る）。 */
+  .steps-h{display:flex;justify-content:flex-end;margin:12px 0 0;padding:0 17px}
+  .steps-h span{flex:none;width:58px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--mute);white-space:nowrap}
+  .steps-h + .steps{margin-top:4px}
+  .lampbox{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .lamp-t{font-size:11.5px;line-height:1.2;color:var(--mute);white-space:nowrap}
+  .lampbox.on .lamp-t{color:var(--ink);font-weight:700}
   .lamp{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--cell)}
   .lamp.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 0 4px rgba(245,179,1,.22),0 0 14px rgba(245,179,1,.7)}
   .plan-h{margin-top:22px}
@@ -407,7 +415,7 @@
 <script src="typing/send.js?v=1226a"></script>
 <script src="assets/entries.js?v=1228a"></script>
 <script src="shindan/core.js?v=1228a"></script>
-<script src="assets/topview.js?v=1228c"></script>
+<script src="assets/topview.js?v=1228d"></script>
 <script>
 /* 4つの表示：入口の表（assets/entries.js）から、えらばれた表示を描く（assets/topview.js）。
    えらんだ表示だけを端末におぼえる（top_view_v1）。学習の記録は読むだけで、ここからは書かない。

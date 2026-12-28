@@ -78,8 +78,14 @@
     o = o || {};
     return '<a class="chip" data-id="' + esc(e.id) + '" href="' + esc(o.href || e.href) + '"><span aria-hidden="true">' + esc(e.e) + '</span> ' + esc(o.t || e.t) + '</a>';
   }
+  /* 灯の列の言葉（2026-12-28・先生の依頼「未挑戦とか挑戦済みとかの方がまだ分かる」）。
+     列の上に見出し「挑戦状況」、ついた灯の下に「挑戦済み」、ついていない灯の下に「未挑戦」。
+     灯がつく条件は変えていない。数（何個中何個）は出さない。 */
+  var LAMP_HEAD = "挑戦状況", LAMP_ON = "挑戦済み", LAMP_OFF = "未挑戦";
+  function lampHead() { return '<div class="steps-h" aria-hidden="true"><span>' + LAMP_HEAD + '</span></div>'; }
   function lampHtml(on) {
-    return '<span class="lamp' + (on ? " on" : "") + '" role="img" aria-label="' + (on ? "灯がついた" : "これから") + '"></span>';
+    var t = on ? LAMP_ON : LAMP_OFF;
+    return '<span class="lampbox' + (on ? " on" : "") + '" role="img" aria-label="' + LAMP_HEAD + "：" + t + '"><span class="lamp' + (on ? " on" : "") + '" aria-hidden="true"></span><span class="lamp-t" aria-hidden="true">' + t + '</span></span>';
   }
   function myButtons(ctx) {
     return E.visible(hideOf(ctx)).filter(function (e) { return e.skill === "my"; }).map(function (e) {
@@ -126,7 +132,7 @@
   function top(ctx, view) {
     var v = pick(ctx, view);
     /* まずはここから：「この7日間」を出さないかわりに、ここに ひとこと を置く。 */
-    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>この5つを、上から順に。1つやるたびに、右の灯がつきます。点はつきません。</span></div>';
+    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>この5つを、上から順に。1つ挑戦するたびに、右の「挑戦状況」の灯がついて「挑戦済み」になります。点はつきません。</span></div>';
     if (v !== "main") return "";
     var list = E.visible(hideOf(ctx)), h = "";
     if (!hasAnyRecord(ctx)) {
@@ -198,14 +204,14 @@
   /* ---------- まずはここから ---------- */
   function start(ctx) {
     var hide = hideOf(ctx), n = 0;
-    var h = '<ol class="steps">';
+    var h = lampHead() + '<ol class="steps">';
     E.START.forEach(function (s) {
       var e = E.byId(s.id); if (!e || !E.shown(e, hide)) return;
       n++;
       h += '<li class="step"><a data-id="' + esc(e.id) + '" href="' + esc(s.href || e.href) + '"><span class="no">' + n + '</span>' +
         '<span class="tx"><b>' + esc(e.e + " " + s.t) + '</b><small>' + esc(s.d) + '</small></span>' + lampHtml(lamp(ctx, s.lamp)) + '</a></li>';
     });
-    h += '</ol><p class="v-note">5つとも灯がついたら、上の「メイン表示」や「難易度順」から、好きな所へ。</p>';
+    h += '</ol><p class="v-note">5つとも「挑戦済み」になったら、上の「メイン表示」や「難易度順」から、好きな所へ。</p>';
     h += '<div class="foot-row">' + shindanLink(ctx) + '</div>' + allList(ctx);
     return h;
   }
@@ -219,14 +225,14 @@
     h += '<div class="bars">' + bars.map(function (b) {
       return '<div class="bar-row"><span class="bn">' + esc(b.name) + '</span><span class="bt"><i style="width:' + Math.max(0, Math.min(100, Math.round(b.pct))) + '%"></i></span><span class="bl">' + esc(b.label) + '</span></div>';
     }).join("") + '</div>';
-    h += '<h2 class="sec-h plan-h"><b>📌 今週の3つ</b><span>上から順に。ひらいた所に灯がつきます</span></h2><ol class="steps">';
+    h += '<h2 class="sec-h plan-h"><b>📌 今週の3つ</b><span>上から順に。ひらいた所が「挑戦済み」になります</span></h2>' + lampHead() + '<ol class="steps">';
     items.forEach(function (it, i) {
       var e = E.byId(it.id) || { id: it.id, e: "" };
       h += '<li class="step"><a data-id="' + esc(e.id) + '" data-plan="' + esc(it.k) + '" href="' + esc(it.href) + '"><span class="no">' + (i + 1) + '</span>' +
         '<span class="tx"><em class="kind ' + (it.kind === "strong" ? "k-strong" : "k-grow") + '">' + (it.kind === "strong" ? "得意を1段上で" : "次にのびる所") + '</em>' +
         '<b>' + esc((e.e ? e.e + " " : "") + it.t) + '</b><small>' + esc(it.d) + '</small></span>' + lampHtml(!!seen[it.k]) + '</a></li>';
     });
-    h += '</ol><p class="v-note">週がかわると、灯は新しい週のぶんになります。出発点を見なおしたいときは、もう一度 診断を。</p>';
+    h += '</ol><p class="v-note">週がかわると、「挑戦状況」は新しい週のぶんになります。出発点を見なおしたいときは、もう一度 診断を。</p>';
     h += '<div class="foot-row">' + shindanLink(ctx) + '</div>' + allList(ctx);
     return h;
   }

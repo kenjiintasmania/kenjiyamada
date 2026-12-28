@@ -131,6 +131,19 @@ ok('灯：できた所だけつく。条件は そのページの記録から読
   const lit = (V.start(store({ bunki_v1: JSON.stringify({ c: { s1: 1 } }) })).match(/class="lamp on"/g) || []).length;
   assert.equal(lit, 1);
 });
+ok('灯の言葉：列の上に「挑戦状況」、ついた灯に「挑戦済み」、ついていない灯に「未挑戦」。数は出さない', () => {
+  const html = V.start(store({ bunki_v1: JSON.stringify({ c: { s1: 1 } }) }));
+  assert.ok(html.indexOf('挑戦状況') >= 0 && html.indexOf('挑戦状況') < html.indexOf('<ol class="steps">'), '見出しは列の上');
+  assert.equal((html.match(/class="lamp-t"[^>]*>挑戦済み</g) || []).length, 1);
+  assert.equal((html.match(/class="lamp-t"[^>]*>未挑戦</g) || []).length, 4);
+  assert.equal((html.match(/aria-label="挑戦状況：挑戦済み"/g) || []).length, 1);
+  assert.equal((html.match(/aria-label="挑戦状況：未挑戦"/g) || []).length, 4);
+  assert.ok(V.top(store({}), 'start').includes('挑戦済み'), '上の箱の説明も同じ言葉');
+  const text = html.replace(/<[^>]+>/g, ' ');
+  assert.ok(!/\d+\s*(個|こ|つ)?\s*(中|のうち|\/)\s*\d+/.test(text), '何個中何個 を出さない');
+  const plan = V.plan(store({ shindan_v1: RES }));
+  assert.ok(plan.includes('挑戦状況') && (plan.match(/class="lamp-t"[^>]*>未挑戦</g) || []).length === 3);
+});
 ok('おすすめ表示：4本の棒と、今週の3つ。ひらいた所に灯がつく', () => {
   const ctx = store({ shindan_v1: RES }), html = V.plan(ctx);
   assert.ok(html.includes('いまの出発点') && html.includes('今週の3つ') && html.includes('次にのびる所'));
