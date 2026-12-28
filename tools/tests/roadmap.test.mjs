@@ -41,7 +41,7 @@ ok('探求の助走期は 種まきと水やり、中間期は 成果を見せ�
   assert.equal(t('run').t, '種まきと水やり'); assert.equal(t('mid').t, '成果を見せる'); assert.equal(t('goal').t, '収穫');
   ['run', 'mid', 'goal'].forEach(ph => assert.equal(t(ph).tSrc, 'honnin'));
   assert.deepEqual(t('goal').items, ['スピーチ発表、論文投稿、地域貢献などの具体的な形にする']); assert.equal(t('goal').itemsSrc, 'honnin');
-  assert.ok(t('run').items.includes('問いに育てる'));
+  assert.deepEqual(t('run').items, ['企画書の第1案', 'ブラッシュアップして第2案', 'GOサイン']);   // 2026-12-28 企画書の段
 });
 ok('枠の名前に「伴走役」を使わない（教師はいつも伴走役。枠は指導の中身）。先生用のページは「ワードクラウド」と書く', () => {
   R.BOXES.forEach(b => assert.notEqual(b.t, '伴走役'));

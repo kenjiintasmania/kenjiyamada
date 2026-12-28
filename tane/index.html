@@ -17,11 +17,18 @@
      ・そこで初めて、つくる（実物）／つたえる（発表）／とどける（世界に発信）を、生徒が自分で決める。
    方針：減点しない。順位や人とのくらべは出さない。数は足すだけなので、ワードクラウドも道筋もへらない。
 
-   ★記録はこの端末の中だけ（tane_v1）。先生には送らない。ほかのページの記録は読まない・変えない。
+   ★記録はこの端末の中（tane_v1）。先生へ送るのは、4の企画書だけ（send.js・受け側 jigaku-44〜。学年＋番号で送る。名前は送らない）。
+     ワードクラウドの記録、問い、行き先のメモは送らない。ほかのページの記録は読まない・変えない。
    ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
    ★探究カルテ（aimode/mypage.html）は別の持ち物なので、さわっていない。ここからはリンクするだけ。
    ★2026-12-28：3と行き先のあいだに「4 えらんだ話題を、問いにする」を足した（問いを3つ書いて1つえらぶ。AIは答えを言わず、問いをしぼる質問だけ返す）。
      点はつけない。書かなくても5（行き先）に進める。問いは tane_v1 の proj[話題].toi に入る。マイページ（me/）は、この記録を読んで出すだけ。
+   ★2026-12-28（同じ日・先生の依頼）：4を「企画書を書く」に置きかえた。問いを書くらんは外したが、書いてあった問い（proj[話題].toi）は消していない（4に出すだけ）。
+     ・ワードクラウドのキーワードを2〜3こえらぶ → 「誰に向けて」「どういう内容を」「どんな手法で」「どれくらいのクオリティで」を書く
+       → アプリが1文につないで企画書（第1案）にする（AIは使わない）。マイページと、先生のページ（admin/kikaku.html）に出る。
+     ・第1案は決まりではない。企画書を付けた「AIに貼る文」でブラッシュアップし、らんを直して第2案として送る。案は全部残る。
+     ・GOサインは、先生が言葉や紙などで出す（アプリは判定しない。承認のボタンも、承認を返す仕組みも無い）。
+       生徒が自分で「GOをもらった」をおすと、5（行き先）が開く。前から行き先をえらんでいた端末は、そのまま5が見える。
 -->
 <style>
   :root{
@@ -123,17 +130,44 @@
   .goal .g3{font-size:12px;color:var(--green);font-weight:bold;display:block;margin-top:4px;min-height:1em}
   .goal.on{border-color:var(--fill);box-shadow:inset 0 0 0 1.5px var(--fill)}
 
-  /* ---- 問いに育てる ---- */
-  .toi{display:flex;gap:8px;align-items:center;margin-top:8px}
-  .toi label.pk{flex:0 0 auto;display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:bold;color:var(--mute);cursor:pointer;white-space:nowrap}
-  .toi label.pk input{width:18px;height:18px;margin:0}
-  .toi input.q,#toiFinal{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--cell);font-size:15px}
-  .toi.on input.q{border-color:var(--fill);box-shadow:inset 0 0 0 1px var(--fill)}
-  .toi .n{flex:0 0 auto;width:22px;text-align:center;font-weight:bold;color:var(--mute)}
-  @media(max-width:520px){ .toi{flex-wrap:wrap} .toi input.q{flex:1 1 calc(100% - 30px)} .toi label.pk{margin-left:30px} }
+  /* ---- 前に書いた問い・つないだ1文の見せ方 ---- */
   .toinow{font-size:15px;font-weight:bold;border-left:4px solid var(--gold);background:var(--cell);border-radius:0 4px 4px 0;padding:8px 11px;margin-top:12px;overflow-wrap:anywhere}
   .toinow small{display:block;font-size:12px;font-weight:normal;color:var(--mute)}
   h3.mini{font-size:14px;margin:16px 0 0}
+
+  /* ---- 企画書（2026-12-28） ---- */
+  ruby{ruby-align:center} rt{font-size:.55em;font-weight:normal}
+  .kkf{margin-top:12px}
+  .kkf>label,.kkf>.lab{display:block;font-size:13.5px;font-weight:bold;margin-bottom:4px}
+  .kkf>label .n,.kkf>.lab .n{color:var(--mute);margin-right:5px}
+  .kkf input.f{width:100%;border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--cell);font-size:15px}
+  .kkf input.f.need{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+  .kkpicked{font-size:13px;color:var(--mute);margin-top:8px}
+  .kkpicked b{color:var(--ink)}
+  .chip.word{font-weight:normal;font-size:13.5px}
+  .kkone{font-size:15px;font-weight:bold;border-left:4px solid var(--gold);background:var(--cell);border-radius:0 4px 4px 0;padding:8px 11px;margin-top:14px;overflow-wrap:anywhere}
+  .kkone small{display:block;font-size:12px;font-weight:normal;color:var(--mute)}
+  .kkdoc{border:1px solid var(--line);border-radius:4px;padding:11px 13px;margin-top:10px;background:var(--cell);overflow-wrap:anywhere}
+  .kkdoc h4{margin:0 0 4px;font-size:14.5px}
+  .kkdoc h4 small{font-weight:normal;color:var(--mute);margin-left:8px;font-size:12.5px}
+  .kkdoc .one{font-size:15px;font-weight:bold;margin:4px 0 6px}
+  .kkdoc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13.5px}
+  .kkdoc dt{color:var(--mute);white-space:nowrap}
+  .kkdoc dd{margin:0}
+  @media(max-width:520px){ .kkdoc dl{grid-template-columns:1fr} .kkdoc dd{margin-bottom:4px} }
+  .kkdoc .keys span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;margin:0 4px 3px 0;font-size:12.5px;font-weight:bold;background:var(--panel)}
+  .tag.go{background:var(--green-bg);color:var(--green);display:inline-block;font-size:11.5px;font-weight:bold;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+  details.kkold{margin-top:10px;font-size:13.5px}
+  details.kkold summary{cursor:pointer;font-weight:bold;color:var(--mute)}
+  .who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+  .who label{display:flex;gap:6px;align-items:center;color:var(--mute);font-weight:bold}
+  .who select,.who input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:var(--cell);color:var(--ink)}
+  .who input{width:5em}
+  .who .state{flex:1 1 220px;color:var(--mute)}
+  .who .state[data-s="ok"]{color:var(--green);font-weight:bold}
+  .who .state[data-s="ask"]{color:var(--amber);font-weight:bold}
+  .swap{margin:10px 0 0;padding:10px 12px;border-radius:5px;background:var(--amber-bg);color:var(--ink);font-size:14px}
+  .swap p{margin:0 0 8px}
 
   /* ---- 道筋 ---- */
   .path{display:flex;align-items:center;gap:0;margin:12px 0 4px}
@@ -212,7 +246,7 @@
     <textarea id="inRaw" placeholder="ここに、AIが出した【タネの記録】を貼り付ける"></textarea>
     <div class="row">
       <button class="btn" id="btnAdd" type="button" disabled>ワードクラウドに入れる</button>
-      <span class="hint" style="margin:0">記録はこの端末の中だけに残ります。先生には送りません。</span>
+      <span class="hint" style="margin:0">ワードクラウドの記録は、この端末の中だけに残ります。先生に送るのは、4の企画書だけです。</span>
     </div>
     <div id="addMsg"></div>
   </div>
@@ -244,25 +278,62 @@
     <div id="pickMsg"></div>
   </div>
 
-  <!-- ============ ④ 問いに育てる（2026-12-28） ============ -->
-  <div class="card hide" id="toiCard">
-    <h2><span class="no">4</span>えらんだ話題を、問いにする</h2>
-    <p class="sub" id="toiSub"></p>
-    <div id="toiRows"></div>
-    <p class="hint">書けたら、いちばん調べてみたい問いの「これにする」をおします。1つだけ書いてもOK。あとで変えられます。</p>
-    <div class="row">
-      <button class="btn" id="btnToiOpen" type="button" disabled>📋 コピーして、問いをしぼるAIを開く</button>
-      <button class="btn ghost" id="btnToiCopy" type="button" disabled>コピーだけ</button>
-      <span class="okmsg" id="toiMsg"></span>
+  <!-- ============ ④ 企画書を書く（2026-12-28 先生の依頼。「問いにする」と置きかえた。書いてあった問いは消していない） ============ -->
+  <div class="card" id="kkCard">
+    <h2><span class="no">4</span><span id="kkH">企画書を書く</span></h2>
+    <p class="sub" id="kkLead">ワードクラウドのキーワードを2〜3こえらんで、つなげてみます。それを、誰に向けて、どういう内容を、どんな手法で、どれくらいのクオリティで出すか。4つ書いて送ると、アプリが企画書にします。</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn ghost small" id="btnKkSample" type="button" aria-expanded="false" aria-controls="kkSample">見本を見る</button>
     </div>
-    <p class="hint">このAIは、問いの答えを言いません。きみの問いを書きなおすこともしません。自分で調べられる大きさにしぼるための質問だけをします。AIと話すときの約束は、1と同じです。</p>
-    <details id="toiDetails"><summary>AIに貼る文を見る</summary>
-      <textarea class="pt" id="toiText" readonly></textarea>
-    </details>
-    <h3 class="mini">AIと話して問いが変わったら、ここに書きなおす（書かなくてもOK）</h3>
-    <div class="toi"><input class="q" id="toiFinal" maxlength="60" placeholder="例：〜は、〜すると、どうなる？" autocomplete="off"></div>
-    <div id="toiNow"></div>
-    <p class="hint">問いに点はつきません。書かなくても、下の5に進めます。問いはこの端末の中だけに残ります。先生には送りません。</p>
+    <div id="kkSample" class="hide"></div>
+    <div id="kkToi"></div>
+    <div id="kkList"></div>
+
+    <h3 class="mini" id="kkFormH">第1案を書く</h3>
+    <p class="hint" id="kkFormNote"></p>
+    <div class="kkf">
+      <div class="lab" id="kkKeysLab"><span class="n">①</span>キーワードを2〜3こえらぶ</div>
+      <div class="chips" id="kkChips" role="group" aria-labelledby="kkKeysLab"></div>
+      <div class="free">
+        <input id="kkFree" maxlength="14" placeholder="上にない言葉を足すなら、ここに書く" autocomplete="off" aria-label="上にないキーワードを足す">
+        <button class="btn ghost" id="btnKkFree" type="button">足す</button>
+      </div>
+      <div class="kkpicked" id="kkPicked" aria-live="polite"></div>
+    </div>
+    <div id="kkFields"></div>
+    <div id="kkOne"></div>
+    <div class="who" id="kkWho">
+      <label>学年<select id="f_cls"><option value="">学年</option></select></label>
+      <label>番号<input id="f_num" inputmode="numeric" pattern="[0-9]*" placeholder="5" autocomplete="off"></label>
+      <span class="state" id="kkSend" aria-live="polite"></span>
+    </div>
+    <div class="swap hide" id="kkSwap" role="group" aria-label="番号が前とちがうとき">
+      <p id="kkSwapMsg"></p>
+      <button class="btn small" id="kkSame" type="button">同じ人です（番号を直した）</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnKkAdd" type="button">第1案として送る</button>
+      <span class="okmsg" id="kkMsg" aria-live="polite"></span>
+    </div>
+    <p class="hint">送ると、マイページと先生のページに出ます。企画書には、名前や連絡先を書きません。点はつきません。人とくらべることもしません。</p>
+
+    <div id="kkAfter" class="hide">
+      <h3 class="mini" id="kkBrushH">ブラッシュアップする</h3>
+      <p class="hint" id="kkBrushNote"></p>
+      <div class="row">
+        <button class="btn" id="btnKkOpen" type="button">📋 コピーして、ブラッシュアップ用のAIを開く</button>
+        <button class="btn ghost" id="btnKkCopy" type="button">コピーだけ</button>
+        <span class="okmsg" id="kkCopyMsg"></span>
+      </div>
+      <p class="hint">このAIは、企画書を書きなおしません。なおした文も出しません。きみが自分でねり直せるように、質問を1回に1つだけします。AIと話すときの約束は、1と同じです。</p>
+      <details id="kkDetails"><summary>AIに貼る文を見る</summary>
+        <textarea class="pt" id="kkText" readonly></textarea>
+      </details>
+      <h3 class="mini">GOサイン</h3>
+      <p class="hint" id="kkGoNote">企画書は、先生も見ています。先生から「これで行こう」とGOをもらったら、自分でおします。おすと、下に「5 どこへ持っていくか」が開きます。</p>
+      <div class="row" id="kkGoRow"><button class="btn" id="btnKkGo" type="button">GOをもらった</button></div>
+      <div id="kkGo"></div>
+    </div>
   </div>
 
   <!-- ============ ⑤ ゴール ============ -->
@@ -289,9 +360,13 @@
         <li>「ヒント」や番号だけの返事、「テーマを変える」「休憩する」のように進み方をえらんだだけの返事は、言葉の数に入れません。休憩のときのキーワードはAIがえらぶので、記録にも数にも入れません。</li>
         <li>「火がついた」＝1回の対話の中で、その話題について3回以上しゃべった。一度つくと消えません。</li>
         <li>「問い」＝言葉に「？」か「なぜ・どうして・なんで・どうやって」が入っている数。</li>
-        <li>4の問いは、書いた文をそのまま端末に残すだけです。数えません。点もつけません。4のAIは、問いの答えも、しぼった問いの文も出さず、質問だけをします。4を書かなくても5に進めます。</li>
+        <li>4の企画書は、えらんだキーワードと4つのらんを、アプリが決まった形で1文につなぐだけです（AIは使いません）。数えません。点もつけません。案は、送るたびに第1案、第2案…と足していき、前の案は消えません。</li>
+        <li>4のAIは、企画書を書きなおさず、なおした文も出さず、質問だけをします。</li>
+        <li>GOサインは、先生が言葉や紙などで出します。アプリは判定しません。「GOをもらった」は生徒が自分でおし、おした日が先生のページに出ます。</li>
+        <li>前に4で書いた問いは、消していません。4に出ます。</li>
         <li>数は足していくだけなので、丸も言葉も小さくなりません。順位や、人とくらべる表示はありません。</li>
-        <li>記録はこの端末の中だけです。先生には送りません。</li>
+        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日、GOをもらった日）だけです。学年と番号で送ります。名前は送りません。</li>
+        <li>ワードクラウドの記録（AIと話した言葉）、問い、5のメモは、この端末の中だけです。先生には送りません。</li>
       </ul>
       <div class="row">
         <button class="btn ghost small" id="btnExport" type="button">記録を書き出す</button>
@@ -306,7 +381,9 @@
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="core.js?v=1228w"></script>
+<script src="../assets/ruby.js?v=1228r"></script>
+<script src="core.js?v=1228k"></script>
+<script src="send.js?v=1228k"></script>
 <script>
 (function(){
 "use strict";
@@ -316,7 +393,7 @@ var $=function(id){ return document.getElementById(id); };
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 
 /* ---------- 記録（この端末の中だけ） ---------- */
-function blank(){ return { likes:[], sessions:[], pending:null, pick:"", proj:{} }; }
+function blank(){ return { likes:[], sessions:[], pending:null, pick:"", proj:{}, kikaku:{ drafts:[], go:null, form:{} } }; }
 function load(){
   if(MIHON) return fill(C.demoState());
   try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.sessions)) return fill(s); }catch(e){}
@@ -428,8 +505,12 @@ function renderDetail(topics){
 function setPick(title){
   title=C.cleanTitle(title); if(!title) return;
   S.pick=title; if(!S.proj[title]) S.proj[title]={ goal:"", steps:{} };
+  /* まだ第1案を書いていないうちは、えらんだ話題を、企画書のキーワードに入れておく（外せる）。 */
+  var k=C.kkOf(S);
+  if(!k.drafts.length&&k.form.keys.length<C.RULES.kkKeysMax&&!k.form.keys.some(function(x){ return C.sameTitle(x,title); })){
+    k.form.keys.push(title); S.kikaku=k; kkFormLoad(); }
   save(); render();
-  $("toiCard").scrollIntoView({behavior:"smooth",block:"start"});
+  $("kkCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderChips(topics){
   var box=$("chips"), names=topics.map(function(t){ return t.title; });
@@ -445,64 +526,169 @@ function renderChips(topics){
 $("btnFree").addEventListener("click",function(){ var v=$("freeTopic").value; if(C.cleanTitle(v)){ $("freeTopic").value=""; setPick(v); } else $("freeTopic").focus(); });
 $("freeTopic").addEventListener("keydown",function(e){ if(e.key==="Enter") $("btnFree").click(); });
 
-/* ---------- ④ 問いに育てる（2026-12-28） ----------
-   問いを3つ書いて、1つえらぶ。数えない。点もつけない。書かなくても5に進める。
-   打っている途中で入力らんを作りなおすと字が消えるので、らんは話題が変わったときだけ作りなおす。 */
-var toiFor=null;
+/* ---------- ④ 企画書を書く（2026-12-28 先生の依頼） ----------
+   キーワード2〜3こ ＋ 4つのらん → アプリが1文につなぐ → 第1案。第2案からは、前の案が入った状態で開き、直して送る。案は足すだけ。
+   点はつけない。くらべない。GO はアプリが判定しない（先生が言葉や紙などで出し、生徒が自分で「GOをもらった」をおす）。
+   打っている途中で入力らんを作りなおすと字が消えるので、らんは最初に1回だけ作る。 */
+var R=window.Ruby||{ html:esc, plain:function(t){ return String(t); } };
+var KK_NUM=["②","③","④","⑤"];
+function kk(){ return C.kkOf(S); }
 function curProj(){ return S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}}); }
-function toiSave(t){ curProj().toi={ qs:t.qs, pick:t.pick, final:t.final }; save(); }
-function toiRead(){   // 画面のらん → 記録の形
-  var qs=[], pick=-1, i;
-  for(i=0;i<C.RULES.toiN;i++){ qs.push(C.cleanToi($("toiQ"+i).value)); if($("toiR"+i).checked&&qs[i]) pick=i; }
-  return { qs:qs, pick:pick, final:C.cleanToi($("toiFinal").value) };
+function kkDocHtml(d, opt){   // 企画書1つぶん
+  opt=opt||{};
+  return '<div class="kkdoc"><h4>'+(opt.title?esc(opt.title):'第'+d.no+'案')+(d.ts?'<small>'+esc(C.kkDate(d.ts))+'</small>':'')+(opt.go?'<span class="tag go">GOをもらった案</span>':'')+'</h4>'
+    +'<div class="keys">'+d.keys.map(function(w){ return '<span>'+esc(w)+'</span>'; }).join("")+'</div>'
+    +'<div class="one">'+esc(d.text)+'</div>'
+    +'<dl>'+C.KK_FIELDS.map(function(f){ return '<dt>'+R.html(f.ruby)+'</dt><dd>'+esc(d[f.id])+'</dd>'; }).join("")+'</dl></div>';
 }
-function toiStatus(){  // らんは作りなおさず、まわりの表示だけ合わせる
-  var t=C.toiOf(curProj()), i, any=t.qs.some(Boolean)||!!t.final, now=C.toiNow(curProj());
-  for(i=0;i<C.RULES.toiN;i++){
-    $("toiR"+i).disabled=!t.qs[i]; $("toiR"+i).checked=(t.pick===i);
-    $("toiRow"+i).classList.toggle("on",t.pick===i);
+/* らんを作る（1回だけ） */
+(function(){
+  $("kkH").innerHTML=R.html("｜企画書《きかくしょ》を｜書《か》く");
+  $("kkLead").innerHTML=R.html("ワードクラウドのキーワードを2〜3こえらんで、つなげてみます。それを、｜誰《だれ》に｜向《む》けて、どういう｜内容《ないよう》を、どんな｜手法《しゅほう》で、どれくらいのクオリティで出すか。4つ書いて送ると、アプリが｜企画書《きかくしょ》にします。");
+  $("kkFields").innerHTML=C.KK_FIELDS.map(function(f,i){
+    return '<div class="kkf"><label for="kk_'+f.id+'"><span class="n">'+KK_NUM[i]+'</span>'+R.html(f.ruby)+'</label>'
+      +'<input class="f" id="kk_'+f.id+'" maxlength="'+f.max+'" placeholder="'+esc(f.ph)+'" autocomplete="off"></div>'; }).join("");
+  C.KK_FIELDS.forEach(function(f){ $("kk_"+f.id).addEventListener("input",function(){ this.classList.remove("need"); kkFormSave(); kkStatus(); }); });
+})();
+var kkKeysNow=[];
+function kkFormRead(){ var f={ keys:kkKeysNow.slice() }; C.KK_FIELDS.forEach(function(d){ f[d.id]=$("kk_"+d.id).value; }); return f; }
+function kkFormSave(){ var k=kk(); k.form=C.kkForm(kkFormRead()); S.kikaku=k; save(); }
+function kkFormLoad(){   // 記録 → らん（最初と、案を送ったあと、記録を消したあとだけ）
+  var f=kk().form; kkKeysNow=f.keys.slice();
+  C.KK_FIELDS.forEach(function(d){ $("kk_"+d.id).value=f[d.id]; $("kk_"+d.id).classList.remove("need"); });
+}
+function kkMsg(msg,keepIt){ $("kkMsg").textContent=msg; if(!keepIt) setTimeout(function(){ if($("kkMsg").textContent===msg) $("kkMsg").textContent=""; },6000); }
+function kkToggleKey(w){
+  w=C.cleanTitle(w); if(!w) return;
+  var i=-1; kkKeysNow.forEach(function(x,j){ if(C.sameTitle(x,w)) i=j; });
+  if(i>=0) kkKeysNow.splice(i,1);
+  else if(kkKeysNow.length>=C.RULES.kkKeysMax){ kkMsg("キーワードは"+C.RULES.kkKeysMax+"こまでです。どれかを外してから、えらびます"); return; }
+  else kkKeysNow.push(w);
+  kkFormSave(); renderKkChips(); kkStatus();
+}
+function renderKkChips(){
+  var ch=C.kkChoices(C.summarize(S),S), box=$("kkChips"), on=function(w){ return kkKeysNow.some(function(x){ return C.sameTitle(x,w); }); };
+  var known=ch.topics.map(function(t){ return t.w; }).concat(ch.words.map(function(t){ return t.w; }));
+  var mine=kkKeysNow.filter(function(w){ return !known.some(function(x){ return C.sameTitle(x,w); }); });   // 自分で足した言葉
+  var h=ch.topics.map(function(t){ return '<button type="button" class="chip '+t.kind+(t.lit?" lit":"")+(on(t.w)?" on":"")+'" aria-pressed="'+(on(t.w)?"true":"false")+'" data-k="'+esc(t.w)+'">'+esc(t.w)+'</button>'; }).join("")
+    +ch.words.map(function(t){ return '<button type="button" class="chip word'+(on(t.w)?" on":"")+'" aria-pressed="'+(on(t.w)?"true":"false")+'" data-k="'+esc(t.w)+'">'+esc(t.w)+'</button>'; }).join("")
+    +mine.map(function(w){ return '<button type="button" class="chip on" aria-pressed="true" data-k="'+esc(w)+'">'+esc(w)+'</button>'; }).join("");
+  box.innerHTML=h||'<span class="hint" style="margin:0">ワードクラウドに話題が入ると、ここに話題と、きみが言った言葉がならびます。まだ無いときは、下のらんから言葉を足せます。</span>';
+  Array.prototype.forEach.call(box.querySelectorAll(".chip"),function(b){ b.addEventListener("click",function(){ kkToggleKey(b.getAttribute("data-k")); }); });
+  $("kkPicked").innerHTML = kkKeysNow.length
+    ? 'えらんだキーワード（'+kkKeysNow.length+'こ）：<b>'+kkKeysNow.map(esc).join("　×　")+'</b>'+(kkKeysNow.length<C.RULES.kkKeysMin?'　あと'+(C.RULES.kkKeysMin-kkKeysNow.length)+'こ、えらびます':'')
+    : 'まだえらんでいません。太い字の丸は話題、細い字の丸はきみが言った言葉です。おすとえらべます（もう一度おすと外れます）。';
+}
+$("btnKkFree").addEventListener("click",function(){ var v=C.cleanTitle($("kkFree").value); if(!v){ $("kkFree").focus(); return; }
+  if(kkKeysNow.some(function(x){ return C.sameTitle(x,v); })){ $("kkFree").value=""; return; }
+  var n=kkKeysNow.length; kkToggleKey(v); if(kkKeysNow.length>n) $("kkFree").value=""; });
+$("kkFree").addEventListener("keydown",function(e){ if(e.key==="Enter") $("btnKkFree").click(); });
+/* らんは作りなおさず、まわりの表示だけ合わせる */
+function kkStatus(){
+  var k=kk(), n=k.drafts.length, f=C.kkForm(kkFormRead()), one=C.kkJoin(f), last=n?k.drafts[n-1]:null;
+  $("kkOne").innerHTML = one ? '<div class="kkone"><small>アプリがつないだ1文（第'+(n+1)+'案）</small>'+esc(one)+'</div>' : "";
+  $("btnKkAdd").textContent="第"+(n+1)+"案として送る";
+  $("kkFormH").innerHTML=R.html("｜第《だい》"+(n+1)+"｜案《あん》を｜書《か》く")+(k.go?'（GOのあとで直したいとき）':'');
+  $("kkFormNote").textContent = !n ? "上手に書かなくてOK。第1案は、決まりではありません。あとでねり直して、第2案、第3案を送れます。"
+    : "下のらんには、第"+n+"案を入れてあります。変えたい所だけ直して送ると、第"+(n+1)+"案になります。第"+n+"案は消えません。";
+  $("kkAfter").classList.toggle("hide",!n);
+  if(last){
+    $("kkBrushH").innerHTML=R.html("ブラッシュアップする（｜第《だい》"+(n+1)+"｜案《あん》に｜向《む》けて）");
+    $("kkBrushNote").textContent="第"+n+"案は、そのまま決まりではありません。企画書を付けた文をAIに貼って、質問に答えながら、ねり直します。変えたい所が見つかったら、上のらんを直して、第"+(n+1)+"案として送ります。";
+    $("kkText").value=C.kkPrompt(last);
   }
-  $("btnToiOpen").disabled=!any; $("btnToiCopy").disabled=!any;
-  $("toiText").value = any ? C.toiPrompt(S.pick,curProj()) : "（上に問いを1つ書くと、ここに文が出ます）";
-  $("toiNow").innerHTML = now ? '<div class="toinow"><small>いまの問い'+(t.final?"（書きなおした問い）":"（えらんだ問い）")+'</small>'+esc(now)+'</div>' : "";
-  var gt=$("goalToi"); if(gt) gt.innerHTML = now ? '<div class="toinow" style="margin:0 0 12px"><small>いまの問い</small>'+esc(now)+'</div>' : "";
+  $("kkGoRow").classList.toggle("hide",!!k.go);
+  $("kkGo").innerHTML = k.go ? '<div class="good">第'+k.go.no+'案で、GOをもらいました（'+esc(C.kkDate(k.go.ts))+'）。下の5で、どこへ持っていくかを決めます。</div>' : "";
 }
-function renderToi(){
-  var card=$("toiCard"); if(!S.pick){ card.classList.add("hide"); toiFor=null; return; }
-  card.classList.remove("hide");
-  if(toiFor!==S.pick){
-    var t=C.toiOf(curProj()), h="", i;
-    for(i=0;i<C.RULES.toiN;i++)
-      h+='<div class="toi" id="toiRow'+i+'"><span class="n">'+(i+1)+'</span>'
-        +'<input class="q" id="toiQ'+i+'" maxlength="'+C.RULES.toiMax+'" autocomplete="off" placeholder="'+["例：なぜ〜なの？","例：〜したら、どうなる？","例：〜と〜は、どこがちがう？"][i%3]+'" value="'+esc(t.qs[i])+'">'
-        +'<label class="pk"><input type="radio" name="toiPick" id="toiR'+i+'"> これにする</label></div>';
-    $("toiRows").innerHTML=h; $("toiFinal").value=t.final; $("toiMsg").textContent=""; $("toiDetails").open=false;
-    $("toiSub").textContent="「"+S.pick+"」について、知りたいこと・ためしてみたいことを、問いの形で"+C.RULES.toiN+"つ書きます。上手に書かなくてOK。「？」で終わる文にするだけです。";
-    for(i=0;i<C.RULES.toiN;i++){
-      $("toiQ"+i).addEventListener("input",function(){ toiSave(toiRead()); toiStatus(); });
-      $("toiR"+i).addEventListener("change",function(){ toiSave(toiRead()); toiStatus(); });
-    }
-    toiFor=S.pick;
+function renderKk(){
+  var k=kk(), n=k.drafts.length, now=S.pick?C.toiNow(curProj()):"";
+  $("kkToi").innerHTML = now ? '<div class="toinow"><small>前に書いた問い（「'+esc(S.pick)+'」）。企画書の材料に使えます</small>'+esc(now)+'</div>' : "";
+  var h="";
+  if(n){
+    var last=k.drafts[n-1], older=k.drafts.slice(0,n-1).reverse();
+    h='<h3 class="mini">'+R.html("きみの｜企画書《きかくしょ》")+'（第1案〜第'+n+'案）</h3>'+kkDocHtml(last,{go:k.go&&k.go.no===last.no});
+    if(older.length) h+='<details class="kkold"><summary>前の案を見る（'+older.length+'つ）</summary>'+older.map(function(d){ return kkDocHtml(d,{go:k.go&&k.go.no===d.no}); }).join("")+'</details>';
   }
-  toiStatus();
+  $("kkList").innerHTML=h;
+  renderKkChips(); kkStatus(); kkSwapBox();
+  if(window.TaneSend) TaneSend.note();
 }
-$("toiFinal").addEventListener("input",function(){ if(!S.pick) return; toiSave(toiRead()); toiStatus(); });
-function toiFlash(msg){ $("toiMsg").textContent=msg; setTimeout(function(){ if($("toiMsg").textContent===msg) $("toiMsg").textContent=""; },4000); }
-$("btnToiOpen").addEventListener("click",function(){
-  var p=C.toiPrompt(S.pick,curProj()); if(!p) return;
+$("btnKkSample").addEventListener("click",function(){
+  var box=$("kkSample"), open=box.classList.contains("hide");
+  if(open&&!box.innerHTML) box.innerHTML=kkDocHtml(C.kkSample(),{title:"見本（第1案）"})
+    +'<p class="hint">見本は、「ゲーム」「仕事」「小学生」の3つをつなげた企画書です。だれの役に立つのか。そのクオリティまで届くのか。GOが出るのは、そこまで見えている企画書です。</p>';
+  box.classList.toggle("hide",!open); this.setAttribute("aria-expanded",open?"true":"false"); this.textContent=open?"見本をとじる":"見本を見る";
+});
+$("btnKkAdd").addEventListener("click",function(){
+  var r=C.kkAdd(S,kkFormRead(),Date.now());
+  if(!r.ok){
+    if(r.why==="keys"){ kkMsg("キーワードを"+C.RULES.kkKeysMin+"こ以上えらんでから、送ります"); $("kkChips").scrollIntoView({behavior:"smooth",block:"center"}); }
+    else if(r.why==="same") kkMsg("第"+kk().drafts.length+"案と同じ内容です。どこかを直してから送ります");
+    else if(r.why==="full") kkMsg("案は第"+C.RULES.kkDrafts+"案までです");
+    else { var el=$("kk_"+r.why); if(el){ el.classList.add("need"); el.focus(); } kkMsg("「"+C.KK_FIELDS.filter(function(f){ return f.id===r.why; })[0].label+"」がまだ空です"); }
+    return;
+  }
+  save(); kkFormLoad(); render();
+  kkMsg("第"+r.draft.no+"案を作りました。マイページにも出ます ✓");
+  $("kkList").scrollIntoView({behavior:"smooth",block:"start"});
+  if(window.TaneSend) TaneSend.flush();
+});
+function kkCopyFlash(msg){ $("kkCopyMsg").textContent=msg; setTimeout(function(){ if($("kkCopyMsg").textContent===msg) $("kkCopyMsg").textContent=""; },4000); }
+function kkLastPrompt(){ var k=kk(); return k.drafts.length?C.kkPrompt(k.drafts[k.drafts.length-1]):""; }
+$("btnKkOpen").addEventListener("click",function(){
+  var p=kkLastPrompt(); if(!p) return;
   try{ window.open(AI_URL,"_blank","noopener"); }catch(e){}
-  copyText(p).then(function(){ toiFlash("コピーしました → 開いたAIに貼り付け（Ctrl+V）"); },function(){ toiFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("toiDetails").open=true; });
+  copyText(p).then(function(){ kkCopyFlash("コピーしました → 開いたAIに貼り付け（Ctrl+V）"); },function(){ kkCopyFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("kkDetails").open=true; });
 });
-$("btnToiCopy").addEventListener("click",function(){
-  var p=C.toiPrompt(S.pick,curProj()); if(!p) return;
-  copyText(p).then(function(){ toiFlash("コピーしました ✓"); },function(){ toiFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("toiDetails").open=true; });
+$("btnKkCopy").addEventListener("click",function(){
+  var p=kkLastPrompt(); if(!p) return;
+  copyText(p).then(function(){ kkCopyFlash("コピーしました ✓"); },function(){ kkCopyFlash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("kkDetails").open=true; });
 });
+/* GOサイン：アプリは判定しない。生徒が自分でおす。おした日が、先生のページに出る。 */
+$("btnKkGo").addEventListener("click",function(){
+  var k=kk(); if(!k.drafts.length||k.go) return;
+  if(!confirm("先生から、第"+k.drafts.length+"案にGOをもらいましたか？\nおすと、GOをもらった日が先生のページに出ます。あとから取り消せません。")) return;
+  if(!C.kkSetGo(S,Date.now())) return;
+  if(!S.pick){ var w=kk().drafts[kk().go.no-1].keys[0]; S.pick=w; if(!S.proj[w]) S.proj[w]={ goal:"", steps:{} }; }   // 行き先は、話題ごとに持つ。まだえらんでいなければ、1つめのキーワードで開く
+  save(); render();
+  $("goalCard").scrollIntoView({behavior:"smooth",block:"start"});
+  if(window.TaneSend) TaneSend.flush();
+});
+/* 学年・番号：ほかのページと同じ保存キー（mado_year・mado_num）。入れたらすぐ、たまっている企画書を先生へ送る。 */
+function kkLabel(w){ var a=String(w).split("/"); return (/^\d+$/.test(a[0])?a[0]+"年":a[0])+(a[1]||"")+"番"; }
+function kkSwapBox(){
+  var box=$("kkSwap"), x=(!MIHON&&window.TaneSend)?TaneSend.other():null;
+  box.classList.toggle("hide",!x);
+  if(x) $("kkSwapMsg").textContent="この端末の企画書は、"+kkLabel(x.owner)+"の人が書いたものです。いま入っているのは "+kkLabel(x.who)+" です。番号を直しただけなら、下のボタンをおすと送れます。ちがう人のときは、送りません。";
+}
+(function(){
+  var fc=$("f_cls"), fn=$("f_num"), t=null;
+  if(MIHON||(window.SITE&&SITE.isTrial)){ fc.disabled=true; fn.disabled=true; }
+  function han(x){ return String(x||"").replace(/[０-９]/g,function(d){ return String.fromCharCode(d.charCodeAt(0)-65248); }).replace(/[^0-9]/g,""); }
+  function get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+  function set(k,v){ if(MIHON) return; try{ localStorage.setItem(k,v); }catch(e){} }
+  function go(){ kkSwapBox(); clearTimeout(t); t=setTimeout(function(){ if(window.TaneSend){ TaneSend.note(); TaneSend.flush(); } },700); }
+  var list=(window.SITE&&SITE.classes&&SITE.classes.length)?SITE.classes:((window.SCHOOL&&SCHOOL.classes&&SCHOOL.classes.length)?SCHOOL.classes:["1","2","3"]);
+  list.forEach(function(v){ var o=document.createElement("option"); o.value=String(v); o.textContent=/^\d+$/.test(String(v))?v+"年":String(v); fc.appendChild(o); });
+  fc.value=get("mado_year"); if(fc.value!==get("mado_year")) fc.value="";
+  fn.value=han(get("mado_num"));
+  /* 番号は、打っているとちゅうでは保存も送信もしない。らんから出たとき（change）に保存して送る。 */
+  fc.addEventListener("change",function(){ set("mado_year",fc.value); go(); });
+  fn.addEventListener("input",function(){ fn.value=han(fn.value); });
+  function keep(){ fn.value=han(fn.value); if(get("mado_num")!==fn.value){ set("mado_num",fn.value); go(); } }
+  fn.addEventListener("change",keep); fn.addEventListener("blur",keep);
+  $("kkSame").addEventListener("click",function(){ if(window.TaneSend) TaneSend.same(); kkSwapBox(); if(window.TaneSend) TaneSend.note(); });
+})();
 
 /* ---------- ⑤ 行き先と道筋 ---------- */
 function renderGoal(){
-  var card=$("goalCard"); if(!S.pick){ card.classList.add("hide"); return; }
+  /* 5は、GOをもらったあとに開く。前から行き先をえらんでいた端末は、そのまま見える（進んだ分をかくさない）。 */
+  var card=$("goalCard"), k=kk(), had=!!(S.pick&&S.proj[S.pick]&&S.proj[S.pick].goal);
+  if(!S.pick||!(k.go||had)){ card.classList.add("hide"); return; }
   card.classList.remove("hide");
   var proj=S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}});
+  var gd=k.go?k.drafts[k.go.no-1]:null;
+  $("goalToi").innerHTML = gd ? '<div class="toinow" style="margin:0 0 12px"><small>GOをもらった企画書（第'+gd.no+'案）</small>'+esc(gd.text)+'</div>' : "";
   $("goalSub").textContent="「"+S.pick+"」を、どの形にしたいですか。つくる・つたえる・とどける のどれでもOK。とちゅうで変えても、進んだ分は残ります。";
   $("goals").innerHTML=C.GOALS.map(function(g){
     var pr=C.progress(proj,g.id);
@@ -535,7 +721,7 @@ function renderGoal(){
 /* ---------- 全体 ---------- */
 function render(){
   var topics=C.summarize(S);
-  renderMap(topics); renderChips(topics); renderToi(); renderGoal();
+  renderMap(topics); renderChips(topics); renderKk(); renderGoal();
 }
 $("btnExport").addEventListener("click",function(){
   var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}), a=document.createElement("a");
@@ -544,11 +730,13 @@ $("btnExport").addEventListener("click",function(){
 $("btnWipe").addEventListener("click",function(){
   if(MIHON) return;
   if(confirm("この端末の「STEAM探求」の記録を全部消します。もとにもどせません。消しますか？")){
-    try{ localStorage.removeItem(KEY); }catch(e){} S=blank(); selected=""; toiFor=null; [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
+    try{ localStorage.removeItem(KEY); }catch(e){} if(window.TaneSend) TaneSend.forget(); S=blank(); selected=""; kkFormLoad(); [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
 });
 window.addEventListener("resize",function(){ var n=$("mapBox").clientWidth<560; if(mapNarrow!==null&&n!==mapNarrow) render(); });
 if(MIHON){ $("mihon").classList.remove("hide"); $("lnkMihon").textContent="見本をとじる"; $("lnkMihon").setAttribute("href","index.html"); selected="アリの行列"; }
+kkFormLoad();
 render();
+if(window.TaneSend&&!MIHON) setTimeout(function(){ TaneSend.flush(); },900);
 })();
 </script>
 </body>

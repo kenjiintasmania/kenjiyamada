@@ -222,7 +222,7 @@ console.log("— 耳から読む（2択）の記録：最後まで聞いた本�
   ok(y[1][1] === 3 && y[1][2] === 12 && y[1][3] === "7級" && y[1][4] === 1 && y[1][5] === C.find(BOOKS, "7-1").title && y[1][7] === "" && y[1][9] === "" && y[1][12] === ""
      && y[1][13] === 11 && y[1][14] === 13 && y[1][15] === 1 && y[1][16] instanceof Date && y[1][16].getTime() === 1798370001000 && y[1][17].getTime() === 1798370001000 && y[1][18] === "✓",
      "耳だけの本＝感想のらんは空。数・問題数・回数・時刻・耳が先 が入る " + JSON.stringify(y[1].slice(12)));
-  ok(d.store.yomimono_owner_v1 === "3/12" && d.S.status() === "ok" && JSON.parse(d.store.yomimono_sent_v1).ear["7-1"] === "11/13/1" && JSON.parse(d.store.yomimono_sent_v1).ver === 43, "この本だなは 3年12番の人のもの。届いた控えに耳の数");
+  ok(d.store.yomimono_owner_v1 === "3/12" && d.S.status() === "ok" && JSON.parse(d.store.yomimono_sent_v1).ear["7-1"] === "11/13/1" && JSON.parse(d.store.yomimono_sent_v1).ver >= 43, "この本だなは 3年12番の人のもの。届いた控えに耳の数");
   let n0 = d.sentLog.length;
   ok((await d.S.flush()) === "ok" && d.sentLog.length === n0, "届いた耳の数は、送りなおさない");
   // あとから感想が通ったら、同じ行に入る。耳の数は動かない

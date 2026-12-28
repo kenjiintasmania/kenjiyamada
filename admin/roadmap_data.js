@@ -23,6 +23,11 @@
  *   → 探求・導入期の枠の名前は「種さがし」。種さがし → 種まきと水やり → 成果を見せる → 収穫 の流れは先生が作ったもの。枠の名前は変えない。
  *     生徒のページ（tane/）は「STEAM探求」と呼ぶ。
  *
+ * 先生の依頼（2026-12-28、企画書の段）：
+ *   「その第一案を送信したとて、本人も担任もそのまま「採用」とするわけではなく、そこからブラッシュアップする…」
+ *   「何らかの方法で本人にGOサインを出せばいい　やり方を強制しないほうがいい　…システムとしての承認は却下」
+ *   → 探求・助走期「種まきと水やり」の中を、「企画書の第1案」「ブラッシュアップして第2案」「GOサイン」にした。枠の名前は変えていない。
+ *
  * ■ 形
  *   PHASES … 横軸（左から右へ、時間の順）。
  *   LANES  … 縦軸（上から）。
@@ -71,7 +76,7 @@
     { lane: "tankyu", phase: "intro", t: "種さがし", tSrc: "honnin", itemsSrc: "kari",
       items: ["なぜ学ぶかを話す", "好きなことと関心のないことから", "ワードクラウドを作る"], stages: ["literacy", "english_ai", "enjoy", "tane_start"] },
     { lane: "tankyu", phase: "run",   t: "種まきと水やり", tSrc: "honnin", itemsSrc: "kari",
-      items: ["ワードクラウドを見せ合う", "問いに育てる"], stages: ["share", "choose", "question", "inquire"] },
+      items: ["企画書の第1案", "ブラッシュアップして第2案", "GOサイン"], stages: ["share", "choose", "question", "inquire"] },
     { lane: "tankyu", phase: "mid",   t: "成果を見せる", tSrc: "honnin", itemsSrc: "kari",
       items: ["問いと途中の形を見せる", "日本語でよい"], stages: ["midterm"] },
     { lane: "tankyu", phase: "goal",  t: "収穫", tSrc: "honnin", itemsSrc: "honnin",

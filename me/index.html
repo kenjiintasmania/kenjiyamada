@@ -209,6 +209,11 @@
   /* 画面いっぱい（見せ合い用）。ほかのカードはかくれる。字は大きくする */
   #taneCard.big{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;margin:0;border:none;border-radius:0;box-shadow:none;overflow:auto;padding:16px 20px 40px;--tk:1.9}
   #taneCard h2{margin-bottom:2px}
+  .kkrow .h2{font-size:14.5px}
+  .kkrow dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+  .kkrow dt{color:var(--k-mute,#7a7363);white-space:nowrap}
+  .kkrow dd{margin:0;overflow-wrap:anywhere}
+  .kkrow .gotag{display:inline-block;background:#e7f5ea;color:#1d6b35;border:1px solid #b9dfc3;border-radius:999px;padding:0 9px;font-weight:bold}
   .tnsub{margin:0 0 10px 30px;font-size:13.5px;font-weight:bold;color:var(--k-mute,#7a7363)}
   #taneCard.big .tnsub{font-size:18px}
   #taneCard.big .hint{display:none}
@@ -295,7 +300,17 @@
     <h2><span class="emoji">🌱</span>ワードクラウド<span class="tag">STEAM探求で言った言葉</span></h2>
     <p class="tnsub">種さがし/ネタさがし</p>
     <div id="taneBox"></div>
-    <p class="hint">STEAM探求で、きみが AI に言った言葉だけでできています。丸が話題で、たくさんしゃべった話題ほど丸が大きく、何回も言った言葉ほど字が大きくなります（丸の中の数字は、言った言葉の数）。この端末の中の記録を読んで出しているだけで、先生には送りません。点も順位もありません。 <a href="../tane/index.html">STEAM探求をひらく ▶</a></p>
+    <p class="hint">STEAM探求で、きみが AI に言った言葉だけでできています。丸が話題で、たくさんしゃべった話題ほど丸が大きく、何回も言った言葉ほど字が大きくなります（丸の中の数字は、言った言葉の数）。この端末の中の記録を読んで出しているだけで、ワードクラウドは先生には送りません。点も順位もありません。 <a href="../tane/index.html">STEAM探求をひらく ▶</a></p>
+  </div>
+
+  <!-- 企画書のカード：STEAM探求の「4 企画書を書く」で送った企画書を、第1案から最新まで出す（2026-12-28 先生の依頼）。
+       この端末の記録（tane_v1 の kikaku）を読むだけ。ここで書きかえない。学年と番号が入っていれば、まだ届いていない案を先生のシートへ送る
+       （tane/send.js・受け側 jigaku-44〜。それより前の受け側には1つも送らない）。GOは、先生から言葉や紙でもらって、自分でおした日。 -->
+  <div class="card" id="kikakuCard">
+    <h2><span class="emoji">📝</span>企画書<span class="tag">STEAM探求で書いた案</span></h2>
+    <div id="kikakuBox"></div>
+    <p class="hint" id="kkSend" aria-live="polite" style="margin:6px 0 0"></p>
+    <p class="hint">STEAM探求で送った企画書が、新しい順に出ます。前の案も消えません。点も順位もありません。 <a href="../tane/index.html#kkCard">STEAM探求で書く・直す ▶</a></p>
   </div>
 
   <!-- くわしい記録：単語・活用・模試・習熟度・英検。中身は前と同じで、たたんであるだけ（ひらいたかどうかは端末がおぼえる） -->
@@ -416,7 +431,8 @@
 <script src="../yomimono/core.js?v=1228e"></script>
 <script src="../yomimono/books.js?v=1228e"></script>
 <script src="../yomimono/send.js?v=1228e"></script>
-<script src="../tane/core.js?v=1228w"></script>
+<script src="../tane/core.js?v=1228k"></script>
+<script src="../tane/send.js?v=1228k"></script>
 <script>
 (function(){
   "use strict";
@@ -893,6 +909,23 @@
       $("taneBigBtn").addEventListener("click",function(){ setTaneBig(!taneBig); });
     }catch(e){ box.innerHTML='<p class="hint">STEAM探求の記録を読めませんでした。</p>'; }
   }
+  /* ---------- 企画書（STEAM探求で送った案。tane_v1 の kikaku を読むだけ。2026-12-28 先生の依頼） ---------- */
+  function renderKikaku(){
+    var box=$("kikakuBox"), TN=window.TaneCore; if(!box) return;
+    if(!TN||!TN.kkOf){ box.innerHTML='<p class="hint">読みこめませんでした。</p>'; return; }
+    try{
+      var k=TN.kkOf(lsJSON("tane_v1")), ds=k.drafts.slice().reverse();
+      if(!ds.length){ box.innerHTML='<p class="hint" style="margin:0">まだ企画書がありません。STEAM探求でワードクラウドからキーワードを2〜3こえらんで、4つのらんを書いて送ると、ここに出ます。</p>'; return; }
+      function row(d){ var go=k.go&&k.go.no===d.no;
+        return '<div class="ikrow kkrow"><div class="h1"><span>第'+d.no+'案</span><span>'+gEsc(TN.kkDate(d.ts))+'</span><span>'+gEsc(d.keys.join("／"))+'</span>'+
+          (go?'<span class="gotag">GO '+gEsc(TN.kkDate(k.go.ts))+'</span>':'')+'</div>'+
+          '<div class="h2">'+gEsc(d.text)+'</div><dl>'+
+          TN.KK_FIELDS.map(function(f){ return '<dt>'+gEsc(f.label)+'</dt><dd>'+gEsc(d[f.id])+'</dd>'; }).join("")+'</dl></div>'; }
+      var top=ds.slice(0,1), rest=ds.slice(1);
+      box.innerHTML='<p style="margin:0 0 4px;font-size:14px">いま <b>第'+ds[0].no+'案</b>'+(k.go?'　GOをもらった日 <b>'+gEsc(TN.kkDate(k.go.ts))+'</b>（第'+k.go.no+'案）':'　GOはまだ')+'</p>'+
+        top.map(row).join("")+(rest.length?'<details class="ikmore"><summary>前の案もひらく（第1案〜第'+rest[0].no+'案）</summary>'+rest.map(row).join("")+'</details>':"");
+    }catch(e){ box.innerHTML='<p class="hint">企画書の記録を読めませんでした。</p>'; }
+  }
   document.addEventListener("keydown",function(e){ if(taneBig&&(e.key==="Escape"||e.key==="Esc")) setTaneBig(false); });
   window.addEventListener("resize",function(){ var b=$("taneBox"); if(!b||taneNarrow===null) return; var n=b.clientWidth>0&&b.clientWidth<560; if(n!==taneNarrow) renderTane(); });
 
@@ -902,6 +935,7 @@
     renderIken();
     renderYomi();
     renderTane();
+    renderKikaku();
     collect(); renderWords(DATA.w); renderKatsuyo(DATA.k); renderMogi(DATA.m); renderEiken(DATA.e); renderShuku(DATA.s);
     renderComment();
   }
@@ -1050,6 +1084,7 @@
      $("f_cls").value.trim() && $("f_num").value.trim()){
     setTimeout(function(){ send(true); }, 400);
   }
+  if(window.TaneSend) setTimeout(function(){ TaneSend.flush(); }, 1500);   // STEAM探求の企画書も届ける（tane/send.js。受け側が jigaku-44 より前のうちは、1つも送らない）
   if(window.YomiSend) setTimeout(function(){ YomiSend.flush(); }, 1100);   // 読み物の本だなの記録も届ける（yomimono/send.js。受け側が jigaku-42 より前のうちは、感想を送らない。実証モードでは送らない）
   if(window.TypingSend) setTimeout(function(){ TypingSend.flush(); }, 900);   // タイピングの「いまの形」も届ける（typing/send.js。実証モードでは送らない）
 })();

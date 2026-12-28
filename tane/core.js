@@ -27,7 +27,7 @@
  *     置く場所が無い言葉は出さない（重ねない）。字の大きさは 1回＝12、1回ふえるごとに＋3、5回以上は24（RULES.wordFs…）。
  *     ほかの言葉の回数では変わらない（＝あとから小さくならない）。
  *   ・道筋はゴールごとに5段。段は自分で「できた」をおす（アプリは判定しない）。
- *   ・記録はこの端末の中だけ（tane_v1）。先生には送らない。
+ *   ・記録はこの端末の中（tane_v1）。先生に送るのは、企画書の段の企画書だけ（tane/send.js）。ワードクラウドの記録・問い・行き先のメモは送らない。
  *   ・対話は日本語（探究カルテと同じ）。
  *   ・道具の使い方や書き方の決まり（手順）は、聞かれたらAIが教えてよい。問いの答えは言わない。
  *
@@ -36,6 +36,17 @@
  *   ・AIに貼る文（toiPrompt）：AIは問いの答えも、しぼった問いの文も出さない。調べられる大きさにしぼる質問だけを、1回に1つ返す。
  *   ・AIと話したあとの問いは、生徒が自分で書きなおす（書かなくてもよい）。点はつけない。数えない。
  *   ・問いは proj[話題].toi に入れる（この端末の中だけ）。書かなくても、行き先（つくる／つたえる／とどける）はえらべる。
+ *
+ * ■ 企画書の段（2026-12-28 先生の依頼。画面では「問いに育てる段」と置きかえた。問いの記録 proj[話題].toi は消さない）
+ *   先生の言葉：「ワードクラウド▶キーワードを２～３こピックアップする▶それを入力し「誰に向けて」「どういう内容を」「どんな手法で」
+ *     「どれくらいクオリティで」出すかという入力欄を出す▶…打ち込んで送信すると、企画書が自動作成され、マイページと先生ページに届く」
+ *     「その第一案を送信したとて、本人も担任もそのまま「採用」とするわけではなく、そこからブラッシュアップするために
+ *       再び企画書を添付したブラッシュアップ用AIモードでブレストする　その後、企画書ページの２つ目のデータとして送信」
+ *     「システムとしての承認は却下」（先生は言葉や紙などで GO を出す。アプリは判定しない。生徒が自分で「GOをもらった」をおす）
+ *   ・企画書は tane_v1 の kikaku に入れる：{ drafts:[{no, ts, keys[], who, what, how, quality, text}], go:{no, ts}|null, form:{…書きかけ} }。
+ *     案は足すだけ（前の案は書きかえない・消さない）。1文（text）は、アプリが4つのらんをつないで作る（AIは使わない）。
+ *   ・AIに貼る文（kkPrompt）：AIは企画書を書きなおさない。質問を1回に1つするだけ。
+ *   ・仮の値：キーワードは2〜3こ、らんの長さ、1文のつなぎ方、見本、AIに貼る文（すべて下の「企画書の段」にまとめてある）。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -57,7 +68,10 @@
     wordFsMax: 24,     // 言葉の字の大きさの上限（5回以上は同じ）
     cloudWords: 70,    // cloud()（話題をまたいだ言葉の数）が返す語の数。画面では使っていない
     toiN: 3,           // 「問いに育てる」で書く問いの数
-    toiMax: 60         // 問い1つの長さ（文字）
+    toiMax: 60,        // 問い1つの長さ（文字）
+    kkKeysMin: 2,      // 企画書：えらぶキーワードの数（2〜3こ）
+    kkKeysMax: 3,
+    kkDrafts: 30       // 企画書：残す案の数の上限（第30案まで）
   };
 
   /* まぜる話題のもと。分野がかたよらないよう、分野ごとに分けてある（1回の対話では、ちがう分野から1つずつ）。 */
@@ -516,6 +530,154 @@
       + SAFETY.replace(/\n$/, "");
   }
 
+  /* ---------- 企画書の段（2026-12-28 先生の依頼） ----------
+     キーワード2〜3こ ＋ 4つのらん → アプリが1文につなぐ → 第1案。第2案からは、前の案を直して送る。案は足すだけ。
+     点はつけない。くらべない。アプリは GO を判定しない（先生が言葉や紙などで出し、生徒が自分で「GOをもらった」をおす）。 */
+  var KK_FIELDS = [
+    { id: "who",     label: "誰に向けて",               ruby: "｜誰《だれ》に｜向《む》けて",                 max: 40, ph: "例：学区の小学生" },
+    { id: "what",    label: "どういう内容を",           ruby: "どういう｜内容《ないよう》を",               max: 60, ph: "例：ゲーム業界人へのインタビュー報告" },
+    { id: "how",     label: "どんな手法で",             ruby: "どんな｜手法《しゅほう》で",                 max: 60, ph: "例：公開授業（中学生からのメディアリテラシー授業）" },
+    { id: "quality", label: "どれくらいのクオリティで", ruby: "どれくらいのクオリティで",                   max: 60, ph: "例：小学校の先生も助かる、ありがたがるクオリティ" }
+  ];
+  function kkClean(t, max) { return String(t == null ? "" : t).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
+  /* キーワード：話題の名前と同じ決まり（14字まで）。同じ言葉は1つにまとめ、3こまで。 */
+  function kkKeys(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (k) {
+      k = cleanTitle(k);
+      if (k && out.length < RULES.kkKeysMax && !out.some(function (x) { return sameTitle(x, k); })) out.push(k);
+    });
+    return out;
+  }
+  /* 画面のらん・記録 → そろえた形 { keys, who, what, how, quality } */
+  function kkForm(src) {
+    src = src || {};
+    var f = { keys: kkKeys(src.keys) };
+    KK_FIELDS.forEach(function (d) { f[d.id] = kkClean(src[d.id], d.max); });
+    return f;
+  }
+  /* 送れる形か。送れるなら ""、まだなら 足りない所（"keys" か らんの id）。 */
+  function kkMissing(form) {
+    var f = kkForm(form), i;
+    if (f.keys.length < RULES.kkKeysMin) return "keys";
+    for (i = 0; i < KK_FIELDS.length; i++) if (!f[KK_FIELDS[i].id]) return KK_FIELDS[i].id;
+    return "";
+  }
+  /* 4つのらんを1文につなぐ：「{誰}に向けて、{内容}を、{手法}で、{クオリティ}で出す。」
+     生徒が自分で付けた「に」「を」「で」「。」は、二重にならないように取ってからつなぐ。AIは使わない。 */
+  function kkJoin(form) {
+    var f = kkForm(form), cut = function (t, re) { return t.replace(/[、。．，,.\s]+$/, "").replace(re, "").replace(/[、。\s]+$/, ""); };
+    var who = cut(f.who, /(に向けて|にむけて|へ向けて|に対して|のために|に|へ)$/);
+    var what = cut(f.what, /を$/);
+    var how = cut(f.how, /で$/);
+    var q = cut(f.quality, /(で出す|でだす|で)$/);
+    if (!who || !what || !how || !q) return "";
+    var howPart = /(として|にして|して|って|て)$/.test(how) ? how + "、"                  // 「〜として」「〜を作って」は、そのまま
+      : /[るうくすつぬむぶぐた]$/.test(how) ? how + "形で、"                                // 「公開授業する」→「公開授業する形で」
+      : how + "で、";
+    var qPart = /(クオリティ|レベル|くらい|ぐらい|ほど|質|出来|でき|完成度)$/.test(q) ? q
+      : /[るいたなの]$/.test(q) ? q + "クオリティ"                                         // 「先生も助かる」→「先生も助かるクオリティ」
+      : q + "のクオリティ";                                                                // 「プロ並み」→「プロ並みのクオリティ」
+    return who + "に向けて、" + what + "を、" + howPart + qPart + "で出す。";
+  }
+  function kkDate(ts) {
+    var d = new Date(Number(ts) || 0);
+    return isNaN(d.getTime()) || !ts ? "" : d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+  }
+  /* 記録（tane_v1 の kikaku）→ そろえた形。形がこわれた記録は、空として読む。案の番号は、ならびの順に 1 から付けなおす。 */
+  function kkOf(state) {
+    var src = (state && state.kikaku) || {}, drafts = [];
+    (Array.isArray(src.drafts) ? src.drafts : []).forEach(function (d) {
+      if (!d || typeof d !== "object" || drafts.length >= RULES.kkDrafts) return;
+      var f = kkForm(d); if (kkMissing(f)) return;
+      f.no = drafts.length + 1; f.ts = Number(d.ts) || 0; f.text = kkJoin(f);
+      drafts.push(f);
+    });
+    var go = null;
+    if (src.go && typeof src.go === "object" && Number(src.go.ts) > 0 && drafts.length) {
+      var n = Math.floor(Number(src.go.no) || 0);
+      go = { no: (n >= 1 && n <= drafts.length) ? n : drafts.length, ts: Number(src.go.ts) };
+    }
+    return { drafts: drafts, go: go, form: kkForm(src.form) };
+  }
+  function kkSame(a, b) {
+    a = kkForm(a); b = kkForm(b);
+    return a.keys.join("\n") === b.keys.join("\n") && KK_FIELDS.every(function (d) { return a[d.id] === b[d.id]; });
+  }
+  /* 案を1つ足す（第1案、第2案…）。前の案は変えない。返すのは { ok, why, draft }。
+     why＝"keys"・らんの id（足りない所）／"same"（前の案と同じ）／"full"（上限）。 */
+  function kkAdd(state, form, ts) {
+    var k = kkOf(state), f = kkForm(form), miss = kkMissing(f);
+    if (miss) return { ok: false, why: miss };
+    if (k.drafts.length && kkSame(k.drafts[k.drafts.length - 1], f)) return { ok: false, why: "same" };
+    if (k.drafts.length >= RULES.kkDrafts) return { ok: false, why: "full" };
+    f.no = k.drafts.length + 1; f.ts = Number(ts) || Date.now(); f.text = kkJoin(f);
+    k.drafts.push(f); k.form = kkForm(f);
+    state.kikaku = k;
+    return { ok: true, why: "", draft: f };
+  }
+  /* 「GOをもらった」：いちばん新しい案に、もらった日時を付ける。一度付けたら変えない（足すだけ）。 */
+  function kkSetGo(state, ts) {
+    var k = kkOf(state);
+    if (!k.drafts.length || k.go) return false;
+    k.go = { no: k.drafts.length, ts: Number(ts) || Date.now() };
+    state.kikaku = k;
+    return true;
+  }
+  /* 企画書を、文字だけで（AIに貼る文・印刷・コピー用）。 */
+  function kkText(d) {
+    if (!d) return "";
+    return "【企画書】第" + d.no + "案" + (kkDate(d.ts) ? "　" + kkDate(d.ts) : "") + "\n"
+      + "キーワード：" + d.keys.join("／") + "\n"
+      + "ひとことで：" + (d.text || kkJoin(d)) + "\n"
+      + KK_FIELDS.map(function (x) { return x.label + "：" + d[x.id]; }).join("\n");
+  }
+  /* ブラッシュアップ用の、AIに貼る文。AIは企画書を書きなおさない。質問を1回に1つするだけ。 */
+  function kkPrompt(d) {
+    if (!d) return "";
+    var next = d.no + 1;
+    return "あなたは、中学生のわたしの探求のパートナーです。\n"
+      + "わたしは、探求の企画書（第" + d.no + "案）を書きました。これは決まりではなく、ここからねり直すための案です。\n"
+      + "【わたしの企画書】\n"
+      + kkText(d).replace(/^【企画書】/, "") + "\n"
+      + "【たのみたいこと】\n"
+      + "この企画書を、わたしが自分でねり直せるように、質問だけをしてほしい。\n"
+      + "【約束（必ず守る）】\n"
+      + "・日本語で話す。むずかしい言葉は使わない。あなたの1回の発言は3文まで。前置きはしない。\n"
+      + "・企画書を、あなたが書きなおさない。なおした文も、かわりの案も、あなたは出さない。書きなおすのは、わたしです。\n"
+      + "・質問は1回に1つだけ。わたしが答えてから、次の質問をする。\n"
+      + "・聞くのは、たとえば次のこと。その相手は、これで本当に助かるか。相手は何にこまっていて、何を知りたいか。その内容は、自分で調べたり、聞いたり、ためしたりできるか。その手法で、相手に届くか。じゅんびに何がいるか。そのクオリティまで届くか。届いたことは、どうやって分かるか。\n"
+      + "・企画書を、よい・わるいで言わない。点もつけない。ほかの人の企画とくらべない。\n"
+      + "・わたしが「わからない」と言ったら、答えではなく、えらべる形の質問にする（「AとBなら、どちらに近い？」のように）。\n"
+      + "・質問を3回から5回したら、「変えたいところを、自分の言葉で言ってみて」と言う。わたしが言ったら、その言葉を一字も変えずにくり返して、「これで第" + next + "案を書く？ もう少し考える？」と聞く。\n"
+      + "・わたしが「書く」と言ったら、「STEAM探求のページにもどって、4のらんを直して、第" + next + "案として送ろう」と言って、そこで終わる。\n"
+      + SAFETY.replace(/\n$/, "");
+  }
+  /* 見本（先生の例）。ボタンで開く。記録には入れない。 */
+  function kkSample() {
+    var f = kkForm({ keys: ["ゲーム", "仕事", "小学生"], who: "学区の小学生", what: "ゲーム業界人へのインタビュー報告",
+      how: "公開授業（中学生からのメディアリテラシー授業）", quality: "小学校の先生も助かる、ありがたがるクオリティ" });
+    f.no = 1; f.ts = 0; f.text = kkJoin(f);
+    return f;
+  }
+  /* キーワードの候補：ワードクラウドの話題と、その話題で自分が言った言葉（多く言った順）。ほかに、えらんだ話題（ワードクラウドに無いもの）。 */
+  function kkChoices(topics, state) {
+    var names = [], words = [], cnt = {};
+    (topics || []).forEach(function (t) {
+      names.push({ w: t.title, kind: t.kind, lit: !!t.lit });
+      (t.words || []).forEach(function (w, i) { var c = (t.wc && t.wc[i]) || 1; cnt[w] = (cnt[w] || 0) + c; });
+    });
+    Object.keys((state && state.proj) || {}).forEach(function (k) {
+      k = cleanTitle(k);
+      if (k && !names.some(function (x) { return sameTitle(x.w, k); })) names.push({ w: k, kind: "other", lit: false });
+    });
+    Object.keys(cnt).forEach(function (w) {
+      if (cleanTitle(w) === w && !names.some(function (x) { return sameTitle(x.w, w); })) words.push({ w: w, n: cnt[w] });
+    });
+    words.sort(function (a, b) { return b.n - a.n; });
+    return { topics: names, words: words.slice(0, 40) };
+  }
+
   /* 道筋の進み具合。proj＝{goal, steps:{make:[{done,memo}],…}}。できた段の数は、足すだけ。 */
   function progress(proj, goalId) {
     var g = goalById(goalId), arr = (proj && proj.steps && proj.steps[goalId]) || [], done = 0;
@@ -549,7 +711,11 @@
       ],
       pick: "アリの行列",
       proj: { "アリの行列": { toi: { qs: ["アリは、どうやって行列の道を決めるの？", "えさを動かしたら、行列はどうなる？", "雨の日もアリは行列を作る？"], pick: 1, final: "えさを30cm動かすと、アリの行列は何分で新しい道になる？" },
-        goal: "make", steps: { make: [{ done: true, memo: "アリを観察したい人が、行列をこわさずに近くで見られなくてこまっている" }, { done: true, memo: "とう明な道を3つかいた" }] } } }
+        goal: "make", steps: { make: [{ done: true, memo: "アリを観察したい人が、行列をこわさずに近くで見られなくてこまっている" }, { done: true, memo: "とう明な道を3つかいた" }] } } },
+      kikaku: { drafts: [
+        { ts: now - 1 * d + 3600000, keys: ["アリの行列", "うわさの広がり方"], who: "クラスの人", what: "アリの行列とうわさの広がり方がにているかを調べた報告", how: "実験の動画を見せる発表", quality: "見た人が自分でもためしたくなる" },
+        { ts: now - 1 * d + 7200000, keys: ["アリの行列", "うわさの広がり方"], who: "理科がにがてな小学生", what: "アリの行列とうわさの広がり方がにているかを、砂糖の実験で調べた報告", how: "実験の動画を見せる発表", quality: "見た小学生が自分でもためしたくなる" }
+      ], go: null }
     };
   }
 
@@ -560,6 +726,8 @@
     extractQuotes: extractQuotes, parseRecord: parseRecord, isQuestion: isQuestion, tokens: tokens,
     summarize: summarize, cloud: cloud, layout: layout, mapSize: mapSize, wordFs: wordFs, goalById: goalById, stepPrompt: stepPrompt, progress: progress,
     cleanToi: cleanToi, toiOf: toiOf, toiNow: toiNow, toiPrompt: toiPrompt,
+    KK_FIELDS: KK_FIELDS, kkClean: kkClean, kkKeys: kkKeys, kkForm: kkForm, kkMissing: kkMissing, kkJoin: kkJoin, kkDate: kkDate, kkOf: kkOf, kkSame: kkSame,
+    kkAdd: kkAdd, kkSetGo: kkSetGo, kkText: kkText, kkPrompt: kkPrompt, kkSample: kkSample, kkChoices: kkChoices,
     mapSvg: mapSvg,
     demoState: demoState, SAFETY: SAFETY, HINT: HINT
   };
