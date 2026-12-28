@@ -210,6 +210,7 @@
   #taneCard.big{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;margin:0;border:none;border-radius:0;box-shadow:none;overflow:auto;padding:16px 20px 40px;--tk:1.9}
   #taneCard h2{margin-bottom:2px}
   .kkrow .h2{font-size:14.5px}
+  h3.kkh{font-size:13.5px;margin:10px 0 0;padding:3px 8px;border-left:4px solid var(--k-blue,#1b5596);background:var(--k-cell,#f7f3e6);color:var(--k-ink,#2b2b3a)}
   .kkrow dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
   .kkrow dt{color:var(--k-mute,#7a7363);white-space:nowrap}
   .kkrow dd{margin:0;overflow-wrap:anywhere}
@@ -305,13 +306,14 @@
 
   <!-- 企画書のカード：STEAM探求の「4 企画書を書く」で送った企画書を、第1案から最新まで出す（2026-12-28 先生の依頼）。
        この端末の記録（tane_v1 の kikaku）を読むだけ。ここで書きかえない。学年と番号が入っていれば、まだ届いていない案を先生のシートへ送る
-       （tane/send.js・受け側 jigaku-45〜。それより前の受け側には1つも送らない）。
+       （tane/send.js・受け側 jigaku-45〜。それより前の受け側には1つも送らない。発表案の中身は jigaku-46〜）。
+       企画書の横（下）に、送った中間発表案と最終発表案を、送った日つきで出す（2026-12-28 先生の依頼。中間発表は、行き先がどれでも全員がスピーチ）。
        出すのは、記録にある段階だけ（種さがし／第N案提出／活動開始／中間発表案完成／最終発表案完成）。GOは、アプリに記録しないので出さない（先生の直し 2026-12-28）。 -->
   <div class="card" id="kikakuCard">
-    <h2><span class="emoji">📝</span>企画書<span class="tag">STEAM探求で書いた案</span></h2>
+    <h2><span class="emoji">📝</span>企画書と発表案<span class="tag">STEAM探求で書いた案</span></h2>
     <div id="kikakuBox"></div>
     <p class="hint" id="kkSend" aria-live="polite" style="margin:6px 0 0"></p>
-    <p class="hint">STEAM探求で送った企画書が、新しい順に出ます。前の案も消えません。点も順位もありません。 <a href="../tane/index.html#kkCard">STEAM探求で書く・直す ▶</a></p>
+    <p class="hint">STEAM探求で送った企画書と、中間発表案・最終発表案が、送った日つきで出ます。前に送ったものも消えません。点も順位もありません。 <a href="../tane/index.html#kkCard">STEAM探求で書く・直す ▶</a></p>
   </div>
 
   <!-- くわしい記録：単語・活用・模試・習熟度・英検。中身は前と同じで、たたんであるだけ（ひらいたかどうかは端末がおぼえる） -->
@@ -432,8 +434,8 @@
 <script src="../yomimono/core.js?v=1228e"></script>
 <script src="../yomimono/books.js?v=1228e"></script>
 <script src="../yomimono/send.js?v=1228e"></script>
-<script src="../tane/core.js?v=1228p"></script>
-<script src="../tane/send.js?v=1228p"></script>
+<script src="../tane/core.js?v=1228q"></script>
+<script src="../tane/send.js?v=1228q"></script>
 <script>
 (function(){
   "use strict";
@@ -922,12 +924,26 @@
           (st?'<span class="sttag">この案で活動開始</span>':'')+'</div>'+
           '<div class="h2">'+gEsc(d.text)+'</div><dl>'+
           TN.KK_FIELDS.map(function(f){ return '<dt>'+gEsc(f.label)+'</dt><dd>'+gEsc(d[f.id])+'</dd>'; }).join("")+'</dl></div>'; }
-      var top=ds.slice(0,1), rest=ds.slice(1);
+      /* 発表案（中間・最終）。送ったものだけを、送った日つきで。まだ送っていないものは、出さない。 */
+      function prow(p){
+        var rows=p.kind==="mid" ? TN.hpBones(p).map(function(b){ return { h:b.h, t:b.lines }; })
+          : [{ h:"行き先", t:[TN.hpGoalText(p.goal)] }].concat(TN.hpFields("fin",p.goal).map(function(f){ return { h:f.label, t:[f.pick?TN.hpLangLabel(p[f.id]):p[f.id]] }; }));
+        return '<div class="ikrow kkrow"><div class="h1"><span>'+p.ver+'回目</span><span>'+gEsc(TN.kkDate(p.ts))+'</span><span>'+
+          gEsc(p.kind==="mid"?"スピーチ（"+TN.hpLangLabel(p.lang)+"）":"もとの企画書：第"+p.no+"案")+'</span></div>'+
+          (p.kind==="fin"?'<div class="h2">'+gEsc(p.one)+'</div>':'')+'<dl>'+
+          rows.map(function(x){ return '<dt>'+gEsc(x.h)+'</dt><dd>'+x.t.map(gEsc).join("<br>")+'</dd>'; }).join("")+'</dl></div>'; }
+      function pbox(kind){
+        var list=(k.plans&&k.plans[kind])||[]; if(!list.length||!TN.hpBones) return "";
+        var name=kind==="mid"?"中間発表案":"最終発表案", old=list.slice(0,list.length-1).reverse();
+        return '<h3 class="kkh">'+name+'</h3>'+prow(list[list.length-1])+
+          (old.length?'<details class="ikmore"><summary>前に送った'+name+'もひらく（'+old.length+'つ）</summary>'+old.map(prow).join("")+'</details>':""); }
+      var top=ds.slice(0,1), rest=ds.slice(1), plans=pbox("mid")+pbox("fin");
       /* 記録にある段階だけを、日付つきでならべる（記録の無い段階は出さない） */
       var stg=TN.kkStages?TN.kkStages(lsJSON("tane_v1")).map(function(s){ return gEsc(s.label)+' <b>'+gEsc(TN.kkDate(s.ts))+'</b>'; }).join("　／　"):"";
       box.innerHTML='<p style="margin:0 0 4px;font-size:14px">いま <b>第'+ds[0].no+'案</b></p>'+
         (stg?'<p style="margin:0 0 6px;font-size:13px;line-height:1.8">記録：'+stg+'</p>':'')+
-        top.map(row).join("")+(rest.length?'<details class="ikmore"><summary>前の案もひらく（第1案〜第'+rest[0].no+'案）</summary>'+rest.map(row).join("")+'</details>':"");
+        (plans?'<h3 class="kkh">企画書</h3>':'')+
+        top.map(row).join("")+(rest.length?'<details class="ikmore"><summary>前の案もひらく（第1案〜第'+rest[0].no+'案）</summary>'+rest.map(row).join("")+'</details>':"")+plans;
     }catch(e){ box.innerHTML='<p class="hint">企画書の記録を読めませんでした。</p>'; }
   }
   document.addEventListener("keydown",function(e){ if(taneBig&&(e.key==="Escape"||e.key==="Esc")) setTaneBig(false); });
@@ -1088,7 +1104,7 @@
      $("f_cls").value.trim() && $("f_num").value.trim()){
     setTimeout(function(){ send(true); }, 400);
   }
-  if(window.TaneSend) setTimeout(function(){ TaneSend.flush(); }, 1500);   // STEAM探求の企画書も届ける（tane/send.js。受け側が jigaku-45 より前のうちは、1つも送らない）
+  if(window.TaneSend) setTimeout(function(){ TaneSend.flush(); }, 1500);   // STEAM探求の企画書も届ける（tane/send.js。発表案の中身は jigaku-46 から。受け側が jigaku-45 より前のうちは、1つも送らない）
   if(window.YomiSend) setTimeout(function(){ YomiSend.flush(); }, 1100);   // 読み物の本だなの記録も届ける（yomimono/send.js。受け側が jigaku-42 より前のうちは、感想を送らない。実証モードでは送らない）
   if(window.TypingSend) setTimeout(function(){ TypingSend.flush(); }, 900);   // タイピングの「いまの形」も届ける（typing/send.js。実証モードでは送らない）
 })();

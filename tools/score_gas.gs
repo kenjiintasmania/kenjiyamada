@@ -560,7 +560,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-45";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-46";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -612,7 +612,7 @@ function doPost(e){
     if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
     if (data.action === "race7"){ var rc=race7_(data); rc.ver=GAS_VERSION; return json(rc); }   // この7日間レース（admin/race.html）
     if (data.action === "overview"){ var ov=overview_(data); ov.ver=GAS_VERSION; return json(ov); }   // 生徒のようす（admin/seito.html・jigaku-35〜）
-    if (data.action === "kikaku"){ var kl=kikakuList_(data); kl.ver=GAS_VERSION; return json(kl); }   // 企画書と段階の一覧（admin/kikaku.html・jigaku-45〜。読むだけ）
+    if (data.action === "kikaku"){ var kl=kikakuList_(data); kl.ver=GAS_VERSION; return json(kl); }   // 企画書・発表案と段階の一覧（admin/kikaku.html・jigaku-45〜。発表案は jigaku-46〜。読むだけ）
     if (data.kind === "mastery")  return json(handleMastery(data));
     if (data.kind === "unittest") return json(handleUnitTest(data));
     if (data.kind === "jigaku")   return json(handleJigaku(data));
@@ -623,7 +623,7 @@ function doPost(e){
     if (data.kind === "typing")   return json(handleTyping(data));  // 高速例文タイピングの「いまの形」（typing/send.js・jigaku-35〜）
     if (data.kind === "iken")     return json(handleIken(data));    // 意見スピーチ・作文（bunki/ の実践 第三段階・jigaku-41〜）
     if (data.kind === "yomimono") return json(handleYomimono(data));   // 読み物の本だな（yomimono/send.js・jigaku-42〜。耳から読むの数は jigaku-43〜）
-    if (data.kind === "kikaku")   return json(handleKikaku(data));   // STEAM探求の企画書と段階の日付（tane/send.js・jigaku-45〜）
+    if (data.kind === "kikaku")   return json(handleKikaku(data));   // STEAM探求の企画書と段階の日付（tane/send.js・jigaku-45〜）と、中間発表案・最終発表案（jigaku-46〜）
     if (data.kind === "kaiwa")    return json(handleKaiwa(data));   // AI会話（kaiwa/）   // 5分チャレンジ（talk5/）
     if (data.kind === "summary"){
       handleSummary(data);
@@ -2216,8 +2216,8 @@ function handleTalk5(d){
   } finally { lock.releaseLock(); }
 }
 
-/* ===== 企画書と段階の日付：STEAM探求（tane/send.js・jigaku-45〜・2026-12-28 先生の依頼） =====
- * 生徒が STEAM探求のページで書いた企画書と、生徒が実際にやったことの日付を受けとる。
+/* ===== 企画書・発表案と段階の日付：STEAM探求（tane/send.js・jigaku-45〜。発表案は jigaku-46〜・2026-12-28 先生の依頼） =====
+ * 生徒が STEAM探求のページで書いた企画書と発表案、生徒が実際にやったことの日付を受けとる。
  * ■ タブ「企画書」：1つの案で1行。
  *   列：受信日時／学年／番号／案／書いた日時／キーワード／誰に向けて／どういう内容を／どんな手法で／どれくらいのクオリティで／ひとことで／案ID
  *   ・案は足すだけ。もう入っている案（同じ学年・番号・案ID）は、書きかえない。同じものがもう一度来ても、何も足さない。
@@ -2226,18 +2226,32 @@ function handleTalk5(d){
  * ■ タブ「STEAM探求の記録」：1人で1行。段階の日付だけ。
  *   列：更新日時／学年／番号／種さがし／活動開始／活動開始のときの案／中間発表案完成／最終発表案完成
  *   ・種さがし＝ワードクラウドに、はじめて記録を入れた日時（日付だけが来る。AIと話した中身は来ない）。
- *     活動開始・中間発表案完成・最終発表案完成＝生徒が自分でおした日時。
+ *     活動開始＝生徒が自分でおした日時。中間発表案完成・最終発表案完成＝発表案をはじめて送った日時
+ *     （前の版の「できた」ボタンでおしてあった日時は、そのまま。書きかえない）。
  *   ・空いているらんに日時を入れるだけ。もう入っているらんは、書きかえない。記録の無い段階は、空らんのまま。
+ * ■ タブ「発表案」（jigaku-46〜）：1回の発表案で1行。中間発表案（行き先がどれでも、全員がスピーチ）と、最終発表案。
+ *   列：受信日時／学年／番号／種類／回／送った日時／行き先／もとの企画書（案）／ひとことで／やったこと／分かったこと／のこり／
+ *       発表の言葉／出る場／中間発表から強くした所／結果／次にやる人へ／案ID
+ *   ・中間発表案＝ひとことで（企画書の1文）＋行き先 が「はじめ」、やったこと・分かったこと が「なか」、のこり が「おわり」。
+ *     最終発表案＝つたえるの人は 出る場・発表の言葉・中間発表から強くした所。つくる・とどけるの人は 結果・次にやる人へ。使わないらんは空らん。
+ *   ・足すだけ。もう入っているもの（同じ学年・番号・種類・案ID）は、書きかえない。案ID＝生徒の端末で送った時刻（ミリ秒）。
+ *   ・点・評価・順位の列は無い。承認の列も無い。
  * ■ 先生のGOサインは、言葉や紙などで出す。アプリも、この受け口も、判定しないし、記録もしない。GOの列は無い。承認を返す口も無い
  *   （先生の直し 2026-12-28：記録として言えるのは、生徒が実際にやったこと・記録にあることだけ）。
- * ・どちらのタブも自動で作られる。ほかのタブには書かない。名前の列は無い（「学年＋番号」でつき合わせる）。
- * ・入っている案を、案ID で got に返す。段階の日付は、いまシートに入っている時刻を marks に返す。アプリは、返ってきたものだけを送信ずみにする。
+ * ・どのタブも自動で作られる。ほかのタブには書かない。名前の列は無い（「学年＋番号」でつき合わせる）。
+ * ・入っている案を、案ID で got に返す。入っている発表案は、案ID で gotPlans に返す（plans:1 が付く）。段階の日付は、いまシートに入っている時刻を marks に返す。アプリは、返ってきたものだけを送信ずみにする。
  * ・先頭が = + - @ の文字列は、' を付けて文字のまま入れる。 */
 var KIKAKU_SHEET = "企画書";
 var KIKAKU_HEADER = ["受信日時","学年","番号","案","書いた日時","キーワード","誰に向けて","どういう内容を","どんな手法で","どれくらいのクオリティで","ひとことで","案ID"];
 var STEAMLOG_SHEET = "STEAM探求の記録";
 var STEAMLOG_HEADER = ["更新日時","学年","番号","種さがし","活動開始","活動開始のときの案","中間発表案完成","最終発表案完成"];
 var STEAMLOG_COL = {tane:3, start:4, startNo:5, mid:6, fin:7};   // 0から数えた列の番号
+var HAPPYO_SHEET = "発表案";
+var HAPPYO_HEADER = ["受信日時","学年","番号","種類","回","送った日時","行き先","もとの企画書（案）","ひとことで","やったこと","分かったこと","のこり","発表の言葉","出る場","中間発表から強くした所","結果","次にやる人へ","案ID"];
+var HAPPYO_KIND = {mid:"中間発表案", fin:"最終発表案"};
+var HAPPYO_GOAL = {make:"つくる", tell:"つたえる", send:"とどける"};
+var HAPPYO_LANG = {en:"英語", ja:"日本語", both:"英語と日本語"};
+function happyoKey_(map, label){ for (var k in map) if (map[k] === label) return k; return ""; }
 function kikakuMs_(v){ if (v instanceof Date) return v.getTime(); var x = Number(v); return (x > 0) ? Math.floor(x) : 0; }
 function handleKikaku(d){
   var header = KIKAKU_HEADER, ID = 11;   // 0から数えた列の番号（案ID）
@@ -2249,7 +2263,8 @@ function handleKikaku(d){
   var mk = (d.marks && typeof d.marks === "object") ? d.marks : {};
   var want = {tane:stamp(mk.tane), start:stamp(mk.start), mid:stamp(mk.mid), fin:stamp(mk.fin)};
   var anyMark = !!(want.tane || want.start || want.mid || want.fin);
-  if (!drafts.length && !anyMark) return {result:"ok", kikaku:1, rows:0, got:[], marks:{}};
+  var plans = (d.plans && d.plans.length) ? d.plans : [];
+  if (!drafts.length && !anyMark && !plans.length) return {result:"ok", kikaku:1, rows:0, got:[], marks:{}, plans:1, gotPlans:[]};
   var txt = function(v, n){ var s = String(v==null?"":v).replace(/[\r\n\t]+/g, " ").replace(/^\s+|\s+$/g, "").slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
   var asCell = function(v){ return numOrBlank(v) === "" ? v : numOrBlank(v); };
   var lock = LockService.getScriptLock();
@@ -2287,6 +2302,45 @@ function handleKikaku(d){
       }
       if (add.length) sh.getRange(last+1, 1, add.length, header.length).setValues(add);
     }
+    // 発表案：1回で1行。足すだけ（もう入っているものは、書きかえない）。
+    var gotPlans = [];
+    if (plans.length){
+      var PH = HAPPYO_HEADER, PID = 17, ps = getSheet(HAPPYO_SHEET, PH);
+      ps.getRange(1,1,1,PH.length).setValues([PH]);
+      var pl = ps.getLastRow(), pat = {}, padd = [];
+      if (pl >= 2){
+        var pold = ps.getRange(2, 1, pl-1, PH.length).getValues();
+        for (var pi=0; pi<pold.length; pi++){
+          if (String(pold[pi][1]).trim() === cls && String(pold[pi][2]).trim() === num){
+            var pid0 = String(Math.floor(Number(pold[pi][PID])) || "");
+            if (pid0) pat[String(pold[pi][3]) + "/" + pid0] = 1;
+          }
+        }
+      }
+      for (var pk=0; pk<plans.length && pk<20; pk++){
+        var pr = plans[pk] || {}, pts = stamp(pr.ts), pver = Math.floor(Number(pr.ver)), pno = Math.floor(Number(pr.no));
+        var kindL = HAPPYO_KIND[String(pr.kind)], goalL = HAPPYO_GOAL[String(pr.goal)];
+        if (!pts || !kindL || !goalL || !(pver >= 1 && pver <= 99)) continue;
+        if (pat[kindL + "/" + pts]){ gotPlans.push(pts); continue; }          // もう入っているものは、書きかえない
+        var one = txt(pr.one, 300), did = "", found = "", rest = "", langL = "", place = "", stronger = "", result = "", next = "";
+        if (!one) continue;
+        if (pr.kind === "mid"){
+          did = txt(pr.did, 80); found = txt(pr.found, 80); rest = txt(pr.rest, 80);
+          langL = (pr.lang === "en" || pr.lang === "ja") ? HAPPYO_LANG[pr.lang] : "";
+          if (!did || !found || !rest || !langL) continue;                     // らんがそろっていないものは、入れない
+        } else if (pr.goal === "tell"){
+          place = txt(pr.place, 60); stronger = txt(pr.stronger, 80); langL = HAPPYO_LANG[String(pr.lang)] || "";
+          if (!place || !stronger || !langL) continue;
+        } else {
+          result = txt(pr.result, 80); next = txt(pr.next, 80);
+          if (!result || !next) continue;
+        }
+        padd.push([now, asCell(cls), asCell(num), kindL, pver, new Date(pts), goalL, (pno >= 1 && pno <= 99) ? pno : "", one, did, found, rest, langL, place, stronger, result, next, pts]);
+        pat[kindL + "/" + pts] = 1;
+        gotPlans.push(pts);
+      }
+      if (padd.length) ps.getRange(pl+1, 1, padd.length, PH.length).setValues(padd);
+    }
     // 段階の日付：1人1行。空いているらんに入れるだけ（もう入っているらんは、そのまま）。
     var back = {};
     if (anyMark){
@@ -2311,22 +2365,22 @@ function handleKikaku(d){
       if (changed){ cur[0] = now; lg.getRange(rowNo, 1, 1, H.length).setValues([cur]); }
       ["tane","start","mid","fin"].forEach(function(m){ back[m] = kikakuMs_(cur[C[m]]); });
     }
-    return {result:"ok", kikaku:1, rows:n, got:got, marks:back};
+    return {result:"ok", kikaku:1, rows:n, got:got, marks:back, plans:1, gotPlans:gotPlans};
   } finally { lock.releaseLock(); }
 }
 
-/* ===== 企画書と段階の一覧：admin/kikaku.html（jigaku-45〜） =====
- * 先生が、学年ごとに「記録にある段階とその日付・企画書の中身」を見るための読み出し。
+/* ===== 企画書・発表案と段階の一覧：admin/kikaku.html（jigaku-45〜。発表案は jigaku-46〜） =====
+ * 先生が、学年ごとに「記録にある段階とその日付・企画書と発表案の中身」を見るための読み出し。
  * ・読むだけ。どのタブにも書かない。合言葉は要らない（生徒のようす・この7日間レースと同じ入り方）。
- * ・番号でまとめて返す。名前は返さない（タブに名前の列は無い）。返すのは、生徒が書いた企画書の文と、段階の日付。
+ * ・番号でまとめて返す。名前は返さない（タブに名前の列は無い）。返すのは、生徒が書いた企画書の文、発表案（plans）の文と、段階の日付。
  *   記録の無い段階は 0 で返す（画面では空らんにする）。GOは記録していないので、返さない。
  * ・新しいほうから5000行だけ見る。順位や、ほかの人とのくらべは作らない。ならべ方は画面にまかせる。
  * ・承認や差しもどしを書きこむ口は無い（先生のGOは、言葉や紙などで出す）。 */
 function kikakuList_(d){
   var cls = String(d.cls||"").trim();
   if (!cls) return {result:"error", message:"学年をえらんでください"};
-  var ss = getSS(), sh = ss.getSheetByName(KIKAKU_SHEET), lg = ss.getSheetByName(STEAMLOG_SHEET), who = {}, list = [];
-  var one = function(num){ if (!who[num]){ who[num] = {num:num, drafts:[], tane:0, start:0, startNo:0, mid:0, fin:0}; list.push(who[num]); } return who[num]; };
+  var ss = getSS(), sh = ss.getSheetByName(KIKAKU_SHEET), lg = ss.getSheetByName(STEAMLOG_SHEET), hp = ss.getSheetByName(HAPPYO_SHEET), who = {}, list = [];
+  var one = function(num){ if (!who[num]){ who[num] = {num:num, drafts:[], plans:[], tane:0, start:0, startNo:0, mid:0, fin:0}; list.push(who[num]); } return who[num]; };
   var str = function(v){ return String(v==null?"":v).replace(/^'/, ""); };
   if (sh && sh.getLastRow() >= 2){
     var last = sh.getLastRow(), from = Math.max(2, last - 5000 + 1);
@@ -2352,7 +2406,20 @@ function kikakuList_(d){
       if (!w.startNo) w.startNo = Math.floor(Number(q[C.startNo])) || 0;
     }
   }
-  list.forEach(function(s){ s.drafts.sort(function(a, b){ return a.ts - b.ts; }); });
+  if (hp && hp.getLastRow() >= 2){
+    var hl = hp.getLastRow(), hf = Math.max(2, hl - 5000 + 1);
+    var hv = hp.getRange(hf, 1, hl - hf + 1, Math.min(HAPPYO_HEADER.length, hp.getMaxColumns())).getValues();
+    for (var h=0; h<hv.length; h++){
+      var x = hv[h];
+      if (String(x[1]).trim() !== cls) continue;
+      var n3 = String(x[2]==null?"":x[2]).trim(), kd = happyoKey_(HAPPYO_KIND, String(x[3])); if (!n3 || !kd) continue;
+      one(n3).plans.push({ kind:kd, ver:Math.floor(Number(x[4])) || 0, ts:kikakuMs_(x[17]) || kikakuMs_(x[5]),
+        goal:happyoKey_(HAPPYO_GOAL, String(x[6])), no:Math.floor(Number(x[7])) || 0, one:str(x[8]),
+        did:str(x[9]), found:str(x[10]), rest:str(x[11]), lang:happyoKey_(HAPPYO_LANG, String(x[12])),
+        place:str(x[13]), stronger:str(x[14]), result:str(x[15]), next:str(x[16]) });
+    }
+  }
+  list.forEach(function(s){ s.drafts.sort(function(a, b){ return a.ts - b.ts; }); s.plans.sort(function(a, b){ return a.ts - b.ts; }); });
   list.sort(function(a, b){ var x = Number(a.num), y = Number(b.num); return (isNaN(x) || isNaN(y)) ? (a.num < b.num ? -1 : 1) : x - y; });
   return {result:"ok", kikaku:1, cls:cls, list:list};
 }

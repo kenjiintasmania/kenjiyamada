@@ -51,6 +51,24 @@
  *     案は足すだけ（前の案は書きかえない・消さない）。1文（text）は、アプリが4つのらんをつないで作る（AIは使わない）。
  *   ・AIに貼る文（kkPrompt）：AIは企画書を書きなおさない。質問を1回に1つするだけ。
  *   ・仮の値：キーワードは2〜3こ、らんの長さ、1文のつなぎ方、見本、AIに貼る文（すべて下の「企画書の段」にまとめてある）。
+ *
+ * ■ 発表案の段（2026-12-28 先生の依頼「この形で作る」。活動開始のあとに開く）
+ *   先生の言葉：「「つくる、つたえる、とどける」＝３Dプリンタなどの形にして地域に届ける、スピーチ発表で伝える、論文投稿で世界に届ける」
+ *     「注意したいのは中間発表では全員が（英語）スピーチするということ　英語でするかどうかは、前回の桂川町の要望であって、
+ *       次に採用される自治体は違うかもしれないということと　それでも論文やスピーチでは英語ができたほうがいいこと
+ *       中間発表と最終成果がスピーチとして共通している人は、楽なのではなく、大会に実際に出たり英語で発表したりすることになるため、
+ *       言葉だけでも強いというもう１つ上のクオリティが求められるということをはっきりさせておきたい」
+ *   ・中間発表案：行き先がどれでも、全員がスピーチの案を作る。企画書のいちばん新しい案と行き先に、
+ *     「やったこと」「分かったこと」「のこり」を足し、アプリが はじめ・なか・おわり の骨組みに組む（AIは使わない）。
+ *   ・最終発表案：つたえるの人は「出る場」「発表の言葉」「中間発表から強くした所」。つくる・とどけるの人は「結果」「次にやる人へ」
+ *     （中間のスピーチは通る点で、成果そのものは形や論文）。
+ *   ・送った日が「中間発表案完成」「最終発表案完成」の記録。前の版の「できた」ボタンでおしてあった日付は、そのまま読む（書きかえない）。
+ *     発表案は足すだけ（1回目、2回目…）。聞き手役のAIと話したあと、直して送りなおせる。完成の日は、はじめて送った日のまま。
+ *   ・発表の言葉は、導入先ごとの設定（assets/school.js の speech.lang："en"｜"ja"｜"choose"）。いまは英語。
+ *   ・聞き手役のAIに貼る文（hpPrompt）：AIは聞く人の立場で、質問を1つずつ返すだけ。書きなおさない。答えや案を出さない。
+ *     つたえるの人には、実物やスライドなしで伝わるかを聞く。
+ *   ・記録は tane_v1 の kikaku に足す：plans:{ mid:[{ts, goal, no, one, did, found, rest, lang}], fin:[{ts, goal, no, one, …}] }、hpForm:{mid, fin}（書きかけ）。
+ *   ・仮の値：らんの長さ（80字・出る場は60字）、骨組みへの組み方、送りなおせる回数（hpMax）、最終発表案の「発表の言葉」のえらび方、AIに貼る文。
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -75,7 +93,8 @@
     toiMax: 60,        // 問い1つの長さ（文字）
     kkKeysMin: 2,      // 企画書：えらぶキーワードの数（2〜3こ）
     kkKeysMax: 3,
-    kkDrafts: 30       // 企画書：残す案の数の上限（第30案まで）
+    kkDrafts: 30,      // 企画書：残す案の数の上限（第30案まで）
+    hpMax: 10          // 発表案：中間・最終それぞれ、送りなおせる回数の上限（10回目まで）
   };
 
   /* まぜる話題のもと。分野がかたよらないよう、分野ごとに分けてある（1回の対話では、ちがう分野から1つずつ）。 */
@@ -423,23 +442,25 @@
     return { cx: cx, cy: cy, W: W, H: H, nodes: nodes };
   }
 
-  /* ---------- ゴールと道筋（各5段・仮の値） ---------- */
+  /* ---------- ゴールと道筋（各5段・仮の値） ----------
+     3本の説明文（sub）は、先生の言葉にそろえた（2026-12-28「つくる、つたえる、とどける」＝３Dプリンタなどの形にして地域に届ける、
+     スピーチ発表で伝える、論文投稿で世界に届ける）。3本の名前と、各5段は変えていない。 */
   var GOALS = [
-    { id: "make", icon: "🛠️", name: "つくる", sub: "実物をつくる（3Dプリンタなど）", steps: [
+    { id: "make", icon: "🛠️", name: "つくる", sub: "3Dプリンタなどの形にして、地域に届ける", steps: [
       { t: "だれの、何のため？", d: "「だれが・どんなときに・何にこまっているか」を1文で書く。", ai: "だれが、どんなときに、何にこまっているのかを、わたしが1文で言えるようにする" },
       { t: "紙にかく", d: "形のちがう案を、紙に3つかく。", ai: "形のちがう案を3つ、わたしが紙にかけるようにする。案そのものはあなたが出さない" },
       { t: "ためしに作る（1号）", d: "紙・ダンボール・ねんどなど、手もとの材料で1つ作る。", ai: "手もとの材料で1号を作るために、どこから作るかをわたしが決められるようにする" },
       { t: "使ってもらって直す（2号）", d: "だれか1人に使ってもらい、気づいた所を1つ直す。", ai: "だれかに使ってもらって分かったことから、直す所をわたしが1つ決められるようにする" },
       { t: "仕上げて見せる", d: "3Dデータにして出力するなど、仕上げた実物を人に見せる。", ai: "仕上げの形と、だれにどう見せるかを、わたしが決められるようにする" }
     ] },
-    { id: "tell", icon: "🎤", name: "つたえる", sub: "人に伝える（プレゼン大会など）", steps: [
+    { id: "tell", icon: "🎤", name: "つたえる", sub: "スピーチ発表で伝える", steps: [
       { t: "いちばん言いたいこと", d: "いちばん言いたいことを、1文で書く。", ai: "いちばん言いたいことを、わたしが1文で言えるようにする" },
       { t: "聞く人を決める", d: "だれに話すかを決めて、その人がまだ知らないことを書く。", ai: "聞く人はだれか、その人が知らないことは何かを、わたしが言えるようにする" },
       { t: "話の骨組み", d: "「はじめ・なか・おわり」を、3まいのメモにする。", ai: "はじめ・なか・おわりの3つに何を入れるかを、わたしが決められるようにする。文はあなたが作らない" },
       { t: "1回話してみる", d: "だれか1人の前で話して、質問を1つもらう。", ai: "1回話してもらった質問から、どこを変えるかをわたしが決められるようにする" },
       { t: "本番で話す", d: "発表の場で話す。英語で話すなら、発表カルテで練習できる。", ai: "本番の前に、聞く人から出そうな質問を、わたしが自分で3つ考えられるようにする" }
     ] },
-    { id: "send", icon: "🌏", name: "とどける", sub: "世界に発信する（海外のジャーナルなど）", steps: [
+    { id: "send", icon: "🌏", name: "とどける", sub: "論文投稿で世界に届ける", steps: [
       { t: "問いを1文に", d: "「〜は〜なのか？」の形で、問いを1文にする。", ai: "わたしの問いを、「〜は〜なのか？」の形の1文にできるようにする" },
       { t: "先に調べた人をさがす", d: "同じことを調べた人や記事を2つ見つけて、まだ分かっていない所を書く。", ai: "先に調べた人を自分でさがせるように、さがし方の手がかりだけを出す。見つけたものを読んで、まだ分かっていない所をわたしに言わせる" },
       { t: "自分でたしかめる", d: "観察・実験・アンケートなどで、自分のデータを集める。", ai: "どうやって確かめるか、何を数えたり記録したりするかを、わたしが決められるようにする" },
@@ -592,7 +613,7 @@
   /* 記録（tane_v1 の kikaku）→ そろえた形。形がこわれた記録は、空として読む。案の番号は、ならびの順に 1 から付けなおす。 */
   /* 記録にのこす段階（先生のページに出るのは、生徒が実際にやって、記録にあるものだけ）。
      tane＝ワードクラウドに記録を入れた日／draft＝企画書の案を送った日（案ごと）／
-     start＝活動開始／mid＝中間発表案完成／fin＝最終発表案完成（この3つは、生徒が自分でおした日）。
+     start＝活動開始（生徒が自分でおした日）／mid＝中間発表案完成／fin＝最終発表案完成（発表案をはじめて送った日。前の版でおした日付があれば、その日）。
      先生のGOサインは、言葉や紙などで出すもの。アプリは記録しない。 */
   var KK_MARKS = [
     { id: "start", label: "活動開始" },
@@ -616,10 +637,27 @@
       start = { no: (n >= 1 && n <= drafts.length) ? n : drafts.length, ts: kkStamp(st.ts) };
     }
     var one = function (v) { return (v && typeof v === "object" && kkStamp(v.ts)) ? { ts: kkStamp(v.ts) } : null; };
+    /* 発表案（中間・最終）：送った順。形のこわれたものは読まない。回（ver）は、ならびの順に 1 から付けなおす。 */
+    var plans = { mid: [], fin: [] }, hpForm = {};
+    HP_KINDS.forEach(function (kd) {
+      var list = (src.plans && Array.isArray(src.plans[kd.id])) ? src.plans[kd.id] : [];
+      list.forEach(function (x) {
+        if (!x || typeof x !== "object" || plans[kd.id].length >= RULES.hpMax) return;
+        var p = hpPlan(kd.id, x);
+        if (!p.one && drafts[p.no - 1]) p.one = drafts[p.no - 1].text;      // 1文がぬけていたら、もとにした企画書から読む
+        if (!p.ts || hpMissing(p)) return;
+        p.ver = plans[kd.id].length + 1; plans[kd.id].push(p);
+      });
+      /* 書きかけ。無いときは、いちばん新しく送った発表案を入れる（直して送りなおす所から始まる。企画書のらんと同じ）。 */
+      var hf = src.hpForm && src.hpForm[kd.id];
+      hpForm[kd.id] = hpFormOf(kd.id, (hf && typeof hf === "object") ? hf : plans[kd.id][plans[kd.id].length - 1]);
+    });
+    /* 完成の日：前の版でおした日付があれば、それ（書きかえない）。無ければ、はじめて発表案を送った日。 */
+    var doneAt = function (id) { return one(src[id]) || (plans[id].length ? { ts: plans[id][0].ts } : null); };
     /* らん（書きかけ）が空で、案があるときは、いちばん新しい案を入れる（第2案からは、前の案が入った状態でひらく）。 */
     var form = kkForm(src.form);
     if (drafts.length && !form.keys.length && KK_FIELDS.every(function (d) { return !form[d.id]; })) form = kkForm(drafts[drafts.length - 1]);
-    return { drafts: drafts, start: start, mid: one(src.mid), fin: one(src.fin), form: form };
+    return { drafts: drafts, start: start, mid: doneAt("mid"), fin: doneAt("fin"), form: form, plans: plans, hpForm: hpForm };
   }
   /* 種さがしをした日：ワードクラウドに、はじめて記録を入れた時刻（無ければ 0）。送るのは、この日付だけ。 */
   function kkTaneTs(state) {
@@ -652,8 +690,9 @@
     state.kikaku = k;
     return { ok: true, why: "", draft: f };
   }
-  /* 生徒が自分でおす記録：start（活動開始）・mid（中間発表案完成）・fin（最終発表案完成）。
-     その日時をのこすだけ。一度のこしたら変えない（足すだけ）。活動開始は、案が1つ以上あるときだけ。 */
+  /* 生徒が自分でおす記録：start（活動開始）。その日時をのこすだけ。一度のこしたら変えない（足すだけ）。活動開始は、案が1つ以上あるときだけ。
+     mid（中間発表案完成）・fin（最終発表案完成）は、画面では「発表案を送った日」になった（hpAdd）。
+     前の版の「できた」ボタンの記録を読めるように、ここでは今までどおり受けつける（画面からは呼ばない）。 */
   function kkMark(state, id, ts) {
     var k = kkOf(state);
     if (!KK_MARKS.some(function (m) { return m.id === id; }) || k[id]) return false;
@@ -662,6 +701,139 @@
     else k[id] = { ts: t };
     state.kikaku = k;
     return true;
+  }
+  /* ---------- 発表案の段（2026-12-28 先生の依頼。活動開始のあと） ----------
+     中間発表案：行き先がどれでも、全員がスピーチの案を作る。
+     最終発表案：つたえるの人は、もう一段上（大会に出る、英語で発表する。言葉だけで強い発表）。
+     つくる・とどけるの人の成果そのものは、形や論文。中間のスピーチは通る点。
+     点はつけない。くらべない。承認の仕組みは無い。送った日が「中間発表案完成」「最終発表案完成」。 */
+  var HP_KINDS = [
+    { id: "mid", label: "中間発表案", done: "中間発表案完成" },
+    { id: "fin", label: "最終発表案", done: "最終発表案完成" }
+  ];
+  function hpKind(id) { return id === "fin" ? HP_KINDS[1] : HP_KINDS[0]; }
+  /* 発表の言葉。設定（assets/school.js の speech.lang）は "en"（英語）｜"ja"（日本語）｜"choose"（生徒がえらぶ）。読めないときは "en"。 */
+  var HP_LANGS = [{ id: "en", label: "英語" }, { id: "ja", label: "日本語" }, { id: "both", label: "英語と日本語" }];
+  function speechMode(school) {
+    var v = String((school && school.speech && school.speech.lang) || "").toLowerCase();
+    return (v === "ja" || v === "choose") ? v : "en";
+  }
+  function hpLangLabel(id) { for (var i = 0; i < HP_LANGS.length; i++) if (HP_LANGS[i].id === id) return HP_LANGS[i].label; return ""; }
+  function hpLang(v, both) { v = String(v == null ? "" : v); return (v === "en" || v === "ja" || (both && v === "both")) ? v : ""; }
+  /* らん。pick のあるらんは、えらぶ（打たない）。 */
+  var HP_MID = [
+    { id: "did",   label: "やったこと",   ruby: "やったこと",           max: 80, ph: "例：砂糖を30cm動かして、行列が新しい道になるまでの時間を3回はかった" },
+    { id: "found", label: "分かったこと", ruby: "｜分《わ》かったこと", max: 80, ph: "例：3回とも、10分くらいで新しい道になった" },
+    { id: "rest",  label: "のこり",       ruby: "のこり",               max: 80, ph: "例：雨の日にもためす。1分の動画にまとめる" }
+  ];
+  var HP_FIN_TELL = [
+    { id: "place",    label: "出る場",                 ruby: "｜出《で》る｜場《ば》",                 max: 60, ph: "例：市の中学生スピーチ大会" },
+    { id: "lang",     label: "発表の言葉",             ruby: "｜発表《はっぴょう》の｜言葉《ことば》", pick: true },
+    { id: "stronger", label: "中間発表から強くした所", ruby: "｜中間発表《ちゅうかんはっぴょう》から｜強《つよ》くした｜所《ところ》", max: 80, ph: "例：動画を見せなくても伝わるように、行列が変わる時間を数字で言う" }
+  ];
+  var HP_FIN_WORK = [
+    { id: "result", label: "結果",         ruby: "｜結果《けっか》",                 max: 80, ph: "例：行列をこわさずに近くで見られる、とう明な観察の道を作った" },
+    { id: "next",   label: "次にやる人へ", ruby: "｜次《つぎ》にやる｜人《ひと》へ", max: 80, ph: "例：ふたのあなは小さくする。大きいとアリがにげる" }
+  ];
+  function hpFields(kind, goalId) { return kind === "fin" ? (goalId === "tell" ? HP_FIN_TELL : HP_FIN_WORK) : HP_MID; }
+  /* 書きかけ（画面のらん）→ そろえた形。行き先を変えても書いた字がのこるように、最終発表案は両方のらんを持つ。 */
+  function hpFormOf(kind, src) {
+    src = src || {};
+    var f = {}, add = function (x) { f[x.id] = x.pick ? hpLang(src[x.id], true) : kkClean(src[x.id], x.max); };
+    if (kind === "fin") { HP_FIN_TELL.forEach(add); HP_FIN_WORK.forEach(add); }
+    else { HP_MID.forEach(add); f.lang = hpLang(src.lang, false); }
+    return f;
+  }
+  /* 発表案1つ → そろえた形。
+     { kind, ts, goal, no（もとにした企画書の案の番号）, one（その企画書の1文）, …らん, lang（中間：発表の言葉 "en"｜"ja"） } */
+  function hpPlan(kind, src) {
+    src = src || {};
+    var g = goalById(src.goal);
+    var p = { kind: hpKind(kind).id, ts: kkStamp(src.ts), goal: g ? g.id : "", no: Math.max(0, Math.floor(Number(src.no)) || 0), one: kkClean(src.one, 300) };
+    hpFields(p.kind, p.goal).forEach(function (x) { p[x.id] = x.pick ? hpLang(src[x.id], true) : kkClean(src[x.id], x.max); });
+    if (p.kind === "mid") p.lang = hpLang(src.lang, false);
+    return p;
+  }
+  /* 送れる形か。送れるなら ""、まだなら 足りない所（"goal"＝行き先／"draft"＝企画書／"lang"＝発表の言葉／らんの id）。 */
+  function hpMissing(p) {
+    if (!p || !p.goal) return "goal";
+    if (!p.one) return "draft";
+    var fs = hpFields(p.kind, p.goal), i;
+    for (i = 0; i < fs.length; i++) if (!p[fs[i].id]) return fs[i].id;
+    if (p.kind === "mid" && !p.lang) return "lang";
+    return "";
+  }
+  function hpSame(a, b) {
+    if (a.goal !== b.goal || a.one !== b.one || (a.lang || "") !== (b.lang || "")) return false;
+    return hpFields(a.kind, a.goal).every(function (x) { return a[x.id] === b[x.id]; });
+  }
+  /* 発表案を1つ送る（足すだけ。前に送ったものは変えない）。form＝{ goal, …らん, lang }。もとにするのは、企画書のいちばん新しい案。
+     返すのは { ok, why, plan }。why＝hpMissing の値／"same"（前に送ったものと同じ）／"full"（上限）。
+     はじめて送った日が「完成」の日になる。前の版でおした日付があれば、それはそのまま。 */
+  function hpAdd(state, kind, form, ts) {
+    var k = kkOf(state), kd = hpKind(kind), d = k.drafts[k.drafts.length - 1];
+    if (!d) return { ok: false, why: "draft" };
+    var p = hpPlan(kd.id, form); p.no = d.no; p.one = d.text;
+    var miss = hpMissing(p); if (miss) return { ok: false, why: miss };
+    var list = k.plans[kd.id];
+    if (list.length && hpSame(list[list.length - 1], p)) return { ok: false, why: "same" };
+    if (list.length >= RULES.hpMax) return { ok: false, why: "full" };
+    p.ts = kkStamp(ts) || Date.now(); p.ver = list.length + 1;
+    list.push(p);
+    if (!k[kd.id]) k[kd.id] = { ts: p.ts };
+    var keep = hpFormOf(kd.id, k.hpForm[kd.id]);                       // 書きかけは、送ったものに合わせる（行き先がちがう方のらんは、のこす）
+    hpFields(kd.id, p.goal).forEach(function (x) { keep[x.id] = p[x.id]; });
+    if (kd.id === "mid") keep.lang = p.lang;
+    k.hpForm[kd.id] = keep;
+    state.kikaku = k;
+    return { ok: true, why: "", plan: p };
+  }
+  /* 行き先のひとこと（「つくる（3Dプリンタなどの形にして、地域に届ける）」）。 */
+  function hpGoalText(goalId) { var g = goalById(goalId); return g ? g.name + "（" + g.sub + "）" : ""; }
+  /* 中間発表案の骨組み（はじめ・なか・おわり）。アプリが、らんをそのまま置くだけ（AIは使わない。文は作らない）。
+     [{ h:"はじめ", sub, lines:[…] }, …] */
+  function hpBones(p) {
+    if (!p || p.kind !== "mid") return [];
+    return [
+      { h: "はじめ", sub: "だれに向けて、何をしているか", lines: [p.one, "行き先：" + hpGoalText(p.goal)] },
+      { h: "なか",   sub: "ここまでにやったこと、分かったこと", lines: ["やったこと：" + p.did, "分かったこと：" + p.found] },
+      { h: "おわり", sub: "これからやること", lines: ["のこり：" + p.rest] }
+    ];
+  }
+  /* 発表案を、文字だけで（AIに貼る文用）。 */
+  function hpText(p) {
+    if (!p) return "";
+    var kd = hpKind(p.kind), head = "【" + kd.label + "】" + (p.ver ? p.ver + "回目" : "") + (kkDate(p.ts) ? "　" + kkDate(p.ts) : "");
+    if (p.kind === "mid") {
+      return head + "\n" + "発表の形：スピーチ（" + hpLangLabel(p.lang) + "）\n"
+        + hpBones(p).map(function (b) { return b.h + "（" + b.sub + "）\n" + b.lines.map(function (l) { return "・" + l; }).join("\n"); }).join("\n");
+    }
+    return head + "\n" + "企画書（第" + p.no + "案）：" + p.one + "\n" + "行き先：" + hpGoalText(p.goal) + "\n"
+      + hpFields("fin", p.goal).map(function (x) { return x.label + "：" + (x.pick ? hpLangLabel(p[x.id]) : p[x.id]); }).join("\n");
+  }
+  /* 聞き手役の、AIに貼る文。AIは、聞く人の立場で質問を1つずつ返すだけ。書きなおさない。答えや案を出さない。
+     つたえるの人には、実物やスライドなしで伝わるかを聞く。 */
+  function hpPrompt(p) {
+    if (!p || hpMissing(p)) return "";
+    var kd = hpKind(p.kind), tell = p.goal === "tell";
+    var en = p.kind === "mid" ? p.lang === "en" : (tell && (p.lang === "en" || p.lang === "both"));
+    return "あなたは、中学生のわたしの発表を聞く人の役です。\n"
+      + "わたしは、探求の" + kd.label + "を作りました。" + (p.kind === "mid" ? "中間発表は、クラスの全員がスピーチでします。" : "") + "\n"
+      + "【わたしの" + kd.label + "】\n"
+      + hpText(p).split("\n").slice(1).join("\n") + "\n"
+      + "【たのみたいこと】\n"
+      + "はじめて聞く人の立場で、分からなかった所や、もっと聞きたい所を、質問してほしい。\n"
+      + "【約束（必ず守る）】\n"
+      + "・日本語で話す。むずかしい言葉は使わない。あなたの1回の発言は3文まで。前置きはしない。\n"
+      + "・質問は1回に1つだけ。わたしが答えてから、次の質問をする。\n"
+      + "・発表案を、あなたが書きなおさない。なおした文も、話す文も、かわりの案も、あなたは出さない。答えやアイデアも出さない。直すのは、わたしです。\n"
+      + (en ? "・発表は英語でしますが、ここでは日本語で、中身について聞く。英語の文や訳は、あなたが作らない。\n" : "")
+      + (tell ? "・わたしの行き先は「つたえる」です。実物もスライドも見せずに、言葉だけで発表します。実物やスライドが無くても伝わるか、聞いていて場面が頭にうかぶかを、聞く人の立場で質問する。\n"
+              : "・わたしの行き先は「" + hpGoalText(p.goal) + "」です。" + (p.kind === "mid" ? "中間発表はスピーチでしますが、" : "") + "成果そのものは、" + (p.goal === "send" ? "論文" : "作った形") + "です。\n")
+      + "・発表案を、よい・わるいで言わない。点もつけない。ほかの人の発表とくらべない。\n"
+      + "・わたしが「わからない」と言ったら、答えではなく、えらべる形の質問にする（「AとBなら、どちらに近い？」のように）。\n"
+      + "・質問を3回から5回したら、「直したいところを、自分の言葉で言ってみて」と言う。わたしが言ったら、その言葉を一字も変えずにくり返して、「STEAM探求のページにもどって、らんを直して送ろう」と言って、そこで終わる。\n"
+      + SAFETY.replace(/\n$/, "");
   }
   /* 企画書を、文字だけで（AIに貼る文・印刷・コピー用）。 */
   function kkText(d) {
@@ -754,7 +926,10 @@
       kikaku: { drafts: [
         { ts: now - 1 * d + 3600000, keys: ["アリの行列", "うわさの広がり方"], who: "クラスの人", what: "アリの行列とうわさの広がり方がにているかを調べた報告", how: "実験の動画を見せる発表", quality: "見た人が自分でもためしたくなる" },
         { ts: now - 1 * d + 7200000, keys: ["アリの行列", "うわさの広がり方"], who: "理科がにがてな小学生", what: "アリの行列とうわさの広がり方がにているかを、砂糖の実験で調べた報告", how: "実験の動画を見せる発表", quality: "見た小学生が自分でもためしたくなる" }
-      ], start: null, mid: null, fin: null }
+      ], start: { no: 2, ts: now - 1 * d + 9000000 }, mid: null, fin: null,
+        plans: { mid: [
+          { ts: now - 3600000, goal: "make", no: 2, did: "砂糖を30cm動かして、行列が新しい道になるまでの時間を3回はかった", found: "3回とも、10分くらいで新しい道になった", rest: "雨の日にもためす。行列をこわさずに見られる道を作る", lang: "en" }
+        ], fin: [] } }
     };
   }
 
@@ -767,6 +942,9 @@
     cleanToi: cleanToi, toiOf: toiOf, toiNow: toiNow, toiPrompt: toiPrompt,
     KK_FIELDS: KK_FIELDS, kkClean: kkClean, kkKeys: kkKeys, kkForm: kkForm, kkMissing: kkMissing, kkJoin: kkJoin, kkDate: kkDate, kkOf: kkOf, kkSame: kkSame,
     kkAdd: kkAdd, kkMark: kkMark, KK_MARKS: KK_MARKS, kkTaneTs: kkTaneTs, kkStages: kkStages, kkText: kkText, kkPrompt: kkPrompt, kkSample: kkSample, kkChoices: kkChoices,
+    HP_KINDS: HP_KINDS, HP_LANGS: HP_LANGS, HP_MID: HP_MID, HP_FIN_TELL: HP_FIN_TELL, HP_FIN_WORK: HP_FIN_WORK,
+    speechMode: speechMode, hpLangLabel: hpLangLabel, hpFields: hpFields, hpFormOf: hpFormOf, hpPlan: hpPlan, hpMissing: hpMissing,
+    hpAdd: hpAdd, hpGoalText: hpGoalText, hpBones: hpBones, hpText: hpText, hpPrompt: hpPrompt,
     mapSvg: mapSvg,
     demoState: demoState, SAFETY: SAFETY, HINT: HINT
   };

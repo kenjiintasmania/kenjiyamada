@@ -2,6 +2,8 @@
    ① tane/core.js の企画書の段（1文のつなぎ方・案を足す・生徒が自分でおす段階の記録・AIに貼る文）
    ② score_gas.gs の受け口（kind:"kikaku"。企画書と、段階の日付）と、先生ページ用の読み出し（action:"kikaku"）
    ③ tane/send.js（古い受け側には送らない・届いたものだけ送信ずみ・前の人の企画書は送らない）
+   ④ 発表案の段（2026-12-28）：中間発表案（全員がスピーチ）と最終発表案。core.js の組み方、受け口のタブ「発表案」（jigaku-46〜）、
+      send.js の二段の版（45 のうちは日付だけ、46 から中身）
    GAS は手で貼って再デプロイするので、貼る前にここで挙動を確認できるようにしてある。本物のシートにはさわらない。
    使い方: node tools/tests/kikaku.test.mjs                                        */
 import { readFileSync } from "node:fs";
@@ -63,10 +65,67 @@ console.log("— 企画書の段：案は足すだけ。のこすのは、生徒
      "AIに貼る文：企画書が入り、書きなおさない・質問は1つ・点をつけない・安全の決まり");
   ok(!/タネ|地図|マインドマップ/.test(p), "AIに貼る文に、使わない呼び名が無い");
   const d=C.demoState(), k=C.kkOf(d), ch=C.kkChoices(C.summarize(d),d);
-  ok(k.drafts.length===2 && k.start===null && k.mid===null && k.fin===null, "見本の記録に、企画書が2案（活動開始からあとの記録は無い）");
+  ok(k.drafts.length===2 && k.start && k.start.no===2 && k.plans.mid.length===1 && k.mid && k.mid.ts===k.plans.mid[0].ts && k.fin===null && k.plans.fin.length===0,
+     "見本の記録に、企画書が2案・活動開始・中間発表案が1回（最終発表案は、まだ無いので空）");
+  ok(k.plans.mid[0].one===k.drafts[1].text && k.plans.mid[0].no===2 && !C.hpMissing(k.plans.mid[0]), "見本の中間発表案は、第2案をもとにしていて、送れる形");
   ok(k.form.who===k.drafts[1].who && k.form.keys.join("|")===k.drafts[1].keys.join("|"), "書きかけが空なら、らんには いちばん新しい案が入る");
   ok(C.kkOf({kikaku:{drafts:d.kikaku.drafts,form:{keys:[],who:"書きかけ",what:"",how:"",quality:""}}}).form.who==="書きかけ", "書きかけがあれば、それを出す");
+  ok(k.hpForm.mid.did===k.plans.mid[0].did && k.hpForm.mid.rest===k.plans.mid[0].rest && k.hpForm.fin.result==="" && k.hpForm.fin.place==="",
+     "発表案の書きかけが無ければ、らんには いちばん新しく送った発表案が入る（送っていない最終発表案は空）");
+  { const d2=C.demoState(); d2.kikaku.hpForm={mid:{did:"書きかけ",found:"",rest:""}}; const k2=C.kkOf(d2);
+    ok(k2.hpForm.mid.did==="書きかけ" && k2.hpForm.mid.found==="" && k2.plans.mid[0].did===k.plans.mid[0].did, "発表案の書きかけがあれば、それを出す（送った発表案は変わらない）"); }
   ok(ch.topics.some(x=>x.w==="アリの行列") && ch.words.length>0 && !ch.words.some(w=>ch.topics.some(t2=>t2.w===w.w)), "キーワードの候補＝話題と、自分が言った言葉（重ならない）");
+}
+
+console.log("— 発表案の段：中間発表案は全員がスピーチ。最終発表案は行き先でらんが変わる。送った日が「完成」 —");
+{
+  const f1={keys:["犬","気持ち"],who:"犬をかっている人",what:"犬がほえる理由のまとめ",how:"ポスター",quality:"かい主がすぐためせる"};
+  const MID={goal:"make",did:"近所の犬10ぴきを見た",found:"知らない人が来るとほえる",rest:"かい主に話を聞く",lang:"en"};
+  const P0=1798440000000;
+  const S={sessions:[]};
+  ok(C.hpAdd(S,"mid",MID,P0).why==="draft" && !S.kikaku, "企画書が無いうちは、発表案を送れない（記録も変えない）");
+  C.kkAdd(S,f1,1798430000000); C.kkMark(S,"start",1798430003000);
+  ok(C.hpAdd(S,"mid",Object.assign({},MID,{goal:""}),P0).why==="goal" && C.hpAdd(S,"mid",Object.assign({},MID,{found:" "}),P0).why==="found"
+     && C.hpAdd(S,"mid",Object.assign({},MID,{lang:"both"}),P0).why==="lang" && C.kkOf(S).plans.mid.length===0 && C.kkOf(S).mid===null, "行き先・らん・発表の言葉がそろわないと送れない（足りない所を言う）");
+  let r=C.hpAdd(S,"mid",MID,P0);
+  ok(r.ok && r.plan.ver===1 && r.plan.no===1 && r.plan.one===C.kkJoin(f1) && S.kikaku.plans.mid.length===1 && S.kikaku.mid.ts===P0, "中間発表案を送ると、送った日が「中間発表案完成」になる。もとは企画書の最新の案");
+  ok(C.hpAdd(S,"mid",MID,P0+1000).why==="same" && S.kikaku.plans.mid.length===1, "同じ中身は、2回目にしない");
+  C.kkAdd(S,Object.assign({},f1,{who:"はじめて犬をかう小学生"}),1798441000000);
+  r=C.hpAdd(S,"mid",Object.assign({},MID,{goal:"tell",rest:"スライド無しで伝わる言い方を考える"}),P0+5000);
+  ok(r.ok && r.plan.ver===2 && r.plan.no===2 && r.plan.goal==="tell" && S.kikaku.plans.mid[0].goal==="make" && S.kikaku.plans.mid[0].rest===MID.rest && S.kikaku.mid.ts===P0,
+     "直して送ると2回目が足される。1回目は変わらない。完成の日は、はじめて送った日のまま");
+  const b=C.hpBones(S.kikaku.plans.mid[1]);
+  ok(b.map(x=>x.h).join("|")==="はじめ|なか|おわり" && b[0].lines[0]===S.kikaku.drafts[1].text && b[0].lines[1]==="行き先：つたえる（スピーチ発表で伝える）"
+     && b[1].lines.join("|")==="やったこと：近所の犬10ぴきを見た|分かったこと：知らない人が来るとほえる" && b[2].lines[0]==="のこり：スライド無しで伝わる言い方を考える", "骨組み：はじめ（企画書の1文と行き先）・なか（やったこと、分かったこと）・おわり（のこり）");
+  ok(C.GOALS.map(g=>g.id+"="+g.name+"="+g.sub).join("|")==="make=つくる=3Dプリンタなどの形にして、地域に届ける|tell=つたえる=スピーチ発表で伝える|send=とどける=論文投稿で世界に届ける" && C.GOALS.every(g=>g.steps.length===5),
+     "行き先3本の説明文は先生の言葉。名前と各5段はそのまま");
+  ok(C.hpFields("fin","tell").map(x=>x.label).join("|")==="出る場|発表の言葉|中間発表から強くした所" && C.hpFields("fin","make").map(x=>x.label).join("|")==="結果|次にやる人へ"
+     && C.hpFields("fin","send").map(x=>x.label).join("|")==="結果|次にやる人へ" && C.hpFields("mid","tell").map(x=>x.label).join("|")==="やったこと|分かったこと|のこり", "らん：最終発表案は、つたえる と つくる・とどける でちがう。中間発表案は全員同じ");
+  ok(C.hpAdd(S,"fin",{goal:"tell",place:"市のスピーチ大会",lang:"",stronger:"数字で言う"},P0+9000).why==="lang" && C.hpAdd(S,"fin",{goal:"make",result:"ポスターができた",next:""},P0+9000).why==="next", "最終発表案も、らんがそろわないと送れない");
+  r=C.hpAdd(S,"fin",{goal:"tell",place:"市のスピーチ大会",lang:"both",stronger:"ほえる場面を、言葉だけでうかぶようにした",result:"使わないらん"},P0+9000);
+  ok(r.ok && r.plan.ver===1 && S.kikaku.fin.ts===P0+9000 && !("result" in r.plan) && r.plan.lang==="both", "最終発表案（つたえる）を送ると、送った日が「最終発表案完成」。使わないらんは入らない");
+  ok(C.kkStages(S).map(x=>x.label+"="+x.ts).slice(-2).join("|")==="中間発表案完成="+P0+"|最終発表案完成="+(P0+9000), "段階のならびに、送った日が出る");
+  const again=C.kkOf(JSON.parse(JSON.stringify(S)));
+  ok(again.plans.mid.length===2 && again.plans.fin.length===1 && again.mid.ts===P0 && again.plans.mid[1].ver===2 && again.hpForm.mid.rest==="スライド無しで伝わる言い方を考える", "端末に保存して読みなおしても、同じ形で読める");
+  /* 前の版の「できた」ボタンでおしてあった日付は、消さずにそのまま読む */
+  const OLD={sessions:[]}; C.kkAdd(OLD,f1,1798430000000); C.kkMark(OLD,"start",1798430003000); C.kkMark(OLD,"mid",1798431000000);
+  ok(C.kkOf(OLD).mid.ts===1798431000000 && C.kkOf(OLD).plans.mid.length===0, "前の版でおした「中間発表案完成」の日付は、中身が無くてもそのまま読む");
+  r=C.hpAdd(OLD,"mid",MID,P0);
+  ok(r.ok && OLD.kikaku.mid.ts===1798431000000 && OLD.kikaku.plans.mid[0].ts===P0, "そのあとで中身を送っても、前におした日付は変わらない");
+  ok(C.kkOf({kikaku:{drafts:OLD.kikaku.drafts,plans:{mid:[null,{ts:5,goal:"make"},{ts:P0,goal:"make",no:1,did:"a",found:"b",rest:"c",lang:"en"},{ts:"x"}],fin:"x"}}}).plans.mid.length===1, "形のこわれた発表案は、読める分だけ読む");
+  { const F={sessions:[]}; C.kkAdd(F,f1,1798430000000); let n=0; for(let i=0;i<14;i++) if(C.hpAdd(F,"mid",Object.assign({},MID,{rest:"のこり"+i}),P0+i*1000).ok) n++;
+    ok(n===C.RULES.hpMax && C.hpAdd(F,"mid",Object.assign({},MID,{rest:"もう1回"}),P0+99000).why==="full", "送りなおしは上限（"+C.RULES.hpMax+"回）まで"); }
+  ok(C.speechMode({speech:{lang:"en"}})==="en" && C.speechMode({speech:{lang:"ja"}})==="ja" && C.speechMode({speech:{lang:"choose"}})==="choose" && C.speechMode({})==="en" && C.speechMode(null)==="en" && C.speechMode({speech:{lang:"xx"}})==="en",
+     "発表の言葉の設定は en／ja／choose。読めないときは en");
+  { const sch={}; new Function("window", readFileSync(new URL("../../assets/school.js", import.meta.url), "utf8"))(sch);
+    ok(sch.SCHOOL && sch.SCHOOL.speech && sch.SCHOOL.speech.lang==="en" && C.speechMode(sch.SCHOOL)==="en", "いまの設定（assets/school.js の speech.lang）は英語"); }
+  const pm=C.hpPrompt(S.kikaku.plans.mid[0]), pt=C.hpPrompt(S.kikaku.plans.mid[1]), pf=C.hpPrompt(S.kikaku.plans.fin[0]);
+  ok(/聞く人の役/.test(pm) && /質問は1回に1つだけ/.test(pm) && /あなたが書きなおさない/.test(pm) && /答えやアイデアも出さない/.test(pm) && /点もつけない|点はつけない/.test(pm) && pm.indexOf(C.SAFETY.replace(/\n$/,""))>0
+     && pm.indexOf("やったこと：近所の犬10ぴきを見た")>0 && /全員がスピーチ/.test(pm), "聞き手役のAIに貼る文：発表案が入り、質問は1つ・書きなおさない・答えや案を出さない・点をつけない・安全の決まり");
+  ok(/成果そのものは、作った形/.test(pm) && !/実物もスライドも見せずに/.test(pm) && /実物もスライドも見せずに、言葉だけで発表します/.test(pt) && /無くても伝わるか/.test(pt) && /実物もスライドも見せずに/.test(pf),
+     "つたえるの人には、実物やスライドなしで伝わるかを聞く。つくるの人には、成果そのものは作った形、と書く");
+  ok(/英語の文や訳は、あなたが作らない/.test(pm) && /英語の文や訳は、あなたが作らない/.test(pf) && !/英語の文や訳/.test(C.hpPrompt(Object.assign({},S.kikaku.plans.mid[0],{lang:"ja"}))), "発表が英語のときだけ、「英語の文や訳は作らない」が入る");
+  ok(![pm,pt,pf].some(x=>/タネ|地図|マインドマップ/.test(x)) && C.hpPrompt(null)==="" && C.hpPrompt({kind:"mid",goal:"make"})==="", "使わない呼び名が無い。送れない形の発表案からは、文を作らない");
 }
 
 console.log("— 受け口（kind:\"kikaku\"）：タブ「企画書」に、1つの案で1行。書きかえない。GOの列は無い —");
@@ -121,7 +180,7 @@ console.log("— 先生ページ用の読み出し（action:\"kikaku\"）：読�
 {
   const before=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG));
   let r=G.call({action:"kikaku", kind:"admin", cls:"2"});
-  ok(r.result==="ok" && r.ver==="jigaku-45" && r.kikaku===1 && r.list.length===3 && r.list.map(x=>x.num).join()==="7,8,9", "2年の3人が番号順に返る "+JSON.stringify(r.list.map(x=>x.num)));
+  ok(r.result==="ok" && r.ver==="jigaku-46" && r.kikaku===1 && r.list.length===3 && r.list.map(x=>x.num).join()==="7,8,9", "2年の3人が番号順に返る "+JSON.stringify(r.list.map(x=>x.num)));
   const s7=r.list[0];
   ok(s7.drafts.length===2 && s7.drafts[0].no===1 && s7.drafts[1].no===2 && s7.drafts[1].ts===T2, "7番：第1案・第2案");
   ok(s7.tane===T0 && s7.start===T3 && s7.startNo===2 && s7.mid===T4 && s7.fin===T5, "7番：種さがし・活動開始（第2案のとき）・中間発表案完成・最終発表案完成の日時");
@@ -141,6 +200,41 @@ console.log("— 先生ページ用の読み出し（action:\"kikaku\"）：読�
      "前の版の受け側は「未知の kind」で止まる（どのタブにも入らない）");
   ok(!/kikaku_approve|承認を返|ねり直しボタン/.test(src.replace(/承認を返す口も無い|承認や差しもどしを書きこむ口は無い/g,"")), "承認を返す受け口は無い");
   ok(!/GOの日時|GOをもらった/.test(src) && src.indexOf('"GO')<0, "受け側に、GOを記録する列も言葉も無い");
+}
+
+console.log("— 受け口：タブ「発表案」（jigaku-46〜）に、1回の発表案で1行。足すだけ。先生ページ用の読み出しにも出る —");
+{
+  const HP="発表案", P1=T4+1000, P2=T4+9000, P3=T5+1000;
+  const PM=(ver,ts,o)=>Object.assign({kind:"mid",ver,ts,goal:"make",no:2,one:"学区の小学生に向けて、…で出す。",did:"10人に聞いた",found:"7人が見ていた",rest:"クイズを作る",lang:"en"},o||{});
+  const keep=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG));
+  let r=G.call({kind:"kikaku", cls:"2", num:"7", drafts:[], plans:[PM(1,P1)]});
+  let t=G.dump(HP);
+  ok(r.result==="ok" && r.plans===1 && r.gotPlans.join()===String(P1) && r.rows===0 && t.length===2, "中間発表案が1行入る "+JSON.stringify(r));
+  ok(t[0].join("|")==="受信日時|学年|番号|種類|回|送った日時|行き先|もとの企画書（案）|ひとことで|やったこと|分かったこと|のこり|発表の言葉|出る場|中間発表から強くした所|結果|次にやる人へ|案ID" && t[0].length===18, "見出し18列（点・評価・承認の列は無い） "+t[0].join("|"));
+  ok(t[1][1]===2 && t[1][2]===7 && t[1][3]==="中間発表案" && t[1][4]===1 && t[1][5] instanceof Date && t[1][5].getTime()===P1 && t[1][6]==="つくる" && t[1][7]===2 && t[1][9]==="10人に聞いた" && t[1][12]==="英語" && t[1][13]==="" && t[1][15]==="" && t[1][17]===P1, "1行の中身。使わないらんは空らん "+JSON.stringify(t[1]));
+  ok(JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))===keep, "発表案だけの送信では、「企画書」「"+LOG+"」のタブは変わらない");
+  r=G.call({kind:"kikaku", cls:"2", num:"7", plans:[PM(1,P1,{did:"書きかえたい"}),PM(2,P2,{goal:"tell",rest:"言葉だけで伝える"}),
+    {kind:"fin",ver:1,ts:P3,goal:"tell",no:2,one:"学区の小学生に向けて、…で出す。",place:"市のスピーチ大会",lang:"both",stronger:"数字で言う",result:"入れないらん"}]});
+  t=G.dump(HP);
+  ok(r.gotPlans.length===3 && t.length===4 && t[1][9]==="10人に聞いた" && t[2][4]===2 && t[2][6]==="つたえる" && t[3][3]==="最終発表案" && t[3][12]==="英語と日本語" && t[3][13]==="市のスピーチ大会" && t[3][14]==="数字で言う" && t[3][15]==="" && t[3][9]==="",
+     "同じ発表案は書きかえない。2回目と最終発表案は下に足す（つたえるの最終は、出る場・発表の言葉・強くした所）");
+  r=G.call({kind:"kikaku", cls:"2", num:"8", plans:[{kind:"fin",ver:1,ts:P3+5,goal:"send",no:1,one:"=SUM(A1)",result:"=1+1",next:"+次の人へ"},
+    PM(1,0), PM(0,P1+7), PM(1,P1+8,{goal:"x"}), PM(1,P1+9,{found:""}), PM(1,P1+10,{lang:"both"}), PM(1,P1+11,{one:""}), {kind:"go",ver:1,ts:P1+12,goal:"make",one:"x"},
+    {kind:"fin",ver:1,ts:P1+13,goal:"tell",no:1,one:"x",place:"大会",lang:"",stronger:"y"}, {kind:"fin",ver:1,ts:P1+14,goal:"make",no:1,one:"x",result:"",next:"y"}]});
+  t=G.dump(HP);
+  ok(r.gotPlans.join()===String(P3+5) && t.length===5 && t[4][6]==="とどける" && t[4][8]==="'=SUM(A1)" && t[4][15]==="'=1+1" && t[4][16]==="'+次の人へ" && t[4][12]==="", "式になる文字は ' を付ける。形のおかしい発表案・らんのそろわない発表案は入れない "+JSON.stringify(r.gotPlans));
+  G.setBusy(true); r=G.call({kind:"kikaku", cls:"2", num:"9", plans:[PM(1,P1+20)]}); G.setBusy(false);
+  ok(r.result==="busy" && G.dump(HP).length===5, "混んでいるときは busy（入れない）");
+  ok(G.sheets().join("|")==="企画書|"+LOG+"|"+HP, "作るタブは「企画書」「"+LOG+"」「"+HP+"」だけ（ほかのタブにさわらない） "+G.sheets().join("|"));
+  const before=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))+JSON.stringify(G.dump(HP));
+  r=G.call({action:"kikaku", kind:"admin", cls:"2"});
+  const s7=r.list[0], s8=r.list[1];
+  ok(r.ver==="jigaku-46" && s7.plans.length===3 && s7.plans.map(x=>x.kind+x.ver).join()==="mid1,mid2,fin1" && s7.plans[0].ts===P1 && s7.plans[0].goal==="make" && s7.plans[0].lang==="en" && s7.plans[0].did==="10人に聞いた"
+     && s7.plans[1].goal==="tell" && s7.plans[2].lang==="both" && s7.plans[2].place==="市のスピーチ大会", "先生ページ用の読み出しに、7番の発表案が送った順に返る");
+  ok(s8.plans.length===1 && s8.plans[0].one==="=SUM(A1)" && s8.plans[0].result==="=1+1" && r.list[2].plans.length===0 && s7.mid===T4 && s7.fin===T5, "' は外して返す。発表案の無い人は空。段階の日付は、シートに入っている日のまま");
+  ok(!JSON.stringify(r).match(/name|氏名|なまえ|"go"|score|点数/) && JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))+JSON.stringify(G.dump(HP))===before, "名前・GO・点は返さない。読み出しは、どのタブにも書かない");
+  const src=readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
+  ok(/var GAS_VERSION = "jigaku-46";/.test(src), "受け側の版は jigaku-46");
 }
 
 console.log("— tane/send.js：古い受け側には送らない・届いたものだけ送信ずみ —");
@@ -219,6 +313,47 @@ console.log("— tane/send.js：古い受け側には送らない・届いたも
     await d3.S.flush(); d3.set("mado_num","8");
     const n3=d3.calls.length;
     ok(d3.S.other() && await d3.S.flush()==="other" && d3.calls.length===n3 && g3.dump(LOG).length===2, "種さがしの日だけの端末でも、番号が変わったら送らない（前の人の日付を、いまの番号で送らない）"); }
+  console.log("— tane/send.js：発表案。受け側が 45 のうちは日付だけ届き、中身は端末に残る。46 から中身が届く —");
+  {
+    const MID={goal:"make",did:"近所の犬10ぴきを見た",found:"知らない人が来るとほえる",rest:"かい主に話を聞く",lang:"en"};
+    const withPlan=(fin)=>{ const S=state(2,true,T0); C.hpAdd(S,"mid",MID,T4); if(fin) C.hpAdd(S,"fin",{goal:"make",result:"ポスターができた",next:"字は大きく"},T5); return S; };
+    const srcNow=readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
+    /* jigaku-45 の受け側の模型：発表案（plans）を知らない。企画書と日付だけ入れる。 */
+    const g45=loadGas({src:srcNow.replace(/var GAS_VERSION = "jigaku-\d+";/, 'var GAS_VERSION = "jigaku-45";')});
+    const srv45=(b)=>{ const c=Object.assign({},b); delete c.plans; const r=g45.call(c); if(r && typeof r==="object"){ delete r.plans; delete r.gotPlans; } return r; };
+    let d5=device(srv45,{ls:{tane_v1:JSON.stringify(withPlan(false)), mado_year:"2", mado_num:"7"}});
+    let v5=await d5.S.flush();
+    ok(v5==="old" && d5.calls.length===2 && !("plans" in d5.calls[1]) && d5.calls[1].marks.mid===T4 && d5.calls[1].drafts.length===2, "受け側が 45 のうちは、企画書と日付（中間発表案完成の日）だけを送り、発表案の中身は送らない "+v5);
+    ok(g45.dump(LOG)[1][6].getTime()===T4 && g45.sheets().indexOf("発表案")<0 && d5.S.status()==="old" && JSON.parse(d5.store.tane_v1).kikaku.plans.mid.length===1, "シートには日付が入り、中身は端末に残る（様子は「準備ができたら届く」）");
+    const n5=d5.calls.length; v5=await d5.S.flush();
+    ok(v5==="old" && d5.calls.length===n5, "分かったばかりのうちは、聞きなおさない（10分おく）");
+    /* 同じ端末：受け側が 46 になったあと（控えの10分を過ぎたことにする） */
+    const g46=loadGas(); g46.call({kind:"kikaku", cls:"2", num:"7", drafts:d5.calls[1].drafts, marks:d5.calls[1].marks});
+    const sent=JSON.parse(d5.store.tane_kikaku_sent_v1);
+    let d6=device((b)=>g46.call(b),{ls:{tane_v1:d5.store.tane_v1, tane_kikaku_sent_v1:JSON.stringify(Object.assign({},sent,{at:0})), tane_kikaku_owner_v1:d5.store.tane_kikaku_owner_v1, mado_year:"2", mado_num:"7"}});
+    let v6=await d6.S.flush();
+    const last=d6.calls[d6.calls.length-1];
+    ok(v6==="ok" && d6.calls[0].action==="policy" && last.kind==="kikaku" && last.plans.length===1 && last.drafts.length===0 && JSON.stringify(last.marks)==="{}" && d6.S.status()==="ok",
+       "受け側が 46 になると、版を聞きなおして、残っていた発表案の中身だけを送る "+v6);
+    ok(Object.keys(last.plans[0]).sort().join()==="did,found,goal,kind,lang,no,one,rest,ts,ver" && !("name" in last) && g46.dump("発表案").length===2 && g46.dump("発表案")[1][17]===T4, "送るのは 種類・回・送った時刻・行き先・もとの企画書・書いたらん だけ（名前は送らない）。シートに1行");
+    const n6=d6.calls.length; v6=await d6.S.flush(); ok(v6==="ok" && d6.calls.length===n6, "届いた発表案は、もう送らない");
+    d6.set("tane_v1", withPlan(true)); v6=await d6.S.flush();
+    const l2=d6.calls[d6.calls.length-1];
+    ok(v6==="ok" && l2.plans.length===1 && l2.plans[0].kind==="fin" && l2.marks.fin===T5 && Object.keys(l2.plans[0]).sort().join()==="goal,kind,next,no,one,result,ts,ver" && g46.dump("発表案").length===3 && g46.dump(LOG)[1][7].getTime()===T5,
+       "あとから送った最終発表案と、その日付だけを送る");
+    /* はじめから 46 の受け側 */
+    const g7=loadGas();
+    let d7=device((b)=>g7.call(b),{ls:{tane_v1:JSON.stringify(withPlan(true)), mado_year:"2", mado_num:"7"}});
+    ok(await d7.S.flush()==="ok" && d7.calls.length===2 && d7.calls[1].plans.length===2 && d7.calls[1].drafts.length===2 && g7.dump("発表案").length===3 && g7.dump("企画書").length===3, "はじめから 46 なら、企画書・日付・発表案を1回でまとめて送る");
+    d7=device((b)=> b.action==="policy" ? {result:"ok", ver:"jigaku-46"} : Object.assign(g7.call(Object.assign({},b,{plans:[]})),{gotPlans:[]}),{ls:{tane_v1:JSON.stringify(withPlan(false)), mado_year:"2", mado_num:"8"}});
+    ok(await d7.S.flush()==="part" && d7.S.status()==="yet", "受け側が「入っている」と返さなかった発表案は、送信ずみにしない");
+    d7=device((b)=>g7.call(b),{search:"?mihon=1", ls:{tane_v1:JSON.stringify(withPlan(true)), mado_year:"2", mado_num:"7"}});
+    ok(await d7.S.flush()==="mihon" && d7.calls.length===0, "見本では、発表案も送らない");
+    /* 前の版の「できた」ボタンでおした日付だけの端末：日付はこれまでどおり届く。中身は無いので、発表案は送らない */
+    const SO=state(1,true,T0); C.kkMark(SO,"mid",T4);
+    const g8=loadGas(); const d8=device((b)=>g8.call(b),{ls:{tane_v1:JSON.stringify(SO), mado_year:"2", mado_num:"9"}});
+    ok(await d8.S.flush()==="ok" && !("plans" in d8.calls[1]) && d8.calls[1].marks.mid===T4 && g8.dump(LOG)[1][6].getTime()===T4 && g8.sheets().indexOf("発表案")<0, "前の版でおした日付だけの端末は、日付だけが届く（発表案のタブは作らない）");
+  }
   d.S.forget(); ok(!("tane_kikaku_sent_v1" in d.store) && !("tane_kikaku_owner_v1" in d.store), "記録を消したときは、控えも消す");
 }
 

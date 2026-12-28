@@ -8,7 +8,9 @@
 <!--
   先生用「STEAM探求の企画書」（先生の依頼 2026-12-28）。
   ・生徒が STEAM探求（tane/）で実際にやったことの記録（段階と日付）と、送った企画書を、学年ごとに読むだけのページ。
-    受け側（tools/score_gas.gs の action:"kikaku"・jigaku-45〜）のタブ「企画書」「STEAM探求の記録」を読む。このページからは、どこにも書かない。
+    受け側（tools/score_gas.gs の action:"kikaku"・jigaku-45〜。発表案は jigaku-46〜）のタブ「企画書」「発表案」「STEAM探求の記録」を読む。このページからは、どこにも書かない。
+  ・発表案（2026-12-28 先生の依頼）：番号をひらくと、企画書の横に、中間発表案（行き先がどれでも全員がスピーチ）と最終発表案が、日付つきでならぶ。
+    中間発表案完成・最終発表案完成の日付は、発表案をはじめて送った日（前の版の「できた」ボタンの日付は、そのまま）。
   ・★出すのは、記録にあることだけ（先生の直し 2026-12-28「記録として言えるのは…生徒が実際にやった/記録にあることだけだろう」）。
     段階：種さがし／第1案提出／第2案提出（第3案からも同じ）／活動開始／中間発表案完成／最終発表案完成。日付つき。
     記録の無い段階は、空らん（「まだ」「未」とは書かない）。
@@ -19,6 +21,7 @@
   ・上の数は「いちばん先の記録が、その段階の人」の人数。おすと、その人だけになる。
   ・番号をおすと、第1案から最新までがひらく。前の案から変わった所に色がつく。
   ・印刷：1人の企画書を A4 1枚に出す（PDFにするときは、印刷の行き先を「PDFに保存」にする）。GOサインのらんは、先生が手で書く空らん。
+    発表案のある人は「1人ぶんを印刷」で、企画書・中間発表案・最終発表案を、1つずつ A4 1枚に出せる。
   ・タブレットやスマホの幅でも読める（表ではなく、1人1まいのカード）。
   ・?mihon=1 を付けると、見本のデータで形だけ見られる（シートは読まない）。
 -->
@@ -84,6 +87,13 @@
   .dr dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px}
   .dr dt{color:var(--sub);white-space:nowrap}
   .dr dd{margin:0;overflow-wrap:anywhere}
+  /* 企画書の横に、発表案（中間・最終）をならべる。せまい画面では、たてにならぶ。 */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}
+  .cols h4{font-size:13px;margin:0 0 6px;color:var(--sub)}
+  .dr .pl{font-size:12.5px;color:var(--sub);margin:2px 0 0}
+  details.old{margin:0 0 8px;font-size:13px}
+  details.old>summary{cursor:pointer;color:var(--sub);font-weight:700;margin-bottom:6px}
+  @media(max-width:760px){ .cols{grid-template-columns:1fr} }
   mark{background:var(--mk);color:inherit;border-radius:3px;padding:0 1px}
   .dr dt.ch::after{content:"　変えた";color:#8a6d00;font-size:11px;font-weight:700}
   .acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -121,6 +131,9 @@
     #sheet .pgo{margin:5mm 0 0;font-size:12pt}
     #sheet .pmemo{margin:5mm 0 0;border:.8pt solid #000;height:38mm;padding:2mm 3mm;font-size:10.5pt;color:#444}
     #sheet .pfoot{margin:3mm 0 0;font-size:9.5pt;color:#444;text-align:right}
+    #sheet .pg{break-after:page;page-break-after:always}
+    #sheet .pg:last-child{break-after:auto;page-break-after:auto}
+    #sheet .psub{margin:4mm 0 0;font-size:12pt}
   }
 </style>
 </head>
@@ -155,7 +168,7 @@
 <div id="sheet" aria-hidden="true"></div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="../tane/core.js?v=1228p"></script>
+<script src="../tane/core.js?v=1228q"></script>
 <script>
 (function(){
   "use strict";
@@ -163,6 +176,7 @@
   var TN = window.TaneCore || {}, S = window.SCHOOL || {};
   var FIELDS = TN.KK_FIELDS || [{id:"who",label:"誰に向けて"},{id:"what",label:"どういう内容を"},{id:"how",label:"どんな手法で"},{id:"quality",label:"どれくらいのクオリティで"}];
   var MIHON = /[?&]mihon=1/.test(location.search);
+  var HPK = { mid:"中間発表案", fin:"最終発表案" };
   var data = null, keyOn = "", stageOn = "", openNum = {};
   /* 上の数のわけ方（段階の順で、いちばん先の記録）。記録にある言葉だけを使う。 */
   var GROUPS = [
@@ -220,8 +234,15 @@
     var rows = (list || []).map(function(x){
       var ds = (x.drafts || []).filter(function(d){ return d && d.ts; }).sort(function(p, q){ return p.ts - q.ts; });
       ds.forEach(function(d, i){ d.no = i + 1; d.keys = (d.keys || []).map(String).filter(Boolean); });
-      var r = { num:Number(x.num) || 0, drafts:ds, last:ds[ds.length-1] || null,
-        tane:ms(x.tane), start:ms(x.start), startNo:Math.floor(Number(x.startNo)) || 0, mid:ms(x.mid), fin:ms(x.fin) };
+      /* 発表案（中間・最終）：送った順。回（ver）が無ければ、ならびの順。 */
+      var ps = (x.plans || []).map(function(p){ if (!p || !TN.hpPlan) return null; var q = TN.hpPlan(p.kind, p); q.ver = Math.floor(Number(p.ver)) || 0; return q; })
+        .filter(function(q){ return q && q.ts; }).sort(function(p, q){ return p.ts - q.ts; });
+      var plans = { mid:ps.filter(function(q){ return q.kind === "mid"; }), fin:ps.filter(function(q){ return q.kind === "fin"; }) };
+      ["mid","fin"].forEach(function(k){ plans[k].forEach(function(q, i){ if (!q.ver) q.ver = i + 1; }); });
+      /* 完成の日：シートの日付（前の版でおした日付も、ここ）。無ければ、発表案をはじめて送った日。 */
+      var r = { num:Number(x.num) || 0, drafts:ds, last:ds[ds.length-1] || null, plans:plans,
+        tane:ms(x.tane), start:ms(x.start), startNo:Math.floor(Number(x.startNo)) || 0,
+        mid:ms(x.mid) || (plans.mid[0] ? plans.mid[0].ts : 0), fin:ms(x.fin) || (plans.fin[0] ? plans.fin[0].ts : 0) };
       var st = [{ id:"tane", label:"種さがし", ts:r.tane }];
       for (var i = 0; i < Math.max(2, ds.length); i++) st.push({ id:"d", label:"第" + (i+1) + "案提出", ts:ds[i] ? ds[i].ts : 0 });
       st.push({ id:"start", label:"活動開始", ts:r.start }, { id:"mid", label:"中間発表案完成", ts:r.mid }, { id:"fin", label:"最終発表案完成", ts:r.fin });
@@ -252,6 +273,26 @@
         return '<dt' + (ch ? ' class="ch"' : '') + '>' + esc(f.label) + '</dt><dd>' + (prev ? diffHtml(prev[f.id], d[f.id]) : esc(d[f.id])) + '</dd>'; }).join("") +
       '</dl>' + (cur ? '' : '<button type="button" data-print="' + r.num + '" data-no="' + d.no + '">🖨 この案を印刷</button>') + '</div>';
   }
+  /* 発表案1つぶん。中間＝はじめ・なか・おわり の骨組み。最終＝企画書の1文と、行き先ごとのらん。 */
+  function planRows(p){
+    if (p.kind === "mid") return (TN.hpBones ? TN.hpBones(p) : []).map(function(b){ return { th:b.h, td:b.lines }; });
+    return [{ th:"行き先", td:[TN.hpGoalText ? TN.hpGoalText(p.goal) : ""] }].concat((TN.hpFields ? TN.hpFields("fin", p.goal) : []).map(function(f){
+      return { th:f.label, td:[f.pick ? (TN.hpLangLabel ? TN.hpLangLabel(p[f.id]) : "") : p[f.id]] }; }));
+  }
+  function planSub(p){ return p.kind === "mid" ? "スピーチ（" + (TN.hpLangLabel ? TN.hpLangLabel(p.lang) : "") + "）" : "もとの企画書：第" + p.no + "案"; }
+  function planHtml(p, cur){
+    return '<div class="dr' + (cur ? ' cur' : '') + '"><h3>' + esc(HPK[p.kind]) + '　' + p.ver + '回目<small>' + esc(mdhm(p.ts)) + '</small></h3>' +
+      '<p class="pl">' + esc(planSub(p)) + '</p>' + (p.kind === "fin" ? '<p class="one">' + esc(p.one) + '</p>' : '') +
+      '<dl>' + planRows(p).map(function(x){ return '<dt>' + esc(x.th) + '</dt><dd>' + x.td.map(esc).join("<br>") + '</dd>'; }).join("") + '</dl></div>';
+  }
+  function plansHtml(r){
+    return ["mid","fin"].map(function(k){
+      var list = r.plans[k]; if (!list.length) return "";
+      var older = list.slice(0, list.length - 1).reverse();
+      return planHtml(list[list.length - 1], true) +
+        (older.length ? '<details class="old"><summary>前に送った' + esc(HPK[k]) + '（' + older.length + 'つ）</summary>' + older.map(function(p){ return planHtml(p, false); }).join("") + '</details>' : '');
+    }).join("");
+  }
   /* 段階のならび。記録のある段階には日付、記録の無い段階は空らん（何も書かない）。 */
   function stagesHtml(r){
     return '<div class="stg">' + r.stages.map(function(s){
@@ -260,14 +301,16 @@
   function rowHtml(r){
     var d = r.last;
     if (!d) return '<div class="st" data-num="' + r.num + '"><div class="no">' + r.num + '<small>番</small></div><div>' + stagesHtml(r) + '</div></div>';
-    var ds = r.drafts.slice().reverse();
+    var ds = r.drafts.slice().reverse(), hasP = !!(r.plans.mid.length || r.plans.fin.length);
+    var drafts = ds.map(function(x, i){ return draftHtml(r, x, r.drafts[x.no - 2] || null, i === 0); }).join("");
     return '<details class="st" data-num="' + r.num + '"' + (openNum[r.num] ? ' open' : '') + '><summary>' +
       '<div class="no">' + r.num + '<small>番</small></div><div>' + stagesHtml(r) +
       '<p class="one">' + esc(d.text) + '</p>' +
       '<div class="kw">' + d.keys.map(function(w){ var n = keyCount(w); return '<span>' + esc(w) + (n > 1 ? '<i>同じ ' + n + '人</i>' : '') + '</span>'; }).join("") + '</div>' +
       '</div></summary><div class="body">' +
-      '<div class="acts"><button type="button" class="pr" data-print="' + r.num + '" data-no="' + d.no + '">🖨 最新の案を印刷（A4 1枚）</button></div>' +
-      ds.map(function(x, i){ return draftHtml(r, x, r.drafts[x.no - 2] || null, i === 0); }).join("") +
+      '<div class="acts"><button type="button" class="pr" data-print="' + r.num + '" data-no="' + d.no + '">🖨 最新の案を印刷（A4 1枚）</button>' +
+      (hasP ? '<button type="button" data-print="' + r.num + '" data-no="' + d.no + '" data-all="1">🖨 1人ぶんを印刷（企画書と発表案）</button>' : '') + '</div>' +
+      (hasP ? '<div class="cols"><div><h4>企画書</h4>' + drafts + '</div><div><h4>発表案（送った日つき）</h4>' + plansHtml(r) + '</div></div>' : drafts) +
       (r.drafts.length > 1 ? '<p class="legend" style="margin:0">色のついた所が、前の案から変わった所です。</p>' : '') +
       '</div></details>';
   }
@@ -293,24 +336,36 @@
     else em.hidden = true;
     $("legend").innerHTML = data ? (
       "番号をおすと、第1案から最新までがひらきます。ならびは番号の順です。点や順位はありません。<br>" +
-      "出しているのは、記録にあることだけです。種さがしは、ワードクラウドにはじめて記録を入れた日。第1案提出、第2案提出…は、その案を送った日。活動開始、中間発表案完成、最終発表案完成は、生徒が自分の画面でおした日です。記録の無い段階は、空らんです。<br>" +
+      "出しているのは、記録にあることだけです。種さがしは、ワードクラウドにはじめて記録を入れた日。第1案提出、第2案提出…は、その案を送った日。活動開始は、生徒が自分の画面でおした日。中間発表案完成、最終発表案完成は、発表案をはじめて送った日です（前に「できた」のボタンでおしてあった日付は、そのままです）。記録の無い段階は、空らんです。<br>" +
+      "中間発表案は、行き先がどれでも全員がスピーチで作ります。番号をひらくと、企画書の横に、送った発表案が日付つきでならびます。「つたえる」の人の最終発表案は、出る場、発表の言葉、中間発表から強くした所。「つくる」「とどける」の人は、結果と、次にやる人へ（成果そのものは、形や論文です）。<br>" +
       "GOサインは、アプリにもシートにも記録されません。言葉でも、印刷した紙でも、クラスルームでも、やりやすい方法で出せます。このページに、承認のボタンはありません。<br>" +
-      "印刷は1人ぶんを A4 1枚に出します。GOサインのらんは、手で書く空らんです。PDFにするときは、印刷の行き先を「PDFに保存」にします。名前はシートに無いので、出ません（学年と番号だけ）。") : "";
+      "印刷は、企画書を A4 1枚に出します。発表案のある人は「1人ぶんを印刷」で、企画書と発表案を1つずつ A4 1枚に出せます。GOサインのらんは、手で書く空らんです。PDFにするときは、印刷の行き先を「PDFに保存」にします。名前はシートに無いので、出ません（学年と番号だけ）。") : "";
   }
 
-  /* 印刷：1人の、えらんだ案を A4 1枚に */
-  function printOne(num, no){
+  /* 印刷：1人の、えらんだ案を A4 1枚に。all のときは、企画書のあとに、中間発表案・最終発表案（いちばん新しい回）を1つずつ A4 1枚で足す。 */
+  function printOne(num, no, all){
     var r = null; (data ? data.rows : []).forEach(function(x){ if (x.num === num) r = x; });
     if (!r) return;
     var d = r.drafts[no - 1] || r.last; if (!d) return;
-    $("sheet").innerHTML = '<h1>企画書</h1>' +
-      '<div class="ph"><span>' + esc(clsName($("cls").value)) + '　' + r.num + '番　　名前（　　　　　　　　　　）</span><span>第' + d.no + '案　' + esc(ymd(d.ts)) + '</span></div>' +
+    var who = esc(clsName($("cls").value)) + '　' + r.num + '番　　名前（　　　　　　　　　　）';
+    var foot = '<p class="pfoot">STEAM探求　種さがし/ネタさがし</p>';
+    var pages = ['<h1>企画書</h1>' +
+      '<div class="ph"><span>' + who + '</span><span>第' + d.no + '案　' + esc(ymd(d.ts)) + '</span></div>' +
       '<p class="pk">キーワード：' + esc(d.keys.join("　／　")) + '</p>' +
       '<p class="pone">' + esc(d.text) + '</p>' +
       '<table>' + FIELDS.map(function(f){ return '<tr><th>' + esc(f.label) + '</th><td>' + esc(d[f.id]) + '</td></tr>'; }).join("") + '</table>' +
       '<p class="pgo">GOサイン：　　　月　　　日</p>' +   // いつも空らん（先生が手で書く。アプリはGOを記録しない）
-      '<div class="pmemo">メモ</div>' +
-      '<p class="pfoot">STEAM探求　種さがし/ネタさがし</p>';
+      '<div class="pmemo">メモ</div>' + foot];
+    if (all) ["mid","fin"].forEach(function(k){
+      var p = r.plans[k][r.plans[k].length - 1]; if (!p) return;
+      pages.push('<h1>' + esc(HPK[k]) + '</h1>' +
+        '<div class="ph"><span>' + who + '</span><span>' + p.ver + '回目　' + esc(ymd(p.ts)) + '</span></div>' +
+        '<p class="psub">' + esc(planSub(p)) + '</p>' +
+        (k === "fin" ? '<p class="pone">' + esc(p.one) + '</p>' : '') +
+        '<table>' + planRows(p).map(function(x){ return '<tr><th>' + esc(x.th) + '</th><td>' + x.td.map(esc).join("<br>") + '</td></tr>'; }).join("") + '</table>' +
+        '<div class="pmemo">メモ</div>' + foot);
+    });
+    $("sheet").innerHTML = pages.map(function(h){ return '<div class="pg">' + h + '</div>'; }).join("");
     window.print();
   }
 
@@ -318,8 +373,12 @@
     var t = Date.parse("2026-12-21T10:00:00+09:00"), D = 86400000;
     function mk(ts, keys, who, what, how, quality){ var f = { keys:keys, who:who, what:what, how:how, quality:quality };
       return { ts:ts, keys:keys, who:who, what:what, how:how, quality:quality, text:TN.kkJoin ? TN.kkJoin(f) : "" }; }
+    function pl(kind, ver, ts, goal, no, one, o){ return Object.assign({ kind:kind, ver:ver, ts:ts, goal:goal, no:no, one:one }, o); }
+    var one3 = mk(0, [], "学区の小学生", "ゲームと目の健康の関係", "ポスターとクイズ", "小学生が家でためせる").text;
+    var one15 = mk(0, [], "理科がにがてな1年生", "アリの行列とSNSのうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる").text;
     return [
       { num:3, tane:t-3*D, start:t+4*D, startNo:2, mid:t+12*D,
+        plans:[ pl("mid", 1, t+12*D, "make", 2, one3, { did:"ゲームを30分したあとの、目のつかれを10人に聞いた", found:"10人のうち7人が、目がつかれると答えた", rest:"小学生が家でためせるクイズを、ポスターに入れる", lang:"en" }) ],
         drafts:[ mk(t, ["ゲーム","健康"], "クラスのみんな", "ゲームと健康の関係", "ポスター", "みんなが読める"),
                  mk(t+2*D, ["ゲーム","健康","小学生"], "学区の小学生", "ゲームと目の健康の関係", "ポスターとクイズ", "小学生が家でためせる") ] },
       { num:7, tane:t-2*D,
@@ -328,6 +387,9 @@
       { num:12, tane:t-D,
         drafts:[ mk(t+D, ["サッカー","お金"], "サッカー部の後輩", "プロ選手の収入と引退後の仕事", "スライド発表", "進路を考える材料になる") ] },
       { num:15, tane:t-4*D, start:t+6*D, startNo:3, mid:t+14*D, fin:t+25*D,
+        plans:[ pl("mid", 1, t+14*D, "tell", 3, one15, { did:"砂糖を動かして、アリの行列が変わるようすを3回さつえいした", found:"1ぴきが見つけた道に、10分でみんなが集まった", rest:"うわさが広がる速さと、ならべてくらべる", lang:"en" }),
+                pl("mid", 2, t+16*D, "tell", 3, one15, { did:"砂糖を動かして、アリの行列が変わるようすを3回さつえいした", found:"1ぴきが見つけた道に、10分でみんなが集まった。うわさも、最初の1人から同じ形で広がる", rest:"動画が無くても伝わる言い方を考える", lang:"en" }),
+                pl("fin", 1, t+25*D, "tell", 3, one15, { place:"市の中学生スピーチ大会", lang:"en", stronger:"動画を見せなくても伝わるように、行列が変わる時間を数字で言う" }) ],
         drafts:[ mk(t+2*D, ["アリの行列","うわさの広がり方"], "理科がにがてな人", "アリの行列とうわさの広がり方のにている所", "動画", "1分で分かる"),
                  mk(t+3*D, ["アリの行列","うわさの広がり方"], "理科がにがてな1年生", "アリの行列とうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる"),
                  mk(t+5*D, ["アリの行列","うわさの広がり方","SNS"], "理科がにがてな1年生", "アリの行列とSNSのうわさの広がり方のにている所", "1分の動画", "見たあとで人に話したくなる") ] },
@@ -340,9 +402,13 @@
     if (MIHON){ data = prep(sample()); note("見本のデータです（シートは読んでいません）。アドレスの ?mihon=1 を外すと、本物の記録を読みます。", true); render(); return; }
     note("シートから読んでいます…");
     post({ action:"kikaku", kind:"admin", cls:$("cls").value }).then(function(res){
-      if (res && res.result === "ok" && res.kikaku && res.list){ data = prep(res.list); note(""); render(); return; }
+      if (res && res.result === "ok" && res.kikaku && res.list){
+        data = prep(res.list);
+        var vm = /^jigaku-(\d+)$/.exec(String(res.ver || ""));
+        note((vm && Number(vm[1]) < 46) ? "受け側が " + res.ver + " です。企画書と段階の日付は読めています。発表案の中身は、score_gas.gs（jigaku-46）を貼り直して再デプロイすると、ここに出ます（それまでに生徒が送った発表案は、生徒の端末に残っていて、あとからまとめて届きます）。" : "", true);
+        render(); return; }
       var m = String((res && res.message) || "");
-      if (/未知の kind/.test(m)){ note("受け側がまだ古い版（" + (res.ver || "jigaku-43 以前") + "）です。score_gas.gs（jigaku-45）を貼り直して再デプロイすると、ここに記録が出ます。それまでに生徒が書いた企画書は、生徒の端末に残っていて、あとからまとめて届きます。", true); return; }
+      if (/未知の kind/.test(m)){ note("受け側がまだ古い版（" + (res.ver || "jigaku-43 以前") + "）です。score_gas.gs（jigaku-46）を貼り直して再デプロイすると、ここに記録が出ます。それまでに生徒が書いた企画書と発表案は、生徒の端末に残っていて、あとからまとめて届きます。", true); return; }
       note("読めませんでした。" + m, true);
     }).catch(function(e){ note("読めませんでした。" + (e && e.message ? e.message : ""), true); });
   }
@@ -363,7 +429,7 @@
   });
   $("list").addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("button[data-print]") : null; if (!b) return;
-    e.preventDefault(); printOne(Number(b.getAttribute("data-print")), Number(b.getAttribute("data-no")));
+    e.preventDefault(); printOne(Number(b.getAttribute("data-print")), Number(b.getAttribute("data-no")), !!b.getAttribute("data-all"));
   });
   $("list").addEventListener("toggle", function(e){
     var d = e.target; if (d && d.getAttribute && d.getAttribute("data-num")) openNum[d.getAttribute("data-num")] = d.open;

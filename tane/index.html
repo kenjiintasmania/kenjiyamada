@@ -17,7 +17,9 @@
      ・そこで初めて、つくる（実物）／つたえる（発表）／とどける（世界に発信）を、生徒が自分で決める。
    方針：減点しない。順位や人とのくらべは出さない。数は足すだけなので、ワードクラウドも道筋もへらない。
 
-   ★記録はこの端末の中（tane_v1）。先生へ送るのは、4の企画書と、段階の日付だけ（send.js・受け側 jigaku-45〜。学年＋番号で送る。名前は送らない）。
+   ★記録はこの端末の中（tane_v1）。先生へ送るのは、4の企画書と、段階の日付と、中間発表案・最終発表案だけ（send.js・受け側 jigaku-45〜。発表案の中身は jigaku-46〜。学年＋番号で送る。名前は送らない）。
+     発表案（2026-12-28 先生の依頼）：活動開始のあと、行き先がどれでも全員がスピーチの形で中間発表案を作って送る。送った日が「中間発表案完成」。
+     発表の言葉は assets/school.js の speech.lang（導入先ごとに変える所。いまは英語）。
      ワードクラウドの記録、問い、行き先のメモは送らない。ほかのページの記録は読まない・変えない。
    ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
    ★探究カルテ（aimode/mypage.html）は別の持ち物なので、さわっていない。ここからはリンクするだけ。
@@ -33,7 +35,7 @@
        種さがし（ワードクラウドに記録を入れた日）／第N案提出／活動開始／中間発表案完成／最終発表案完成。
      ・生徒が自分で「活動を始める」をおすと、その日が「活動開始」としてのこり、5（行き先）が開く。
        前から行き先をえらんでいた端末は、そのまま5が見える。
-     ・5の下に「発表案の記録」：中間発表案・最終発表案ができたら、生徒が自分でおす（おした日がのこる。行き先の段は変えていない）。
+     ・5の下に「中間発表案」「最終発表案」：書いて送る（送った日がのこる。前の版の「できた」のボタンでおした日付は、そのまま読む。行き先の段は変えていない）。
 -->
 <style>
   :root{
@@ -163,6 +165,16 @@
   .kkdoc .keys span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;margin:0 4px 3px 0;font-size:12.5px;font-weight:bold;background:var(--panel)}
   .tag.st{background:var(--green-bg);color:var(--green);display:inline-block;font-size:11.5px;font-weight:bold;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
   details.kkold{margin-top:10px;font-size:13.5px}
+  /* 発表案の段 */
+  .hpnote{font-size:13.5px;border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--cell);border-radius:0 4px 4px 0;padding:9px 12px;margin-top:12px;overflow-wrap:anywhere}
+  .hpnote p{margin:0 0 4px} .hpnote p:last-child{margin-bottom:0}
+  .hpsec{border-top:1px solid var(--line);margin-top:18px;padding-top:2px}
+  .kkf select.f{border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--cell);font-size:15px;max-width:100%}
+  .kkf select.f.need{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+  .hpbones{border:1px solid var(--line);border-radius:4px;background:var(--cell);padding:9px 13px;margin-top:12px;overflow-wrap:anywhere}
+  .hpbones>small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+  .hpbones h5{margin:8px 0 2px;font-size:13.5px} .hpbones h5 small{font-weight:normal;color:var(--mute);margin-left:8px;font-size:12px}
+  .hpbones ul{margin:0;padding-left:1.2em;font-size:14px} .hpbones li{margin:1px 0}
   details.kkold summary{cursor:pointer;font-weight:bold;color:var(--mute)}
   .who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
   .who label{display:flex;gap:6px;align-items:center;color:var(--mute);font-weight:bold}
@@ -347,16 +359,65 @@
     <p class="sub" id="goalSub"></p>
     <div id="goalToi"></div>
     <div class="goals" id="goals"></div>
+    <div class="hpnote" id="goalNote"></div>
     <div id="roadBox" class="hide">
       <div class="path" id="path"></div>
       <div id="steps"></div>
       <p class="hint">「できた」は自分でおします。アプリは点をつけません。各段のAIも、答えは言いません（道具の使い方や書き方の決まりは、聞けば教えてくれます）。AIと話すときの約束は、1と同じです。</p>
     </div>
-    <div id="kkMarks" class="hide">
-      <h3 class="mini" id="kkMarksH">発表案の記録</h3>
-      <p class="hint">中間発表案、最終発表案ができたら、自分でおします。おした日が記録にのこり、先生のページにも出ます。点はつきません。</p>
-      <div class="row" id="kkMidRow"><button class="btn ghost" id="btnKkMid" type="button">中間発表案ができた</button><span id="kkMid"></span></div>
-      <div class="row" id="kkFinRow"><button class="btn ghost" id="btnKkFin" type="button">最終発表案ができた</button><span id="kkFin"></span></div>
+    <!-- 発表案の段（2026-12-28）：中間発表案（全員スピーチ）と最終発表案。活動開始のあとに出す。送った日が「完成」の記録。
+         前の版の「中間発表案ができた」「最終発表案ができた」のボタンは、送信に置きかえた（おしてあった日付は、そのまま出す）。 -->
+    <div id="hpBox" class="hide">
+      <div class="hpsec" id="hpSec_mid">
+        <h3 class="mini" id="hpH_mid">中間発表案を作る</h3>
+        <p class="hint" id="hpLead_mid"></p>
+        <div id="hpBase_mid"></div>
+        <div id="hpFields_mid"></div>
+        <div id="hpView_mid"></div>
+        <div class="row">
+          <button class="btn" id="btnHp_mid" type="button">中間発表案として送る</button>
+          <span class="okmsg" id="hpMsg_mid" aria-live="polite"></span>
+        </div>
+        <div id="hpDone_mid"></div>
+        <div id="hpAi_mid" class="hide">
+          <h3 class="mini" id="hpAiH_mid">聞き手役のAIに聞いてもらう</h3>
+          <div class="row">
+            <button class="btn" id="btnHpOpen_mid" type="button">📋 コピーして、聞き手役のAIを開く</button>
+            <button class="btn ghost" id="btnHpCopy_mid" type="button">コピーだけ</button>
+            <span class="okmsg" id="hpCopyMsg_mid"></span>
+          </div>
+          <p class="hint">このAIは、発表を聞く人の役です。発表案を書きなおしません。答えや、かわりの案も出しません。質問を1回に1つだけします。直したい所が見つかったら、上のらんを直して、もう一度送れます（前に送ったものは消えません）。AIと話すときの約束は、1と同じです。</p>
+          <details id="hpDetails_mid"><summary>AIに貼る文を見る</summary>
+            <textarea class="pt" id="hpText_mid" readonly></textarea>
+          </details>
+        </div>
+        <div class="hpnote" id="hpLangBox"></div>
+      </div>
+      <div class="hpsec" id="hpSec_fin">
+        <h3 class="mini" id="hpH_fin">最終発表案を作る</h3>
+        <p class="hint" id="hpLead_fin"></p>
+        <div id="hpBase_fin"></div>
+        <div id="hpFields_fin"></div>
+        <div id="hpView_fin"></div>
+        <div class="row">
+          <button class="btn" id="btnHp_fin" type="button">最終発表案として送る</button>
+          <span class="okmsg" id="hpMsg_fin" aria-live="polite"></span>
+        </div>
+        <div id="hpDone_fin"></div>
+        <div id="hpAi_fin" class="hide">
+          <h3 class="mini" id="hpAiH_fin">聞き手役のAIに聞いてもらう</h3>
+          <div class="row">
+            <button class="btn" id="btnHpOpen_fin" type="button">📋 コピーして、聞き手役のAIを開く</button>
+            <button class="btn ghost" id="btnHpCopy_fin" type="button">コピーだけ</button>
+            <span class="okmsg" id="hpCopyMsg_fin"></span>
+          </div>
+          <p class="hint">このAIは、発表を聞く人の役です。発表案を書きなおしません。答えや、かわりの案も出しません。質問を1回に1つだけします。直したい所が見つかったら、上のらんを直して、もう一度送れます（前に送ったものは消えません）。</p>
+          <details id="hpDetails_fin"><summary>AIに貼る文を見る</summary>
+            <textarea class="pt" id="hpText_fin" readonly></textarea>
+          </details>
+        </div>
+      </div>
+      <p class="hint"><span class="state" id="hpSend" aria-live="polite"></span></p>
     </div>
   </div>
 
@@ -374,10 +435,14 @@
         <li>4の企画書は、えらんだキーワードと4つのらんを、アプリが決まった形で1文につなぐだけです（AIは使いません）。数えません。点もつけません。案は、送るたびに第1案、第2案…と足していき、前の案は消えません。</li>
         <li>4のAIは、企画書を書きなおさず、なおした文も出さず、質問だけをします。</li>
         <li>GOサインは、先生が言葉や紙などで出します。アプリは判定しませんし、記録もしません。</li>
-        <li>記録にのこる段階は、種さがし（ワードクラウドに、はじめて記録を入れた日）、第1案提出、第2案提出…、活動開始、中間発表案完成、最終発表案完成です。活動開始からの3つは、生徒が自分でおした日です。一度のこした日は、変わりません。</li>
+        <li>5の中間発表案は、行き先がどれでも全員がスピーチで作ります。企画書のいちばん新しい案と行き先に、「やったこと」「分かったこと」「のこり」を、アプリが「はじめ・なか・おわり」の骨組みにならべるだけです（AIは使いません。文は作りません）。</li>
+        <li>5の最終発表案は、行き先で書くらんが変わります。つたえる＝出る場、発表の言葉、中間発表から強くした所。つくる・とどける＝結果、次にやる人へ（成果そのものは、形や論文です）。</li>
+        <li>発表案は、送るたびに1回目、2回目…と足していき、前に送ったものは消えません。点はつけません。5の聞き手役のAIは、発表案を書きなおさず、答えも案も出さず、質問だけをします。</li>
+        <li>発表の言葉は、導入先ごとの設定です（いまは英語）。</li>
+        <li>記録にのこる段階は、種さがし（ワードクラウドに、はじめて記録を入れた日）、第1案提出、第2案提出…、活動開始、中間発表案完成、最終発表案完成です。活動開始は、生徒が自分でおした日。中間発表案完成と最終発表案完成は、発表案をはじめて送った日です（前に「できた」のボタンでおしてあった日付は、そのままです）。一度のこした日は、変わりません。</li>
         <li>前に4で書いた問いは、消していません。4に出ます。</li>
         <li>数は足していくだけなので、丸も言葉も小さくなりません。順位や、人とくらべる表示はありません。</li>
-        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日）と、上の段階の日付だけです。学年と番号で送ります。名前は送りません。</li>
+        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日）、5の発表案（行き先、書いたらん、送った日）と、上の段階の日付だけです。学年と番号で送ります。名前は送りません。</li>
         <li>ワードクラウドの中身（AIと話した言葉、話題）、問い、5のメモは、この端末の中だけです。先生には送りません。</li>
       </ul>
       <div class="row">
@@ -391,11 +456,11 @@
   <footer>STEAM探求</footer>
 </div>
 
-<script src="../assets/school.js?v=1210s"></script>
+<script src="../assets/school.js?v=1228s"></script>
 <script src="../assets/site.js?v=1210s"></script>
 <script src="../assets/ruby.js?v=1228r"></script>
-<script src="core.js?v=1228p"></script>
-<script src="send.js?v=1228p"></script>
+<script src="core.js?v=1228q"></script>
+<script src="send.js?v=1228q"></script>
 <script>
 (function(){
 "use strict";
@@ -542,7 +607,7 @@ $("freeTopic").addEventListener("keydown",function(e){ if(e.key==="Enter") $("bt
 /* ---------- ④ 企画書を書く（2026-12-28 先生の依頼） ----------
    キーワード2〜3こ ＋ 4つのらん → アプリが1文につなぐ → 第1案。第2案からは、前の案が入った状態で開き、直して送る。案は足すだけ。
    点はつけない。くらべない。GO はアプリが判定しないし、記録もしない（先生が言葉や紙などで出す）。
-   生徒が自分でおす記録は「活動開始」「中間発表案完成」「最終発表案完成」の3つ（おした日がのこる）。
+   生徒が自分でおす記録は「活動開始」（おした日がのこる）。「中間発表案完成」「最終発表案完成」は、5で発表案を送った日。
    打っている途中で入力らんを作りなおすと字が消えるので、らんは最初に1回だけ作る。 */
 var R=window.Ruby||{ html:esc, plain:function(t){ return String(t); } };
 var KK_NUM=["②","③","④","⑤"];
@@ -670,16 +735,138 @@ $("btnKkStart").addEventListener("click",function(){
   $("goalCard").scrollIntoView({behavior:"smooth",block:"start"});
   if(window.TaneSend) TaneSend.flush();
 });
-/* 発表案の記録：中間発表案・最終発表案ができたら、生徒が自分でおす。おした日がのこる（順番は決めていない）。 */
-[["btnKkMid","mid","中間発表案"],["btnKkFin","fin","最終発表案"]].forEach(function(a){
-  $(a[0]).addEventListener("click",function(){
-    if(kk()[a[1]]) return;
-    if(!confirm(a[2]+"ができましたか？\n今日の日付が「"+a[2]+"完成」として記録にのこり、先生のページにも出ます。あとから取り消せません。")) return;
-    if(!C.kkMark(S,a[1],Date.now())) return;
-    save(); renderGoal();
-    if(window.TaneSend) TaneSend.flush();
+/* ---------- 発表案（中間・最終）。2026-12-28 先生の依頼 ----------
+   中間発表案：行き先がどれでも、全員がスピーチの案を作る。企画書のいちばん新しい案と行き先に、3つのらんを足すと、アプリが骨組みに組む。
+   最終発表案：行き先でらんが変わる（つたえる＝出る場・発表の言葉・中間発表から強くした所／つくる・とどける＝結果・次にやる人へ）。
+   送った日が「中間発表案完成」「最終発表案完成」。前の版の「できた」ボタンは無くした（おしてあった日付は、そのまま出す）。
+   承認の仕組みは無い。点はつけない。らんは最初に1回だけ作る（打っている字を消さない）。 */
+var SPEECH=C.speechMode(window.SCHOOL);                         // 発表の言葉の設定："en"｜"ja"｜"choose"（assets/school.js）
+var HP_ALL={ mid:C.HP_MID, fin:C.HP_FIN_TELL.concat(C.HP_FIN_WORK) };
+var HP_NAME={ mid:"中間発表案", fin:"最終発表案" };
+function hpEl(kind,id){ return $("hp_"+kind+"_"+id); }
+(function(){
+  function sel(id,opts){ return '<select class="f" id="'+id+'"><option value="">えらぶ</option>'+opts.map(function(o){ return '<option value="'+o.id+'">'+esc(o.label)+'</option>'; }).join("")+'</select>'; }
+  ["mid","fin"].forEach(function(kind){
+    var h=HP_ALL[kind].map(function(x){
+      var id="hp_"+kind+"_"+x.id;
+      return '<div class="kkf" data-hpf="'+x.id+'"><label for="'+id+'">'+R.html(x.ruby)+'</label>'
+        +(x.pick?sel(id,C.HP_LANGS):'<input class="f" id="'+id+'" maxlength="'+x.max+'" placeholder="'+esc(x.ph)+'" autocomplete="off">')+'</div>'; }).join("");
+    if(kind==="mid"&&SPEECH==="choose")
+      h+='<div class="kkf" data-hpf="lang"><label for="hp_mid_lang">'+R.html("｜発表《はっぴょう》の｜言葉《ことば》")+'</label>'+sel("hp_mid_lang",C.HP_LANGS.filter(function(o){ return o.id!=="both"; }))+'</div>';
+    $("hpFields_"+kind).innerHTML=h;
+    Array.prototype.forEach.call($("hpFields_"+kind).querySelectorAll("input.f,select.f"),function(el){
+      el.addEventListener(el.tagName==="SELECT"?"change":"input",function(){ el.classList.remove("need"); hpFormSave(kind); hpStatus(kind); }); });
+    $("btnHp_"+kind).addEventListener("click",function(){ hpSend(kind); });
+    $("btnHpOpen_"+kind).addEventListener("click",function(){ hpCopy(kind,true); });
+    $("btnHpCopy_"+kind).addEventListener("click",function(){ hpCopy(kind,false); });
   });
-});
+  $("hpH_mid").innerHTML=R.html("｜中間発表案《ちゅうかんはっぴょうあん》を｜作《つく》る");
+  $("hpH_fin").innerHTML=R.html("｜最終発表案《さいしゅうはっぴょうあん》を｜作《つく》る");
+  $("hpAiH_mid").innerHTML=$("hpAiH_fin").innerHTML=R.html("｜聞《き》き｜手役《てやく》のAIに｜聞《き》いてもらう");
+})();
+function hpGoal(){ var pr=S.pick?S.proj[S.pick]:null; return (pr&&C.goalById(pr.goal))?pr.goal:""; }
+function hpFormRead(kind){
+  var f={}; HP_ALL[kind].forEach(function(x){ f[x.id]=hpEl(kind,x.id).value; });
+  if(kind==="mid") f.lang = SPEECH==="choose" ? hpEl("mid","lang").value : SPEECH;
+  return f;
+}
+function hpFormSave(kind){ var k=kk(); k.hpForm[kind]=C.hpFormOf(kind,hpFormRead(kind)); S.kikaku=k; save(); }
+function hpFormLoad(){   // 記録 → らん（最初と、送ったあと、記録を消したあとだけ）
+  var k=kk();
+  ["mid","fin"].forEach(function(kind){
+    var f=k.hpForm[kind];
+    HP_ALL[kind].forEach(function(x){ var el=hpEl(kind,x.id); el.value=f[x.id]||((x.pick&&SPEECH!=="choose")?SPEECH:""); el.classList.remove("need"); });   // つたえるの「発表の言葉」は、空なら設定の言葉を入れておく（変えられる）
+    if(kind==="mid"&&SPEECH==="choose"){ hpEl("mid","lang").value=f.lang||""; hpEl("mid","lang").classList.remove("need"); }
+  });
+}
+/* いまのらん＋行き先＋企画書のいちばん新しい案 → 発表案の形（送る前の下見と、AIに貼る文に使う） */
+function hpNow(kind){
+  var k=kk(), d=k.drafts[k.drafts.length-1], src=hpFormRead(kind);
+  src.goal=hpGoal(); src.no=d?d.no:0; src.one=d?d.text:"";
+  var p=C.hpPlan(kind,src), list=k.plans[kind];
+  p.ver=list.length+1;
+  return p;
+}
+function hpMsg(kind,msg){ var el=$("hpMsg_"+kind); el.textContent=msg; setTimeout(function(){ if(el.textContent===msg) el.textContent=""; },6000); }
+function hpBonesHtml(p,title){
+  var bs=C.hpBones(p).map(function(b){ var ls=b.lines.filter(function(l){ return !/：$/.test(l)&&l; });
+    return '<h5>'+esc(b.h)+'<small>'+esc(b.sub)+'</small></h5>'+(ls.length?'<ul>'+ls.map(function(l){ return '<li>'+esc(l)+'</li>'; }).join("")+'</ul>':''); }).join("");
+  return '<div class="hpbones"><small>'+esc(title)+'</small>'+bs+'</div>';
+}
+function hpDocHtml(p){   // 送った発表案1つぶん
+  var head='<h4>'+p.ver+'回目<small>'+esc(C.kkDate(p.ts))+'</small></h4>';
+  if(p.kind==="mid") return '<div class="kkdoc">'+head+'<div style="font-size:13px;color:var(--mute)">スピーチ（'+esc(C.hpLangLabel(p.lang))+'）</div>'+hpBonesHtml(p,"はじめ・なか・おわり")+'</div>';
+  return '<div class="kkdoc">'+head+'<div class="one">'+esc(p.one)+'</div><dl><dt>'+R.html("｜行《い》き｜先《さき》")+'</dt><dd>'+esc(C.hpGoalText(p.goal))+'</dd>'
+    +C.hpFields("fin",p.goal).map(function(x){ return '<dt>'+R.html(x.ruby)+'</dt><dd>'+esc(x.pick?C.hpLangLabel(p[x.id]):p[x.id])+'</dd>'; }).join("")+'</dl></div>';
+}
+/* らんは作りなおさず、まわりの表示だけ合わせる */
+function hpStatus(kind){
+  var k=kk(), list=k.plans[kind], n=list.length, goal=hpGoal(), g=C.goalById(goal), d=k.drafts[k.drafts.length-1], name=HP_NAME[kind], now=hpNow(kind);
+  /* 説明 */
+  if(kind==="mid") $("hpLead_mid").innerHTML=R.html("｜中間発表《ちゅうかんはっぴょう》は、｜行《い》き｜先《さき》がどれでも、｜全員《ぜんいん》がスピーチでします。｜企画書《きかくしょ》と｜行《い》き｜先《さき》に、下の3つを｜足《た》すと、アプリが「はじめ・なか・おわり」の｜骨組《ほねぐ》みにならべます。｜送《おく》った｜日《ひ》が「｜中間発表案完成《ちゅうかんはっぴょうあんかんせい》」として｜記録《きろく》にのこり、マイページと｜先生《せんせい》のページに出ます。｜点《てん》はつきません。");
+  else $("hpLead_fin").innerHTML = !g ? R.html("｜先《さき》に、上で｜行《い》き｜先《さき》をえらびます。｜行《い》き｜先《さき》で、｜書《か》くらんが｜変《か》わります。")
+    : goal==="tell" ? R.html("「つたえる」の人は、｜最終《さいしゅう》もスピーチです。｜中間発表《ちゅうかんはっぴょう》と｜同《おな》じ｜形《かたち》だから｜楽《らく》、ではありません。｜大会《たいかい》に｜実際《じっさい》に｜出《で》たり、｜英語《えいご》で｜発表《はっぴょう》したりします。｜実物《じつぶつ》も｜論文《ろんぶん》も｜無《な》いので、｜言葉《ことば》だけで｜強《つよ》い｜発表《はっぴょう》にします。｜出《で》る｜場《ば》、｜発表《はっぴょう》の｜言葉《ことば》、｜中間発表《ちゅうかんはっぴょう》から｜強《つよ》くした｜所《ところ》を｜書《か》いて｜送《おく》ります。")
+    : R.html("「"+g.name+"」の人の｜成果《せいか》そのものは、"+(goal==="send"?"｜論文《ろんぶん》":"｜作《つく》った｜形《かたち》")+"です。｜中間発表《ちゅうかんはっぴょう》のスピーチは、｜通《とお》る｜点《てん》でした。｜結果《けっか》と、｜次《つぎ》にやる人へのこすことを｜書《か》いて｜送《おく》ります。");
+  /* もとにする企画書と行き先 */
+  $("hpBase_"+kind).innerHTML = (d ? '<div class="toinow"><small>もとにする企画書（第'+d.no+'案。いちばん新しい案）</small>'+esc(d.text)
+      +'<small style="margin-top:4px">'+(g?'行き先：'+esc(C.hpGoalText(goal)):'行き先：先に、上でえらびます')+'</small></div>' : "");
+  /* らんの出し分け（最終発表案は、行き先で変わる） */
+  var show={}; C.hpFields(kind,goal).forEach(function(x){ show[x.id]=1; }); if(kind==="mid") show.lang=1;
+  Array.prototype.forEach.call($("hpFields_"+kind).querySelectorAll("[data-hpf]"),function(el){ el.classList.toggle("hide", !show[el.getAttribute("data-hpf")] || (kind==="fin"&&!g)); });
+  /* 下見（中間：骨組み） */
+  $("hpView_"+kind).innerHTML = (kind==="mid"&&d&&(now.did||now.found||now.rest)) ? hpBonesHtml(now,"アプリがならべた骨組み（"+(n+1)+"回目）") : "";
+  $("btnHp_"+kind).textContent = n ? "直した"+name+"を送る（"+(n+1)+"回目）" : name+"として送る";
+  $("btnHp_"+kind).classList.toggle("hide", kind==="fin"&&!g);
+  /* 送ったもの。前の版でおした日付だけの端末は、その日付をそのまま出す */
+  var h="", mark=k[kind];
+  if(mark) h+='<div class="good">'+name+'完成：'+esc(C.kkDate(mark.ts))+(n?"":"（前におした日です。中身を送っても、この日付は変わりません）")+'</div>';
+  if(n){
+    var older=list.slice(0,n-1).reverse();
+    h+='<h3 class="mini">'+R.html("｜送《おく》った"+(kind==="mid"?"｜中間発表案《ちゅうかんはっぴょうあん》":"｜最終発表案《さいしゅうはっぴょうあん》"))+'</h3>'+hpDocHtml(list[n-1]);
+    if(older.length) h+='<details class="kkold"><summary>前に送ったものを見る（'+older.length+'つ）</summary>'+older.map(hpDocHtml).join("")+'</details>';
+  }
+  $("hpDone_"+kind).innerHTML=h;
+  /* 聞き手役のAI：らんがそろっていれば、送る前でも使える */
+  var pr=C.hpPrompt(now);
+  $("hpAi_"+kind).classList.toggle("hide",!pr);
+  $("hpText_"+kind).value=pr;
+}
+/* 発表の言葉（導入先ごとの設定）と、プレゼンターモードへの入口 */
+function hpLangBox(){
+  var lang=function(w){ return R.html("ここでは、｜中間発表《ちゅうかんはっぴょう》は")+'<b>'+R.html(w)+'</b>'+R.html("のスピーチです。"); };
+  var first = SPEECH==="ja" ? lang("｜日本語《にほんご》")
+    : SPEECH==="choose" ? R.html("｜中間発表《ちゅうかんはっぴょう》の｜言葉《ことば》は、｜英語《えいご》か｜日本語《にほんご》かを、上のらんで｜自分《じぶん》でえらびます。")
+    : lang("｜英語《えいご》");
+  $("hpLangBox").innerHTML='<p>'+first+'</p>'
+    +'<p>'+R.html("｜論文《ろんぶん》でもスピーチでも、｜英語《えいご》ができると、｜届《とど》く｜相手《あいて》がふえます。")+'</p>'
+    +'<p><a class="btn ghost small" href="../kaiwa/presenter.html" target="_blank" rel="noopener">プレゼンターモードで、英語の発表を練習する</a></p>';
+}
+function hpSend(kind){
+  var name=HP_NAME[kind], f=hpFormRead(kind), first=!kk()[kind]; f.goal=hpGoal();
+  var miss=C.hpMissing(hpNow(kind));
+  if(!miss&&first&&!confirm(name+"として送りますか？\n今日の日付が「"+name+"完成」として記録にのこり、先生のページにも出ます。日付は、あとから取り消せません。\n中身は、直してもう一度送れます。")) return;
+  var r=C.hpAdd(S,kind,f,Date.now());
+  if(!r.ok){
+    if(r.why==="goal"){ hpMsg(kind,"先に、上で行き先（つくる・つたえる・とどける）をえらびます"); $("goals").scrollIntoView({behavior:"smooth",block:"center"}); }
+    else if(r.why==="draft") hpMsg(kind,"企画書がまだありません。4で企画書を送ってからです");
+    else if(r.why==="same") hpMsg(kind,"前に送ったものと同じ内容です。どこかを直してから送ります");
+    else if(r.why==="full") hpMsg(kind,"送れるのは"+C.RULES.hpMax+"回までです");
+    else { var el=hpEl(kind,r.why); if(el){ el.classList.add("need"); el.focus(); }
+      var fd=HP_ALL[kind].filter(function(x){ return x.id===r.why; })[0];
+      hpMsg(kind, r.why==="lang"||(fd&&fd.pick) ? "「発表の言葉」をえらびます" : "「"+(fd?fd.label:"")+"」がまだ空です"); }
+    return;
+  }
+  save(); hpFormLoad(); renderKk(); renderGoal();
+  hpMsg(kind,name+"（"+r.plan.ver+"回目）を送りました。マイページにも出ます ✓");
+  if(window.TaneSend) TaneSend.flush();
+}
+function hpCopy(kind,open){
+  var p=C.hpPrompt(hpNow(kind)), m=$("hpCopyMsg_"+kind); if(!p) return;
+  var flash=function(msg){ m.textContent=msg; setTimeout(function(){ if(m.textContent===msg) m.textContent=""; },4000); };
+  if(open){ try{ window.open(AI_URL,"_blank","noopener"); }catch(e){} }
+  copyText(p).then(function(){ flash(open?"コピーしました → 開いたAIに貼り付け（Ctrl+V）":"コピーしました ✓"); },
+    function(){ flash("コピーできませんでした。「AIに貼る文を見る」から手でコピーしてください"); $("hpDetails_"+kind).open=true; });
+}
 /* 学年・番号：ほかのページと同じ保存キー（mado_year・mado_num）。入れたらすぐ、たまっている企画書を先生へ送る。 */
 function kkLabel(w){ var a=String(w).split("/"); return (/^\d+$/.test(a[0])?a[0]+"年":a[0])+(a[1]||"")+"番"; }
 function kkSwapBox(){
@@ -715,20 +902,17 @@ function renderGoal(){
   var proj=S.proj[S.pick]||(S.proj[S.pick]={goal:"",steps:{}});
   var gd=k.start?k.drafts[k.start.no-1]:null;
   $("goalToi").innerHTML = gd ? '<div class="toinow" style="margin:0 0 12px"><small>活動を始めた企画書（第'+gd.no+'案）</small>'+esc(gd.text)+'</div>' : "";
-  /* 発表案の記録（活動開始のあとに出す）。おした日だけを出す。おしていない方は、ボタンのまま。 */
-  $("kkMarks").classList.toggle("hide",!k.start);
-  $("kkMarksH").innerHTML=R.html("｜発表案《はっぴょうあん》の｜記録《きろく》");
-  [["Mid","mid","中間発表案完成"],["Fin","fin","最終発表案完成"]].forEach(function(a){
-    var v=k[a[1]];
-    $("btnKk"+a[0]).classList.toggle("hide",!!v);
-    $("kk"+a[0]).innerHTML = v ? '<span class="good" style="margin-top:0;display:inline-block">'+a[2]+'：'+esc(C.kkDate(v.ts))+'</span>' : "";
-  });
+  /* 発表案の段（活動開始のあとに出す）。前の版で「できた」をおしてあった端末は、活動開始が無くても、その日付をそのまま出す。 */
+  $("hpBox").classList.toggle("hide",!(k.start||k.mid||k.fin||k.plans.mid.length||k.plans.fin.length));
+  $("goalNote").innerHTML='<p>'+R.html("｜中間発表《ちゅうかんはっぴょう》は、｜行《い》き｜先《さき》がどれでも、｜全員《ぜんいん》がスピーチでします。")+'</p>'
+    +'<p><b>'+R.html("「つたえる」は、｜中間発表《ちゅうかんはっぴょう》と｜同《おな》じ｜形《かたち》だから｜楽《らく》、ではありません。")+'</b>'+R.html("｜大会《たいかい》に｜実際《じっさい》に｜出《で》たり、｜英語《えいご》で｜発表《はっぴょう》したりすることになります。｜実物《じつぶつ》も｜論文《ろんぶん》も｜無《な》いので、｜言葉《ことば》だけで｜強《つよ》い｜発表《はっぴょう》にする、もう1つ｜上《うえ》のクオリティが｜求《もと》められます。")+'</p>';
   $("goalSub").textContent="「"+S.pick+"」を、どの形にしたいですか。つくる・つたえる・とどける のどれでもOK。とちゅうで変えても、進んだ分は残ります。";
   $("goals").innerHTML=C.GOALS.map(function(g){
     var pr=C.progress(proj,g.id);
     return '<button type="button" class="goal'+(proj.goal===g.id?" on":"")+'" data-g="'+g.id+'"><span class="g1">'+g.icon+" "+g.name+'</span><span class="g2">'+esc(g.sub)+'</span><span class="g3">'+(pr.done?pr.done+" 段 進んだ":"")+'</span></button>';
   }).join("");
   Array.prototype.forEach.call($("goals").querySelectorAll(".goal"),function(b){ b.addEventListener("click",function(){ proj.goal=b.getAttribute("data-g"); save(); renderGoal(); }); });
+  hpStatus("mid"); hpStatus("fin"); hpLangBox();
   var g=C.goalById(proj.goal), road=$("roadBox");
   if(!g){ road.classList.add("hide"); return; }
   road.classList.remove("hide");
@@ -764,11 +948,11 @@ $("btnExport").addEventListener("click",function(){
 $("btnWipe").addEventListener("click",function(){
   if(MIHON) return;
   if(confirm("この端末の「STEAM探求」の記録を全部消します。もとにもどせません。消しますか？")){
-    try{ localStorage.removeItem(KEY); }catch(e){} if(window.TaneSend) TaneSend.forget(); S=blank(); selected=""; kkFormLoad(); [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
+    try{ localStorage.removeItem(KEY); }catch(e){} if(window.TaneSend) TaneSend.forget(); S=blank(); selected=""; kkFormLoad(); hpFormLoad(); [0,1,2].forEach(function(i){ $("like"+i).value=""; }); $("addMsg").innerHTML=""; render(); }
 });
 window.addEventListener("resize",function(){ var n=$("mapBox").clientWidth<560; if(mapNarrow!==null&&n!==mapNarrow) render(); });
 if(MIHON){ $("mihon").classList.remove("hide"); $("lnkMihon").textContent="見本をとじる"; $("lnkMihon").setAttribute("href","index.html"); selected="アリの行列"; }
-kkFormLoad();
+kkFormLoad(); hpFormLoad();
 render();
 if(window.TaneSend&&!MIHON) setTimeout(function(){ TaneSend.flush(); },900);
 })();
