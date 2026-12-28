@@ -295,6 +295,7 @@
     s.runs[x.mode] = (s.runs[x.mode] || 0) + 1;
     write(MKEY, s);
     if (lit.length) msgs.push(["", '<div class="good">' + lit.length + '文に「' + M.LAMP_NAMES[x.mode] + '」のランプがつきました</div>' + listHTML("ランプがついた文", lit), true]);
+    else if (r.clean.length) msgs.push(["calm", "ヒント無しで打ちきった" + r.clean.length + "文は、もう「" + M.LAMP_NAMES[x.mode] + "」のランプがついています。ほかの打ちかたで、のこりのランプをつけられます。"]);
     else msgs.push(["calm", "ヒント無しで1文打ちきると、その文にランプがつきます。ついたランプは消えません。"]);
     if (stars.length) msgs.push(["good", "★ 3つのランプがそろった文：" + stars.length + "文"]);
     msgs.push(["calm", "自分の文のバーは、この回だけの表示です。残るのはランプです。"]);

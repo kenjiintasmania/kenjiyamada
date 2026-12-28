@@ -141,6 +141,8 @@ d.type(second);
 ok(d.shown("xresult") && d.spoken.length === n0, "打ちきり（見て写すでは音は流れない）");
 m = d.get("typing_mine_v1");
 ok(m.items[0].lamp.copy && !m.items[0].lamp.kiku && m.runs.copy === 1 && /ランプがつきました/.test(d.els.xr_msg.innerHTML), "「見て写せた」のランプがつく");
+d.click("xr_again"); d.type(second);
+ok(/もう「見て写せた」のランプがついています/.test(d.els.xr_msg.innerHTML) && /100/.test(d.els.xr_kpi.innerHTML), "もうついている文をまた打ちきった回：そう伝える。1文を一発で写すと正確さ 100");
 d.click("xr_home");
 console.log("— 自分の文：聞いて打つ（ヒントを見たら、ランプはつかない。あとでつく） —");
 d.clickIn("mnModes", d.modeBtns[1]);
