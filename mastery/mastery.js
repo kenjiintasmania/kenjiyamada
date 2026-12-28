@@ -126,7 +126,25 @@
     core.finish(run.set, run.round,
       { correct: correct, asked: run.asked, sec: sec, max: SET_SIZE,
         note: "パス " + run.passed.length + "語" });
+    showSpeed(run.set, correct, run.asked, sec);
     run = null;
+  }
+
+  /* はやさと正確さのバー（assets/speedcore.js）。2000語のページだけ（speedcore.js を読んでいるページだけ）で出る。
+     数は今までと同じ（正解数と、1打目からの秒数＝CPM）。それを横のバーにして、同じセットの前の回の上に積む。
+     記録は端末の speed_v1 だけ。mastery_v1 と送信の中身は変えない。うまく動かなくても、結果の画面は止めない。 */
+  function showSpeed(set, correct, asked, sec) {
+    var box = $("doneSpeed");
+    if (box) box.innerHTML = "";
+    try {
+      var S = window.SpeedCore;
+      if (!S || !box || !(asked > 0)) return;
+      var han = function (v) { return String(v || "").replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); }).trim(); };
+      var who = han($("f_cls").value) + "-" + han($("f_num").value);
+      var t = { n: correct, ms: sec * 1000, ok: correct, q: SET_SIZE };
+      var info = S.record(CFG.exam, S.makeRun(who + "|" + set, t, Date.now()));
+      S.show(box, CFG.exam, info, { unit: "語/分（CPM）", per: "1語" });
+    } catch (e) {}
   }
 
   $("ansIn").addEventListener("keydown", function (e) {

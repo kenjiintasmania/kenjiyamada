@@ -53,6 +53,17 @@ function setMode(m){
 }
 function renderHome(){
   var s=store();
+  /* じぶんの最速（assets/speedcore.js の speed_v1。読むだけ）。無ければ何も足さない */
+  var SP=null; try{ if(window.SpeedCore) SP=window.SpeedCore.load(); }catch(e){ SP=null; }
+  function fastOf(key){
+    if(!SP) return "";
+    try{
+      var e=window.SpeedCore.bestOf(SP,"gojun",key+"|easy"), h=window.SpeedCore.bestOf(SP,"gojun",key+"|hard");
+      if(!e && !h) return "";
+      return '<span class="s">最速 '+(e?("えらぶ "+e.rate.toFixed(1)):"")+((e&&h)?"　":"")+
+        (h?("打つ "+h.rate.toFixed(1)):"")+' 語/分</span>';
+    }catch(e2){ return ""; }
+  }
   function cardsOf(group){
     return G.items.map(function(it,i){ return {it:it,i:i}; })
       .filter(function(x){ return (x.it.group||"base")===group; })
@@ -65,7 +76,7 @@ function renderHome(){
         var frame=slotsOf(x.it, x.it.sents[0]).map(function(sl){ return sl.label; }).join("｜");
         return '<button class="item" data-i="'+x.i+'"><div class="e">'+x.it.emoji+'</div>'+
           '<div class="t">'+esc(x.it.title)+'</div><div class="d">'+esc(x.it.lead).replace(/&lt;(\/?)b&gt;/g,"<$1b>")+'</div>'+
-          '<div class="fr">'+esc(frame)+'</div>'+badge+'</button>';
+          '<div class="fr">'+esc(frame)+'</div>'+badge+fastOf(x.it.key)+'</button>';
       }).join("");
   }
   // 3つに分けて見せる。ならびがそのまま学習の順番になる
@@ -120,9 +131,11 @@ $("q_skipall").addEventListener("click",function(){
   finish();
 });
 
+var qT0=0;                 // はやさ：この文を出した瞬間（assets/speedcore.js）
 function renderQ(){
   var s=IT.sents[si];
   answered=false;
+  qT0=Date.now();
   $("q_title").textContent=IT.emoji+" "+IT.title;
   $("q_prog").textContent="第 "+(si+1)+" 文 / "+IT.sents.length;
   $("q_ja").innerHTML=(s.tag?'<span class="qtag2">'+esc(s.tag)+'</span>':"")+esc(s.ja);
@@ -196,7 +209,8 @@ function grade(skipped){
   });
   if(skipped){ all=false; RUN.skip++; }
   var pt=all?1:0;
-  RUN.rows.push({ja:s.ja, en:s.en, pt:pt, skipped:!!skipped, miss:miss});
+  /* ms＝この文を出してから「答え合わせ」まで。はやさのバーにだけ使う（点や送信の中身は変えない） */
+  RUN.rows.push({ja:s.ja, en:s.en, pt:pt, skipped:!!skipped, miss:miss, ms:(qT0?Date.now()-qT0:0)});
   var v=$("q_verdict");
   v.className=""; v.innerHTML='<div class="verdict '+(all?"ok":"ng")+'">'+
     (all?"○ 完答！ 1点":(skipped?"— スキップ（0点）":"❌ 0点（1つでもちがうと点になりません）"))+
@@ -245,10 +259,26 @@ function finish(){
   var s=store(); var b=s.best[RUN.key]||{};
   if(b[RUN.mode]==null || got>b[RUN.mode]) b[RUN.mode]=got;
   s.best[RUN.key]=b; saveS(s);
+  showSpeed();
   $("saveMsg").className="msg";
   $("saveRun").disabled=false; $("sendRun").disabled=false; $("sendRun").textContent="先生に送信";
   fillIdentity();
   show("result");
+}
+/* はやさと正確さのバー（assets/speedcore.js）。記録は端末の speed_v1 だけ。gojun_v1 と送信の中身は変えない。
+   はやさ＝完答できた文の語数 ÷ その文にかかった時間。くらべるのは同じ文法・同じやりかたの前の自分だけ。
+   うまく動かなくても、結果の画面は止めない。 */
+function wordsOf(en){ return String(en||"").trim().split(/\s+/).filter(Boolean).length; }
+function showSpeed(){
+  var box=$("r_speed");
+  if(box) box.innerHTML="";
+  try{
+    var S=window.SpeedCore;
+    if(!S || !box || !RUN || !RUN.rows.length) return;
+    var t=S.tally(RUN.rows.map(function(x){ return {ok:!!x.pt, ms:x.ms, n:wordsOf(x.en)}; }), S.RULES.CAP_MS.gojun);
+    var info=S.record("gojun", S.makeRun(RUN.key+"|"+RUN.mode, t, Date.now()));
+    S.show(box, "gojun", info, {unit:"語/分", per:"1語", long:t.long});
+  }catch(e){}
 }
 $("again").addEventListener("click",function(){
   var i=G.items.map(function(x){return x.key;}).indexOf(RUN.key);

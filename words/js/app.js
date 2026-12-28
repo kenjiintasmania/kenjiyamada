@@ -219,6 +219,7 @@
       mode: mode, scope: scope, posLabel: posLabel, isReview: isReview,
       queue: queue, baseTotal: queue.length, baseDone: 0,
       results: { clear: 0, again: 0, retry: 0 },
+      speed: [],                 // はやさ：1問ごとの {ok, ms, n}（assets/speedcore.js）
       seenRetry: {}, title: title, tag: tag,
       titleShort: scope === "__shuffle__" ? "シャッフル" : scope === "__retry__" ? "再挑戦" : scope === "__weak__" ? "苦手単語" : scope
     };
@@ -322,6 +323,7 @@
       (session.scope === "__shuffle__" ? "ぜんぶシャッフル" : session.scope === "__retry__" ? "再挑戦" : session.scope === "__weak__" ? "苦手単語に挑戦" : session.scope);
     $("studyTitle").style.setProperty("--c", c);
 
+    it.t0 = Date.now();          // はやさ：出題した瞬間（assets/speedcore.js）
     focusInput();
   }
 
@@ -335,6 +337,8 @@
     if (!normalizeAnswer(raw)) { focusInput(); return; }   // 空入力は無視
     it.answered = true;
     var ok = judge(raw, it.w);   // 単語オブジェクトを渡す（w.alt の別表記も許容）
+    // はやさ：出題から答えるまで。ここでは時間をためるだけ（点や記録は finishSession で）。減点には使わない。
+    try { if (session.speed && it.t0) session.speed.push({ ok: ok, ms: lastSubmitAt - it.t0, n: 1 }); } catch (e) {}
 
     inp.disabled = true;
     inp.classList.add(ok ? "correct" : "wrong");
@@ -413,7 +417,22 @@
         "の進み具合：<b>" + c + " / " + total + "</b>";
     }
     $("doneSummary").innerHTML = msg;
+    showSpeed();
     show("done");
+  }
+
+  /* はやさと正確さのバー（assets/speedcore.js）。記録は端末の speed_v1 だけ。tango_v2 には書かない。
+     くらべるのは同じ範囲（モード＋品詞やシャッフル）の前の自分だけ。うまく動かなくても、ほかの画面は止めない。 */
+  function showSpeed() {
+    var box = $("doneSpeed");
+    if (box) box.innerHTML = "";
+    try {
+      var S = window.SpeedCore;
+      if (!S || !box || !session.speed || !session.speed.length) return;
+      var t = S.tally(session.speed, S.RULES.CAP_MS.words);
+      var info = S.record("words", S.makeRun(session.mode + "|" + session.scope, t, Date.now()));
+      S.show(box, "words", info, { unit: "語/分", per: "1語", long: t.long });
+    } catch (e) {}
   }
 
   /* ---------- 音声 ---------- */

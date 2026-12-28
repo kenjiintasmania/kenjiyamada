@@ -114,7 +114,9 @@
     <div class="done-box">
       <div class="done-emoji">🎉</div>
       <h2>おつかれさま！</h2>
-      <p id="doneSummary" class="done-summary"></p>
+      <p id="doneSummary" class="done-summary" style="margin-bottom:10px"></p>
+      <!-- はやさと正確さのバー（assets/speedcore.js が入れる。記録は端末の speed_v1 だけ） -->
+      <div id="doneSpeed" style="margin-bottom:22px"></div>
       <div class="done-actions">
         <button id="doneAgainBtn" class="btn clear">もう一周する</button>
         <button id="doneBackBtn" class="btn show">カテゴリにもどる</button>
@@ -137,6 +139,7 @@
 <script src="data/words.js"></script>
 <script src="data/katsuyo.js"></script>
 <script src="../assets/daylog.js?v=1217a"></script>
-<script src="js/app.js?v=1208a"></script>
+<script src="../assets/speedcore.js?v=1228a"></script>
+<script src="js/app.js?v=1228a"></script>
 </body>
 </html>
