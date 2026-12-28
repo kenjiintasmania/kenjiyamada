@@ -122,8 +122,9 @@ console.log("— 発表案の段：中間発表案は全員がスピーチ。最
   const pm=C.hpPrompt(S.kikaku.plans.mid[0]), pt=C.hpPrompt(S.kikaku.plans.mid[1]), pf=C.hpPrompt(S.kikaku.plans.fin[0]);
   ok(/聞く人の役/.test(pm) && /質問は1回に1つだけ/.test(pm) && /あなたが書きなおさない/.test(pm) && /答えやアイデアも出さない/.test(pm) && /点もつけない|点はつけない/.test(pm) && pm.indexOf(C.SAFETY.replace(/\n$/,""))>0
      && pm.indexOf("やったこと：近所の犬10ぴきを見た")>0 && /全員がスピーチ/.test(pm), "聞き手役のAIに貼る文：発表案が入り、質問は1つ・書きなおさない・答えや案を出さない・点をつけない・安全の決まり");
-  ok(/成果そのものは、作った形/.test(pm) && !/実物もスライドも見せずに/.test(pm) && /実物もスライドも見せずに、言葉だけで発表します/.test(pt) && /無くても伝わるか/.test(pt) && /実物もスライドも見せずに/.test(pf),
+  ok(/成果そのものは、作った形/.test(pm) && !/言葉だけでも伝わる発表/.test(pm) && /言葉だけでも伝わる発表に挑戦したいです/.test(pt) && /無くても伝わるか/.test(pt) && /言葉だけでも伝わる発表に挑戦したい/.test(pf),
      "つたえるの人には、実物やスライドなしで伝わるかを聞く。つくるの人には、成果そのものは作った形、と書く");
+  ok(![pm,pt,pf].some(x=>/楽、ではない|楽ではない|求められ|見せずに、言葉だけで発表します/.test(x)), "つたえるの文は、決まりのように言い切らない（2026-12-28 先生の直し）");
   ok(/英語の文や訳は、あなたが作らない/.test(pm) && /英語の文や訳は、あなたが作らない/.test(pf) && !/英語の文や訳/.test(C.hpPrompt(Object.assign({},S.kikaku.plans.mid[0],{lang:"ja"}))), "発表が英語のときだけ、「英語の文や訳は作らない」が入る");
   ok(![pm,pt,pf].some(x=>/タネ|地図|マインドマップ/.test(x)) && C.hpPrompt(null)==="" && C.hpPrompt({kind:"mid",goal:"make"})==="", "使わない呼び名が無い。送れない形の発表案からは、文を作らない");
 }
