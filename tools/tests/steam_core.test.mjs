@@ -94,7 +94,7 @@ ok('統計や出来事を作って書いていない（数字つきの主張が�
   assert.match(e.blank, /入れていません/);
   assert.match(D.stageById('tane_start').warn, /まだ確かめていません/);
 });
-ok('地図の見せ合いは、タブレットと一斉表示（Meet とは書かない）', () => {
+ok('ワードクラウドの見せ合いは、タブレットと一斉表示（Meet とは書かない）', () => {
   const s = D.stageById('share'), text = s.say.join('\n');
   assert.match(text, /自分のタブレット/); assert.match(text, /スカイメニュー/); assert.match(text, /ロイロノート/);
   assert.ok(!/Meet/i.test(JSON.stringify(D.STAGES)));

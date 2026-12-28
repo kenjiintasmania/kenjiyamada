@@ -70,6 +70,16 @@ ok('探求の導入期の枠は「種さがし」（漢字。先生の言葉な�
     assert.ok(h.includes('>STEAM探求</a>'), f);
   });
 });
+ok('図は1つ。先生用のページは「地図」「マインドマップ」と書かず、線でつないだ図を「ワードクラウド」と呼ぶ（2026-12-28 先生の返事「1つにまとめる」）', () => {
+  const txt = JSON.stringify(R.BOXES) + JSON.stringify(S.STAGES) + JSON.stringify(S.GROUPS);
+  assert.ok(!txt.includes('地図'));
+  assert.ok(!txt.includes('マインドマップ'));
+  assert.equal(S.stageById('share').short, 'ワードクラウドを見せ合う');
+  ['roadmap.html', 'steam.html'].forEach(f => {
+    const h = fs.readFileSync(path.join(ROOT, 'admin', f), 'utf8');
+    assert.ok(!h.includes('地図') && !h.includes('マインドマップ'), f);
+  });
+});
 ok('枠は 2本 × 5つの時期 に1つずつ。中の「やること」は1〜4行で、短い', () => {
   assert.equal(R.BOXES.length, 10);
   R.LANES.forEach(l => R.PHASES.forEach(p => assert.equal(R.BOXES.filter(b => b.lane === l.id && b.phase === p.id).length, 1, l.id + '/' + p.id)));
