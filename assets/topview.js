@@ -23,11 +23,12 @@
   "use strict";
 
   var VIEWS = [
-    { id: "main", name: "メイン" },
+    { id: "main", name: "メイン表示" },
     { id: "level", name: "難易度順" },
     { id: "start", name: "まずはここから" },
-    { id: "plan", name: "おすすめ" }
+    { id: "plan", name: "おすすめ表示" }
   ];
+  var TABS_LABEL = "表示切り替え：";
   var SHINDAN_HREF = "shindan/index.html";
 
   /* 「記録が1つも無い端末」を見るためのキー。読むだけ。画面の設定（色・表示の切りかえ など）は入れない。 */
@@ -106,7 +107,9 @@
   /* ---------- 表示の切りかえボタン ---------- */
   function tabs(ctx, cur) {
     var plan = hasPlan(ctx);
-    return VIEWS.filter(function (v) { return v.id !== "plan" || plan; }).map(function (v) {
+    /* 頭に「表示切り替え：」を置く（2026-12-28・先生の依頼「ここが表示切り替えだと認識できなかった」）。
+       「表示」という言葉が、頭と「メイン表示」の2回は見える形にする。 */
+    return '<span class="vt-h" id="viewTabsH">' + TABS_LABEL + '</span>' + VIEWS.filter(function (v) { return v.id !== "plan" || plan; }).map(function (v) {
       return '<button type="button" data-view-go="' + v.id + '" aria-pressed="' + (v.id === cur ? "true" : "false") + '">' + esc(v.name) + '</button>';
     }).join("");
   }
@@ -202,7 +205,7 @@
       h += '<li class="step"><a data-id="' + esc(e.id) + '" href="' + esc(s.href || e.href) + '"><span class="no">' + n + '</span>' +
         '<span class="tx"><b>' + esc(e.e + " " + s.t) + '</b><small>' + esc(s.d) + '</small></span>' + lampHtml(lamp(ctx, s.lamp)) + '</a></li>';
     });
-    h += '</ol><p class="v-note">5つとも灯がついたら、上の「メイン」や「難易度順」から、好きな所へ。</p>';
+    h += '</ol><p class="v-note">5つとも灯がついたら、上の「メイン表示」や「難易度順」から、好きな所へ。</p>';
     h += '<div class="foot-row">' + shindanLink(ctx) + '</div>' + allList(ctx);
     return h;
   }

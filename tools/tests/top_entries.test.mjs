@@ -79,6 +79,14 @@ ok('切りかえ：診断していない端末には「おすすめ」のボタ�
   assert.equal(V.pick(a, 'なにか'), 'main');
   ['main', 'level', 'start'].forEach(v => assert.equal(V.pick(a, v), v));
 });
+ok('切りかえ：頭に「表示切り替え：」があり、「表示」という言葉が2回は見える', () => {
+  const t = V.tabs(store({}), 'main');
+  assert.ok(t.indexOf('表示切り替え：') === t.indexOf('>') + 1, '頭にある');
+  assert.ok(t.indexOf('表示切り替え：') < t.indexOf('<button'));
+  const names = [...t.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m => m[1]);
+  assert.deepEqual(names, ['メイン表示', '難易度順', 'まずはここから']);
+  assert.ok((t.replace(/<[^>]*>/g, '').match(/表示/g) || []).length >= 2);
+});
 ok('はじめての人への入口：記録が1つも無い端末の、メイン表示にだけ出る', () => {
   const none = store({}), some = store({ typing_v1: '{"c":{}}' });
   assert.ok(V.top(none, 'main').includes('はじめての人'));

@@ -246,7 +246,10 @@
   .newrow a{font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;line-height:1.2}
   .newrow a:hover{border-color:var(--ink)}
   /* ===== 4つの表示（2026-12-28）：メイン／難易度順／まずはここから／おすすめ。中身は assets/entries.js の表から assets/topview.js が描く ===== */
-  .vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0;text-align:left}
+  .vtabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 0;text-align:left}
+  /* 頭の「表示切り替え：」。せまい画面では1行ぶん使って、ボタンの列の上に置く（とちゅうで折れて、どのボタンの頭か分からなくならないように）。 */
+  .vtabs .vt-h{flex:none;font-size:14px;font-weight:700;color:var(--ink);margin-right:2px;white-space:nowrap}
+  @media(max-width:620px){.vtabs .vt-h{flex:0 0 100%;margin:0 0 2px}}
   .vtabs button{font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:38px}
   .vtabs button:hover{border-color:var(--ink)}
   .vtabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -382,8 +385,8 @@
       <img class="hero-ill ill-light" src="assets/img/top_illust.jpg" alt="" width="960" height="540">
       <img class="hero-ill ill-dark" src="assets/img/top_illust_mono.jpg" alt="" width="960" height="540" loading="lazy">
       <h1><span id="topTitle">英語学習アプリ</span> <span class="en">English</span></h1>
-      <!-- 表示の切りかえ（メイン／難易度順／まずはここから／おすすめ）。えらんだ表示は端末がおぼえる（top_view_v1）。学習の記録にはさわらない。 -->
-      <div class="vtabs" id="viewTabs" role="group" aria-label="表示の切りかえ"></div>
+      <!-- 表示の切りかえ（頭に「表示切り替え：」、ボタンは メイン表示／難易度順／まずはここから／おすすめ表示）。えらんだ表示は端末がおぼえる（top_view_v1）。学習の記録にはさわらない。 -->
+      <div class="vtabs" id="viewTabs" role="group" aria-labelledby="viewTabsH"></div>
       <!-- 上の段：はじめての人への入口・おすすめ・新しく入ったもの（メイン表示のときだけ。assets/topview.js の top） -->
       <div id="viewTop"></div>
       <!-- この7日間：問題（日ごとの控え assets/daylog.js）と AI会話（kaiwa/kaiwa.js の記録）を、同じ7日間で2段にならべる。端末にたまっている数をそのまま出す -->
@@ -404,7 +407,7 @@
 <script src="typing/send.js?v=1226a"></script>
 <script src="assets/entries.js?v=1228a"></script>
 <script src="shindan/core.js?v=1228a"></script>
-<script src="assets/topview.js?v=1228b"></script>
+<script src="assets/topview.js?v=1228c"></script>
 <script>
 /* 4つの表示：入口の表（assets/entries.js）から、えらばれた表示を描く（assets/topview.js）。
    えらんだ表示だけを端末におぼえる（top_view_v1）。学習の記録は読むだけで、ここからは書かない。
