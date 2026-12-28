@@ -245,6 +245,90 @@
   .newrow .nr-h{font-size:12.5px;font-weight:700;color:var(--mute);margin-right:2px}
   .newrow a{font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;line-height:1.2}
   .newrow a:hover{border-color:var(--ink)}
+  /* ===== 4つの表示（2026-12-28）：メイン／難易度順／まずはここから／おすすめ。中身は assets/entries.js の表から assets/topview.js が描く ===== */
+  .vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0;text-align:left}
+  .vtabs button{font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:38px}
+  .vtabs button:hover{border-color:var(--ink)}
+  .vtabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .vtabs button:focus-visible,.tile:focus-visible,.chip:focus-visible,.first:focus-visible,.diag:focus-visible,.steps a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  body[data-view="start"] #weekBox{display:none}
+  .view{margin:8px 0 10px;text-align:left}
+  .v-lead{font-size:14.5px;margin:18px 0 0;color:var(--ink)}
+  .v-note{font-size:13px;color:var(--mute);margin:12px 0 0}
+  .sec{margin:22px 0 0}
+  .sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;padding:0 0 5px;border-bottom:2px solid var(--bar,var(--ink));font-size:inherit}
+  .sec-h b{font-size:19px;letter-spacing:.03em}
+  .sec-h span{font-size:12.5px;font-weight:normal;color:var(--mute)}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.tiles{grid-template-columns:1fr;gap:8px}}
+  .tile{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--bar,var(--accent));border-radius:var(--r);padding:11px 13px;min-width:0}
+  .tile:hover{border-color:var(--ink);border-left-color:var(--bar,var(--accent))}
+  .tile .em{font-size:20px;line-height:1.3;flex:none}
+  .tile .tx{min-width:0}
+  .tile b{display:block;font-size:16px;line-height:1.35}
+  .tile small{display:block;font-size:12.5px;color:var(--mute);line-height:1.45;margin-top:2px}
+  .chip{display:inline-block;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;line-height:1.2}
+  .chip:hover{border-color:var(--ink)}
+  .newrow .chip{margin:0}
+  .first{display:block;width:100%;font:inherit;text-align:left;cursor:pointer;margin:14px 0 0;padding:16px 18px;color:var(--paper);background:var(--accent);border:0;border-radius:var(--r)}
+  .startbox{margin:14px 0 0;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--r)}
+  .startbox b{display:block;font-size:22px;line-height:1.3;letter-spacing:.04em}
+  .startbox span{display:block;font-size:15px;margin-top:6px}
+  .first .f-tag{display:block;font-size:14px;font-weight:700;letter-spacing:.06em}
+  .first b{display:block;font-size:28px;line-height:1.25;letter-spacing:.04em}
+  .first small{display:block;font-size:13px;margin-top:4px;opacity:.95}
+  .first:hover{filter:brightness(1.06)}
+  .foot-row{margin:22px 0 0}
+  .diag{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px dashed var(--mute);border-radius:var(--r);padding:11px 14px;font-weight:700;font-size:15px}
+  .diag small{display:block;font-weight:normal;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.45}
+  .diag:hover{border-color:var(--ink);border-style:solid}
+  /* 難易度順：縦が級、横が4技能 */
+  .lvgrid{margin:12px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .lv-row{display:grid;grid-template-columns:118px repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+  .lv-row:first-child{border-top:0}
+  .lvn{padding:10px 10px;border-right:1px solid var(--line)}
+  .lvn b{display:block;font-size:17px;line-height:1.3}
+  .lvn small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35}
+  .lvc{padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-width:0;border-right:1px solid var(--line)}
+  .lvc:last-child{border-right:0}
+  .lvc.hd{font-size:13.5px;font-weight:700;color:var(--mute);padding:8px 10px}
+  .lvc .chip,.lv-base .chip,.all .chip{font-size:13px;padding:6px 10px;border-radius:var(--r)}
+  .lv-any{background:var(--cell)}
+  .lv-base{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .all-h{font-size:12.5px;font-weight:700;color:var(--mute);margin-right:4px}
+  @media(max-width:760px){
+    .lv-head{display:none}
+    .lv-row{display:block;padding:8px 10px 10px}
+    .lvn{padding:0 0 4px;border:0;display:flex;gap:8px;align-items:baseline}
+    .lvc{padding:4px 0 0;border:0;align-items:center}
+    .lvc::before{content:attr(data-sk);flex:none;width:2.6em;font-size:12px;font-weight:700;color:var(--mute)}
+    .lvc[data-empty]{display:none}}
+  /* まずはここから・今週の3つ：番号つきの大きな入口と、右の灯 */
+  .steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+  .steps a{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .steps a:hover{border-color:var(--ink)}
+  .steps .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
+  .steps .tx{flex:1 1 auto;min-width:0}
+  .steps b{display:block;font-size:18px;line-height:1.35}
+  .steps small{display:block;font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px}
+  .steps .kind{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:1px 9px;margin-bottom:3px;border:1px solid var(--line);color:var(--mute)}
+  .steps .kind.k-strong{color:var(--accent);border-color:var(--accent)}
+  .lamp{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--cell)}
+  .lamp.on{background:#f5b301;border-color:#f5b301;box-shadow:0 0 0 4px rgba(245,179,1,.22),0 0 14px rgba(245,179,1,.7)}
+  .plan-h{margin-top:22px}
+  .bars{margin:12px 0 0;display:grid;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .bar-row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:2px 10px;align-items:center}
+  .bar-row .bn{font-size:13.5px;font-weight:700}
+  .bar-row .bt{display:block;height:14px;background:var(--cell);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar-row .bt i{display:block;height:100%;background:var(--st);border-radius:999px}
+  .bar-row .bl{grid-column:2;font-size:12.5px;color:var(--mute);line-height:1.4}
+  .all{margin:18px 0 0;border-top:1px solid var(--line);padding-top:10px}
+  .all summary{font-size:13.5px;font-weight:700;cursor:pointer;color:var(--mute)}
+  .all-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+  .mybtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:26px 0 0}
+  .mybtns .mypage{margin:0;max-width:none;justify-content:flex-start;text-align:left}
+  @media(max-width:560px){.mybtns{grid-template-columns:1fr}}
 </style>
 <script>
 /* 画面の色（明るい／暗い）の切り替え。選んだ方だけをこの端末に覚える。
@@ -298,114 +382,18 @@
       <img class="hero-ill ill-light" src="assets/img/top_illust.jpg" alt="" width="960" height="540">
       <img class="hero-ill ill-dark" src="assets/img/top_illust_mono.jpg" alt="" width="960" height="540" loading="lazy">
       <h1><span id="topTitle">英語学習アプリ</span> <span class="en">English</span></h1>
-      <!-- トレンド：いま人気のものを、いちばん上に1つ出す。その下に、新しく入ったページへの近道。
-           どちらも下のメニューにも入口がある（行き先は同じ）。data-id／data-cat は school.js の hide にしたがう。 -->
-      <a class="trend" data-id="typing" href="typing/index.html">
-        <span class="tr-tag">🔥 トレンド</span>
-        <span class="tr-main"><b>⌨️ 高速例文タイピング</b><small>いま人気。例文を2分ずつ打って、はやさと正確さでピラミッドをつくる（3コース）</small></span>
-        <span class="tr-my" id="trendMy"></span>
-        <span class="tr-go">はじめる ▶</span>
-      </a>
-      <div class="newrow" id="newRow"><span class="nr-h">🆕 新しく入ったもの</span>
-        <a data-id="yomimono" data-cat="c-test" href="yomimono/index.html">📚 読み物の本だな</a>
-        <a data-id="bunki" data-cat="c-words" href="bunki/index.html">🔀 分岐訓練</a>
-        <a data-id="kaiwa" data-cat="c-talk" href="kaiwa/presenter.html">🎤 プレゼンターモード</a>
-        <a data-id="kaiwa" data-cat="c-talk" href="kaiwa/bamen.html">🎭 場面で会話</a>
-        <a data-id="kaiwa" data-cat="c-talk" href="kaiwa/index.html">🗣️ AI会話</a>
-        <a data-id="hyoka" href="hyoka/index.html">📐 英検の評価ページ</a>
-        <a data-id="tane" data-cat="c-talk" href="tane/index.html">🌱 探求のタネさがし</a>
-      </div>
+      <!-- 表示の切りかえ（メイン／難易度順／まずはここから／おすすめ）。えらんだ表示は端末がおぼえる（top_view_v1）。学習の記録にはさわらない。 -->
+      <div class="vtabs" id="viewTabs" role="group" aria-label="表示の切りかえ"></div>
+      <!-- 上の段：はじめての人への入口・おすすめ・新しく入ったもの（メイン表示のときだけ。assets/topview.js の top） -->
+      <div id="viewTop"></div>
       <!-- この7日間：問題（日ごとの控え assets/daylog.js）と AI会話（kaiwa/kaiwa.js の記録）を、同じ7日間で2段にならべる。端末にたまっている数をそのまま出す -->
       <div class="week" id="weekBox"></div>
       <div class="quote" id="quoteBox" hidden><div class="q-h">💬 今日の一言</div><div class="q-en" lang="en"></div><div class="q-ja"></div><div class="q-by"></div></div>
     </div>
-    <!-- メニューは木の形：分類（6つ）→ その中のアプリ。分類をおすと、すぐ下に中身がひらく。
-         中身が1つだけの分類（英検・自学）は、そのままアプリへ。行き先のURLは今までと同じ。
-         data-id は、導入先ごとに出さないものを決めるしるし（assets/school.js の hide）。 -->
-    <div class="tree" id="tree">
-      <section class="cat" data-id="c-words">
-        <button class="card" type="button" aria-expanded="false" aria-controls="k-words">
-          <span class="emoji">📕</span><div class="ttl">単語・文法</div>
-          <div class="desc">単語アプリ・挑戦モード・語順文法テスト・高速例文タイピング・分岐訓練</div></button>
-        <div class="kids" id="k-words" hidden>
-          <a class="challenge words" data-id="words" href="words/index.html"><span class="emoji">📕</span>
-            <span>単語アプリ<small>品詞ごとに練習（基本編＋拡張編・合計2000語）。クリア状況は端末に保存</small></span></a>
-          <a class="challenge" data-id="challenge" href="challenge/index.html"><span class="emoji">⚡</span>
-            <span>挑戦モード<small>単語50問・並べ替え英作文・英検二次プロンプト（練習専用）</small></span></a>
-          <a class="challenge gojun" data-id="gojun" href="gojun/index.html"><span class="emoji">🧱</span>
-            <span>語順文法テスト<small>主語｜助動詞｜動詞｜目的語｜その他｜場所｜時間 の箱にうめる。えらぶ／じぶんで打つ</small></span></a>
-          <a class="challenge" data-id="typing" href="typing/index.html"><span class="emoji">⌨️</span>
-            <span>高速例文タイピング<small>3コースの例文を5つのフェイズで2分ずつ。はやさと正確さがピラミッドになる。記録は端末に保存</small></span></a>
-          <a class="challenge" data-id="bunki" href="bunki/index.html"><span class="emoji">🔀</span>
-            <span>分岐訓練<small>言いたいことを英語の形にする順番の練習。左の列は、第1分岐「＝ か V か」から順に、クリアすると次が開く。右の列は、いつでも使える実力診断モード（自分の意見を AI に話す・書く。回ごとの記録がならぶ）。訓練（第1〜第5分岐）→ 練習試合（メモ作文、たずねる・打ち消す → 2文 → 1パラグラフ → 論説文の第6〜第9分岐）→ 実践（メモを見てパーツをならべて1文を組む、メモ・表・グラフを見てカードをならべて1段落を組む、自分の意見を AI に話す・書く）</small></span></a>
-        </div>
-      </section>
-      <section class="cat" data-id="c-test">
-        <button class="card" type="button" aria-expanded="false" aria-controls="k-test">
-          <span class="emoji">📝</span><div class="ttl">模試・読解</div>
-          <div class="desc">模擬テスト・入試模試・読解道場・読み物の本だな</div></button>
-        <div class="kids" id="k-test" hidden>
-          <a class="challenge exam" data-id="mogi" href="mogi/index.html"><span class="emoji">📝</span>
-            <span>模擬テスト<small>正進社 過去問ベース。中2・中3の習熟度テスト対策。リスニングは文字で再現・自動採点</small></span></a>
-          <a class="challenge exam" data-id="okayama" href="mogi/okayama.html"><span class="emoji">🏫</span>
-            <span>入試模試<small>県立入試スタイル・各100点</small></span></a>
-          <a class="challenge dojo" data-id="dojo" href="dojo/index.html"><span class="emoji">🥋</span>
-            <span>読解道場<small>テクを学ぶ→スキルを鍛える→県模試で実践</small></span></a>
-          <a class="challenge" data-id="yomimono" href="yomimono/index.html"><span class="emoji">📚</span>
-            <span>読み物の本だな<small>楽しむための読み物。英検の級ごとの段。ひとこと言えたら、訳と次の1冊が開く。点はつきません</small></span></a>
-        </div>
-      </section>
-      <a class="card" data-id="eiken" href="eiken/index.html">
-        <span class="emoji">🎯</span><div class="ttl">英検</div>
-        <div class="desc">英検対策のドリル（7〜2級）。級判定・4技能・長文</div></a>
-      <section class="cat" data-id="c-talk">
-        <button class="card" type="button" aria-expanded="false" aria-controls="k-talk">
-          <span class="emoji">🗣️</span><div class="ttl">話す・聞く</div>
-          <div class="desc">AI会話・ディベート投票・AI練習メニュー・音の道場</div></button>
-        <div class="kids" id="k-talk" hidden>
-          <a class="challenge aimode" data-id="kaiwa" href="kaiwa/index.html"><span class="emoji">🗣️</span>
-            <span>AI会話<small>ウォーミングアップ・グアテマラ交流・ディベート例文音読・ディベート実践・場面で会話・プレゼンターモード。AIを相手に声で話す</small></span></a>
-          <a class="challenge aimode" data-id="vote" href="vote/index.html"><span class="emoji">🗳️</span>
-            <span>ディベート投票<small>試合を聞いて、10の観点で「賛成／反対／いい勝負」をえらんで投票</small></span></a>
-          <a class="challenge aimode" data-id="vote_happyo" href="vote/happyo.html"><span class="emoji">🗳️</span>
-            <span>ディベート投票（発表のみ）<small>スライドなしの試合用。6つの観点で「賛成／反対／いい勝負」をえらんで投票</small></span></a>
-          <a class="challenge aimode" data-id="aimode" href="aimode/index.html"><span class="emoji">🧭</span>
-            <span>AI練習メニュー<small>討論・探求・プレゼン練習。探究カルテと発表カルテもここから</small></span></a>
-          <a class="challenge aimode" data-id="tane" href="tane/index.html"><span class="emoji">🌱</span>
-            <span>探求のタネさがし<small>AIといろいろな話題を話して、自分の「もっと知りたい」を地図にする。AIが答えを言うのは、ヒントのときに少しだけ</small></span></a>
-          <a class="challenge sound" data-id="listening" href="listening/index.html"><span class="emoji">🎧</span>
-            <span>音の道場<small>疑似リスニング・スピーキング（音声ファイル不要）</small></span></a>
-        </div>
-      </section>
-      <section class="cat" data-id="c-mastery">
-        <button class="card" type="button" aria-expanded="false" aria-controls="k-mastery">
-          <span class="emoji">⏱️</span><div class="ttl">到達度テスト</div>
-          <div class="desc">先生が受付を開けている間だけ。単語・熟語・活用・文法</div></button>
-        <div class="kids" id="k-mastery" hidden>
-          <a class="challenge" data-id="m-words" href="mastery/index.html"><span class="emoji">⏱️</span>
-            <span>2000語 到達度テスト<small>100語×20セット。時間制限なし・続きから何度でも</small></span></a>
-          <a class="challenge" data-id="m-idiom" href="mastery/idiom.html"><span class="emoji">🧩</span>
-            <span>熟語200語 到達度テスト<small>20連語×10セット。look系→take系→get系…と軸の動詞ごと</small></span></a>
-          <a class="challenge" data-id="m-katsuyo" href="mastery/katsuyo.html"><span class="emoji">🔄</span>
-            <span>活用編 到達度テスト<small>動詞150語×3形＋形容詞50語×3形＝600語形・8セット</small></span></a>
-          <a class="challenge" data-id="m-gram" href="mastery/gram.html"><span class="emoji">🧱</span>
-            <span>全文法 到達度テスト<small>33項目×5文。7つの箱にえらんで入れる。続きから何度でも</small></span></a>
-          <a class="challenge" data-id="m-gram2" href="mastery/gram2.html"><span class="emoji">⌨️</span>
-            <span>全文法 到達度テスト 上級編<small>同じ33項目×5文を、7つの箱に自分で打つ。続きから何度でも</small></span></a>
-        </div>
-      </section>
-      <a class="card" data-id="jigaku" href="jigaku/index.html">
-        <span class="emoji">📔</span><div class="ttl">自学マイページ</div>
-        <div class="desc">自分でまとめた単語リストからAIに出題させて、自分で採点する</div></a>
-    </div>
-    <a class="mypage" data-id="me" href="me/index.html">
-      <span class="emoji">📊</span>
-      <span>マイページ（成績まとめ）<small>これまでの記録をまとめて確認・先生に送信</small></span>
-    </a>
-    <a class="mypage" data-id="hyoka" href="hyoka/index.html">
-      <span class="emoji">📐</span>
-      <span>英検の評価ページ<small>級別問題は「読む・聞く」の推定値、AI会話は二次試験突破のめやす（このアプリ内の推定）</small></span>
-    </a>
+    <!-- 入口は assets/entries.js の1枚の表。4つの表示は、その表から assets/topview.js が描いてここに入れる。
+         ページを足すときは表に1行足す（index.html は直さない）。導入先ごとに出さないものは assets/school.js の hide。 -->
+    <div class="view" id="view"></div>
+    <div class="mybtns" id="myBtns"></div>
     <footer>英語学習アプリ</footer>
   </div>
 <script src="assets/school.js?v=1210s"></script>
@@ -414,35 +402,51 @@
 <script src="kaiwa/kaiwa.js?v=1228k"></script>
 <script src="typing/core.js?v=1223a"></script>
 <script src="typing/send.js?v=1226a"></script>
+<script src="assets/entries.js?v=1228a"></script>
+<script src="shindan/core.js?v=1228a"></script>
+<script src="assets/topview.js?v=1228b"></script>
 <script>
-/* メニューの木：分類をおすと中身がひらく（ひらくのは1つだけ）。最後にひらいた分類は端末がおぼえる。
+/* 4つの表示：入口の表（assets/entries.js）から、えらばれた表示を描く（assets/topview.js）。
+   えらんだ表示だけを端末におぼえる（top_view_v1）。学習の記録は読むだけで、ここからは書かない。
+   アドレスの後ろに #main / #level / #start / #plan を付けると、その表示でひらく（おぼえている表示は変えない）。
    導入先ごとの設定（assets/school.js）：見出し・タブの題・出さないメニュー（hide）。 */
 (function(){
-  var S=window.SCHOOL||{}, KEY="top_cat", tree=document.getElementById("tree");
+  var S=window.SCHOOL||{}, V=window.TopView, KEY="top_view_v1";
   if(S.title) document.getElementById("topTitle").textContent=S.title;
   document.title=(S.title||"英語学習アプリ")+(S.owner?"｜"+S.owner:"");
-  (S.hide||[]).forEach(function(id){ id=String(id).replace(/[^\w-]/g,"");      // 同じしるしが上の近道にもあるので、ぜんぶ外す
-    Array.prototype.forEach.call(document.querySelectorAll('[data-id="'+id+'"],[data-cat="'+id+'"]'),function(el){ if(el.parentNode) el.parentNode.removeChild(el); }); });
-  (function(){ var nr=document.getElementById("newRow"); if(nr&&!nr.querySelector("a")) nr.parentNode.removeChild(nr); })();
-  /* トレンドの右に、自分のいまの形を出す（端末の記録を読むだけ。いちばん面積が大きいコース）。記録が無ければ何も出さない。 */
   /* タイピングの「いまの形」を先生へ（typing/send.js）。トップを開くだけで届くようにして、届く機会をふやす（2026-12-24）。実証モードでは送らない。 */
   if(window.TypingSend) setTimeout(function(){ TypingSend.flush(); }, 1200);
-  (function(){ var box=document.getElementById("trendMy"), C=window.TypingCore; if(!box||!C) return;
+  var tabs=document.getElementById("viewTabs"), top=document.getElementById("viewTop"), view=document.getElementById("view"), my=document.getElementById("myBtns");
+  if(!V||!window.TopEntries){ view.innerHTML='<p class="v-lead">メニューを読みこめませんでした。もう一度ひらいてください。</p>'; return; }
+  var ctx={ hide:(S.hide||[]).map(function(x){ return String(x).replace(/[^\w-]/g,""); }), shindan:window.ShindanCore||null, now:new Date(),
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } } };
+  function saved(){ var v=""; try{ v=localStorage.getItem(KEY)||""; }catch(e){} return v; }
+  /* おすすめの右に、自分のいまの形を出す（端末の記録を読むだけ。いちばん面積が大きいコース）。記録が無ければ何も出さない。 */
+  function trendMy(){ var box=document.getElementById("trendMy"), C=window.TypingCore; if(!box||!C) return;
     var o; try{ o=JSON.parse(localStorage.getItem("typing_v1")||"{}")||{}; }catch(e){ o={}; }
-    var top=null; Object.keys(o.c||{}).forEach(function(id){ var c=o.c[id]||{}, b=[null];
+    var best=null; Object.keys(o.c||{}).forEach(function(id){ var c=o.c[id]||{}, b=[null];
       for(var p=1;p<=C.RULES.PHASES;p++) b[p]=(c.best&&c.best[p])||null;
-      var sh=C.shapeOf(b); if(sh.played&&(!top||sh.area>top.area)) top=sh; });
-    if(top) box.innerHTML='あなたの形<b>'+C.SHAPE_NAMES[top.id]+'（面積 '+top.area+'）</b>'; })();
-  var cats=Array.prototype.slice.call(tree.querySelectorAll("section.cat"));
-  cats=cats.filter(function(c){ if(c.querySelector(".kids a")) return true; c.parentNode.removeChild(c); return false; });   // 中身が全部かくれた分類は出さない
-  function show(id){
-    cats.forEach(function(c){ var on=c.getAttribute("data-id")===id;
-      c.classList.toggle("open",on); c.querySelector(".kids").hidden=!on; c.querySelector("button").setAttribute("aria-expanded",on?"true":"false"); });
-    try{ if(id) localStorage.setItem(KEY,id); else localStorage.removeItem(KEY); }catch(e){}
+      var sh=C.shapeOf(b); if(sh.played&&(!best||sh.area>best.area)) best=sh; });
+    if(best) box.innerHTML='あなたの形<b>'+C.SHAPE_NAMES[best.id]+'（面積 '+best.area+'）</b>'; }
+  function render(want){
+    var v=V.pick(ctx,want);
+    document.body.setAttribute("data-view",v);
+    tabs.innerHTML=V.tabs(ctx,v); top.innerHTML=V.top(ctx,v); view.innerHTML=V.render(ctx,v); my.innerHTML=V.myButtons(ctx);
+    trendMy();
+    return v;
   }
-  cats.forEach(function(c){ c.querySelector("button").addEventListener("click",function(){ show(c.classList.contains("open")?"":c.getAttribute("data-id")); }); });
-  var first=(location.hash||"").slice(1); if(!first){ try{ first=localStorage.getItem(KEY)||""; }catch(e){} }
-  if(first && cats.some(function(c){ return c.getAttribute("data-id")===first; })) show(first);
+  var hash=(location.hash||"").slice(1), first=V.VIEWS.some(function(x){ return x.id===hash; })?hash:saved();
+  render(first);
+  document.addEventListener("click",function(ev){
+    var t=ev.target, b=t&&t.closest?t.closest("[data-view-go]"):null;
+    if(b){ var v=render(b.getAttribute("data-view-go")); try{ localStorage.setItem(KEY,v); }catch(e){}
+      if(b.className==="first") window.scrollTo(0,0); return; }
+    /* 今週の3つ：ひらいた所に灯（診断の控え shindan_v1 の中にだけ書く。ほかの記録にはさわらない）。 */
+    var a=t&&t.closest?t.closest("a[data-plan]"):null;
+    if(a&&ctx.shindan&&ctx.shindan.markSeen){ try{ var nx=ctx.shindan.markSeen(localStorage.getItem("shindan_v1"),a.getAttribute("data-plan"),new Date()); if(nx) localStorage.setItem("shindan_v1",nx); }catch(e){} }
+  });
+  /* もどってきたとき（ほかのページで何かやったあと）に、灯やおすすめを新しくする。 */
+  window.addEventListener("pageshow",function(ev){ if(ev.persisted){ ctx.now=new Date(); render(document.body.getAttribute("data-view")); } });
 })();
 /* この7日間：きょうをふくむ7日間（こよみの上で）を、2段でならべる。
      上の段＝問題（単語・模試・到達度テストなど）：答えた数と、新しくできた数。材料は assets/daylog.js。

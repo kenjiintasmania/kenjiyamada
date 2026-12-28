@@ -60,7 +60,8 @@
   .opts.one{grid-template-columns:1fr}
   @media(max-width:480px){.opts{grid-template-columns:1fr}}
   .opt{font-size:17px;font-weight:700;text-align:left;padding:13px 14px;min-height:52px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel)}
-  .opt:hover{border-color:var(--ink)}
+  /* 指でおす端末では、おした場所の枠が次の問題に残って「もう選んである」ように見えるので、マウスのときだけ。 */
+  @media(hover:hover){.opt:not([disabled]):hover{border-color:var(--ink)}}
   .opt.big{font-size:34px;text-align:center;min-height:84px}
   .opt.right{border-color:var(--st);background:var(--st-bg);color:var(--st)}
   .opt.mine{border-style:dashed;border-color:var(--mute)}
@@ -93,6 +94,7 @@
   ol.steps em{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--mute)}
   ol.steps em.k-strong{color:var(--accent);border-color:var(--accent)}
 </style>
+<script>window.__THEME_PAGE="index";</script>
 <script src="../assets/theme.js"></script>
 </head>
 <body>
@@ -142,7 +144,7 @@
   <!-- 3 ＝ か V か -->
   <div class="card hide" id="s_frame">
     <p class="cnt" id="f_cnt"></p>
-    <p class="note" style="margin:0">これを英語で言うなら、どっちの枠？　<b>＝</b>＝左右でつりあうことをならべる（am・is・are）／<b>V</b>＝動作を言う</p>
+    <p class="note" style="margin:0">これを英語で言うなら、どっちの枠？　<b>＝</b> は、左右でつりあうことをならべる（am・is・are）。<b>V</b> は、動作を言う。</p>
     <div class="q-en" id="f_odai"></div>
     <div class="opts"><button class="opt big" type="button" data-f="eq">＝</button><button class="opt big" type="button" data-f="v">V</button></div>
     <div class="say" id="f_say" aria-live="polite"></div>
@@ -292,7 +294,7 @@
     if(fi>=fItems.length){ parts.frame=fItems.length?{ ok:fOk, n:fItems.length }:null; return next("frame"); }
     $("f_cnt").textContent="＝ か V か　"+(fi+1)+"問目（ぜんぶで "+fItems.length+"問）　キーボードは ← が ＝、→ が V";
     $("f_odai").textContent=fItems[fi].odai; $("f_say").textContent="";
-    Array.prototype.forEach.call($("s_frame").querySelectorAll("[data-f]"),function(b){ b.disabled=false; b.className="opt big"; });
+    Array.prototype.forEach.call($("s_frame").querySelectorAll("[data-f]"),function(b){ b.disabled=false; b.className="opt big"; try{ b.blur(); }catch(e){} });
   }
   function pickFrame(f){
     if(lock||step!=="frame"||fi>=fItems.length) return;

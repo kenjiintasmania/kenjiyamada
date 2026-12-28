@@ -119,9 +119,12 @@
   }
 
   /* ---------- メイン表示 ---------- */
-  /* 上の段（見出しのすぐ下・「この7日間」の上）：はじめての人への入口、おすすめ、新しく入ったもの。メイン表示のときだけ出す。 */
+  /* 上の段（見出しのすぐ下・「この7日間」の上）：はじめての人への入口、おすすめ、新しく入ったもの。メイン表示のときに出す（まずはここから では、ひとことだけ）。 */
   function top(ctx, view) {
-    if (pick(ctx, view) !== "main") return "";
+    var v = pick(ctx, view);
+    /* まずはここから：「この7日間」を出さないかわりに、ここに ひとこと を置く。 */
+    if (v === "start") return '<div class="startbox"><b>🌱 まずはここから</b><span>この5つを、上から順に。1つやるたびに、右の灯がつきます。点はつきません。</span></div>';
+    if (v !== "main") return "";
     var list = E.visible(hideOf(ctx)), h = "";
     if (!hasAnyRecord(ctx)) {
       h += '<button type="button" class="first" data-view-go="start"><span class="f-tag">はじめての人は</span><b>ここから ▶</b>' +
@@ -192,7 +195,7 @@
   /* ---------- まずはここから ---------- */
   function start(ctx) {
     var hide = hideOf(ctx), n = 0;
-    var h = '<p class="v-lead">この5つを、上から順に。1つやるたびに、右の灯がつきます。点はつきません。</p><ol class="steps">';
+    var h = '<ol class="steps">';
     E.START.forEach(function (s) {
       var e = E.byId(s.id); if (!e || !E.shown(e, hide)) return;
       n++;
