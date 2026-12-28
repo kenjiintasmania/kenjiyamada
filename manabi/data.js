@@ -18,7 +18,7 @@
  *   body（解説の段落）・try（やってみよう）
  *   q：scene（場面）・ask（問い）・opts（えらぶもの。ok が正解。fb はおしたあとに出る言葉）
  *   app（このアプリでためす所。行き先はリポジトリにあるページだけ）
- *   memo：name（理論の名前）・text（先生向けの説明）・src（出どころ。2026-12-28 に開いて確かめたものだけ）
+ *   memo：name（理論の名前）・text（先生向けの説明）・src（出どころ。2026-12-28 に原典の本文〔全文の写し・著者原稿・プレプリントを含む〕を開いて確かめたものだけ。どの写しで見たかを括弧に書く）
  * ------------------------------------------------------------------ */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -61,7 +61,7 @@
         name: "メタ認知（metacognition）",
         text: "Flavell（1979）は、認知のモニタリングを「メタ認知的知識」「メタ認知的経験」「目標（課題）」「方略」の4つの要素がはたらき合うものとして示した。本文の3つの仕事（計画・見はる・ふりかえる）は、6章の自己調整学習の3段階（Zimmerman 2002）と同じ流れで、小中学生向けにまとめたもの。",
         src: [
-          "Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry. American Psychologist, 34(10), 906–911.（本文PDFを開いて定義の部分を確認）"
+          "Flavell, J. H. (1979). Metacognition and cognitive monitoring: A new area of cognitive-developmental inquiry. American Psychologist, 34(10), 906–911.（論文の全文PDF〔ジョージア大学の授業ページに置かれた写し〕で、4つの要素の部分を確認）"
         ]
       }
     },
@@ -86,10 +86,10 @@
       app: [],
       memo: {
         name: "流暢性の錯覚・理解の錯覚（illusions of competence）",
-        text: "Roediger & Karpicke（2006）では、読み直しは学習者の「覚えた」という自信を高めたが、日をおいたテストの成績はテストをした群より低かった。Karpicke, Butler & Roediger（2009）の大学生177人の調査では、多くが読み直しを選び、自分でテストする学生は比較的少なかった。著者らは学習中の「できているという錯覚」が方略の選び方に影響していると述べている。",
+        text: "Roediger & Karpicke（2006）の実験2では、4回とも読んだ群が「1週間後にどれくらい覚えているか」の予想（7段階）をいちばん高くつけた（読む4回 4.8、読む3回＋テスト1回 4.2、読む1回＋テスト3回 4.0）が、1週間後の成績はいちばん低かった（40%、56%、61%）。Karpicke, Butler & Roediger（2009）がワシントン大学の学部生177人に聞いた調査では、84%が読み直しを使うと答え、55%がいちばんよく使う方法に読み直しを挙げた。思い出す練習をしていると答えたのは11%（19人）だった。著者らは学習中の「できているという錯覚」が方略の選び方に影響していると述べている。",
         src: [
-          "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.（PubMed の要旨を確認）",
-          "Karpicke, J. D., Butler, A. C., & Roediger, H. L. (2009). Metacognitive strategies in student learning: Do students practise retrieval when they study on their own? Memory, 17(4), 471–479.（PubMed の要旨を確認。割合の数字は要旨に無いので書いていない）"
+          "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.（論文の全文PDF〔イーストカロライナ大学に置かれた写し〕で、実験1・2の結果と予想の評定を確認）",
+          "Karpicke, J. D., Butler, A. C., & Roediger, H. L. (2009). Metacognitive strategies in student learning: Do students practise retrieval when they study on their own? Memory, 17(4), 471–479.（著者の研究室サイトの全文PDF〔パデュー大学 Karpicke 研究室〕で、人数と割合を確認）"
         ]
       }
     },
@@ -117,10 +117,10 @@
       ],
       memo: {
         name: "検索練習（テスト効果, retrieval practice）・分散学習（distributed practice）",
-        text: "Dunlosky ら（2013）は10の学習法を評価し、練習テスト（practice testing）と分散学習（distributed practice）を最も有用度が高い2つとした。要約・線を引く・読み直しは有用度が低い側に入っている。Roediger & Karpicke（2006）では、5分後のテストでは読み直しの方が成績がよかったが、2日後と1週間後にはテストをした群の保持がはっきり上回った。場面の問題の解説はこの結果にそって書いている。「今日→明日→3日後→1週間後」の間隔は、分かりやすくするための例で、この間隔そのものを研究で確かめたわけではない。",
+        text: "Dunlosky ら（2013）は10の学習法を評価し、練習テスト（practice testing）と分散学習（distributed practice）を最も有用度が高い2つとした。要約・線を引く・読み直しは有用度が低い側に入っている。Roediger & Karpicke（2006）の実験1では、5分後のテストでは読み直しの方が成績がよかった（81% 対 75%）が、2日後（54% 対 68%）と1週間後（42% 対 56%）にはテストをした群が上回った。場面の問題の解説はこの結果にそって書いている。「今日→明日→3日後→1週間後」の間隔は、分かりやすくするための例で、この間隔そのものを研究で確かめたわけではない（Dunlosky ら の分散学習の節は、今回の写しでは途中で切れていて読めていない）。",
         src: [
-          "Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. Psychological Science in the Public Interest, 14(1).（心理科学協会 APS の発表と、ニューブランズウィック大学の要約ページで評価の段を確認。報告書の本文は開いていない）",
-          "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.（PubMed の要旨を確認）"
+          "Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. Psychological Science in the Public Interest, 14(1).（報告書の全文PDF〔ペンシルベニア州立大学の授業ページに置かれた写し〕の序論で、10の学習法と3つの評価の段を確認）",
+          "Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.（論文の全文PDFで実験1の数字を確認）"
         ]
       }
     },
@@ -150,7 +150,7 @@
         name: "誤りからの学習（learning from errors）・確信度の高い誤りの修正（hypercorrection）",
         text: "Metcalfe（2017）は、誤りを生み出してから正しいフィードバックを受けることは学習に有益だとし、フィードバックには誤りにいたった考え方の分析を含めるべきだと述べている。確信度の高い誤りほど修正されやすい（hypercorrection）。重要な場面で力を出すには、低い負担の練習の場で誤りを出して直す方がよい、という示唆もある。本文の「まちがえて点がへることはない」は、このアプリの決まり（減点しない）を書いたもの。",
         src: [
-          "Metcalfe, J. (2017). Learning from errors. Annual Review of Psychology, 68, 465–489.（Annual Reviews の要旨を確認）"
+          "Metcalfe, J. (2017). Learning from errors. Annual Review of Psychology, 68, 465–489.（論文の全文PDF〔SciSpace に置かれた写し〕で、要旨・確信度の高い誤りの節を確認）"
         ]
       }
     },
@@ -176,12 +176,12 @@
       app: [],
       memo: {
         name: "非認知能力（ソフトスキル）・実行意図（implementation intentions, if-then planning）・グリット・成長マインドセット",
-        text: "Heckman & Kautz（2012）は、学力テストでは十分にとらえられない性格特性・目標・動機などのソフトスキルが人生の成果を予測し、それを高めるプログラムは政策として価値があると論じた。実行意図は「状況Yになったら、行動Zをする」と状況と行動を結びつける計画で、Gollwitzer & Sheeran（2006）のメタ分析（94研究・8000人超）で目標意図だけの場合にくらべて中〜大の効果（d = 0.65）と報告されている（この数字は後の2本の文献で確認）。グリット：Credé ら（2016）のメタ分析（88サンプル・66,807人）では、学業成績との相関は約 .18、誠実性（勤勉性）との相関は約 .84 と高く、グリットを高める介入は成績への効果が弱い可能性があるとした。成長マインドセット：Sisk ら（2018）の2つのメタ分析では、マインドセットと学業成績の相関は r = .10、介入の効果は d = 0.08 と弱く、低SESの生徒では d = 0.34 と効果が見られた（効果量の数は少ない）。本文はこれにそって「こういう考え方がある」「効き目は思ったより小さいという結果もある」と書いている。",
+        text: "Heckman & Kautz（2012）は、学力テストでは十分にとらえられない性格特性・目標・動機などのソフトスキルが人生の成果を予測し、それを高めるプログラムは政策として価値があると論じた。実行意図は「状況Yになったら、行動Zをする」と状況と行動を結びつける計画で、Gollwitzer & Sheeran（2006）のメタ分析（94の独立した検証、参加者8461人）で、ゴールの達成に中〜大の効果（d = .65）と報告されている。グリット：Credé ら（2016）のメタ分析（88の独立したサンプル・66,807人）では、学業成績との補正後の相関は .18、誠実性（勤勉性）との相関は約 .84 と高く、グリットを高める介入は成績への効果が弱い可能性があるとした。成長マインドセット：Sisk ら（2018）の2つのメタ分析では、マインドセットと学業成績の相関は r = .10（273の効果量）、介入の効果は d = 0.08（43の効果量）と弱く、低SESの生徒では d = 0.34 と効果が見られた（効果量は7つだけ）。本文はこれにそって「こういう考え方がある」「効き目は思ったより小さいという結果もある」と書いている。",
         src: [
-          "Heckman, J. J., & Kautz, T. D. (2012). Hard evidence on soft skills. Labour Economics, 19(4), 451–464. / NBER Working Paper 18121.（NBER のページで要旨を確認）",
-          "Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69–119.（論文そのものは開けていない。94研究・8000人超・d = 0.65 は Parks-Stamm & Gollwitzer の章と、Bieleke, Keller & Gollwitzer (2021) If-then planning, European Review of Social Psychology の表で確認）",
-          "Credé, M., Tynan, M. C., & Harms, P. D. (2016). Much ado about grit: A meta-analytic synthesis of the grit literature. Journal of Personality and Social Psychology, 110(4).（論文PDFを確認。PubMed では2017年の号として載っている）",
-          "Sisk, V. F., Burgoyne, A. P., Sun, J., Butler, J. L., & Macnamara, B. N. (2018). To what extent and under which circumstances are growth mind-sets important to academic achievement? Two meta-analyses. Psychological Science, 29(4), 549–571.（論文PDFを確認）"
+          "Heckman, J. J., & Kautz, T. D. (2012). Hard evidence on soft skills. Labour Economics, 19(4), 451–464. / NBER Working Paper 18121.（PMC に置かれた著者原稿の全文で、要旨とまとめの節を確認）",
+          "Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69–119.（論文の全文〔ResearchGate に置かれた写し〕で、要旨と全体の効果量の節を確認。写しは考察の途中で切れている）",
+          "Credé, M., Tynan, M. C., & Harms, P. D. (2016). Much ado about grit: A meta-analytic synthesis of the grit literature. Journal of Personality and Social Psychology, 110(4).（論文の先行公開版の全文PDFで、要旨と表を確認。PubMed では2017年の号として載っている）",
+          "Sisk, V. F., Burgoyne, A. P., Sun, J., Butler, J. L., & Macnamara, B. N. (2018). To what extent and under which circumstances are growth mind-sets important to academic achievement? Two meta-analyses. Psychological Science, 29(4), 549–571.（著者の研究室サイトの全文PDF〔ジョージア工科大学〕で、本文の数字を確認）"
         ]
       }
     },
@@ -210,9 +210,9 @@
       ],
       memo: {
         name: "自己調整学習（self-regulated learning）・自律学習",
-        text: "Zimmerman（2002）の循環モデルでは、学習は「予見（計画・目標設定・方略の選択）」「遂行（方略の実行とモニタリング）」「自己内省（目標にてらした評価・原因の帰属・感情の調整）」の3段階をくりかえす。内省では、他者ではなく自分の目標にてらして評価し、うまくいかない原因を能力ではなく努力や方略に帰属させることがすすめられている。本文の「くらべる相手は前の自分」は、このアプリの決まり（個人内評価だけ）とも合う。",
+        text: "Zimmerman（2002）の循環モデルでは、学習は「予見（計画・目標設定・方略の選択）」「遂行（方略の実行とモニタリング）」「自己内省（目標にてらした評価・原因の帰属・感情の調整）」の3段階をくりかえす。自己評価のものさしには「前の自分の成績」「ほかの人の成績」「決まった基準」があり、熟達した学習者はほかの学習者ではなく自分の目標にてらして評価する、とされている。原因の帰属では、悪い結果を変えられない能力のせいにすると意欲を大きくそこない、方法（方略）のような自分で変えられるもののせいにすると意欲が保たれる、と書かれている（「努力」への帰属はこの論文では挙げられていない）。本文の「くらべる相手は前の自分」は、このアプリの決まり（個人内評価だけ）とも合う。",
         src: [
-          "Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. Theory Into Practice, 41(2), 64–70.（論文そのものは開けていない。Carleton College SERC の解説ページで3段階の中身を確認）"
+          "Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. Theory Into Practice, 41(2), 64–70.（論文の全文PDF〔研究者の個人サイトに置かれた写し〕で、3段階と自己評価・原因の帰属の部分を確認）"
         ]
       }
     },
@@ -240,9 +240,9 @@
       ],
       memo: {
         name: "生成AIと学習（足場かけとしてのAI／答えを出すAI）",
-        text: "Bastani ら（2025）は高校の数学で約1000人の生徒を対象にフィールド実験を行い、ふつうの ChatGPT に近い GPT Base と、学習を守るように指示した GPT Tutor をくらべた。練習中の成績は GPT Base で48%、GPT Tutor で127%上がったが、AIを外した後のテストでは、GPT Base を使った生徒は AI を使わなかった生徒より17%低かった。GPT Tutor ではこの悪影響がおおむね打ち消された。本文の「答えは言わずに手がかりを出すAI」は GPT Tutor を小中学生向けに言いかえたもの（GPT Tutor の作りの細部はこの要旨では確かめていない）。このアプリでは、STEAM探求（tane/）と AI練習メニュー（aimode/）のプロンプトに「答えを教えない」約束が入っている。",
+        text: "Bastani ら（2025）はトルコの大きな高校の9〜11年生（約50クラス、1000人近く。本分析は839人）を対象に、数学の90分の授業4回でフィールド実験を行い、ふつうの ChatGPT に近い GPT Base と、学習を守るように指示した GPT Tutor をくらべた。練習中の成績は GPT Base で48%、GPT Tutor で127%上がったが、AIを外した後のテストでは、GPT Base を使った生徒は AI を使わなかった生徒より17%低かった。GPT Tutor の生徒は AI を使わなかった生徒と統計的に差がなく、悪影響は消えたが、よくなりもしなかった。GPT Tutor は「答えを直接言わずにヒントを出す」「どんな場合も解答の全部は出さない」ように指示されていた。本文の「答えは言わずに手がかりを出すAI」はこれを小中学生向けに言いかえたもの。著者は限界として、1つの教科（数学）・1校・短い期間の結果であることを挙げている。このアプリでは、STEAM探求（tane/）と AI練習メニュー（aimode/）のプロンプトに「答えを教えない」約束が入っている。",
         src: [
-          "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. Proceedings of the National Academy of Sciences, 122(26), e2422633122.（IDEAS/RePEc の要旨を確認）"
+          "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. Proceedings of the National Academy of Sciences, 122(26), e2422633122.（著者のサイトに置かれたプレプリントの全文で確認。雑誌の版とは細部がちがう可能性がある）"
         ]
       }
     },
@@ -272,9 +272,9 @@
       ],
       memo: {
         name: "興味の発達の4段階モデル（four-phase model of interest development）",
-        text: "Hidi & Renninger（2006）は、興味が「引き起こされた状況的興味」→「維持された状況的興味」→「芽生えた個人的興味」→「よく発達した個人的興味」の4段階で育つというモデルを示した。本文の①〜④はこの4段階を小中学生向けに言いかえたもの。各段階でどんな支えが効くかは、今回開いた要旨には書かれていないので、本文には書いていない。STEAM探求（tane/）で関心の外の話題をまぜて話す作りは、①の「引き起こされた興味」の入口にあたる。",
+        text: "Hidi & Renninger（2006）は、興味が「引き起こされた状況的興味」→「維持された状況的興味」→「芽生えた個人的興味」→「よく発達した個人的興味」の4段階で育つというモデルを示した。本文の①〜④はこの4段階を小中学生向けに言いかえたもの。論文では、①②はたいてい外からの支えで起こり（外からだけとはかぎらない）、③④でもまわりの人（手本や仲間）の支えが役に立つとされ、支えがないと、どの段階の興味も眠ったり前の段階にもどったり消えたりしうる、と書かれている。STEAM探求（tane/）で関心の外の話題をまぜて話す作りは、①の「引き起こされた興味」の入口にあたる。",
         src: [
-          "Hidi, S., & Renninger, K. A. (2006). The four-phase model of interest development. Educational Psychologist, 41(2), 111–127.（Swarthmore College の文献ページで要旨と4段階の名前を確認）"
+          "Hidi, S., & Renninger, K. A. (2006). The four-phase model of interest development. Educational Psychologist, 41(2), 111–127.（論文の全文PDF〔タルトゥ大学の授業ページに置かれた写し〕で、4段階と支えの部分を確認）"
         ]
       }
     }
