@@ -158,9 +158,10 @@
       if (info.isBest && info.prev) msg = "⭐ じぶんの最速を更新！　" + f1(run.rate) + " " + unit + "（これまで " + f1(info.prev.rate) + "）";
       else if (info.isBest) msg = "⭐ はやさの記録ができました　" + f1(run.rate) + " " + unit;
       else if (info.best) msg = "今回 " + f1(run.rate) + " " + unit + "　／　じぶんの最速 " + f1(info.best.rate) + " " + unit + "（のこっています）";
-      else msg = "今回 " + f1(run.rate) + " " + unit + "　（正解が " + (RULES.MIN_N[app] || 1) + " つ以上の回から、最速の記録にのこります）";
+      else msg = "今回 " + f1(run.rate) + " " + unit + "　（正解が " + (RULES.MIN_N[app] || 1) + " 以上の回から、最速の記録にのこります）";
     } else {
-      msg = "はやさは、正解があると出ます。";
+      msg = "はやさは、正解があると出ます。" +
+        (info.best ? "　じぶんの最速 " + f1(info.best.rate) + " " + unit + " は、のこっています。" : "");
     }
     var foot = (run.rate > 0 && run.n > 0 ? per + "あたり 平均 " + f1(run.ms / 1000 / run.n) + "秒。　" : "") +
       "はやさは正解した分だけで数えます。ゆっくりの回があっても、記録はへりません。" +
