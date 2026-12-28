@@ -86,7 +86,9 @@ function style(){
     ".hc-bub{color:#3b3020;margin:6px 0 4px;padding:8px 11px;border:2px solid #f0c36a;border-radius:12px;background:#fffdf3;font-size:13.5px;line-height:1.7}"+
     ".hc-path{color:#3b3020;margin:4px 0 4px 1.2em;padding:0;font-size:13.5px;line-height:1.8}"+
     ".hc-seq{color:#3b3020;min-height:30px;margin:4px 0;padding:4px 6px;border:1px dashed #d9c79a;border-radius:8px;background:#fff;font-size:13.5px;line-height:1.8}"+
-    ".hc .en{color:inherit}";
+    ".hc .en{color:inherit}"+
+    ".hc-next{margin:12px 0 2px;padding:9px 0 0;border-top:2px dashed #f0c36a;font-size:13.5px;line-height:1.7;color:#3b3020}"+
+    ".hc-next a{color:#2f5bd3;font-weight:bold}";
   document.head.appendChild(st);
 }
 
@@ -220,5 +222,11 @@ function block(exam, sec){
   return box;
 }
 
-window.HowCheck = { block, CAT: HC_CAT };
+/* ページの最後の解き方チェックの下に置く「学びの教科書」への入口（2026-12-28 先生「入口を足す」） */
+function entry(){
+  const d = h("div","hc-next");
+  d.innerHTML = '解き方を自分で選ぶのは、自分の考えを上から見る練習です。勉強の仕方そのものは、<a href="../manabi/index.html">学びの教科書（勉強の仕方の勉強）</a>で読めます。';
+  return d;
+}
+window.HowCheck = { block, entry, CAT: HC_CAT };
 })();

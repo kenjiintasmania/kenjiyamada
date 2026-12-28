@@ -64,11 +64,14 @@ function el(tag, cls, html){
 function render(exam, mount){
   EXAM = exam; ITEMS = [];
   mount.innerHTML = "";
+  let lastHc = null;
   exam.sections.forEach(sec=>{
     mount.appendChild(renderSection(sec));
     /* 入試型：大問の終わりに「解き方チェック」（assets/howcheck.js）。採点・記録にはかかわらない */
-    if(exam.howCheck && window.HowCheck){ const b = window.HowCheck.block(exam, sec); if(b) mount.appendChild(b); }
+    if(exam.howCheck && window.HowCheck){ const b = window.HowCheck.block(exam, sec); if(b){ mount.appendChild(b); lastHc = b; } }
   });
+  /* 最後の解き方チェックの下に「学びの教科書」への入口を1つ */
+  if(lastHc && window.HowCheck.entry) lastHc.appendChild(window.HowCheck.entry());
   computeTotal();
 }
 
