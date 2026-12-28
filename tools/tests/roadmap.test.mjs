@@ -2,7 +2,9 @@
  * 使い方：node tools/tests/roadmap.test.mjs
  *
  * 守りたいこと：
- *   ・横軸と縦軸、英語の枠の名前、「伴走役」の中の2つは、先生の言葉のまま（2026-12-28）。
+ *   ・横軸と縦軸、英語の枠の名前は、先生の言葉のまま（2026-12-28）。
+ *   ・先生の直し（同日）：枠には教師の立ち位置でなく指導の中身を書く。助走期は 英語「自学加速期」／探求「種まきと水やり」、
+ *     探求の中間期は「成果を見せる」、達成期は「収穫」。「ことばの雲」でなく「ワードクラウド」と書く。
  *   ・枠は 2本 × 5つの時期 に1つずつ。線でつながって右に進む。
  *   ・枠の下の段は、ほんとうにある段（admin/steam_data.js）。
  *   ・数字や出来事を作って書いていない。先生の言葉でない所は「仮」と分かる。
@@ -27,12 +29,26 @@ ok('横軸は 導入前・導入期・助走期・中間期・達成期、縦軸
   assert.deepEqual(R.PHASES.map(p => p.name), ['導入前', '導入期', '助走期', '中間期', '達成期']);
   assert.deepEqual(R.LANES.map(l => l.name), ['英語', '探求']);
 });
-ok('英語の枠の名前は アプリ理解・操作指導・伴走役・中間発表・最終発表。伴走役の中は 見守り・実況する', () => {
+ok('英語の枠の名前は アプリ理解・操作指導・自学加速期・中間発表・最終発表。自学加速期の中は先生の言葉のまま', () => {
   const eigo = R.PHASES.map(p => R.boxAt('eigo', p.id));
-  assert.deepEqual(eigo.map(b => b.t), ['アプリ理解', '操作指導', '伴走役', '中間発表', '最終発表']);
+  assert.deepEqual(eigo.map(b => b.t), ['アプリ理解', '操作指導', '自学加速期', '中間発表', '最終発表']);
   eigo.forEach(b => assert.equal(b.tSrc, 'honnin'));
   const run = R.boxAt('eigo', 'run');
-  assert.deepEqual(run.items, ['見守り', '実況する']); assert.equal(run.itemsSrc, 'honnin');
+  assert.deepEqual(run.items, ['教師は伴走役として見守り、実況する']); assert.equal(run.itemsSrc, 'honnin');
+});
+ok('探求の助走期は 種まきと水やり、中間期は 成果を見せる、達成期は 収穫（中身も先生の言葉のまま）', () => {
+  const t = (ph) => R.boxAt('tankyu', ph);
+  assert.equal(t('run').t, '種まきと水やり'); assert.equal(t('mid').t, '成果を見せる'); assert.equal(t('goal').t, '収穫');
+  ['run', 'mid', 'goal'].forEach(ph => assert.equal(t(ph).tSrc, 'honnin'));
+  assert.deepEqual(t('goal').items, ['スピーチ発表、論文投稿、地域貢献などの具体的な形にする']); assert.equal(t('goal').itemsSrc, 'honnin');
+  assert.ok(t('run').items.includes('問いに育てる'));
+});
+ok('枠の名前に「伴走役」を使わない（教師はいつも伴走役。枠は指導の中身）。先生用のページは「ワードクラウド」と書く', () => {
+  R.BOXES.forEach(b => assert.notEqual(b.t, '伴走役'));
+  R.BOXES.forEach(b => b.items.forEach(x => assert.ok(!/答えは言わない/.test(x), x)));
+  const txt = JSON.stringify(R.BOXES) + JSON.stringify(S.STAGES);
+  assert.ok(!txt.includes('ことばの雲'));
+  assert.ok(txt.includes('ワードクラウド'));
 });
 ok('枠は 2本 × 5つの時期 に1つずつ。中の「やること」は1〜4行で、短い', () => {
   assert.equal(R.BOXES.length, 10);
@@ -40,14 +56,15 @@ ok('枠は 2本 × 5つの時期 に1つずつ。中の「やること」は1〜
   R.BOXES.forEach(b => {
     assert.ok(b.t && b.t.length <= 8, b.t);
     assert.ok(b.items.length >= 1 && b.items.length <= 4, b.t);
-    b.items.forEach(x => assert.ok(x.length >= 2 && x.length <= 20, x));
+    b.items.forEach(x => assert.ok(x.length >= 2 && x.length <= (b.itemsSrc === 'honnin' ? 30 : 20), x));   // 先生の言葉は切らずにそのまま
   });
 });
-ok('先生の言葉でない所は「仮」と分かる（ぜんぶ先生の言葉なのは、英語の伴走役だけ）', () => {
+ok('先生の言葉でない所は「仮」と分かる（ぜんぶ先生の言葉なのは、英語の自学加速期と、探求の収穫）', () => {
   R.BOXES.forEach(b => { assert.ok(['honnin', 'kari'].includes(b.tSrc)); assert.ok(['honnin', 'kari'].includes(b.itemsSrc)); });
-  assert.deepEqual(R.BOXES.filter(b => R.kariOf(b) === '').map(b => b.lane + '/' + b.phase), ['eigo/run']);
+  assert.deepEqual(R.BOXES.filter(b => R.kariOf(b) === '').map(b => b.lane + '/' + b.phase), ['eigo/run', 'tankyu/goal']);
   assert.equal(R.BOXES.filter(b => b.lane === 'eigo' && R.kariOf(b) === '中身は仮').length, 4);
-  assert.equal(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '仮').length, 5);
+  assert.deepEqual(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '中身は仮').map(b => b.phase), ['run', 'mid']);
+  assert.deepEqual(R.BOXES.filter(b => b.lane === 'tankyu' && R.kariOf(b) === '仮').map(b => b.phase), ['pre', 'intro']);
 });
 ok('枠の下の段は、ほんとうにある段。14段は、どれかの枠に1回は出る', () => {
   const used = new Set();
@@ -94,9 +111,9 @@ ok('図が描ける：時期が5つ、2本、枠が10こ。枠は線でつなが
   /* 左から右へ：各レーンの中で、時期のならびどおりに出てくる。 */
   R.LANES.forEach(l => { let at = -1; R.PHASES.forEach(ph => { const i = h.indexOf('aria-label="' + l.name + '・' + ph.name + '・'); assert.ok(i > at, l.name + ph.name); at = i; }); });
 });
-ok('「仮」のしるしは9つ。段の番号は、進捗状況表のその段へのリンク', () => {
+ok('「仮」のしるしは8つ。段の番号は、進捗状況表のその段へのリンク', () => {
   const h = boot().html();
-  assert.equal((h.match(/<span class="kr">/g) || []).length, 9);
+  assert.equal((h.match(/<span class="kr">/g) || []).length, 8);
   assert.ok(h.includes('href="steam.html#s=tane_start"') && h.includes('>' + S.noOf('tane_start') + '</a>'));
   [...h.matchAll(/href="steam\.html#s=([a-z_]+)"/g)].forEach(m => assert.ok(S.stageById(m[1]), m[1]));
   assert.ok(read('admin/steam.html').includes('#s=('));     // 受ける側があること

@@ -9,11 +9,19 @@
  *     みたいに右に時間軸的に進んでいって …
  *     枠の中に簡単にやることが入ってる枠を線でつなげて右に進むフローにしたい」
  *
+ * 先生の直し（2026-12-28、公開した図を見て）：
+ *   「ここだけ指導内容ではなく教師の立ち位置になってるから修正する　教師は常に伴走役であってここだけではないので
+ *     英語の方は「自学加速期」とし、枠の中は「教師は伴走役として見守り、実況する」に変更
+ *     探求の方は「種まきと水やり」とすれば、問いを育てるにつながる　中間発表は「成果を見せる」
+ *     成果は「収穫」として、枠内を「スピーチ発表、論文投稿、地域貢献などの具体的な形にする」
+ *     ことばの雲は訳さずワードクラウドとしたほうがわかりやすい」
+ *   → 枠には「教師の立ち位置」ではなく「その時期の指導の中身」を書く。先生用のページでは「ワードクラウド」と書く。
+ *
  * ■ 形
  *   PHASES … 横軸（左から右へ、時間の順）。
  *   LANES  … 縦軸（上から）。
  *   BOXES  … 枠。lane と phase で置き場所が決まる（1マスに1つ）。
- *     t      … 枠の名前（枠の上の線にのる）。
+ *     t      … 枠の名前（枠の上の線にのる）。その時期の指導の中身を書く（教師の立ち位置は書かない）。
  *     items  … 枠の中の「やること」。短く。1行に1つ。
  *     tSrc / itemsSrc … "honnin"＝先生の言葉そのまま ／ "kari"＝仮で入れた案（画面では「仮」のしるしが出る。印刷には出ない）。
  *     stages … くわしい中身がある段（admin/steam_data.js の id）。枠の下に段の番号が出て、進捗状況表のその段が開く。無ければ []。
@@ -39,29 +47,29 @@
     { id: "tankyu", name: "探求" }
   ];
   var BOXES = [
-    /* ---- 英語（枠の名前は5つとも先生の言葉） ---- */
+    /* ---- 英語（枠の名前は5つとも先生の言葉。助走期は「伴走役」から「自学加速期」に直った） ---- */
     { lane: "eigo", phase: "pre",   t: "アプリ理解", tSrc: "honnin", itemsSrc: "kari",
       items: ["先生が4つの表示と診断をさわる", "記録の届き方を知る"], stages: [] },
     { lane: "eigo", phase: "intro", t: "操作指導", tSrc: "honnin", itemsSrc: "kari",
       items: ["学年と番号の入力", "診断か「まずはここから」", "マイページの見方"], stages: ["modes", "tools", "goal", "eigo_start"] },
-    { lane: "eigo", phase: "run",   t: "伴走役", tSrc: "honnin", itemsSrc: "honnin",
-      items: ["見守り", "実況する"], stages: [] },
+    { lane: "eigo", phase: "run",   t: "自学加速期", tSrc: "honnin", itemsSrc: "honnin",
+      items: ["教師は伴走役として見守り、実況する"], stages: [] },
     { lane: "eigo", phase: "mid",   t: "中間発表", tSrc: "honnin", itemsSrc: "kari",
       items: ["クラスの中で短く英語で話す", "プレゼンターモードで練習"], stages: ["midterm"] },
     { lane: "eigo", phase: "goal",  t: "最終発表", tSrc: "honnin", itemsSrc: "kari",
       items: ["英語でプレゼンする"], stages: [] },
 
-    /* ---- 探求（枠の名前も中身も仮） ---- */
+    /* ---- 探求（助走期・中間期・達成期の枠の名前と、達成期の中身は先生の言葉。ほかは仮） ---- */
     { lane: "tankyu", phase: "pre",   t: "探求理解", tSrc: "kari", itemsSrc: "kari",
       items: ["先生がタネさがしを自分でやってみる", "AIと話すときの約束を確かめる"], stages: [] },
     { lane: "tankyu", phase: "intro", t: "タネさがし", tSrc: "kari", itemsSrc: "kari",
-      items: ["なぜ学ぶかを話す", "好きなことと関心のないことから", "ことばの雲を作る"], stages: ["literacy", "english_ai", "enjoy", "tane_start"] },
-    { lane: "tankyu", phase: "run",   t: "伴走役", tSrc: "kari", itemsSrc: "kari",
-      items: ["地図を見せ合う", "問いに育てる", "答えは言わない"], stages: ["share", "choose", "question", "inquire"] },
-    { lane: "tankyu", phase: "mid",   t: "中間発表", tSrc: "kari", itemsSrc: "kari",
+      items: ["なぜ学ぶかを話す", "好きなことと関心のないことから", "ワードクラウドを作る"], stages: ["literacy", "english_ai", "enjoy", "tane_start"] },
+    { lane: "tankyu", phase: "run",   t: "種まきと水やり", tSrc: "honnin", itemsSrc: "kari",
+      items: ["ワードクラウドを見せ合う", "問いに育てる"], stages: ["share", "choose", "question", "inquire"] },
+    { lane: "tankyu", phase: "mid",   t: "成果を見せる", tSrc: "honnin", itemsSrc: "kari",
       items: ["問いと途中の形を見せる", "日本語でよい"], stages: ["midterm"] },
-    { lane: "tankyu", phase: "goal",  t: "成果", tSrc: "kari", itemsSrc: "kari",
-      items: ["発表、論文、地域貢献のどれかに出す"], stages: ["exit"] }
+    { lane: "tankyu", phase: "goal",  t: "収穫", tSrc: "honnin", itemsSrc: "honnin",
+      items: ["スピーチ発表、論文投稿、地域貢献などの具体的な形にする"], stages: ["exit"] }
   ];
 
   function boxAt(laneId, phaseId) {
