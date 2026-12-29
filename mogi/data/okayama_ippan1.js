@@ -216,7 +216,7 @@ sections: [
       '<p><b>1</b>　Last year, I had a work experience at a small bakery in my town for three days. The owner, Mr. Mori, has made bread there for thirty years. Before the work experience, I thought making bread was easy.</p>'+
       '<p><b>2</b>　On the first day, I got to the bakery at six in the morning. Mr. Mori was already working. He told me, "I start at four every day." <u>(あ)I was surprised.</u> After that, he showed me how to clean the kitchen.</p>'+
       '<p><b>3</b>　My first job was to clean the shop. Then I put bread on the shelves. Customers came in one after another. An old woman said to me, "This bread is my favorite. I come here every morning." Mr. Mori knew the names of many customers and talked with them.</p>'+
-      '<p><b>4</b>　On the second day, Mr. Mori let me make some rolls. I tried hard, but my rolls didn\'t look beautiful. I felt sad. Mr. Mori smiled and said, "The bread (い)( made / at / first / I ) didn\'t look beautiful, either. Just keep trying." His words made me happy.</p>'+
+      '<p><b>4</b>　On the second day, Mr. Mori let me make some rolls. I tried hard, but my rolls didn\'t look beautiful. I felt sad. Mr. Mori smiled and said, "The bread (い)( first / I / at / made ) didn\'t look beautiful, either. Just keep trying." His words made me happy.</p>'+
       '<p><b>5</b>　On the last day, I asked Mr. Mori, "Why do you work so hard every day?" He said, "Because I want to see people\'s smiles. Bread is not only food. It can make someone\'s morning happy." Then I understood why the old woman comes to the bakery every morning.</p>'+
       '<p><b>6</b>　Now I want to be someone who can make people happy through my work. I don\'t know my future job yet, but I will always remember Mr. Mori\'s words.</p>',
     note:"〔注〕work experience 職場体験　bakery パン屋　owner 店主　shelves shelf（棚）の複数形　customer(s) 客　one after another 次々に　roll(s) ロールパン　either （否定の文で）〜もまた　keep trying 挑戦し続ける　smile(s) 笑顔　through 〜を通して　future 将来の",
@@ -224,8 +224,8 @@ sections: [
     { type:"mcq", label:"(1)", pt:2, how:HOW["51"], stem:"Rina が職場体験の間にしたこととして当てはまらないものを選びなさい。",
       choices:["店のそうじをした。","パンを棚に並べた。","ロールパンを作った。","客にパンの作り方を教えた。"], answer:3, cols2:true },
     { type:"wordorder", label:"(2)", pt:3, how:HOW["52"],
-      stem:"下線部(い)の（　）内の語を並べかえて、意味が通る英文を完成させなさい。<br>"+E("The bread ( made / at / first / I ) didn't look beautiful, either."),
-      words:["made","at","first","I"], answer:"I made at first" },
+      stem:"下線部(い)の（　）内の語を並べかえて、意味が通る英文を完成させなさい。<br>"+E("The bread ( first / I / at / made ) didn't look beautiful, either."),
+      words:["first","I","at","made"], answer:"I made at first" },
     { type:"mcq", label:"(3)", pt:2, how:HOW["53"], stem:"下線部(あ)について、Rina が驚いた理由として最も適当なものを選びなさい。",
       choices:["Mr. Mori が毎日４時に仕事を始めているから。","店に客が一人も来なかったから。",
                "Mr. Mori がその日は店を休みにして、Rina を待っていたから。","パンがすべて売り切れていたから。"], answer:0 },
