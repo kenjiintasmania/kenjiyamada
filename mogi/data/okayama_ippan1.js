@@ -17,7 +17,7 @@
    まちがい探し（wrong）の型。紙の解き方チェック（nyushi-print/make_howcheck.py）も同じところを読む。
    HOW_BEGIN〜HOW_END、CHECK_BEGIN〜CHECK_END のあいだは JSON のまま書くこと。 */
 const E = s => '<span class="en">'+s+'</span>';
-const IMG = f => '<img src="img/nyushi_ippan1/'+f+'?v=1229" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
+const IMG = f => '<img src="img/nyushi_ippan1/'+f+'?v=1229b" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
 
 const HOW = /*HOW_BEGIN*/{
 "1A1": {"page":1, "no":1, "side":"top",   "at":[62,151],  "text":"放送の前に４つの絵のちがいを見つけておく（設問先読み）。ここは「いまの天気」と「午後の天気」の組み合わせ。英文は１回だけなので、now と this afternoon の前にある天気のことばを１つずつメモする。"},
@@ -39,7 +39,7 @@ const HOW = /*HOW_BEGIN*/{
 "31":  {"page":3, "no":1, "side":"top",   "at":[62,344],  "text":"②の雲の中の日本語から、Ann が知りたいことを１つに決める（結論を先に）。だれが→する→なにを→だれに に並べ、聞きたいこと（いつ）を先頭に出す。次の Kota の返事とつながるか読んで確かめる。４語以上。"},
 "32":  {"page":3, "no":2, "side":"top",   "at":[62,371],  "text":"③の雲の中から、Kota が Ann にたのみたいことを決める。お願いの形を思い出し、だれが→する→だれを に並べる。次の Ann の返事とつながるか確かめる。３語以上。"},
 
-"41":  {"page":4, "no":1, "side":"right", "at":[662,271], "text":"（あ）のうしろの because に印をつける（つなぎ語）。because のうしろ（雨が降らず植物が枯れた）は、（あ）の理由。その理由に合う語をえらぶ。"},
+"41":  {"page":4, "no":1, "side":"right", "at":[662,271], "text":"（あ）のすぐうしろの文を読む。Some plants died because it didn't rain（雨が降らなくて植物が枯れた）が、（あ）の理由になっている。その理由に合う語をえらぶ。"},
 "42":  {"page":4, "no":2, "side":"right", "at":[662,313], "text":"組み合わせの問題は（い）から決める。直前の we decided to come here every morning（みんなで毎朝来た）と、Ken が毎日早起きしたことのつながりを考えて２つにしぼり、のこりを（え）の直前のトマトの様子で決める。"},
 "43":  {"page":4, "no":3, "side":"right", "at":[662,434], "text":"They は直前の文からさがす（指示語）。直前の Ken の文を ／ と → で区切り、→ の先にある「複数の人」を見つけて、３語で写す。"},
 "44":  {"page":4, "no":4, "side":"right", "at":[662,458], "text":"選択肢ごとに会話をさがす（内容一致）。時（何月から）、天気（雨が多いか少ないか）、だれの家族か、Ms. White の国、を確かめ、ちがう語が１つでもあれば×。"},
@@ -213,7 +213,7 @@ sections: [
 { no:5, title:"スピーチ（長文）", lead:"中学生の Rina が、英語の授業で、職場体験についてスピーチをしました。次の英文は、そのスピーチの原稿です。(1)～(6)に答えなさい。なお、１～６は段落の番号を表しています。", groups:[
   { passageEn:true,
     passage:
-      '<p><b>1</b>　Last year, I had a work experience at a small bakery in my town for three days. The owner, Mr. Mori, has made bread there for thirty years. Before the work experience, I thought making bread was easy.</p>'+
+      '<p><b>1</b>　Last year, I did work experience at a small bakery in my town for three days. The owner, Mr. Mori, has made bread there for thirty years. Before the work experience, I thought making bread was easy.</p>'+
       '<p><b>2</b>　On the first day, I got to the bakery at six in the morning. Mr. Mori was already working. He told me, "I start at four every day." <u>(あ)I was surprised.</u> After that, he showed me how to clean the kitchen.</p>'+
       '<p><b>3</b>　My first job was to clean the shop. Then I put bread on the shelves. Customers came in one after another. An old woman said to me, "This bread is my favorite. I come here every morning." Mr. Mori knew the names of many customers and talked with them.</p>'+
       '<p><b>4</b>　On the second day, Mr. Mori let me make some rolls. I tried hard, but my rolls didn\'t look beautiful. I felt sad. Mr. Mori smiled and said, "The bread (い)( first / I / at / made ) didn\'t look beautiful, either. Just keep trying." His words made me happy.</p>'+

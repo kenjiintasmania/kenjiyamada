@@ -8,7 +8,7 @@
    書き方は okayama_toku1.js・okayama_ippan1.js の頭の説明と同じ。HOW_BEGIN〜HOW_END、
    CHECK_BEGIN〜CHECK_END のあいだは JSON のまま書くこと（紙のスクリプトが JSON として読む）。 */
 const E = s => '<span class="en">'+s+'</span>';
-const IMG = f => '<img src="img/nyushi_toku2/'+f+'" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
+const IMG = f => '<img src="img/nyushi_toku2/'+f+'?v=1229b" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
 
 const HOW = /*HOW_BEGIN*/{
 "1A1": {"page": 1, "no": 1, "side": "top", "at": [62, 158], "text": "放送の前に４つの絵のちがいを見つけておく（設問先読み）。ここは「何に使う物か」。聞こえた２つのこと（いつ使うか、どう使うか）の両方に合う絵をえらぶ。"},
@@ -33,7 +33,7 @@ const HOW = /*HOW_BEGIN*/{
 "3B1": {"page": 3, "no": 3, "side": "top", "at": [1021, 170], "text": "（あ）は日付の前の語。（い）のうしろの than Okayama に＞の印をつけると、比べる形が入ると分かる。次の文の snow も手がかりにする。"},
 "3B2": {"page": 3, "no": 4, "side": "right", "at": [661, 484], "text": "Ms. Baker の発言を区切る。Halloween ＝ ／on October 31, ＆ snow starts ／in the next month。「次の月」を日付から考える。"},
 "3B3": {"page": 3, "no": 5, "side": "right", "at": [661, 528], "text": "組み合わせの問題は①から決めて選択肢をしぼる。①が決まったら、のこった２つだけ③を本文で確かめる。"},
-"41": {"page": 4, "no": 1, "side": "right", "at": [661, 338], "text": "図表は条件が先。（う）の文から「何を食べるか」「どの食べ物か」の２つを取り出して、どちらのグラフのどこを見るか決めてから読む。"},
+"41": {"page": 4, "no": 1, "side": "right", "at": [661, 338], "text": "図表は条件が先。（う）の文から「朝食を食べる人の中で」「rice を食べる人」の２つを取り出して、どちらのグラフのどこを見るか決めてから読む。"},
 "42": {"page": 4, "no": 2, "side": "right", "at": [661, 362], "text": "２か所の（え）を並べる。gives us (え) for the morning と gives us (え) to study。どちらに入れても意味が通る１語を考える。"},
 "43": {"page": 4, "no": 3, "side": "right", "at": [661, 386], "text": "質問の Mai をアンカーにして、記事の Mai の行だけを読む。答えの文の with rice に合わせ、rice といっしょに食べる物を２語でぬき出す。"},
 "44": {"page": 4, "no": 4, "side": "right", "at": [661, 467], "text": "選択肢ごとに、数字と人をグラフと記事で確かめる（内容一致）。グラフの棒の高さをくらべる。だれがだれに作るかの入れかわりにも注意。"},
@@ -47,7 +47,7 @@ const HOW = /*HOW_BEGIN*/{
 
 const CHECK = /*CHECK_BEGIN*/{
 "1C1": {"type": 1, "best": "T11", "ok": "Q1", "no": ["Q3", "T03"], "cue": "「（あ）、（い）に入れる…組み合わせ」は組み合わせの型。放送は聞きなおせないので、まず（あ）（い）を先に読んで待ちぶせる。"},
-"2k2": {"type": 3, "best": "Q3", "ok": "W01", "no": ["T11", "Q2"], "cue": "「語句を並べかえて」が合図。a book のうしろに置くかたまり（written by ～）を先に作る。"},
+"2k2": {"type": 3, "best": "Q3", "ok": "W01", "no": ["T11", "Q2"], "cue": "「語句を並べかえて」が合図。主語と動詞（This is）はもう決まっている。a book のうしろに置くかたまり（written by ～）を作る。"},
 "3A1": {"type": 2, "best": "Q2", "ok": "T01", "no": ["T03", "T11"], "cue": "「述べられていないもの」が合図。本文にあるものに○をつけて、のこった１つ。"},
 "3A2": {"type": 6, "best": "Q6", "ok": "T07", "no": ["Q3", "T11"], "cue": "「スピーチの内容として最も適当なもの」は内容と合うものの型。選択肢の時・人に線を引いて○×。"},
 "3B1": {"type": 1, "best": "Q1", "ok": "T05", "no": ["T11", "Q4"], "cue": "「（あ）、（い）に入れる…組み合わせ」が合図。片方ずつ決める。"},
@@ -55,7 +55,7 @@ const CHECK = /*CHECK_BEGIN*/{
 "43": {"type": 4, "best": "T02", "ok": "Q4", "no": ["T11", "Q3"], "cue": "「英語２語を記事の中から抜き出して」が合図。質問の Mai をアンカーにして、その行だけを読む。"},
 "44": {"type": 6, "best": "Q6", "ok": "T07", "no": ["T11", "W01"], "cue": "「記事と会話の内容として最も適当なもの」は内容と合うものの型。選択肢の数字・人に線を引いて○×。"},
 "51": {"type": 2, "best": "Q2", "ok": "T07", "no": ["T11", "Q3"], "cue": "「当てはまらないもの」が合図。本文にあるものに○をつけて、のこった１つ。"},
-"54": {"type": 4, "best": "T03", "ok": "Q4", "no": ["T11", "W01"], "cue": "「下線部 I was wrong…」「英語５語で抜き出して」が合図。下線部の内容は直前の文からさがす。"},
+"54": {"type": 4, "best": "Q4", "ok": "T03", "no": ["T11", "W01"], "cue": "「下線部 I was wrong…」「英語５語で抜き出して」が合図。下線部の内容は直前の文からさがす。"},
 "55": {"type": 5, "best": "T05", "ok": "Q5", "no": ["T11", "Q3"], "cue": "「適当な日本語を書きなさい」は日本語で書く型。この段落には First, と Second, があるので、つなぎ語で①②の場所を先に決める。"},
 "56": {"type": 6, "best": "Q6", "ok": "T07", "no": ["T11", "Q3"], "cue": "「スピーチの内容と合っているもの…すべて」が合図。人・時・数字に線を引いて○×。"},
 "_sections": {"2": {"order": 3, "wrong": 3}, "3": {"order": 2, "wrong": 6}, "4": {"order": 4, "wrong": 6}, "5": {"order": "common", "wrong": 4}}
@@ -141,7 +141,7 @@ sections: [
   { intro:"(3)　次の①、②の会話について、それぞれの指示に従って答えなさい。",
     items:[
     { type:"fill", label:"①", pt:2, how:HOW["2k1"],
-      stem:"（　）内の語を、最も適当な形に変えて書きなさい。<br>"+E("Yuto: What did you do last night, Lucy?<br>Lucy: I ( write ) a letter to my grandmother."),
+      stem:"（　）内の語を、適当な形に直して書きなさい。<br>"+E("Yuto: What did you do last night, Lucy?<br>Lucy: I ( write ) a letter to my grandmother."),
       answers:["wrote"], hint:"英語1語" },
     { type:"wordorder", label:"②", pt:2, how:HOW["2k2"],
       stem:"（　）内の語句を並べかえて、意味が通る英文を完成させなさい。<br>"+E("Lucy: What are you reading?<br>Yuto: This is a book ( by / written / a famous / writer ).<br>Lucy: Oh, can I read it after you?"),
@@ -202,7 +202,7 @@ sections: [
     note:"〔注〕chart(s) グラフ　cereal シリアル　miso soup みそ汁　hungry 空腹の　percent パーセント　step 一歩　each other おたがい",
     items:[
     { type:"fill", label:"(1)", pt:2, how:HOW["41"], stem:"（う）に入れるのに最も適当な数字を書きなさい。", answers:["45", "forty-five"], hint:"数字" },
-    { type:"fill", label:"(2)", pt:3, how:HOW["42"], stem:"２か所の（え）に共通して入る英語１語を書きなさい。", answers:["energy"], hint:"英語1語" },
+    { type:"fill", label:"(2)", pt:3, how:HOW["42"], stem:"２か所の（え）に共通して入る英語１語を書きなさい。", answers:["energy", "power"], hint:"英語1語" },
     { type:"fill", label:"(3)", pt:2, how:HOW["43"],
       stem:"記事の内容から考えて、次の質問に対する答えとなるように、（　）に入る英語２語を記事の中から抜き出して書きなさい。<br>"+
            "質問　"+E("What does Mai eat with rice?")+"<br>答え　"+E("She eats (　　　　　) with rice."),

@@ -55,7 +55,7 @@ const CHECK = /*CHECK_BEGIN*/{
 "43": {"type": 4, "best": "T02", "ok": "Q4", "no": ["T11", "Q3"], "cue": "「英語２語を記事の中から抜き出して」が合図。質問の Yui をアンカーにして、その行だけを読む。"},
 "44": {"type": 6, "best": "Q6", "ok": "T07", "no": ["T11", "W01"], "cue": "「記事と会話の内容として最も適当なもの」は内容と合うものの型。選択肢の数字・人に線を引いて○×。"},
 "51": {"type": 2, "best": "Q2", "ok": "T07", "no": ["T11", "Q3"], "cue": "「当てはまらないもの」が合図。本文にあるものに○をつけて、のこった１つ。"},
-"54": {"type": 4, "best": "T03", "ok": "Q4", "no": ["T11", "W01"], "cue": "「下線部 my idea changed…」「英語５語で抜き出して」が合図。下線部の内容は直前の文からさがす。"},
+"54": {"type": 4, "best": "Q4", "ok": "T03", "no": ["T11", "W01"], "cue": "「下線部 my idea changed…」「英語５語で抜き出して」が合図。下線部の内容は直前の文からさがす。"},
 "55": {"type": 5, "best": "T05", "ok": "Q5", "no": ["T11", "Q3"], "cue": "「適当な日本語を書きなさい」は日本語で書く型。この段落には First, と Second, があるので、つなぎ語で①②の場所を先に決める。"},
 "56": {"type": 6, "best": "Q6", "ok": "T07", "no": ["T11", "Q3"], "cue": "「スピーチの内容と合っているもの…すべて」が合図。人・時・数字に線を引いて○×。"},
 "_sections": {"2": {"order": 3, "wrong": 3}, "3": {"order": 2, "wrong": 6}, "4": {"order": 4, "wrong": 6}, "5": {"order": "common", "wrong": 4}}
@@ -91,7 +91,7 @@ sections: [
     { type:"mcq", label:"(1)", pt:2, how:HOW["1B1"], stem:"チャイムの部分に続けて言うのに最も適当なものは？",
       choices:[E("Yes, I came to your house last Saturday."), E("How about two o'clock?"), E("I'm going to the park with my sister on Sunday afternoon."), E("No, thank you. I'm full.")], answer:1 } ] },
   { script:
-      "<span class=\"sp\"><span class=\"who\">A:</span> Ken, you have a lot of books in your room!</span>"+
+      "<span class=\"sp\"><span class=\"who\">A:</span> Riku, you have a lot of books in your room!</span>"+
       "<span class=\"sp\"><span class=\"who\">B:</span> Yes. I read one book every week.</span>"+
       "<span class=\"sp\"><span class=\"who\">A:</span> （チャイム）</span>",
     items:[
@@ -141,7 +141,7 @@ sections: [
   { intro:"(3)　次の①、②の会話について、それぞれの指示に従って答えなさい。",
     items:[
     { type:"fill", label:"①", pt:2, how:HOW["2k1"],
-      stem:"（　）内の語を、最も適当な形に変えて書きなさい。<br>"+E("Kana: Is this your camera?<br>Ben: Yes. My father ( give ) it to me last year."),
+      stem:"（　）内の語を、適当な形に直して書きなさい。<br>"+E("Kana: Is this your camera?<br>Ben: Yes. My father ( give ) it to me last year."),
       answers:["gave"], hint:"英語1語" },
     { type:"wordorder", label:"②", pt:2, how:HOW["2k2"],
       stem:"（　）内の語句を並べかえて、意味が通る英文を完成させなさい。<br>"+E("Ben: Kana, can you help me?<br>Kana: Sure. What's the matter?<br>Ben: I don't ( to / how / use / know ) this machine."),
@@ -208,7 +208,7 @@ sections: [
            "質問　"+E("What does Yui do with her dog every evening?")+"<br>答え　"+E("She takes (　　　　　) with her dog."),
       answers:["a walk"], hint:"英語2語" },
     { type:"mcq", label:"(4)", pt:3, how:HOW["44"], stem:"記事と会話の内容として最も適当なものを選びなさい。",
-      choices:[E("More than half of the students who answered the survey have a pet."), E("Yui wants to have a cat in the future."), E("Dogs are the most popular pet among the students who have a pet."), E("Mr. Mori has a cat at home.")], answer:2 } ] }
+      choices:[E("More than half of the students in the charts have a pet."), E("Yui wants to have a cat in the future."), E("Dogs are the most popular pet among the students who have a pet."), E("Mr. Mori has a cat at home.")], answer:2 } ] }
 ]},
 
 /* ===== 大問5 スピーチ（長文）　13点 ===== */

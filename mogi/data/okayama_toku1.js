@@ -29,12 +29,12 @@ const HOW = /*HOW_BEGIN*/{
 "2e":  {"page":2, "no":4, "side":"right",   "at":[856,114], "text":"メモは会話の言いかえ。会話から Saturday をさがし、take me to ～ の行き先を、メモの visit のうしろに入れる。"},
 "2o":  {"page":2, "no":5, "side":"right",   "at":[895,131], "text":"会話から Sunday をさがす。Sota の何の試合か、game の前の１語をそのまま写す。"},
 "2ka": {"page":2, "no":6, "side":"right",   "at":[776,167],"text":"レポートの中身は about のうしろにある。メモの Japanese (　) の形に合わせて書く。１つか２つ以上か、語の形も写す。"},
-"2k1": {"page":2, "no":7, "side":"right", "at":[676,255], "text":"the ( big ) fish ／in the aquarium と区切る。／のうしろが「どの中で」なら「いちばん～」の形。つづりが変わる語なので最後の文字に注意。"},
-"2k2": {"page":2, "no":8, "side":"right", "at":[676,314], "text":"This ＝ the bag で区切り、のこりの語を語順メソッドの「だれが→する→だれに」にならべる。gave（V）の前に来るのはだれかを先に決める。"},
+"2k1": {"page":2, "no":7, "side":"right", "at":[673,255], "text":"the ( big ) fish ／in the aquarium と区切る。／のうしろが「どの中で」なら「いちばん～」の形。つづりが変わる語なので最後の文字に注意。"},
+"2k2": {"page":2, "no":8, "side":"right", "at":[673,314], "text":"This ＝ the bag で区切り、のこりの語を語順メソッドの「だれが→する→だれに」にならべる。gave（V）の前に来るのはだれかを先に決める。"},
 "24":  {"page":2, "no":9, "side":"right", "at":[661,377], "text":"絵の吹き出しから、Emma が困っていることを先に決める（結論を先に）。だれが（you）→する→なにを の順で、店員にたのむ文を３語以上で書く。"},
 
 "3A1": {"page":3, "no":1, "side":"top",   "at":[62,285],  "text":"本文より先に(1)(2)と選択肢を読む。(1)は「述べられていないもの」なので、ほかの３つは本文にある。季節ごとに１つずつ出てくると予想してから読む。"},
-"3A2": {"page":3, "no":2, "side":"top",   "at":[62,416],  "text":"選択肢のことばを本文でさがす。ア every evening は本文では morning、ウ in spring は本文では fall。ちがう語が１つでもあれば×。"},
+"3A2": {"page":3, "no":2, "side":"top",   "at":[62,416],  "text":"選択肢のことばを本文でさがす。いつ（朝か夕方か、春か秋か）と、だれと、を確かめる。ちがう語が１つでもあれば×。"},
 "3B1": {"page":3, "no":3, "side":"top",   "at":[944,153], "text":"（あ）のまわりに図形分析法の印をつける。「(あ), so many people go to the beach」の so は「原因→結果」。so のうしろの結果から、（あ）がどんな季節かを考える。（い）は、次の Haruka の発言とくらべて、学年の何を言っているかを考える。"},
 "3B2": {"page":3, "no":4, "side":"right", "at":[661,484], "text":"Haruka の最後の発言を区切る。My birthday ＝ ／in the month ／just before our school year begins。before のうしろを、Haruka が言った日本の学年の始まりに当てはめる。"},
 "3B3": {"page":3, "no":5, "side":"right", "at":[661,508], "text":"組み合わせの問題は①から決めて選択肢をしぼる。①が決まったら、のこった２つだけ②③を本文で確かめる。"},
@@ -131,7 +131,7 @@ sections: [
 
 /* ===== 大問2 会話と文法　19点 ===== */
 { no:2, title:"会話と文法", lead:"中学生の Sota の学校に、カナダから留学生の Emma が来ています。(1)～(4)に答えなさい。", groups:[
-  { intro:"(1)　次の①～③は、Sota と Emma の会話です。（あ）～（う）に入れるのに最も適当なものを、それぞれア～エのうちから一つ選びなさい。ただし、③の２か所の（う）には、同じ語が入ります。",
+  { intro:"(1)　次の①～③は、Sota と Emma の会話です。（あ）～（う）に入れるのに最も適当なものを、それぞれア～エのうちから一つ選びなさい。ただし、③の２か所の（う）には、同じ語句が入ります。",
     items:[
     { type:"mcq", label:"あ", pt:2, how:HOW["2a"],
       stem:"① "+E("Sota: Emma, (　あ　) you ever eaten okonomiyaki?<br>Emma: No, I haven't. I want to try it."),
@@ -162,7 +162,7 @@ sections: [
   { intro:"(3)　次の①、②の会話について、それぞれの指示に従って答えなさい。",
     items:[
     { type:"fill", label:"①", pt:2, how:HOW["2k1"],
-      stem:"（　）内の語を、最も適当な形に変えて書きなさい。<br>"+E("Emma: Look at this picture. This is the ( big ) fish in the aquarium.<br>Sota: Wow, it's really big!"),
+      stem:"（　）内の語を、適当な形に直して書きなさい。<br>"+E("Emma: Look at this picture. This is the ( big ) fish in the aquarium.<br>Sota: Wow, it's really big!"),
       answers:["biggest"], hint:"英語1語" },
     { type:"wordorder", label:"②", pt:2, how:HOW["2k2"],
       stem:"（　）内の語句を並べかえて、意味が通る英文を完成させなさい。<br>"+E("Sota: Is that a new bag?<br>Emma: Yes. This is the bag ( gave / my / me / host mother )."),
@@ -225,7 +225,7 @@ sections: [
       '<span class="sp"><span class="who">Yui:</span> Look at the charts. The students who read no books became fewer.</span>'+
       '<span class="sp"><span class="who">Leo:</span> Yes. When we were first-year students, (　う　) percent of us read no books. Now it\'s only twenty percent.</span>'+
       '<span class="sp"><span class="who">Yui:</span> I think the morning reading time helped us. I also use my free (　え　) for reading.</span>'+
-      '<span class="sp"><span class="who">Leo:</span> That\'s nice, but I don\'t have much free (　え　) after club activities. Like Aki, I sometimes borrow books from the library on weekends.</span>'+
+      '<span class="sp"><span class="who">Leo:</span> That\'s nice, but I don\'t have much free (　え　) after club activities. So I borrow books from the school library and read them on weekends.</span>'+
       '<span class="sp"><span class="who">Mr. Ito:</span> That\'s good. What do you think about Ken\'s comment?</span>'+
       '<span class="sp"><span class="who">Yui:</span> He reads news every day. I think that is also reading. Reading is not only about books.</span>'+
       '<span class="sp"><span class="who">Mr. Ito:</span> You\'re right. Different people have different ways of reading.</span>',

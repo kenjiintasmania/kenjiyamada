@@ -8,7 +8,7 @@
    書き方は okayama_toku1.js・okayama_ippan1.js の頭の説明と同じ。HOW_BEGIN〜HOW_END、
    CHECK_BEGIN〜CHECK_END のあいだは JSON のまま書くこと（紙のスクリプトが JSON として読む）。 */
 const E = s => '<span class="en">'+s+'</span>';
-const IMG = f => '<img src="img/nyushi_ippan2/'+f+'" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
+const IMG = f => '<img src="img/nyushi_ippan2/'+f+'?v=1229b" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
 
 const HOW = /*HOW_BEGIN*/{
 "1A1": {"page": 1, "no": 1, "side": "top", "at": [62, 151], "text": "放送の前に４つの絵のちがいを見つけておく（設問先読み）。ここは「家を出た時刻」と「けさの天気」の組み合わせ。英文は１回だけなので、天気と時刻を１つずつメモする。usually（いつも）の話は今日のことではない。"},
@@ -90,7 +90,7 @@ sections: [
     script:
       "<span class=\"sp\">Hello, everyone. Our school will have an English speech contest next month. It will be held on Friday, November twentieth, in the gym.</span>"+
       "<span class=\"sp\">This year, the topic is \"My Dream.\" Please talk about what you want to be or what you want to do in the future. Each speech should be about three minutes.</span>"+
-      "<span class=\"sp\">You don't need to remember all of your speech. You can look at your paper. If you want to join, please give me your name by next Monday.</span>",
+      "<span class=\"sp\">You don't need to memorize all of your speech. You can look at your paper. If you want to join, please give me your name by next Monday.</span>",
     passageEn:true,
     passage:"<b>English Speech Contest</b><br>Date：(　あ　), November 20<br>Topic：My (　い　)<br>Length：about (　う　) minutes",
     items:[

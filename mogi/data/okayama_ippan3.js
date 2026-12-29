@@ -8,7 +8,7 @@
    書き方は okayama_toku1.js・okayama_ippan1.js の頭の説明と同じ。HOW_BEGIN〜HOW_END、
    CHECK_BEGIN〜CHECK_END のあいだは JSON のまま書くこと（紙のスクリプトが JSON として読む）。 */
 const E = s => '<span class="en">'+s+'</span>';
-const IMG = f => '<img src="img/nyushi_ippan3/'+f+'" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
+const IMG = f => '<img src="img/nyushi_ippan3/'+f+'?v=1229b" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
 
 const HOW = /*HOW_BEGIN*/{
 "1A1": {"page": 1, "no": 1, "side": "top", "at": [62, 151], "text": "放送の前に４つの絵のちがいを見つけておく（設問先読み）。ここは「かさかぼうしか」と「ギターかボールか」の組み合わせ。英文は１回だけなので、持っていく物に○、持っていけない物に×をメモする。"},
@@ -129,7 +129,7 @@ sections: [
     items:[
     { type:"fill", label:"(1)", pt:3, how:HOW["21"], stem:"２か所の（あ）に共通して入る英語１語を、ウェブサイトの画面の中から抜き出して書きなさい。", answers:["paper"], hint:"英語1語" },
     { type:"fill", label:"(2)", pt:2, how:HOW["22"], stem:"下線部の語を、適当な形に直して書きなさい。", answers:["going"], hint:"英語1語" },
-    { type:"fill", label:"(3)", pt:3, how:HOW["23"], stem:"（う）に入る英語を２語以上で書きなさい。", answers:["one o'clock", "1 o'clock", "one p.m.", "1 p.m.", "1:00", "one pm", "1 pm"], hint:"英語2語以上" },
+    { type:"fill", label:"(3)", pt:3, how:HOW["23"], stem:"（う）に入る英語を２語以上で書きなさい。", answers:["one o'clock", "1 o'clock", "one p.m.", "1 p.m.", "one pm", "1 pm"], hint:"英語2語以上" },
     { type:"mcq", label:"(4)", pt:2, how:HOW["24"], stem:"（い）に入れるのに最も適当なものを選びなさい。",
       choices:[E("sold"), E("easy"), E("free"), E("full")], answer:2, cols2:true },
     { type:"mcq", label:"(5)", pt:3, how:HOW["25"], stem:"ウェブサイトの画面と会話の内容として最も適当なものを選びなさい。",
@@ -182,7 +182,7 @@ sections: [
   { passageEn:true,
     passage:
       "<p><b>1</b>　Last spring, my family moved to a small town. At first, I didn't have any friends there, and I spent most of my free time alone at home.</p>"+
-      "<p><b>2</b>　One day, an old man next door, Mr. Ito, asked me, \"Do you want to join our summer festival? We need young people to play the taiko drums.\" I was surprised because I had never played the taiko. <u>(あ)I said no.</u> I was afraid of making mistakes in front of many people.</p>"+
+      "<p><b>2</b>　One day, an old man next door, Mr. Ito, asked me, \"Do you want to join our summer festival? We need young people to play the taiko drums.\" I was surprised because I didn't know how to play the taiko. <u>(あ)I said no.</u> I was afraid of making mistakes in front of many people.</p>"+
       "<p><b>3</b>　A week later, I heard the sound of the taiko from the community center. I went there and watched. Mr. Ito and some children were practicing. A girl about my age, Yuka, smiled at me and said, \"Come and try!\" So I hit the drum for the first time. It was very loud, but it was fun.</p>"+
       "<p><b>4</b>　After that, I practiced with them every Saturday. Mr. Ito was strict, but he always said, \"Don't worry about mistakes. Enjoy the sound.\" Yuka and I (い)( each / helped / other / have ) since then.</p>"+
       "<p><b>5</b>　On the day of the festival, I made a small mistake, but nobody stopped. The people of the town clapped and cheered for us. Then I understood Mr. Ito's words. Mistakes are not important, but enjoying something with others is.</p>"+
