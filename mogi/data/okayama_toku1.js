@@ -28,14 +28,14 @@ const HOW = /*HOW_BEGIN*/{
 "2u":  {"page":2, "no":3, "side":"top",   "at":[236,362], "text":"２か所の（う）の両方に入れて確かめる。１か所目は何を買いに行った場所か、２か所目はそこがどうだったか。"},
 "2e":  {"page":2, "no":4, "side":"right",   "at":[856,114], "text":"メモは会話の言いかえ。会話から Saturday をさがし、take me to ～ の行き先を、メモの visit のうしろに入れる。"},
 "2o":  {"page":2, "no":5, "side":"right",   "at":[895,131], "text":"会話から Sunday をさがす。Sota の何の試合か、game の前の１語をそのまま写す。"},
-"2ka": {"page":2, "no":6, "side":"right",   "at":[757,166],"text":"レポートの中身は about のうしろにある。メモの Japanese (　) の形に合わせて書く。１つか２つ以上か、語の形も写す。"},
+"2ka": {"page":2, "no":6, "side":"right",   "at":[776,167],"text":"レポートの中身は about のうしろにある。メモの Japanese (　) の形に合わせて書く。１つか２つ以上か、語の形も写す。"},
 "2k1": {"page":2, "no":7, "side":"right", "at":[676,255], "text":"the ( big ) fish ／in the aquarium と区切る。／のうしろが「どの中で」なら「いちばん～」の形。つづりが変わる語なので最後の文字に注意。"},
 "2k2": {"page":2, "no":8, "side":"right", "at":[676,314], "text":"This ＝ the bag で区切り、のこりの語を語順メソッドの「だれが→する→だれに」にならべる。gave（V）の前に来るのはだれかを先に決める。"},
 "24":  {"page":2, "no":9, "side":"right", "at":[661,377], "text":"絵の吹き出しから、Emma が困っていることを先に決める（結論を先に）。だれが（you）→する→なにを の順で、店員にたのむ文を３語以上で書く。"},
 
 "3A1": {"page":3, "no":1, "side":"top",   "at":[62,285],  "text":"本文より先に(1)(2)と選択肢を読む。(1)は「述べられていないもの」なので、ほかの３つは本文にある。季節ごとに１つずつ出てくると予想してから読む。"},
 "3A2": {"page":3, "no":2, "side":"top",   "at":[62,416],  "text":"選択肢のことばを本文でさがす。ア every evening は本文では morning、ウ in spring は本文では fall。ちがう語が１つでもあれば×。"},
-"3B1": {"page":3, "no":3, "side":"top",   "at":[944,153], "text":"（あ）のまわりに図形分析法の印をつける。「(あ), so many people go to the beach」の so は「原因→結果」。結果が beach なので、（あ）は暑い季節。（い）は次の Haruka の発言の begins（始まる）と同じ意味の語を選ぶ。"},
+"3B1": {"page":3, "no":3, "side":"top",   "at":[944,153], "text":"（あ）のまわりに図形分析法の印をつける。「(あ), so many people go to the beach」の so は「原因→結果」。so のうしろの結果から、（あ）がどんな季節かを考える。（い）は、次の Haruka の発言とくらべて、学年の何を言っているかを考える。"},
 "3B2": {"page":3, "no":4, "side":"right", "at":[661,484], "text":"Haruka の最後の発言を区切る。My birthday ＝ ／in the month ／just before our school year begins。before のうしろを、Haruka が言った日本の学年の始まりに当てはめる。"},
 "3B3": {"page":3, "no":5, "side":"right", "at":[661,508], "text":"組み合わせの問題は①から決めて選択肢をしぼる。①が決まったら、のこった２つだけ②③を本文で確かめる。"},
 

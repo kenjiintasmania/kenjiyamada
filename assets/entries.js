@@ -77,7 +77,7 @@
       skill: "read", lv: "each", lvHref: "eiken/index.html?g={lv}", lvMap: EIKEN_LV, added: "2026-06-19", bar: "#c23b22" },
     { id: "mogi", href: "mogi/index.html", e: "📝", t: "模擬テスト", d: "中2・中3の習熟度テスト対策。自動採点",
       skill: "read", lv: ["4", "3"], added: "2026-06-19", cat: "c-test", bar: "#3157c8" },
-    { id: "okayama", href: "mogi/okayama.html", e: "🏫", t: "入試模試", d: "県立入試スタイル・各100点",
+    { id: "okayama", href: "mogi/okayama.html", e: "🏫", t: "入試模試", d: "県立入試スタイル（満点は模試ごとにちがう）",
       skill: "read", lv: ["3"], added: "2026-06-26", cat: "c-test", bar: "#3157c8" },
     { id: "dojo", href: "dojo/index.html", e: "🥋", t: "読解道場", d: "テクを学ぶ→スキルを鍛える→県模試で実践",
       skill: "read", lv: ["3"], added: "2026-07-17", cat: "c-test", bar: "#2e8b57" },

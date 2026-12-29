@@ -17,10 +17,10 @@
    まちがい探し（wrong）の型。紙の解き方チェック（nyushi-print/make_howcheck.py）も同じところを読む。
    HOW_BEGIN〜HOW_END、CHECK_BEGIN〜CHECK_END のあいだは JSON のまま書くこと。 */
 const E = s => '<span class="en">'+s+'</span>';
-const IMG = f => '<img src="img/nyushi_ippan1/'+f+'" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
+const IMG = f => '<img src="img/nyushi_ippan1/'+f+'?v=1229" alt="" style="max-width:100%;height:auto;display:block;margin:6px 0">';
 
 const HOW = /*HOW_BEGIN*/{
-"1A1": {"page":1, "no":1, "side":"top",   "at":[62,151],  "text":"放送の前に４つの絵のちがいを見つけておく（設問先読み）。ここは「いまの天気」と「午後の天気」の組み合わせ。英文は１回だけなので、now と this afternoon のうしろを１つずつメモする。"},
+"1A1": {"page":1, "no":1, "side":"top",   "at":[62,151],  "text":"放送の前に４つの絵のちがいを見つけておく（設問先読み）。ここは「いまの天気」と「午後の天気」の組み合わせ。英文は１回だけなので、now と this afternoon の前にある天気のことばを１つずつメモする。"},
 "1A2": {"page":1, "no":2, "side":"top",   "at":[62,338],  "text":"「持っていくもの」をえらぶ問題。カードの組み合わせのちがいを先に見る。won't take（持っていかない）のように not がついた物は、聞こえてもメモに×をつけて消す。"},
 "1B1": {"page":1, "no":3, "side":"top",   "at":[62,469],  "text":"最後の人が何をたずね、何を教えてもらったかを先に決める。教えてもらった側の返事になっていない選択肢（答える側のことば、お礼を言われた側のことば）を消していく（消去法）。"},
 "1B2": {"page":1, "no":4, "side":"top",   "at":[62,526],  "text":"さそいへの返事を聞きとる。Sorry のうしろの理由と「いつの話か」（today）をメモし、それと合わない選択肢を消す。"},
@@ -36,8 +36,8 @@ const HOW = /*HOW_BEGIN*/{
 "24":  {"page":2, "no":4, "side":"right", "at":[662,410], "text":"（い）up on the website と同じ形を、画面の中からさがす（言いかえを見抜く）。表の Note の列を見る。"},
 "25":  {"page":2, "no":5, "side":"right", "at":[662,452], "text":"選択肢ごとに、イベント名をアンカーにして表の行と会話を確かめる。日付（Tom が東京にいる期間）、時刻（午前か午後か）、場所の列で、ちがう語が１つでもあれば×。"},
 
-"31":  {"page":3, "no":1, "side":"top",   "at":[62,347],  "text":"②の雲の中の日本語から、Ann が知りたいことを１つに決める（結論を先に）。だれが→する→なにを→だれに に並べ、聞きたいこと（いつ）を先頭に出す。次の Kota の返事とつながるか読んで確かめる。４語以上。"},
-"32":  {"page":3, "no":2, "side":"top",   "at":[62,374],  "text":"③の雲の中から、Kota が Ann にたのみたいことを決める。お願いの形を思い出し、だれが→する→だれを に並べる。次の Ann の返事とつながるか確かめる。３語以上。"},
+"31":  {"page":3, "no":1, "side":"top",   "at":[62,344],  "text":"②の雲の中の日本語から、Ann が知りたいことを１つに決める（結論を先に）。だれが→する→なにを→だれに に並べ、聞きたいこと（いつ）を先頭に出す。次の Kota の返事とつながるか読んで確かめる。４語以上。"},
+"32":  {"page":3, "no":2, "side":"top",   "at":[62,371],  "text":"③の雲の中から、Kota が Ann にたのみたいことを決める。お願いの形を思い出し、だれが→する→だれを に並べる。次の Ann の返事とつながるか確かめる。３語以上。"},
 
 "41":  {"page":4, "no":1, "side":"right", "at":[662,271], "text":"（あ）のうしろの because に印をつける（つなぎ語）。because のうしろ（雨が降らず植物が枯れた）は、（あ）の理由。その理由に合う語をえらぶ。"},
 "42":  {"page":4, "no":2, "side":"right", "at":[662,313], "text":"組み合わせの問題は（い）から決める。直前の we decided to come here every morning（みんなで毎朝来た）と、Ken が毎日早起きしたことのつながりを考えて２つにしぼり、のこりを（え）の直前のトマトの様子で決める。"},
@@ -46,7 +46,7 @@ const HOW = /*HOW_BEGIN*/{
 "45":  {"page":4, "no":5, "side":"right", "at":[662,553], "text":"日記は会話の言いかえ。日記の food comes from a lot of と同じことばを、Ms. White の発言でさがす。"},
 
 "51":  {"page":5, "no":1, "side":"right", "at":[662,186], "text":"「当てはまらないもの」は、本文にあるものに○をつけて、のこった１つ。３と４の段落で、Rina が「したこと」をさがす。"},
-"52":  {"page":5, "no":2, "side":"right", "at":[662,268], "text":"（　）のうしろの didn't look に V の印をつけ、その前までが主語のかたまり。The のうしろには名詞が来るので、〈形容詞→名詞〉のかたまりを先に作る。のこった語は、その名詞をうしろから説明する〈だれが→した〉にする。"},
+"52":  {"page":5, "no":2, "side":"right", "at":[662,268], "text":"（　）のうしろの didn't look に V の印をつけ、その前までが主語のかたまり。The bread のうしろに語がつづくので、まず bread をうしろから説明する〈だれが→した〉を作る。のこった２語はひとかたまりにして最後に置く。"},
 "53":  {"page":5, "no":3, "side":"right", "at":[662,293], "text":"下線部(あ)の直前の文を読む。Rina が着いた時刻と、Mr. Mori が仕事を始める時刻をくらべる。"},
 "54":  {"page":5, "no":4, "side":"right", "at":[662,413], "text":"５の段落の Mr. Mori のことばを ／ で区切る。Because のうしろが①、Bread is not only food. のうしろの It can ～ が②。It が何をさすか確かめてから日本語にする。"},
 "55":  {"page":5, "no":5, "side":"right", "at":[662,496], "text":"６の段落の I want to be ～ に印。be は＝なので、＝の右が「なりたい人」。through の前で ／ を入れ、６語を数えて写す。"},
@@ -216,7 +216,7 @@ sections: [
       '<p><b>1</b>　Last year, I had a work experience at a small bakery in my town for three days. The owner, Mr. Mori, has made bread there for thirty years. Before the work experience, I thought making bread was easy.</p>'+
       '<p><b>2</b>　On the first day, I got to the bakery at six in the morning. Mr. Mori was already working. He told me, "I start at four every day." <u>(あ)I was surprised.</u> After that, he showed me how to clean the kitchen.</p>'+
       '<p><b>3</b>　My first job was to clean the shop. Then I put bread on the shelves. Customers came in one after another. An old woman said to me, "This bread is my favorite. I come here every morning." Mr. Mori knew the names of many customers and talked with them.</p>'+
-      '<p><b>4</b>　On the second day, Mr. Mori let me make some rolls. I tried hard, but my rolls didn\'t look beautiful. I felt sad. Mr. Mori smiled and said, "The (い)( first / bread / I / made ) didn\'t look beautiful, either. Just keep trying." His words made me happy.</p>'+
+      '<p><b>4</b>　On the second day, Mr. Mori let me make some rolls. I tried hard, but my rolls didn\'t look beautiful. I felt sad. Mr. Mori smiled and said, "The bread (い)( made / at / first / I ) didn\'t look beautiful, either. Just keep trying." His words made me happy.</p>'+
       '<p><b>5</b>　On the last day, I asked Mr. Mori, "Why do you work so hard every day?" He said, "Because I want to see people\'s smiles. Bread is not only food. It can make someone\'s morning happy." Then I understood why the old woman comes to the bakery every morning.</p>'+
       '<p><b>6</b>　Now I want to be someone who can make people happy through my work. I don\'t know my future job yet, but I will always remember Mr. Mori\'s words.</p>',
     note:"〔注〕work experience 職場体験　bakery パン屋　owner 店主　shelves shelf（棚）の複数形　customer(s) 客　one after another 次々に　roll(s) ロールパン　either （否定の文で）〜もまた　keep trying 挑戦し続ける　smile(s) 笑顔　through 〜を通して　future 将来の",
@@ -224,15 +224,19 @@ sections: [
     { type:"mcq", label:"(1)", pt:2, how:HOW["51"], stem:"Rina が職場体験の間にしたこととして当てはまらないものを選びなさい。",
       choices:["店のそうじをした。","パンを棚に並べた。","ロールパンを作った。","客にパンの作り方を教えた。"], answer:3, cols2:true },
     { type:"wordorder", label:"(2)", pt:3, how:HOW["52"],
-      stem:"下線部(い)の（　）内の語を並べかえて、意味が通る英文を完成させなさい。<br>"+E("The ( first / bread / I / made ) didn't look beautiful, either."),
-      words:["first","bread","I","made"], answer:"first bread I made" },
+      stem:"下線部(い)の（　）内の語を並べかえて、意味が通る英文を完成させなさい。<br>"+E("The bread ( made / at / first / I ) didn't look beautiful, either."),
+      words:["made","at","first","I"], answer:"I made at first" },
     { type:"mcq", label:"(3)", pt:2, how:HOW["53"], stem:"下線部(あ)について、Rina が驚いた理由として最も適当なものを選びなさい。",
       choices:["Mr. Mori が毎日４時に仕事を始めているから。","店に客が一人も来なかったから。",
                "Mr. Mori がその日は店を休みにして、Rina を待っていたから。","パンがすべて売り切れていたから。"], answer:0 },
-    { type:"jp", label:"(4)", pt:4, how:HOW["54"],
-      stem:"次の文は、５の段落の Mr. Mori の言葉をまとめたものです。（ ① ）、（ ② ）に入る適当な日本語を書きなさい。<br>Mr. Mori が毎日一生けんめい働くのは、（　①　）からである。また、パンはただの食べ物ではなく、（　②　）ことができるものだと考えている。",
-      model:"① 人々の笑顔が見たい　② だれかの朝を幸せにする",
-      tip:"①②の両方が書けていれば「できた」。" },
+    { type:"jp", label:"(4)①", pt:2, how:HOW["54"],
+      stem:"次の文は、５の段落の Mr. Mori の言葉をまとめたものです。（ ① ）、（ ② ）に入る適当な日本語を書きなさい。<br>Mr. Mori が毎日一生けんめい働くのは、（　①　）からである。また、パンはただの食べ物ではなく、（　②　）ことができるものだと考えている。<br>まず（　①　）を書きなさい。",
+      model:"① 人々の笑顔が見たい",
+      tip:"①が書けていれば「できた」。" },
+    { type:"jp", label:"(4)②", pt:2, how:HOW["54"],
+      stem:"上の文の（　②　）に入る適当な日本語を書きなさい。",
+      model:"② だれかの朝を幸せにする",
+      tip:"②が書けていれば「できた」。" },
     { type:"fill", label:"(5)", pt:3, how:HOW["55"], stem:"Rina がどのような人になりたいと思っているかを、同じ段落の中から英語６語で抜き出して書きなさい。", answers:["someone who can make people happy"], hint:"英語6語" },
     { type:"mcqMulti", label:"(6)", pt:3, how:HOW["56"], stem:"スピーチの内容と合っているものを、ア～オのうちから<u>すべて</u>選びなさい。",
       choices:[E("Rina thought making bread was easy before the work experience."),

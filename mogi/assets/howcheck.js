@@ -94,8 +94,10 @@ function style(){
 
 /* 選択肢の並びは、テクの一覧の順（どれが◎かが位置でわからないように） */
 function techOpts(c){ return [c.best, c.ok].concat(c.no||[]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)); }
-/* 手順のチップの並び：決まった入れかえ（毎回同じ、答えの順ではない） */
-function scramble(n){ const a=[...Array(n).keys()]; return n===4 ? [2,0,3,1] : n===3 ? [1,2,0] : a.reverse(); }
+/* 手順のチップの並び：決まった入れかえ（答えの順ではない）。型ごとに並びを変える（どの型も同じ並びだと、2枚目から答えを見ずに当たるため） */
+const SCR = { 3:[[1,2,0],[2,0,1],[1,0,2],[2,1,0],[0,2,1],[2,0,1]], 4:[[2,0,3,1],[1,3,0,2],[3,2,1,0],[2,3,0,1],[1,0,3,2],[3,0,2,1]] };
+function scramble(n, key){ const a=[...Array(n).keys()]; const L=SCR[n]; if(!L) return a.reverse();
+  const i = (key==="common"||key==null) ? 0 : (parseInt(key,10)-1) % L.length; return L[i]; }
 
 function block(exam, sec){
   const hc = exam.howCheck; if(!hc || !hc.check || !hc.how) return null;
@@ -107,7 +109,10 @@ function block(exam, sec){
   style();
   // 設問の見出しと文を、模試の中から見つける
   const itemOf = {};
-  (sec.groups||[]).forEach(g=>(g.items||[]).forEach(it=>{ Object.keys(how).forEach(k=>{ if(it.how===how[k]) itemOf[k]=it; }); }));
+  const probOf = {};   // 大問1などの「問題Ａ～Ｄ」。(1) だけだとどの問題か分からないため
+  let prob = "";
+  (sec.groups||[]).forEach(g=>{ const m=/^問題([Ａ-Ｚ])/.exec(g.intro||""); if(m) prob="問題"+m[1];
+    (g.items||[]).forEach(it=>{ Object.keys(how).forEach(k=>{ if(it.how===how[k] && !itemOf[k]){ itemOf[k]=it; probOf[k]=prob; } }); }); });
 
   const box = h("div","hc");
   let pts = 0;
@@ -122,7 +127,8 @@ function block(exam, sec){
   keys.forEach(k=>{
     const c = chk[k], it = itemOf[k] || {}, ty = HC_CAT.types[String(c.type)];
     const q = h("div","hc-q");
-    q.appendChild(h("div","hc-src","大問"+secNo+"　"+(it.label||"")));
+    const lab = it.label||"", pre = (probOf[k] && !/^[Ａ-Ｚ]/.test(lab)) ? probOf[k]+" " : "";   // 「Ｂ(1)」のように見出しに問題の字があるときは足さない
+    q.appendChild(h("div","hc-src","大問"+secNo+"　"+pre+lab));
     q.appendChild(h("div","hc-stem", it.stem||""));
     // ① 問いの型
     q.appendChild(h("div","hc-ask","① この問いの型は？"));
@@ -178,7 +184,7 @@ function block(exam, sec){
     q.appendChild(opts); q.appendChild(seq); q.appendChild(ctrl); q.appendChild(res);
     let picked = [], done = false;
     const draw = ()=>{ seq.innerHTML = picked.map((i,j)=>(j+1)+". "+steps[i]).join("<br>"); };
-    scramble(n).forEach(i=>{
+    scramble(n, extra.order).forEach(i=>{
       const b = h("button","hc-opt", steps[i]); b.type="button";
       b.addEventListener("click",()=>{
         if(done || picked.includes(i)) return;
