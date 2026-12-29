@@ -56,8 +56,9 @@ ok(R.table(TABLES['場面で会話'])('右に曲がってください') === '右
 // 各ページ：道具と表を読みこみ、出す所だけで使う
 const ek = read('eiken/index.html'), ym = read('yomimono/index.html'), kw = read('kaiwa/kaiwa.js'), bm = read('kaiwa/bamen.html');
 ok(/<script src="\.\.\/assets\/ruby\.js[^"]*"><\/script>\s*<script src="data\/ruby76\.js[^"]*"><\/script>/.test(ek), '英検: 道具と表を読みこむ');
-ok((ek.match(/kidJa\(/g) || []).length === 5 && /function kidJa\(s\)\{ return \(rb76&&\(S\.grade==="7"\|\|S\.grade==="6"\)\)\?rb76\(s\):esc\(s\); \}/.test(ek), '英検: 7級・6級のときだけ、問い2か所・選択肢・正答の4か所で使う');
-ok(/enHTML\(q\.ex\)|enHTML\(S\.q\.ex\)|q\.ex/.test(ek) && !/kidJa\([^)]*\.ex/.test(ek), '英検: 解説には さわっていない');
+ok((ek.match(/kidJa\(/g) || []).length === 6 && /function kidJa\(s\)\{ return \(rb76&&\(S\.grade==="7"\|\|S\.grade==="6"\)\)\?rb76\(s\):esc\(s\); \}/.test(ek), '英検: 7級・6級のときだけ、問い2か所・選択肢・正答の4か所と、解説（kidEx の中）で使う');
+ok((ek.match(/kidEx\(S\.q\.ex\)/g) || []).length === 2 && !/enHTML\(S\.q\.ex\)/.test(ek) && /function kidEx\(s\)\{ return kidJa\(s\)\.replace\(\/Y\/g,/.test(ek), '英検: 解説は 2か所とも kidEx（7級・6級だけ ルビ、Y の色つけは今までどおり）');
+ok(R.table(TABLES['英検'])('is の後ろに not を置く。') === 'is の後ろに not を<ruby>置<rt>お</rt></ruby>く。', '英検: 解説の文に ルビ');
 ok(/<script src="\.\.\/assets\/ruby\.js[^"]*"><\/script>\s*<script src="ruby76\.js[^"]*"><\/script>/.test(ym) && /jaHTML\(b,pa\[1\]\)/.test(ym) && /function kid76\(b\)\{ return !!\(rb76&&b&&\(b\.grade==="7"\|\|b\.grade==="6"\)\); \}/.test(ym), '読み物: 7級・6級の本の訳だけで使う');
 ok(/<script src="\.\.\/assets\/ruby\.js[^"]*"><\/script>\s*<script src="bamen_ruby76\.js[^"]*"><\/script>\s*<script src="kaiwa\.js/.test(bm), '場面で会話: kaiwa.js より前に 道具と表を読みこむ');
 ok(/\/\^K\[67\]\$\/\.test\(lv\)/.test(kw) && /rb\(m\[0\]\)/.test(kw) && /rb\(x\[1\]\)/.test(kw) && /rb\(S\.LEVELS\[lv\]\.hint\)/.test(kw), '場面で会話: K7・K6 のカードの3か所だけで使う');
