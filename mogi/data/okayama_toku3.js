@@ -208,7 +208,7 @@ sections: [
            "質問　"+E("What does Yui do with her dog every evening?")+"<br>答え　"+E("She takes (　　　　　) with her dog."),
       answers:["a walk"], hint:"英語2語" },
     { type:"mcq", label:"(4)", pt:3, how:HOW["44"], stem:"記事と会話の内容として最も適当なものを選びなさい。",
-      choices:[E("More than half of the students in the charts have a pet."), E("Yui wants to have a cat in the future."), E("Dogs are the most popular pet among the students who have a pet."), E("Mr. Mori has a cat at home.")], answer:2 } ] }
+      choices:[E("More than half of the students shown in the two charts have a pet."), E("Yui wants to have a cat in the future."), E("Dogs are the most popular pet among the students who have a pet."), E("Mr. Mori has a cat at home.")], answer:2 } ] }
 ]},
 
 /* ===== 大問5 スピーチ（長文）　13点 ===== */
