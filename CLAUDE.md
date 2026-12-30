@@ -14,6 +14,7 @@
 - トップ画面（`index.html`）は、入口を1枚の表（`assets/entries.js`）から描く（2026-12-28）。表示は4つ（メイン／難易度順／まずはここから／おすすめ）で、本人が切りかえ、端末がおぼえる（`top_view_v1`）。**アプリを足すときは、`assets/entries.js` の `ENTRIES` に1行足す**（技能・級・追加日を書く。4つの表示すべてに出る）。`index.html` に入口を直接は書かない。描くところは `assets/topview.js`、試験は `node tools/tests/top_entries.test.mjs`（どの表示でも入口が消えないことを見ている）。
 - **導入先（学校・自治体）ごとに変えるものは `assets/school.js` だけに書く**（送信先・学年の選択肢・実証用・トップに出さないメニュー）。
   各画面に送信先のURLを直書きしない（`SITE.gasFor()` で受け取る。直書きは `check_gas_contract` が落とす）。新しいページは `school.js → site.js` の順に読む。
+- **ページのアイコンは全ページ 🔤**（先生の依頼 2026-12-31）。新しいページにも、ほかのページの `<head>` にある `rel="icon"` 2行と `apple-touch-icon` 1行（画像は `assets/icon-192.png`・`icon-180.png`）をそのまま入れる。ページごとの絵文字にしない。
 - 品質ゲート：`node tools/check_exams.mjs`（全模試100点・構造・話者連続・答えバレ・読解の選択肢のかたより・
   並べかえの語順バレ・okayama横断重複・同じ学年内の答え重複・単語サニティ）。新作の模試は `BIAS_GRANDFATHER` に足さないこと。
   印刷プリント（`mogi/print/*.html`）は `node tools/check_prints.mjs`（並べかえが答えの順でない・解答の英文が生徒用ページに無い）。
