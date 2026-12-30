@@ -539,6 +539,7 @@ function summarySheet_(haveLock){
  *   合言葉と食いちがい、スタートが「合言葉が違います」で止まる（2026-09 授業中）。
  *   学校ごとに変えたいときは、コードではなくスプレッドシートの「設定」タブに
  *     A列「合言葉」／B列「その値」 の行を足す（行はどこでもよい・空なら既定値のまま）。
+ *   jigaku-49〜：この行は「受付の管理」（admin/index.html）の「合言葉を変える」欄が書く（setPin_）。
  *   実証先（別ブック・別GAS）も、自分の「設定」タブに書けば自分の合言葉になる。      */
 var TEACHER_PIN = "TRIALPIN";   // 実証用の既定の合言葉。変えるなら「設定」タブに「合言葉」行を足す（貼りなおしても消えない）
 var UNIT_SHEET = "単元管理";        // ゲート状態（開/閉・セッション）。先生が見える化用も兼ねる
@@ -575,8 +576,28 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "trial-jigaku-48";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "trial-jigaku-49";   // 実証版であることが /admin 上部で分かるようにする   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
+/* 合言葉を変える（jigaku-49〜）。今の合言葉が合っているときだけ、「設定」タブの「合言葉」行の B列を書きかえる
+   （行が無ければ足す）。ほかの行は触らない。"0123" が 123 にならないように、書式を文字にしてから入れる。
+   返事とログに合言葉は入れない。 */
+function setPin_(data){
+  var next = String(data.newpin == null ? "" : data.newpin).trim();
+  if (!next) return {result:"error", message:"新しい合言葉が空です"};
+  if (/^[='+]/.test(next)) return {result:"error", message:"合言葉の先頭に = + ' は使えません"};
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(12000)) return {result:"error", busy:true, message:"混みあっています。少し待ってもう一度おしてください"};
+  try{
+    if (!pinOK_(data)) return {result:"error", message:"今の合言葉が違います"};
+    var sh = getSheet(SETTINGS_SHEET, ["設定項目","値"]);
+    var r = settingRow_(sh, "合言葉");
+    if (r < 0){ sh.appendRow(["合言葉", ""]); r = settingRow_(sh, "合言葉"); }
+    sh.getRange(r, 2).setNumberFormat("@").setValue(next);
+    if (String(teacherPin_()) !== next) return {result:"error", message:"書きこめませんでした。「設定」タブを確かめてください"};
+    return {result:"ok", changed:true};
+  } finally { lock.releaseLock(); }
+}
+
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
   try{
@@ -634,6 +655,7 @@ function doPost(e){
       return json({result:"ok", message:buildCorrelationTab(), ver:GAS_VERSION});
     }
     if (data.action === "progress") return json(masteryProgress(data));
+    if (data.action === "setpin"){ var sp=setPin_(data); sp.ver=GAS_VERSION; return json(sp); }   // 合言葉を変える（admin/index.html・jigaku-49〜）
     if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
     /* 番号ごとの数や、生徒が書いた文を返す3つは、合言葉が要る（jigaku-47〜）。このアドレスは公開のコードに書いてあるので。 */
     if ((data.action === "race7" || data.action === "overview" || data.action === "kikaku") && !pinOK_(data))

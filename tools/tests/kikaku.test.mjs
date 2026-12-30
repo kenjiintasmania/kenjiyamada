@@ -181,7 +181,7 @@ console.log("— 先生ページ用の読み出し（action:\"kikaku\"）：読�
 {
   const before=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG));
   let r=G.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"2"});
-  ok(r.result==="ok" && r.ver==="jigaku-48" && r.kikaku===1 && r.list.length===3 && r.list.map(x=>x.num).join()==="7,8,9", "2年の3人が番号順に返る "+JSON.stringify(r.list.map(x=>x.num)));
+  ok(r.result==="ok" && r.ver==="jigaku-49" && r.kikaku===1 && r.list.length===3 && r.list.map(x=>x.num).join()==="7,8,9", "2年の3人が番号順に返る "+JSON.stringify(r.list.map(x=>x.num)));
   const s7=r.list[0];
   ok(s7.drafts.length===2 && s7.drafts[0].no===1 && s7.drafts[1].no===2 && s7.drafts[1].ts===T2, "7番：第1案・第2案");
   ok(s7.tane===T0 && s7.start===T3 && s7.startNo===2 && s7.mid===T4 && s7.fin===T5, "7番：種さがし・活動開始（第2案のとき）・中間発表案完成・最終発表案完成の日時");
@@ -230,12 +230,12 @@ console.log("— 受け口：タブ「発表案」（jigaku-46〜）に、1回�
   const before=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))+JSON.stringify(G.dump(HP));
   r=G.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"2"});
   const s7=r.list[0], s8=r.list[1];
-  ok(r.ver==="jigaku-48" && s7.plans.length===3 && s7.plans.map(x=>x.kind+x.ver).join()==="mid1,mid2,fin1" && s7.plans[0].ts===P1 && s7.plans[0].goal==="make" && s7.plans[0].lang==="en" && s7.plans[0].did==="10人に聞いた"
+  ok(r.ver==="jigaku-49" && s7.plans.length===3 && s7.plans.map(x=>x.kind+x.ver).join()==="mid1,mid2,fin1" && s7.plans[0].ts===P1 && s7.plans[0].goal==="make" && s7.plans[0].lang==="en" && s7.plans[0].did==="10人に聞いた"
      && s7.plans[1].goal==="tell" && s7.plans[2].lang==="both" && s7.plans[2].place==="市のスピーチ大会", "先生ページ用の読み出しに、7番の発表案が送った順に返る");
   ok(s8.plans.length===1 && s8.plans[0].one==="=SUM(A1)" && s8.plans[0].result==="=1+1" && r.list[2].plans.length===0 && s7.mid===T4 && s7.fin===T5, "' は外して返す。発表案の無い人は空。段階の日付は、シートに入っている日のまま");
   ok(!JSON.stringify(r).match(/name|氏名|なまえ|"go"|score|点数/) && JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))+JSON.stringify(G.dump(HP))===before, "名前・GO・点は返さない。読み出しは、どのタブにも書かない");
   const src=readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
-  ok(/var GAS_VERSION = "jigaku-48";/.test(src), "受け側の版は jigaku-48");
+  ok(/var GAS_VERSION = "jigaku-49";/.test(src), "受け側の版は jigaku-49");
 }
 
 console.log("— tane/send.js：古い受け側には送らない・届いたものだけ送信ずみ —");

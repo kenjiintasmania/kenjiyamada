@@ -75,8 +75,18 @@
       <input id="pin" type="password" placeholder="先生の合言葉" autocomplete="off">
       <label class="rm"><input type="checkbox" id="remember"> この端末に記憶</label>
     </div>
-    <div style="font-size:12px;color:#9aa3b2;margin-top:6px">※ 合言葉は GAS（score_gas.gs）の既定値のまま使えます（貼りなおしても変わりません）。
-      学校ごとに変えるときは、スプレッドシートの「設定」タブに A列「合言葉」・B列「その値」の行を足します（コードは触りません）。</div>
+    <details id="pinChange" style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:bold;color:var(--brand2)">合言葉を変える</summary>
+      <div class="pinrow" style="margin-top:8px">
+        <input id="oldPin" type="password" placeholder="今の合言葉" aria-label="今の合言葉" autocomplete="off">
+        <input id="newPin" type="password" placeholder="新しい合言葉" aria-label="新しい合言葉" autocomplete="new-password">
+        <label class="rm"><input type="checkbox" id="showPins" style="width:auto"> 文字を表示</label>
+        <button class="start" id="changePin">変える</button>
+      </div>
+      <div id="pinMsg" class="cmsg" aria-live="polite"></div>
+    </details>
+    <div style="font-size:12px;color:#9aa3b2;margin-top:6px">※ 変えた合言葉はスプレッドシートの「設定」タブに自動で入るので、GAS を貼りなおしても変わりません。
+      シートやコードを直す必要はありません。まだ一度も変えていなければ、今の合言葉は GAS の初期値です。</div>
   </div>
 
   <div id="serverNote" class="card"></div>
@@ -247,7 +257,7 @@
   /* いま置いてある tools/score_gas.gs の版。これ未満だと、
      単元テスト③④が開けない（jigaku-7 で UNIT_EXAMS に入った）か、
      模試341/342・福岡①の列が成績まとめに出ない（jigaku-8 で追加）。 */
-  var ADMIN_NEED = 48;
+  var ADMIN_NEED = 49;
   /* 版ごとに「その版で足したもの」。サーバーがそれより古いときは、足りないものだけを言う
      （以前は差が1つでも「単元テスト③④が開かない…」と古い定型文を出していて、大げさだった）。 */
   var SINCE = {
@@ -276,7 +286,8 @@
     43: "読み物の本だなの「耳から読む」の数が「読み物」タブの右の6列に届く",
     45: "STEAM探求の企画書（第1案から最新まで）が「企画書」タブに、生徒がやったことの日付（種さがし・活動開始・中間発表案完成・最終発表案完成）が「STEAM探求の記録」タブに届く・先生用の「STEAM探求の企画書」（admin/kikaku.html）で読める",
     47: "「生徒のようす」「この7日間レース」「企画書」を読むのに合言葉が要る（それより前の版は、合言葉なしで読める）",
-    48: "この7日間レースに、タイピングのいまの形（ジッグラトなど）が出る"
+    48: "この7日間レースに、タイピングのいまの形（ジッグラトなど）が出る",
+    49: "このページの「合言葉を変える」が使える"
   };
   function missingSince(vn){
     var out=[]; for(var v in SINCE) if(Number(v) > vn) out.push("jigaku-"+v+"：" + SINCE[v]);
@@ -397,6 +408,32 @@
     }).catch(function(){});
   }
   pollAll(); setInterval(pollAll, 5000);
+
+  /* 合言葉を変える（jigaku-49〜）。今の合言葉は受け側が確かめて、「設定」タブに書く。
+     kind:"admin" を添えるのは、古い受け側が空行を書かずに「未知の kind」で止まるようにするため。 */
+  var oldPin=$("oldPin"), newPin=$("newPin"), pinMsg=$("pinMsg"), changeBtn=$("changePin");
+  function sayPin(cls, text){ pinMsg.className="cmsg "+cls; pinMsg.textContent=text; }
+  $("showPins").addEventListener("change",function(){ oldPin.type=newPin.type=this.checked?"text":"password"; });
+  changeBtn.addEventListener("click",function(){
+    var cur=oldPin.value.trim(), next=newPin.value.trim();
+    if(!cur || !next){ sayPin("err","今の合言葉と新しい合言葉の両方を入れてください。"); return; }
+    changeBtn.disabled=true; sayPin("","変えています…");
+    withTimeout(post({action:"setpin", kind:"admin", pin:cur, newpin:next}), 25000).then(function(r){
+      changeBtn.disabled=false;
+      if(r && r.result==="ok" && r.changed===true){
+        pin.value=next; savePin(); oldPin.value=""; newPin.value="";
+        sayPin("ok", remember.checked ? "✓ 合言葉を変えました。この端末の控えも新しくしました。"
+                                      : "✓ 合言葉を変えました。上の合言葉の欄にも新しいものを入れました。");
+      }else if(r && /未知の kind/.test(r.message||"")){
+        sayPin("err","✗ 変えられませんでした。GAS が古いままです。jigaku-49 を貼りなおしてから、もう一度おしてください。");
+      }else{
+        sayPin("err","✗ 変えられませんでした："+((r&&r.message)||"不明なエラー"));
+      }
+    }).catch(function(){
+      changeBtn.disabled=false;
+      sayPin("err","✗ 返事が届かず、変わったかどうか分かりません。新しい合言葉でもう一度ためしてください。");
+    });
+  });
 
   // 学習方針の設定は外した（2026-12-08・先生の指示）。マイページの助言は、その子自身の記録だけを見て出す。
 
