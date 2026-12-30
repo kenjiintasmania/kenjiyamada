@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4f7cff" />
 <title>単語アプリ｜基本編＆拡張編</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>📕</text></svg>">
-<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/style.css?v=1230a" />
 <script src="../assets/theme.js"></script>
 </head>
 <body>
@@ -45,6 +45,11 @@
         <span class="mode-desc">動詞150＋形容詞50パターン・全600点</span>
         <span class="mode-prog"><span class="bar"><i></i></span><em></em></span>
       </button>
+    </div>
+    <div class="home-id">
+      <label>学年 <select id="f_cls"><option value="">--</option></select></label>
+      <label>番号 <input id="f_num" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+      <p>学年と番号を入れると、やった数が先生に届きます。</p>
     </div>
     <div class="home-foot">
       <a class="text-btn" href="../me/index.html" style="text-decoration:none">📊 マイページ（成績）</a>
@@ -138,8 +143,26 @@
 <script src="../assets/wordjudge.js"></script>
 <script src="data/words.js"></script>
 <script src="data/katsuyo.js"></script>
-<script src="../assets/daylog.js?v=1217a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="../assets/speedcore.js?v=1228c"></script>
 <script src="js/app.js?v=1228a"></script>
+<script>
+/* 学年・番号：ほかのページと同じ保存キー（mado_year・mado_num）。ここに欄が無いと、単語だけをやる端末の数が先生に届かなかった。
+   番号は打っているとちゅうでは保存しない（らんから出たときに保存する）。 */
+(function(){
+  var fc=document.getElementById("f_cls"), fn=document.getElementById("f_num"); if(!fc||!fn) return;
+  function han(x){ return String(x||"").replace(/[０-９]/g,function(d){ return String.fromCharCode(d.charCodeAt(0)-65248); }).replace(/[^0-9]/g,""); }
+  function get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var list=(window.SITE&&SITE.classes&&SITE.classes.length)?SITE.classes:["1","2","3"];
+  list.forEach(function(v){ var o=document.createElement("option"); o.value=String(v); o.textContent=/^\d+$/.test(String(v))?v+"年":String(v); fc.appendChild(o); });
+  fc.value=get("mado_year"); if(fc.value!==get("mado_year")) fc.value="";
+  fn.value=han(get("mado_num"));
+  function go(){ if(window.DayLog&&window.DayLog.flush) window.DayLog.flush(false); }
+  fc.addEventListener("change",function(){ set("mado_year",fc.value); go(); });
+  function keep(){ fn.value=han(fn.value); if(get("mado_num")!==fn.value){ set("mado_num",fn.value); go(); } }
+  fn.addEventListener("change",keep); fn.addEventListener("blur",keep);
+})();
+</script>
 </body>
 </html>

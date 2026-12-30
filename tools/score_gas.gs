@@ -130,6 +130,7 @@ function handleFurikaeri(d){
  *   新しくできた数＝初めて正解できた語、または これまでの最高点・最高正解数からの伸び。
  *   再確認の数／残っていた数＝7日以上前にできた語をもう一度答えた数と、そのうち正解した数（単語アプリだけ）。 */
 var DAYLOG_SHEET = "日々の記録";
+var DAYLOG_TAIL = 20000;   // 読む行数の上限。数える活動が増えて1日の行数がふえたので、5000から上げた（jigaku-48）
 function handleDaylog(d){
   // 「送信ID」（jigaku-32〜）：同じまとまりを送りなおしても2回入らないように、アプリが1回の送信ごとに付ける番号。
   // 2026-12-17 の点検で、同じ日・同じ数の行が2回入っていた（返事が届かず送りなおした）。それを入口で止める。
@@ -560,7 +561,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-47";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-48";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -1941,7 +1942,9 @@ function voteResult_(d){
 /* ===== この7日間レース：admin/race.html（先生指示 2026-12-15） =====
  * 先生がスクリーンに映す、学年ごとの「この7日間に積んだ量」。読むだけで、どのタブにも書かない。
  * ・会話＝タブ「AI会話」の「英語の語数」（グアテマラ交流・ディベート実践に入る数。音読とウォーミングアップには語数が無い＝先生の判断「英語の語数のまま」）。
- * ・学習＝タブ「日々の記録」の「正解数」（アプリは終わった日の分を次に開いたときに送るので、きょうの分はまだ来ていない）。
+ * ・学習＝タブ「日々の記録」の「問題数」（生徒の画面の「この7日間」と同じ）。2026-12-30〜は、タイピングや分岐訓練などの分もここに入る（assets/daylog.js）。
+ * ・形＝タブ「タイピング」の「形」（コースのうち、いちばん高いもの。7日に区切らない、いまの形）。jigaku-48〜・2026-12-30 先生の依頼。
+ *   タイピングの行しか無い番号も出す。
  * ・返すのは番号と数だけ（名前は返さない）。合言葉が要る（jigaku-47〜）。
  * ・7日より前にしか記録が無い番号も、0 として返す（全員を番号で出すため。名簿は見ていないので、一度も記録の無い番号は出ない）。 */
 /* AI会話の1行 → 英語の語数（生徒の画面のグラフ・「この7日間」と同じ数え方。kaiwa/kaiwa.js の recWords）。
@@ -1996,10 +1999,10 @@ function race7_(d){
     var m = String(v==null?"":v).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
     return m ? m[1] + "-" + ("0"+m[2]).slice(-2) + "-" + ("0"+m[3]).slice(-2) : "";
   };
-  var read = function(name, cols, key, valueOf, keyOf){
+  var read = function(name, cols, key, valueOf, keyOf, max){
     var sh = getSS().getSheetByName(name);
     if (!sh || sh.getLastRow() < 2) return;
-    var last = sh.getLastRow(), from = Math.max(2, last - 4999), seen = {};
+    var last = sh.getLastRow(), from = Math.max(2, last - (max || 5000) + 1), seen = {};
     var rows = sh.getRange(from, 1, last - from + 1, Math.min(cols, sh.getMaxColumns())).getValues();
     for (var r=0; r<rows.length; r++){
       if (String(rows[r][1]).trim() !== cls) continue;
@@ -2009,10 +2012,23 @@ function race7_(d){
       var v = Number(valueOf(rows[r])); if (isFinite(v) && v > 0) s[key][di] += Math.round(v);
     }
   };
-  read(DAYLOG_SHEET, 11, "study", function(row){ return row[4]; }, daylogKey_);   // 問題数（生徒の画面の「この7日間」と同じ・2026-12-17 先生指示）
+  read(DAYLOG_SHEET, 11, "study", function(row){ return row[4]; }, daylogKey_, DAYLOG_TAIL);   // 問題数（生徒の画面の「この7日間」と同じ・2026-12-17 先生指示）
   read(KAIWA_SHEET, 19, "talk", kaiwaWords_);                                      // 英語の語数（空なら記録から数える）
+  // タイピングのいまの形（1人・1コースで1行。いちばん高い形を1つ返す）
+  var ty = getSS().getSheetByName(TYPING_SHEET);
+  if (ty && ty.getLastRow() >= 2){
+    var rank = ["none","daichi","tou","pyramid","ziggurat"], trows = ty.getRange(2, 1, ty.getLastRow() - 1, Math.min(5, ty.getMaxColumns())).getValues();
+    for (var t=0; t<trows.length; t++){
+      if (String(trows[t][1]).trim() !== cls) continue;
+      var name = String(trows[t][4]).trim(), at = -1;
+      for (var j=0; j<rank.length; j++) if (TYPING_SHAPES[rank[j]] === name) at = j;
+      if (at < 1) continue;   // 「まだ土地だけ」は出さない
+      var w = slot(trows[t][2]); if (!w) continue;
+      if (w.shapeAt === undefined || at > w.shapeAt){ w.shapeAt = at; w.shape = rank[at]; }
+    }
+  }
   var list = [];
-  for (var n in who) list.push({num:n, talk:who[n].talk, study:who[n].study});
+  for (var n in who){ var one = {num:n, talk:who[n].talk, study:who[n].study}; if (who[n].shape) one.shape = who[n].shape; list.push(one); }
   return {result:"ok", cls:cls, days:days, list:list};
 }
 
@@ -2098,7 +2114,7 @@ function handleTyping(d){
  * ・読むだけ。どのタブにも書かない。
  * ・学年ごとに、番号でまとめて返す。名前は返さない（この7日間レースと同じ考え方）。合言葉が要る（jigaku-47〜）。
  * ・材料：成績まとめ（単語・模試・英検・到達度）／AI会話（回数・語数・場面で会話の段）／日々の記録（問題数・さいごの日）／タイピング。
- * ・AI会話と日々の記録は、新しいほうから5000行だけ見る（この7日間レースと同じ）。
+ * ・AI会話は新しいほうから5000行、日々の記録は DAYLOG_TAIL 行だけ見る（この7日間レースと同じ）。
  * ・順位や、ほかの人とのくらべは作らない。ならべ方は画面にまかせる。 */
 function overview_(d){
   var cls = String(d.cls||"").trim();
@@ -2156,7 +2172,7 @@ function overview_(d){
   }
 
   // 日々の記録（1人・1日・1アプリで1行）
-  rows = tail(DAYLOG_SHEET, 11, 5000);
+  rows = tail(DAYLOG_SHEET, 11, DAYLOG_TAIL);
   var seenLog = {};
   for (r=0; r<rows.length; r++){
     if (String(rows[r][1]).trim() !== cls) continue;

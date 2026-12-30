@@ -105,7 +105,7 @@
 <div class="wrap">
 
 <header>
-  <div class="crumbs">Phase 1 ｜ カルテの表示は<b>この端末の中だけ</b>。送信すると「原稿・書き起こし・学年・番号・数値」だけが先生のスプレッドシートに記録されます（<b>名前は送りません</b>）</div>
+  <div class="crumbs">Phase 1 ｜ カルテの表示は<b>この端末の中だけ</b>。送信すると「原稿・書き起こし・学年・番号・数値」が先生のスプレッドシートに記録されます。ほかに、送った回数がこの7日間の記録として届きます（<b>名前は送りません</b>）</div>
   <h1>発表カルテ<span class="sub">プレゼン練習 <span id="ver"></span></span></h1>
   <div class="toolbar">
     <span class="chip">練習した回数 <b id="cntAll">0</b></span>
@@ -237,6 +237,7 @@
 
 </div>
 <script src="../assets/site.js"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script>
 "use strict";
 var APP_VER="pres 0.1 (phase1)";
@@ -625,6 +626,7 @@ $("btnSend").addEventListener("click", ()=>{
     grip:c.grip, wordRate:c.wordRate, self:(last.self==null?"":last.self),
     lv:(levelNum()==null?"":levelNum()), eiken:$("inEiken").value,
     script:last.script, said:last.said });
+  if(window.DayLog) window.DayLog.once("aimode","pres|"+last.script+"|"+last.said);   // この7日間の数：1回出す＝1問（中身は入れない）
   renderHist();
   $("sendMsg").innerHTML = sent
     ? "送信しました ✓（応答は「先生用」▼で確認）"

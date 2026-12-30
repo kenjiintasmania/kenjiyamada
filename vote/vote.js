@@ -113,6 +113,7 @@
         .then(function (j) {
           if (j && j.result === "ok") {
             var s = store(); s.votes = s.votes || {}; s.votes[mySlot] = send; keep(s);
+            if (window.DayLog) window.DayLog.once("vote", mySlot + "|" + num);   // この7日間の数：1試合の投票＝1問（投票しなおしは数えない）
             say("ok", "第" + match + "試合に投票しました ✓　賛成 " + j.a + "・いい勝負 " + j.t + "・反対 " + j.b +
               (j.updated ? "（前の投票を書きかえました）" : "") + (c.left ? "<br>えらんでいない観点が " + c.left + " つあります。あとから足して、もう一度送れます。" : ""));
             $("v_sent").textContent = "この試合は投票ずみです。えらび直して送ると、書きかわります。";

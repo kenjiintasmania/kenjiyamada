@@ -9,6 +9,7 @@
   先生がスクリーンに映す「この7日間レース」（先生指示 2026-12-15）。
   ・受け側（tools/score_gas.gs の action:"race7"）から、学年ごとに 番号と7日ぶんの数 を読むだけ。どこにも書かない。
   ・会話＝AI会話の「英語の語数」、学習＝日々の記録の「問題数」。合言葉が要る（受け側 jigaku-47〜）。名前は出ない。
+  ・タイピングのいまの形（台地〜ジッグラト）を棒の右に出す（受け側 jigaku-48〜・2026-12-30）。「まだ土地だけ」は出さない。
   ・ほかのページからリンクしていない（場所は生徒に教えない）。
 -->
 <style>
@@ -40,9 +41,11 @@
   body.study .bar{background:var(--bar2)}
   .row.top .bar{box-shadow:inset 0 0 0 2px var(--gold)}
   .row.zero .no,.row.zero .val{color:var(--zero)}
+  .shape{width:112px;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden}
+  .shape.zig{color:#8a6a00;background:#fff3c4;border-radius:6px;text-align:center}
   .val{width:64px;text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
   .note{font-size:13px;color:var(--sub);margin-top:10px;line-height:1.7}
-  @media (max-width:640px){h1{font-size:18px}.ctrl{margin-left:0}.val{width:52px}}
+  @media (max-width:640px){h1{font-size:18px}.ctrl{margin-left:0}.val{width:52px}.shape{width:86px;font-size:10.5px}}
   @media (prefers-reduced-motion:reduce){.row,.bar{transition:none}}
 </style>
 </head>
@@ -64,7 +67,7 @@
   <div id="live"><span class="mic">🎙</span><span id="say">スタートを待っています。</span></div>
   <div id="board"></div>
   <p class="note">全員を番号で出しています。7日間に積んだ量の合計でならべ、1日ずつ足していきます。同じ量の番号は同じ順位です。<br>
-  会話は AI会話の「英語の語数」（4つのモードすべて。生徒の画面と同じ数え方）、学習は「やった問題の数」です（どちらも生徒の画面の「この7日間」と同じ数）。学習は、アプリを閉じたときか次に開いたときに届くので、いま使っている子の分は少しおくれて入ります。</p>
+  会話は AI会話の「英語の語数」（すべてのモード。生徒の画面と同じ数え方）、学習は「やった問題の数」です（どちらも生徒の画面の「この7日間」と同じ数）。タイピングで打てた文や、出した感想なども1問に数えます。⌨ はタイピングのいまの形です（いちばん高いコース。7日間に限りません）。学習は、アプリを閉じたときか次に開いたときに届くので、いま使っている子の分は少しおくれて入ります。</p>
 </div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
@@ -75,6 +78,7 @@
   var DAYS = 7, ROW = 25, STEP = 1500;
   var $ = function(id){ return document.getElementById(id); };
   var mode = "talk", timer = null, rows = [], data = null, got = null, N = 0;
+  var SHAPES = { daichi:"台地", tou:"台地に立つ塔", pyramid:"ピラミッド", ziggurat:"ジッグラト" };
 
   function post(obj){
     var url = ""; if (window.SITE) url = SITE.gasFor("summary", url);
@@ -104,15 +108,17 @@
   }
   function build(){
     var days = dayList(got.days), key = mode === "talk" ? "talk" : "study";
-    var list = got.list.map(function(x){ return { num:Number(x.num) || 0, day:(x[key] || []).slice(0, DAYS).map(function(v){ return Number(v) || 0; }) }; })
+    var list = got.list.map(function(x){ return { num:Number(x.num) || 0, shape:x.shape || "", day:(x[key] || []).slice(0, DAYS).map(function(v){ return Number(v) || 0; }) }; })
       .sort(function(a, b){ return a.num - b.num; });
     N = list.length;
     data = { days:days, list:list };
     $("days").innerHTML = days.map(function(d, i){ return '<div class="day" id="d' + i + '">' + d.label + '</div>'; }).join("");
     var b = $("board"); b.innerHTML = ""; b.style.height = (N * ROW + 12) + "px"; rows = [];
+    var shapes = list.some(function(s){ return SHAPES[s.shape]; });   // だれにも形が無いとき（受け側が前の版のときも）は、列を出さない
     data.list.forEach(function(s, i){
       var el = document.createElement("div"); el.className = "row zero";
-      el.innerHTML = '<span class="rk"></span><span class="no">' + s.num + '番</span><span class="track"><span class="bar"></span></span><span class="val">0</span>';
+      el.innerHTML = '<span class="rk"></span><span class="no">' + s.num + '番</span><span class="track"><span class="bar"></span></span>' +
+        (shapes ? '<span class="shape' + (s.shape === "ziggurat" ? " zig" : "") + '">' + (SHAPES[s.shape] ? "⌨ " + SHAPES[s.shape] : "") + '</span>' : "") + '<span class="val">0</span>';
       el.style.transform = "translateY(" + (6 + i * ROW) + "px)";
       b.appendChild(el);
       rows.push({ s:s, el:el, rk:el.querySelector(".rk"), bar:el.querySelector(".bar"), val:el.querySelector(".val"), shown:0, rank:i });

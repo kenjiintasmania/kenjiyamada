@@ -308,6 +308,7 @@
       } else msgs.push(["calm", "記録には、これまでで一番広かった回（1回目でえらべた " + prev.acc + "%・1問 " + prev.avg + "秒）が残っています。"]);
       save(o);
       if (window.TypingSend) TypingSend.flush();
+      if (window.DayLog) DayLog.add("typing", { q: r.sents });   // この7日間の数：打てた文1つ＝1問
     } else msgs.push(["calm", "まだえらんでいないので、記録はしていません。"]);
 
     $("r_title").textContent = "＝ か V か";
@@ -359,6 +360,7 @@
       }
       save(o);
       if (window.TypingSend) TypingSend.flush();   // 先生の一覧用に、いまの形だけを届ける（typing/send.js）
+      if (window.DayLog) DayLog.add("typing", { q: r.sents });   // この7日間の数：打てた文1つ＝1問（打った中身は入れない）
       /* ヒントを見た文は「自分の文」にも入れる（別の保存キー。ピラミッドの記録は変えない。送らない）。 */
       var mine = window.TypingExtra ? TypingExtra.stumbles(course, Object.keys(helped), p === GOD ? "ゴッドモード" : "フェイズ" + p) : 0;
       if (mine) msgs.push(["calm", "ヒントを見た" + mine + "文は「自分の文」に入っています。ホームの「自分の文」で、その文だけをもう一度打てます。"]);

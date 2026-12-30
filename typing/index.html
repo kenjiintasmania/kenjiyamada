@@ -16,7 +16,7 @@
    表示は2つ：基本表示モード（10段のピラミッド）／実力確認モード（まん中から左に正確さ、右にはやさ）。
    ゴッドモード（1文字目も出ない）は、ジッグラトの形になった人にだけ開く。
 
-   ★採点はこのページがやる。生成AIは使わない。記録はこの端末に残す。先生へは「いまの形」のまとめだけを送る（typing/send.js・受け側は jigaku-35〜）。
+   ★採点はこのページがやる。生成AIは使わない。記録はこの端末に残す。先生へは「いまの形」のまとめ（typing/send.js・受け側は jigaku-35〜）と、打てた文の数（assets/daylog.js）だけを送る。
    ★数えかたと形の決めかたは typing/core.js、文と区切りは typing/data/course1.js。
 
    「＝ か V か」（2026-12-26）：日本語のお題を見て、先に枠（＝／V）を1キーでえらび、すぐ英文を打つ練習。
@@ -26,7 +26,7 @@
    「聞いて打つ」「自分の文」（2026-12-28）：画面は typing/extra.js、数えかたは typing/kiku_core.js、文の集めかたは typing/mine_core.js。
      聞いて打つ … 端末の読み上げで英文を流し、聞こえたとおりに打つ。マイクは使わない。記録は別（typing_kiku_v1）。ピラミッドには入れない。
      自分の文 … ヒントを見た文、会話の記録から足した言い方、自分で足した文。文ごとにランプが3つ（typing_mine_v1）。
-     どちらも端末にだけ残る。先生へは送らない（受け側は変えていない）。
+     どちらも端末に残る。先生へ送るのは打てた文の数だけ（2026-12-30〜）。
 -->
 <style>
   :root{
@@ -458,15 +458,16 @@
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="core.js?v=1224a"></script>
 <script src="eqv_core.js?v=1226a"></script>
 <script src="data/course1.js?v=1227c"></script>
 <script src="data/course2.js?v=1224a"></script>
 <script src="data/course3.js?v=1224a"></script>
-<script src="send.js?v=1226a"></script>
+<script src="send.js?v=1230a"></script>
 <script src="kiku_core.js?v=1228b"></script>
 <script src="mine_core.js?v=1228a"></script>
-<script src="typing.js?v=1228m"></script>
-<script src="extra.js?v=1228b"></script>
+<script src="typing.js?v=1230a"></script>
+<script src="extra.js?v=1230a"></script>
 </body>
 </html>

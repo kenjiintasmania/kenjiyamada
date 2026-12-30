@@ -9,6 +9,9 @@
  *   q   答えた問題数          ok  そのうち正解
  *   nw  新しくできた数（初めて正解できた語・これまでの最高からの伸び）
  *   rv  7日以上前にできたものをもう一度答えた数      rk  そのうち正解（＝残っていた数）
+ *   ★2026-12-30〜（先生の判断）：解く・打つ・出す活動は、ぜんぶここに数を足す。1回答える・1文打つ・1回出す＝1問。
+ *     打つ・出すだけの活動（下の NOGRADE）は正解を数えない（ok は 0 のまま。画面の「正解」は「—」）。
+ *     診断モードは足さない（先生に送らない約束のまま）。
  *   ★時間はためない（先生の判断 2026-12-08：時間よりも、やった量と伸びた量を見る。
  *     短い時間でも達成度が高ければそれでよい）。
  *
@@ -55,6 +58,22 @@
       var o = load(), d = dayOf(), day = o.days[d] = o.days[d] || {}, a = day[app] = day[app] || {};
       Object.keys(add).forEach(function (k) { a[k] = (a[k] || 0) + add[k]; });
       save(o);
+    } catch (e) {}
+  }
+
+  /* 同じもの（同じ試合の投票しなおし・同じ内容の送りなおし）は、1日に1回だけ数える。
+     key は「何を」のしるし（長い文はそのまま渡してよい。端末には短い数にして残す）。 */
+  var ONCE = "daylog_once_v1";
+  function hash(t) { var h = 5381, i; t = String(t); for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + "." + t.length; }
+  function once(app, key, v) {
+    try {
+      var d = dayOf(), m; try { m = JSON.parse(localStorage.getItem(ONCE) || "{}") || {}; } catch (e) { m = {}; }
+      if (m.d !== d || !m.k) m = { d: d, k: {} };
+      var k = app + "|" + hash(key);
+      if (m.k[k]) return;
+      m.k[k] = 1;
+      localStorage.setItem(ONCE, JSON.stringify(m));
+      add(app, v || { q: 1 });
     } catch (e) {}
   }
 
@@ -135,10 +154,19 @@
   /* 画面に出すときのアプリの名前と、「新しくできた」の単位（模試は最高点からのびた点数）。トップページとマイページが使う。 */
   var LABELS = { words: "単語", katsuyo: "活用編", mogi: "模試", unit: "単元テスト", eiken: "英検",
     m2000: "到達度 2000語", mgram: "到達度 全文法", mgram2: "到達度 全文法（上級）", midiom: "到達度 熟語", mkatsu: "到達度 活用",
-    jigaku_tango: "自学 単語", jigaku_honbun: "自学 本文", jigaku_bunpo: "自学 文法" };
+    jigaku_tango: "自学 単語", jigaku_honbun: "自学 本文", jigaku_bunpo: "自学 文法",
+    gojun: "語順テスト", bunki: "分岐訓練（えらぶ）", bunki_bun: "分岐訓練（組む・打つ）", typing: "タイピング",
+    mimi: "耳から読む", yomimono: "読み物の感想", dojo: "読解道場", challenge: "挑戦モード", listening: "音の道場",
+    speaking: "音の道場（話す）", vocab: "答えの単語テスト", vote: "ディベート投票", tane: "STEAM探求",
+    aimode: "AI練習メニュー", manabi: "学びの教科書" };
+  /* 正解を数えない活動（打った文・出した回数だけ）。 */
+  var NOGRADE = { typing: 1, bunki_bun: 1, yomimono: 1, speaking: 1, vote: 1, tane: 1, aimode: 1 };
+  /* 「新しくできた」を数えない活動（2026-12-30 に足した分）。量のわりに新しくできた数、を比べるときは、この分の問題数を入れない。 */
+  var NONEW = { gojun: 1, bunki: 1, bunki_bun: 1, typing: 1, mimi: 1, yomimono: 1, dojo: 1, challenge: 1, listening: 1,
+    speaking: 1, vocab: 1, vote: 1, tane: 1, aimode: 1, manabi: 1 };
   var UNIT = { mogi: "点" };
 
-  window.DayLog = { add: add, flush: flush, recent: recent, today: function () { return dayOf(); }, LABELS: LABELS, UNIT: UNIT };
+  window.DayLog = { add: add, once: once, flush: flush, recent: recent, today: function () { return dayOf(); }, LABELS: LABELS, UNIT: UNIT, NOGRADE: NOGRADE, NONEW: NONEW };
 
   // ページを開いて少ししてから、まだ送っていない分を送る（画面の表示や、ほかの送信のじゃまをしない）
   try { setTimeout(function () { flush(false); }, 4000); } catch (e) {}

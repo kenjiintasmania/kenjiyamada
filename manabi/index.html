@@ -15,7 +15,8 @@
      ・点は足すだけ（場面の問題で正解をえらぶと、その章の★が1つ）。減点も、ほかの生徒とくらべることもしない。
 
    このページの決まり：
-     ・どこにも送らない（GAS も AIモードも使わない）。書くのは manabi_v1 の1つだけ。ほかのページの記録は読みも書きもしない。
+     ・このページ自身は何も送らない（AIモードも使わない）。書くのは manabi_v1 の1つだけ。
+     ・2026-12-30〜：こたえた数と正解の数だけを、この7日間の記録（assets/daylog.js）に足す。先生へは daylog が数だけを送る。
      ・中身はぜんぶ data.js。ここは描くだけ。試験は node tools/tests/manabi.test.mjs。
 -->
 <style>
@@ -91,8 +92,11 @@
   <p class="foot" id="foot"></p>
 </div>
 
+<script src="../assets/school.js?v=1224a"></script>
+<script src="../assets/site.js?v=1224a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="../assets/ruby.js?v=1228m"></script>
-<script src="data.js?v=1229b"></script>
+<script src="data.js?v=1230a"></script>
 <script>
 (function () {
   "use strict";
@@ -157,6 +161,8 @@
     if (!b) return;
     var c = byId(b.getAttribute("data-c")), o = c && c.q.opts[+b.getAttribute("data-i")];
     if (!o) return;
+    /* この7日間の数（assets/daylog.js）：章ごとに1日1回。最初にえらんだものが正解かどうかを数える。 */
+    if (window.DayLog) window.DayLog.once("manabi", c.id, { q: 1, ok: o.ok ? 1 : 0 });
     var fb = $("fb_" + c.id);
     b.classList.add(o.ok ? "right" : "seen");
     fb.className = "fb" + (o.ok ? " ok" : "");

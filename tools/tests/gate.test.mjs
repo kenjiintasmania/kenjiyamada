@@ -535,6 +535,15 @@ console.log("— 単元テストまとめ（1人1行・名簿順・成績表用�
   ok(me && me.study[6]===15 && me.study[5]===30, "★学習＝問題数。きょう 10+5、きのう 30（二重の行は1回）（"+(me&&me.study.join(","))+"）");
   ok(other && other.study[5]===30, "ほかの番号は別に数える");
   ok(r.days && r.days[6]===today, "7日めがきょう");
+  // タイピングのいまの形（jigaku-48〜）：いちばん高い形を1つ。打つだけの人も出る。「まだ土地だけ」は付けない
+  const bars=v=>[[v,v],[v,v],[v,v],[v,v],[v,v]];
+  G.call({kind:"typing", cls:"2", num:"40", rows:[{course:"c1", shape:"tou", area:520, played:5, bars:bars(52), runs:5}, {course:"c2", shape:"ziggurat", area:900, played:5, bars:bars(90), runs:5}]});
+  G.call({kind:"typing", cls:"2", num:"77", rows:[{course:"c1", shape:"daichi", area:300, played:3, bars:bars(30), runs:3}]});
+  G.call({kind:"typing", cls:"2", num:"41", rows:[{course:"c1", shape:"none", area:0, played:0, bars:bars(0), runs:1}]});
+  G.call({kind:"typing", cls:"3", num:"40", rows:[{course:"c1", shape:"pyramid", area:700, played:5, bars:bars(70), runs:5}]});
+  r=G.call({action:"race7", pin:"PIN", cls:"2"});
+  const at=n=>(r.list||[]).find(x=>x.num===n)||{};
+  ok(at("40").shape==="ziggurat" && at("77").shape==="daichi" && !at("41").shape && sum(at("77").study)===0, "★タイピングの形（"+at("40").shape+"/"+at("77").shape+"/"+at("41").shape+"）");
 }
 
 console.log(`\n${pass} pass / ${fail} fail`);

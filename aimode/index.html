@@ -178,6 +178,7 @@
   <footer>Phase 1 INDEX</footer>
 </div>
 <script src="../assets/site.js"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 
 <script>
 (function(){
@@ -463,6 +464,7 @@
          ここで貼りつけた「まとめ」を消すと、届いていなかったときに打ち直しになる。
          残したうえで、文面も「送りました」と言い切らない。 */
       try{ localStorage.setItem("mado_ailog_last", raw); }catch(e){}
+      if(window.DayLog) window.DayLog.once("aimode","log|"+raw);   // この7日間の数：まとめを1回送る＝1問（同じまとめの送り直しは数えない。中身は入れない）
       msg.style.color="#2e9e57";
       msg.textContent="送信しました（先生のスプシ「AImodeログ」に出ているか、次の授業で確かめてね）";
     }catch(e){ err("送信できませんでした（"+String(e).slice(0,24)+"）"); }

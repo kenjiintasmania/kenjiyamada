@@ -109,6 +109,9 @@
   }
 </style>
 <script src="../assets/theme.js"></script>
+<script src="../assets/school.js?v=1224a"></script>
+<script src="../assets/site.js?v=1224a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 
 <div class="wrap">
   <div style="font-size:13px;margin:0 0 8px"><a href="index.html" style="color:#5b7cff;text-decoration:none">← トップ（模擬テスト）にもどる</a></div>
@@ -363,7 +366,10 @@ function grade(){
   else if(pct>=0.5) msg = "半分こえた。なぞり書きを見直そう。";
   if(warnCount>0) msg += "　黄色は綴りはOK・大文字や . ? だけ直そう。";
   document.getElementById("scoremsg").textContent = msg;
-  if(!attemptGraded){ attemptGraded=true; recordScore(score); }
+  if(!attemptGraded){ attemptGraded=true; recordScore(score);
+    /* この7日間の数：1回目の採点で、書いた数＝問題数、合った数＝正解（空らんは数えない。書いた中身は入れない）。 */
+    if(window.DayLog) window.DayLog.add("vocab",{q:inputs.filter(o=>o.input.value.trim()!=="").length, ok:score});
+  }
   window.scrollTo({top:0,behavior:"smooth"});
 }
 

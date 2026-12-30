@@ -428,7 +428,7 @@
   </div>
 <script src="assets/school.js?v=1210s"></script>
 <script src="assets/site.js?v=1210s"></script>
-<script src="assets/daylog.js?v=1217a"></script>
+<script src="assets/daylog.js?v=1230a"></script>
 <script src="kaiwa/kaiwa.js?v=1228w"></script>
 <script src="typing/core.js?v=1223a"></script>
 <script src="typing/send.js?v=1226a"></script>
@@ -484,14 +484,14 @@
   window.addEventListener("pageshow",function(ev){ if(ev.persisted){ ctx.now=new Date(); render(document.body.getAttribute("data-view")); } });
 })();
 /* この7日間：きょうをふくむ7日間（こよみの上で）を、2段でならべる。
-     上の段＝問題（単語・模試・到達度テストなど）：答えた数と、新しくできた数。材料は assets/daylog.js。
+     上の段＝問題（単語・模試・到達度テストなど。打った文・出した回数も1問）：数と、新しくできた数。材料は assets/daylog.js。
      下の段＝AI会話：英語として届いた語の数と、やった回数。材料は kaiwa/kaiwa.js の記録（Kaiwa.days）。
    問題を解かなかった日も、AI会話をやっていればその日に色がつく（2026-12-11 先生の依頼）。
    時間は出さない（量と伸びを見る）。くらべる相手は前の自分＝その前の7日間。ふえたときだけ「＋」で出し、へったときは数だけ出す。
    AI会話をメニューに出さない導入先（school.js の hide）で、会話の記録も無いときは、問題の段だけにする。 */
 (function(){
   var box=document.getElementById("weekBox"); if(!box) return;
-  var DL=window.DayLog||{}, LAB=DL.LABELS||{}, UNIT=DL.UNIT||{}, KW=window.Kaiwa||{}, S=window.SCHOOL||{};
+  var DL=window.DayLog||{}, LAB=DL.LABELS||{}, UNIT=DL.UNIT||{}, NG=DL.NOGRADE||{}, KW=window.Kaiwa||{}, S=window.SCHOOL||{};
   function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function z(n){ return (n<10?"0":"")+n; }
   function key(d){ return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); }
@@ -509,7 +509,7 @@
       if(i>6) return;                                     // その前の7日間は、合計だけ使う
       T.q+=a.q||0; T.ok+=a.ok||0;
       if(UNIT[app]) T.pt+=a.nw||0; else { nw+=a.nw||0; T.nw+=a.nw||0; }      // 模試の「のびた点」は、語数とは足さない
-      rows+='<tr'+(a.rv?' class="has-keep"':'')+'><td class="d">'+(first?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc(LAB[app]||app)+'</td><td>'+(a.q||0)+'</td><td>'+(a.ok||0)+
+      rows+='<tr'+(a.rv?' class="has-keep"':'')+'><td class="d">'+(first?(d.getMonth()+1)+"/"+d.getDate():"")+'</td><td>'+esc(LAB[app]||app)+'</td><td>'+(a.q||0)+'</td><td>'+(NG[app]?"—":(a.ok||0))+
         '</td><td class="nw">'+(a.nw?"＋"+a.nw+(UNIT[app]||""):"—")+'</td></tr>';
       if(a.rv) rows+='<tr><td></td><td class="keep" colspan="4">前にできた語を '+a.rv+' 語やって、'+(a.rk||0)+' 語おぼえていた</td></tr>';
       first=false;

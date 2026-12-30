@@ -259,6 +259,7 @@
 </div>
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="core.js?v=1228e"></script>
 <script src="books.js?v=1228e"></script>
 <!-- 7級・6級の訳に ルビを出すための道具と表（books.js は変えない）。2026-12-28 -->
@@ -433,6 +434,7 @@
     var hadTrans=C.state(BOOKS,st,cur,openAll).trans;
     var P1=C.bookId("p1",1), G1=C.bookId("1",1), hadP1=C.state(BOOKS,st,P1,openAll).open, hadG1=C.state(BOOKS,st,G1,openAll).open;
     C.setDone(st,b,lang,text,Date.now());
+    if(!openAll&&window.DayLog) window.DayLog.once("yomimono",cur+"|"+lang+"|"+text);   // この7日間の数：通った感想1つ＝1問（同じ文の出しなおしは数えない）
     var saved=save(); $("saveNote").classList.toggle("hide",saved);
     if(saved&&window.YomiSend) YomiSend.flush();   // 通った感想を先生へ（send.js。受け側が前の版のうちは送らない）
     draft[lang]=""; ask[lang]="";
@@ -458,7 +460,7 @@
 
   /* ---------- 耳から読む（2択） ----------
      E.phase：intro（はじめる前）→ play（2択を出して、音を流す）→ hit（つかめた）／wrong（正しい文が光って、もう一度流れる）→ … → end（バー）
-     音は、端末の読み上げ（speechSynthesis）。マイクもAIも使わない。声や音は、どこにも送らない（送るのは、最後まで聞いた本の数だけ）。 */
+     音は、端末の読み上げ（speechSynthesis）。マイクもAIも使わない。声や音は、どこにも送らない（送るのは、最後まで聞いた本の数と、えらんだ回数・合った回数だけ）。 */
   var E={id:"",list:[],sides:[],i:0,got:0,phase:"",armed:false,picked:-1,rate:"",seq:0,timer:null,lead:null,gap:null,before:null,saved:true};
   var TTS=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window), voice=null;
   function pickVoice(){
@@ -525,6 +527,7 @@
     if(E.phase!=="play"||!E.armed) return;
     hush();
     E.picked=side;
+    if(!openAll&&window.DayLog) window.DayLog.add("mimi",{q:1, ok:side===E.sides[E.i]?1:0});   // この7日間の数：2択を1回えらぶ＝1問
     if(side===E.sides[E.i]){                       // つかめた：すぐ次へ
       E.got++; E.phase="hit"; renderMimi();
       E.lead=setTimeout(mimiNext,330);

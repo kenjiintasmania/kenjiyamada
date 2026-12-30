@@ -5,7 +5,8 @@
  *   ・8章（c1〜c8）。どの章にも 解説・やってみよう・場面の問題（正解1つ、2〜3択、どの答えにも言葉）・先生向けメモ（出どころつき）。
  *   ・生徒が読む所は、ルビの外に小1〜2より上の漢字が残っていない。ルビの よみ は ひらがな。
  *   ・「このアプリで ためす」の行き先が、ほんとうにある。
- *   ・どこにも送らない。書くのは manabi_v1 だけ。点を引く言葉や、ほかの人とくらべる言葉を出さない。
+ *   ・ページ自身は何も送らない（数だけを assets/daylog.js に足す・2026-12-30 先生の了承）。書くのは manabi_v1 だけ。
+ *     点を引く言葉や、ほかの人とくらべる言葉を出さない。
  */
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -78,8 +79,12 @@ ok('「このアプリで ためす」の行き先のファイルがある', () 
     assert.ok(fs.existsSync(f), c.id + ' → ' + a.href);
   }));
 });
-ok('どこにも送らない。書く記録は manabi_v1 だけ', () => {
-  ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'gasFor', 'site.js', 'school.js', 'navigator.share'].forEach(w => assert.ok(!html.includes(w), w));
+ok('ページ自身は送らない（数は daylog だけ）。書く記録は manabi_v1 だけ', () => {
+  ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'gasFor', 'navigator.share'].forEach(w => assert.ok(!html.includes(w), w));
+  const at = (w) => html.indexOf('<script src="../assets/' + w);
+  assert.ok(at('school.js') > 0 && at('school.js') < at('site.js') && at('site.js') < at('daylog.js'));
+  const adds = [...html.matchAll(/DayLog\.\w+\(([^;]*)\);/g)].map(m => m[1]);
+  assert.deepEqual(adds, ['"manabi", c.id, { q: 1, ok: o.ok ? 1 : 0 }']);   // 送るのは数だけ
   const sets = [...html.matchAll(/localStorage\.(setItem|removeItem|clear)\(([^,)]*)/g)];
   assert.ok(sets.length >= 1);
   sets.forEach(m => { assert.equal(m[1], 'setItem'); assert.equal(m[2].trim(), 'D.KEY'); });

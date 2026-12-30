@@ -18,7 +18,7 @@
      ・リスニングは選択式なので、貼られた「正解番号」と生徒の選択だけで採点する。
      ・スピーキングは機械採点できないので点をつけない。生徒自身の発話から
        測れる観測値（語数・秒数・キーワード・つなぎ語）だけを出す。AIの講評は任意。
-   ※ 記録は端末のみ（localStorage: listening_v1）。
+   ※ 記録は端末（localStorage: listening_v1）。先生へは解いた数だけを送る（2026-12-30〜・assets/daylog.js）。
 -->
 <style>
   :root{
@@ -343,6 +343,7 @@
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script>
 (function(){
   "use strict";
@@ -605,6 +606,7 @@
     var ok=0;
     cur.qs.forEach(function(q,qi){ if(picked[qi]===q.ans) ok++; });
     var total=cur.qs.length, pct=total?Math.round(ok/total*100):0;
+    if(!cur.counted && window.DayLog){ cur.counted=true; window.DayLog.add("listening",{q:total, ok:ok}); }   // この7日間の数：同じ放送は採点し直しても1回
     $("lr_score").textContent=ok+" / "+total;
     $("lr_pct").textContent=pct+"%";
     $("lr_play").textContent=played+"回";
@@ -766,6 +768,11 @@
   var LINKERS=["because","for example","i think","but","so","also","first","then","and"];
   $("s_done").addEventListener("click",function(){ keep(); stopAll(); showSResult(false); });
   function showSResult(conv){
+    var said=sAns.filter(function(a){ return String(a||"").trim(); });   // この7日間の数：答えた問いの数（答えた中身は入れない）
+    if(said.length && !sCur.counted && window.DayLog){
+      sCur.counted=true;
+      window.DayLog.once("speaking", sCur.title+"|"+sAns.join("|"), {q:said.length});
+    }
     $("sr_revbox").classList.toggle("hide", !!conv);     // AIと会話したときは講評ずみなので出さない
     $("sr_copy").classList.toggle("hide", !!conv);
     var totalW=0, keyHit=0, linkSet={}, rows=[];

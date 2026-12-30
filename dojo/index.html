@@ -14,7 +14,7 @@
                  S3「図表突合」（大問2対策）。
                  1問ごとに正誤＋根拠（why/trap）＋関連テクを表示。全自動採点。
    Stage3 実践 … 既存の岡山県模試10本（mogi/okayama.html へのリンク）。
-   ※ 記録は端末のみ（localStorage: dojo_v1）。GAS送信・マイページ連動は第2弾で検討。
+   ※ 記録は端末（localStorage: dojo_v1）。先生へは解いた数と正解の数だけを送る（2026-12-30〜・assets/daylog.js）。くわしい連動は第2弾で検討。
 -->
 <style>
   :root{
@@ -147,7 +147,7 @@
         <div class="t">③ 県模試で実践</div><div class="d">岡山県スタイル模試で力だめし</div>
         <div class="prog">模擬テストへ →</div></button>
     </div>
-    <p class="hint" style="text-align:center">記録はこの端末だけに保存されます（先生には送りません）。</p>
+    <p class="hint" style="text-align:center">記録はこの端末に保存されます。先生に届くのは、解いた数と正解の数だけです（学年と番号を入れた端末から）。</p>
   </div>
 
   <!-- テクカード一覧 -->
@@ -220,11 +220,12 @@
     </div>
   </div>
 
-  <footer>読解道場 ／ テクを学ぶ→鍛える→県模試で実践（記録は端末のみ）</footer>
+  <footer>読解道場 ／ テクを学ぶ→鍛える→県模試で実践（記録は端末に保存。先生へは解いた数だけ）</footer>
 </div>
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="data/tech.js"></script>
 <script src="data/drill_s1.js"></script>
 <script src="data/drill_s2.js"></script>
@@ -306,6 +307,7 @@
           if(wrap.getAttribute("data-done")) return;
           wrap.setAttribute("data-done","1"); answered++;
           var ok=(oi===d.answer);
+          if(window.DayLog) window.DayLog.add("dojo",{q:1, ok:ok?1:0});   // この7日間の数
           if(ok) correct++;
           b.classList.add(ok?"sel-ok":"sel-ng");
           if(!ok){ [].forEach.call(ch.children,function(c,k){ if(order[k]===d.answer) c.classList.add("reveal"); }); }
@@ -383,6 +385,7 @@
     if(ch.getAttribute("data-done")) return;
     ch.setAttribute("data-done","1");
     var ok=(oi===it.answer);
+    if(window.DayLog) window.DayLog.add("dojo",{q:1, ok:ok?1:0});   // この7日間の数
     if(ok) dScore++;
     else (it.tech||[]).forEach(function(tid){ dMissTech[tid]=(dMissTech[tid]||0)+1; });
     btn.classList.add(ok?"sel-ok":"sel-ng");

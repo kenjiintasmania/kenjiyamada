@@ -98,7 +98,7 @@
   /* タイピングの画面の「先生に届いたか」の表示（#sendState）と、やりかたの説明文（#keepNote）。
    * 届いたことを確かめられた端末でだけ「届いています」と書く（うそを書かない）。どちらの場所も無いページでは何もしない。 */
   var WORDS = {
-    ok:   ["ok",  "✓ いまの形が先生に届いています（形・面積・バーの点だけ。打った中身は届きません）"],
+    ok:   ["ok",  "✓ いまの形が先生に届いています（形・面積・バーの点と、打てた文の数だけ。打った中身は届きません）"],
     yet:  ["yet", "先生に送っています… 届くと、ここに ✓ が出ます"],
     noid: ["ask", "学年と番号を入れると、ピラミッドの形が先生に届きます"],
     none: ["",    "1回打つと、ピラミッドの形が先生に届きます"],
@@ -108,9 +108,9 @@
     try {
       var st = status(), w = WORDS[st] || WORDS.yet, el = document.getElementById("sendState"), kn = document.getElementById("keepNote");
       if (el) { el.textContent = (st === "yet" && !busy) ? "先生にはまだ届いていません。このページを開きなおすと、もう一度送ります" : w[1]; el.setAttribute("data-s", w[0]); }
-      if (kn) kn.textContent = st === "ok" ? "記録はこの端末に残ります。形・面積・バーの点だけ、先生にも届いています（打った中身は届きません）。"
+      if (kn) kn.textContent = st === "ok" ? "記録はこの端末に残ります。形・面積・バーの点と、打てた文の数だけ、先生にも届いています（打った中身は届きません）。"
         : st === "trial" ? "記録はこの端末にだけ残ります。"
-        : "記録はこの端末に残ります。学年と番号が入っていると、形・面積・バーの点だけ先生にも届きます（打った中身は届きません）。";
+        : "記録はこの端末に残ります。学年と番号が入っていると、形・面積・バーの点と、打てた文の数だけ先生にも届きます（打った中身は届きません）。";
     } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", note); else note();

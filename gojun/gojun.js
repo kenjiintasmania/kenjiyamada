@@ -211,6 +211,7 @@ function grade(skipped){
   var pt=all?1:0;
   /* ms＝この文を出してから「答え合わせ」まで。はやさのバーにだけ使う（点や送信の中身は変えない） */
   RUN.rows.push({ja:s.ja, en:s.en, pt:pt, skipped:!!skipped, miss:miss, ms:(qT0?Date.now()-qT0:0)});
+  if(!skipped && window.DayLog) window.DayLog.add("gojun",{q:1, ok:all?1:0});   // この7日間の数：答え合わせ1回＝1問（スキップは数えない）
   var v=$("q_verdict");
   v.className=""; v.innerHTML='<div class="verdict '+(all?"ok":"ng")+'">'+
     (all?"○ 完答！ 1点":(skipped?"— スキップ（0点）":"❌ 0点（1つでもちがうと点になりません）"))+

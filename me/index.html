@@ -421,7 +421,7 @@
 <script src="../words/data/katsuyo.js"></script>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
-<script src="../assets/daylog.js?v=1217a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="../kaiwa/kaiwa.js?v=1228w"></script>
 <script src="../assets/masterycore.js?v=1208a"></script>
 <script src="../typing/core.js?v=1223a"></script>
@@ -658,7 +658,7 @@
    *   ・材料は 日ごとの控え（assets/daylog.js）＝この7日間と、その前の7日間。
    *   ・言うのは、数字から分かることと、次に試せることを1つ。 */
   function weekSum(from, to){          // きょうから from〜to 日前まで（両はしをふくむ）の合計
-    var out={q:0, ok:0, nw:0, rv:0, rk:0, days:0, apps:{}};
+    var out={q:0, ok:0, nw:0, nq:0, rv:0, rk:0, days:0, apps:{}};
     if(!(window.DayLog && window.DayLog.recent)) return out;
     var z=function(n){ return (n<10?"0":"")+n; };
     var day=function(n){ var t=new Date(Date.now()-n*86400000); return t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate()); };
@@ -672,6 +672,7 @@
         t.q+=a.q||0; t.ok+=a.ok||0; t.nw+=a.nw||0;
         out.q+=a.q||0; out.ok+=a.ok||0; out.rv+=a.rv||0; out.rk+=a.rk||0;
         if(app!=="mogi") out.nw+=a.nw||0;      // 模試の nw は点数なので、語数とは足さない
+        if(!((window.DayLog.NONEW)||{})[app]) out.nq+=a.q||0;   // 「新しくできた」を数える活動の問題数
       });
       if(any) out.days++;
     });
@@ -698,8 +699,8 @@
       if(acc<0.5) return head+"単語の正解は半分より少なめ。範囲をせまくして、同じ語をもう一度やると残りやすい。";
     }
     if(now.nw>0){
-      if(prev.q && prev.nw>0 && now.q>=20 && prev.q>=20){
-        var a=now.nw/now.q, b=prev.nw/prev.q;
+      if(prev.nw>0 && now.nq>=20 && prev.nq>=20){
+        var a=now.nw/now.nq, b=prev.nw/prev.nq;
         if(a<b*0.6) return head+"新しくできた数は "+now.nw+"。その前の7日間（"+prev.nw+"）より、やった量のわりに少なめ。やり方か範囲を変えてみよう。";
       }
       return head+"新しくできた数は "+now.nw+"。この調子。";
@@ -764,7 +765,7 @@
     rows.forEach(function(r){
       var md=Number(r.d.slice(5,7))+"/"+Number(r.d.slice(8,10));
       var nw = r.nw ? ("＋"+r.nw+(DAY_UNIT[r.app]||"")) : "—";
-      h+='<tr'+(r.rv?' class="has-keep"':'')+'><td class="d">'+(r.d===last?"":esc(md)+(r.d===today?"<small>きょう</small>":""))+'</td><td>'+esc(DAY_APPS[r.app]||r.app)+'</td><td>'+r.q+'</td><td>'+r.ok+'</td><td class="nw">'+nw+'</td></tr>';
+      h+='<tr'+(r.rv?' class="has-keep"':'')+'><td class="d">'+(r.d===last?"":esc(md)+(r.d===today?"<small>きょう</small>":""))+'</td><td>'+esc(DAY_APPS[r.app]||r.app)+'</td><td>'+r.q+'</td><td>'+(((window.DayLog||{}).NOGRADE||{})[r.app]?"—":r.ok)+'</td><td class="nw">'+nw+'</td></tr>';
       if(r.rv) h+='<tr><td></td><td class="keep" colspan="4">前にできた語を '+r.rv+' 語やって、'+r.rk+' 語おぼえていた</td></tr>';
       last=r.d;
     });

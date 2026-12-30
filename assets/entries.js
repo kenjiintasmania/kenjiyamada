@@ -128,7 +128,7 @@
       skill: "base", lv: "any", added: "2026-10-05", cat: "c-mastery", bar: "#6b6f78" },
     { id: "jigaku", href: "jigaku/index.html", e: "📔", t: "自学マイページ", d: "自分でまとめた単語リストからAIに出題させて、自分で採点する",
       skill: "base", lv: "any", added: "2026-08-20", bar: "#0f766e" },
-    { id: "manabi", href: "manabi/index.html", e: "📗", t: "学びの教科書", d: "勉強の仕方の勉強。8章の短い話と、場面の問題（どこにも送りません）",
+    { id: "manabi", href: "manabi/index.html", e: "📗", t: "学びの教科書", d: "勉強の仕方の勉強。8章の短い話と、場面の問題",
       skill: "base", lv: "any", added: "2026-12-28", bar: "#a5720b" },
 
     /* ---- いちばん下のボタン（どの表示でも出る） ---- */

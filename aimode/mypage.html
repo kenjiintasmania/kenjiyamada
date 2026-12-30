@@ -103,7 +103,7 @@
 <div class="wrap">
 
 <header>
-  <div class="crumbs">Phase 1 ｜ カルテの表示は<b>この端末の中だけ</b>。送信すると「まとめ・学年・番号・スコア」だけが先生のスプレッドシートに記録されます（<b>名前は送りません</b>）</div>
+  <div class="crumbs">Phase 1 ｜ カルテの表示は<b>この端末の中だけ</b>。送信すると「まとめ・学年・番号・スコア」が先生のスプレッドシートに記録されます。ほかに、送った回数がこの7日間の記録として届きます（<b>名前は送りません</b>）</div>
   <h1>探究カルテ<span class="sub">探究モード専用マイページ <span id="ver"></span></span></h1>
   <div class="toolbar">
     <span class="chip">直近90分のセッション <b id="sesCount">0</b> / 2</span>
@@ -198,6 +198,7 @@
 
 </div>
 <script src="../assets/site.js"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script>
 "use strict";
 /* ---------- 設定 ---------- */
@@ -497,6 +498,7 @@ $("btnSend").addEventListener("click",()=>{
   const sent=sendGas({ kind:"karte", ver:APP_VER, cls, num,
     self, theme, ai:(ai.score==null?"":ai.score), voice:v.score, vlevel:v.level,
     demo:v.moves.demo, naze:v.moves.naze, tato:v.moves.tato, meigen:p.meigen, raw });
+  if(window.DayLog) window.DayLog.once("aimode","karte|"+raw);   // この7日間の数：1回出す＝1問（中身は入れない）
   renderAll();
   const b=judge(rec.ai,rec.self,rec.voice);
   $("simResult").innerHTML='<div class="panel">照合しました → <b>'+b.name+"</b>。下の「今日の照合」に反映。"+

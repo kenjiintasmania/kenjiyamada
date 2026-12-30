@@ -5,7 +5,7 @@
  *
  * ■ 変えていないもの
  *   5つのフェイズ・ピラミッド・ゴッドモード・「＝ か V か」の数えかた、記録（typing_v1）、先生への送信（typing/send.js）。
- *   ここで作る記録は別の保存キーで、この端末にだけ残る。先生へは何も送らない（受け側 GAS も変えていない）。
+ *   ここで作る記録は別の保存キーで、この端末にだけ残る。先生へ送るのは、打てた文の数だけ（2026-12-30〜・assets/daylog.js。打った中身は送らない）。
  *     typing_kiku_v1 … 聞いて打つ { rate:"slow"|"norm", c:{ コースid:{ best:{一番広かった回}, runs:回数, time:打ちきりの最短ミリ秒 } } }
  *     typing_mine_v1 … 自分の文（形は typing/mine_core.js の頭）
  *
@@ -242,6 +242,7 @@
     clearInterval(timer); hush();
     var x = X, r = K.result(x.run); X = null;
     var msgs = x.scope === "course" ? finishCourse(x, r) : finishMine(x, r);
+    if (r.chars > 0 && window.DayLog) DayLog.add("typing", { q: r.sents });   // この7日間の数：打てた文1つ＝1問
     $("xr_title").textContent = x.title;
     $("xr_bars").innerHTML = S.detailRow("今", r.chars ? r : null) + S.detailAxis();
     var kiku = x.mode === "kiku";

@@ -13,7 +13,7 @@
        （challenge/data/compose.js）。自己採点は廃止＝mogi の wordorder と同じ自動判定。
    3) 英検二次プロンプト生成（3級/準2級/2級）… AIに貼り付けて模擬面接する“練習用”プロンプトを生成
    ※ 3) の生成プロンプトは「思考モードのプロンプト（別スレで設計）」とは別物。単なる面接練習用。
-   ※ 自己ベストのみ端末(localStorage: challenge_v1)に保存。GAS送信・マイページ連動はしない。
+   ※ 自己ベストは端末(localStorage: challenge_v1)に保存。先生へは解いた数と正解の数だけを送る（2026-12-30〜・assets/daylog.js）。
 -->
 <style>
   :root{
@@ -122,7 +122,7 @@
   <div class="crumbs"><a href="../index.html">← トップ（英語学習アプリ）</a></div>
   <div class="hero">
     <h1>挑戦モード <span class="en">Challenge</span></h1>
-    <p>力だめしの練習コーナー。先生には送りません。何度でも挑戦できます。</p>
+    <p>力だめしの練習コーナー。先生に届くのは、解いた数と正解の数だけです。何度でも挑戦できます。</p>
   </div>
 
   <!-- モード選択 -->
@@ -231,11 +231,12 @@
     </div>
   </div>
 
-  <footer>挑戦モード ／ 練習専用（自己ベストは端末に保存・先生には送りません）</footer>
+  <footer>挑戦モード ／ 練習専用（自己ベストは端末に保存。先生へは解いた数だけ）</footer>
 </div>
 
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="../assets/wordjudge.js"></script>
 <script src="../words/data/words.js"></script>
 <script src="data/compose.js"></script>
@@ -245,7 +246,7 @@
   var $=function(id){return document.getElementById(id);};
   var WORDS=window.WORDS||[], COMPOSE=window.COMPOSE||[];
 
-  /* ---------- ローカル記録（challenge_v1・練習用の自己ベスト／GAS非連動・先生に送らない） ---------- */
+  /* ---------- ローカル記録（challenge_v1・練習用の自己ベスト／自己ベストは送らない。解いた数だけ daylog に足す） ---------- */
   function lcRec(key,score,total){ try{ var o=JSON.parse(localStorage.getItem("challenge_v1")||"{}"); var p=o[key]||{best:0,count:0}; o[key]={best:Math.max(p.best||0,score),total:total,count:(p.count||0)+1,last:score,ts:Date.now()}; localStorage.setItem("challenge_v1",JSON.stringify(o)); return o[key]; }catch(e){ return null; } }
 
   /* ---------- 画面切り替え ---------- */
@@ -307,7 +308,8 @@
   function submitWord(){
     var w=wQueue[wIdx], inp=$("w_ans"); if(inp.disabled) return;
     if(!normalizeAnswer(inp.value)){ try{inp.focus();}catch(e){} return; }
-    var ok=judge(inp.value,w); inp.disabled=true; inp.classList.add(ok?"correct":"wrong");
+    var ok=judge(inp.value,w); inp.disabled=true;
+    if(window.DayLog) window.DayLog.add("challenge",{q:1, ok:ok?1:0});   // この7日間の数 inp.classList.add(ok?"correct":"wrong");
     var fb=$("w_fb");
     if(ok){ wScore++; fb.className="fb ok"; fb.innerHTML="○ 正解！　<span class='en'>"+esc(w.w)+"</span>"; }
     else{ wMiss.push(w); fb.className="fb ng"; fb.innerHTML="✕ 正解は <span class='en'>"+esc(w.w)+"</span>（あなた："+esc(inp.value)+"）"; }
@@ -390,6 +392,7 @@
     var built=cSeq.map(function(wi){ return normSpell(it.words[wi]); }).join(" ");
     var want=normSpell(it.answer);
     var ok=(cSeq.length===it.words.length && built===want);
+    if(!cGraded && window.DayLog) window.DayLog.add("challenge",{q:1, ok:ok?1:0});   // この7日間の数
     cGraded=true;
     if(ok) cScore++;
     drawCompose();

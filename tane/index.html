@@ -20,7 +20,7 @@
    ★記録はこの端末の中（tane_v1）。先生へ送るのは、4の企画書と、段階の日付と、中間発表案・最終発表案だけ（send.js・受け側 jigaku-45〜。発表案の中身は jigaku-46〜。学年＋番号で送る。名前は送らない）。
      発表案（2026-12-28 先生の依頼）：活動開始のあと、行き先がどれでも全員がスピーチの形で中間発表案を作って送る。送った日が「中間発表案完成」。
      発表の言葉は assets/school.js の speech.lang（導入先ごとに変える所。いまは英語）。
-     ワードクラウドの記録、問い、行き先のメモは送らない。ほかのページの記録は読まない・変えない。
+     ワードクラウドの記録、問い、行き先のメモは送らない（出した回数だけは assets/daylog.js で送る・2026-12-30〜）。ほかのページの記録は読まない・変えない。
    ★数えかた・話題のもと・道筋の段は tane/core.js。?mihon=1 を付けると、作りものの記録で見本を出す（端末の記録は読まない・変えない）。
    ★探究カルテ（aimode/mypage.html）は別の持ち物なので、さわっていない。ここからはリンクするだけ。
    ★2026-12-28：3と行き先のあいだに「4 えらんだ話題を、問いにする」を足した（問いを3つ書いて1つえらぶ。AIは答えを言わず、問いをしぼる質問だけ返す）。
@@ -263,7 +263,7 @@
     <textarea id="inRaw" placeholder="ここに、AIが出した【タネの記録】を貼り付ける"></textarea>
     <div class="row">
       <button class="btn" id="btnAdd" type="button" disabled>ワードクラウドに入れる</button>
-      <span class="hint" style="margin:0">ワードクラウドの記録は、この端末の中だけに残ります。先生に送るのは、4の企画書と、記録を入れた日などの日付だけです。話した中身は送りません。</span>
+      <span class="hint" style="margin:0">ワードクラウドの記録は、この端末の中だけに残ります。先生に送るのは、4の企画書、記録を入れた日などの日付、記録や案を出した回数だけです。話した中身は送りません。</span>
     </div>
     <div id="addMsg"></div>
   </div>
@@ -442,7 +442,7 @@
         <li>記録にのこる段階は、種さがし（ワードクラウドに、はじめて記録を入れた日）、第1案提出、第2案提出…、活動開始、中間発表案完成、最終発表案完成です。活動開始は、生徒が自分でおした日。中間発表案完成と最終発表案完成は、発表案をはじめて送った日です（前に「できた」のボタンでおしてあった日付は、そのままです）。一度のこした日は、変わりません。</li>
         <li>前に4で書いた問いは、消していません。4に出ます。</li>
         <li>数は足していくだけなので、丸も言葉も小さくなりません。順位や、人とくらべる表示はありません。</li>
-        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日）、5の発表案（行き先、書いたらん、送った日）と、上の段階の日付だけです。学年と番号で送ります。名前は送りません。</li>
+        <li>先生に送るのは、4の企画書（キーワード、4つのらん、つないだ1文、書いた日）、5の発表案（行き先、書いたらん、送った日）、上の段階の日付と、記録や案を出した回数だけです。学年と番号で送ります。名前は送りません。</li>
         <li>ワードクラウドの中身（AIと話した言葉、話題）、問い、5のメモは、この端末の中だけです。先生には送りません。</li>
       </ul>
       <div class="row">
@@ -458,6 +458,7 @@
 
 <script src="../assets/school.js?v=1228s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="../assets/ruby.js?v=1228r"></script>
 <script src="core.js?v=1228r"></script>
 <script src="send.js?v=1228q"></script>
@@ -522,6 +523,7 @@ $("btnAdd").addEventListener("click",function(){
   if(!p.topics.length){
     box.innerHTML='<div class="warn">「話題1｜…」の行が見つかりませんでした。AIに「まとめ」と言って出てきた【タネの記録】を、【ここまで】までコピーして貼ってください。（いまのは入れていません）</div>'; return; }
   S.sessions.push({ ts:Date.now(), topics:p.topics }); S.pending=null; save();
+  if(!MIHON&&window.DayLog) window.DayLog.once("tane",raw);   // この7日間の数：記録を1回入れる＝1問（同じ記録の貼り直しは数えない）
   if(window.TaneSend&&!MIHON) TaneSend.flush();   // 先生に送るのは「種さがしをした日」の日付だけ（話した中身は送らない）
   var sum=C.summarize({sessions:[S.sessions[S.sessions.length-1]]}), lit=sum.filter(function(t){ return t.lit; });
   box.innerHTML='<div class="good">ワードクラウドに入れました。話題 '+p.topics.length+' こ、きみの言葉 '+p.turns+' こ。'
@@ -709,6 +711,7 @@ $("btnKkAdd").addEventListener("click",function(){
     return;
   }
   save(); kkFormLoad(); render();
+  if(!MIHON&&window.DayLog) window.DayLog.add("tane",{q:1});   // この7日間の数：企画書の案を1つ出す＝1問
   kkMsg("第"+r.draft.no+"案を作りました。マイページにも出ます ✓");
   $("kkList").scrollIntoView({behavior:"smooth",block:"start"});
   if(window.TaneSend) TaneSend.flush();
@@ -857,6 +860,7 @@ function hpSend(kind){
     return;
   }
   save(); hpFormLoad(); renderKk(); renderGoal();
+  if(!MIHON&&window.DayLog) window.DayLog.add("tane",{q:1});   // この7日間の数：発表案を1回出す＝1問
   hpMsg(kind,name+"（"+r.plan.ver+"回目）を送りました。マイページにも出ます ✓");
   if(window.TaneSend) TaneSend.flush();
 }

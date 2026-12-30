@@ -27,6 +27,7 @@
                  （資料と合わないカードと、資料には合うが理由や例になっていないカードがまざっている。v8 から4つの枠・カード7まい）。
        合わないときは、パーツが山にもどるだけ。組めた文は、見ないで打てると別の色になる。v4 の打ちこみ式の実践は、この形に置きかえた（履歴に残っている）。
        書いた文や段落は、どこにも残さない・送らない（AI にも見せない）。見るのは形だけで、点は足すだけ。
+       2026-12-30〜：組んだ数・打った数だけは、この7日間の記録（assets/daylog.js）に足す。
      ・実践 第三段階（先生の依頼「満点までいけた場合、今度は答えの決まってない自分の意見からのスピーチや作文。ここで初めて AI モードに投げる」）。
        お題と入れ方（打つ・声で話す）をえらぶ → 送る文をコピーして AIモードで話す・書く → AIが最後に出すまとまりを貼る → このページが数える。
        数は3つで、どれも足すだけ：文法（言えた文）／構造（主張・理由・具体例・しめ）／主張（数字・固有の名前・自分の体験・反対側への一言）。
@@ -47,7 +48,7 @@
        どちらも通す。②実践 第二段階の読書のお題の英文から a を取る（reading time）。③実践 第一段階のカレーのメモを、＝ でも V でも言いきれる形にする。
        ④?open=all のあいだは、クリアの印と第三段階が開く印を端末に書かない（もとからある印はそのまま）。減点は足していない。記録の形と GAS は変えていない。
 
-   ★記録：開いた分岐と、メモ作文で積んだ本数、実践で組めた本数・見ないで打てた本数は、この端末の中（localStorage の bunki_v1）に残す。どこにも送らない。
+   ★記録：開いた分岐と、メモ作文で積んだ本数、実践で組めた本数・見ないで打てた本数は、この端末の中（localStorage の bunki_v1）に残す。この中身は送らない（2026-12-30〜：えらんだ・組んだ・打った数だけ daylog に足す）。
      第三段階と実力診断モードの記録だけは別（localStorage の bunki_iken_v1。どちらの回かは mode で分ける）。学年・番号（ほかのアプリと同じ mado_year・mado_num）が入っていれば、先生のシートへ送る（kind:"iken"）。
      そのほかの、ほかのページの記録は読まない・変えない。?open=all をつけると、クリアの印を端末に書かずに全部の分岐を開けて見られる（先生のためし用）。
    ★問題・進めかた・合わせ方は bunki/core.js。仮のもの（問題の中身と数・クリアの条件・合わせ方など）もそこに書いてある。
@@ -713,11 +714,11 @@
       <li>「たしかめる」をおして合わなかったときは、パーツが山にもどるだけです。点はへりません。何度でも組み直せます。「見本を見て進む」もえらべます。</li>
       <li><b>実践 第二段階</b>：メモ・表・グラフを見て、主張 → 理由 → 具体例 → しめ の4つの枠に、文のカードをならべて1段落を組みます（3問）。山には、メモ・表・グラフと合わないカードと、合ってはいるけれど主張の理由や例になっていないカードもまざっています。主張のカードは、＝ の言い方と V の言い方のどちらでも合います。</li>
       <li>組めた文や段落は、「見ないで打つ」で打てると、色が変わります。やらなくても次へ進めます。</li>
-      <li>実践の第一段階・第二段階で組んだ文や、打った文は、ページを閉じると消えます。どこにも残さず、送りません。</li>
+      <li>実践の第一段階・第二段階で組んだ文や、打った文は、ページを閉じると消えます。文はどこにも残さず、送りません。組んだ数・打った数だけが、この7日間の記録として先生に届きます。</li>
       <li><b>実践 第三段階</b>：第一段階の6問と、第二段階の3問を、どちらも見本を見ずに組めると開きます。答えの決まっていないお題に、自分の意見を英語で言います。聞き手は AIモードです。打つ（作文）か、声で話す（スピーチ）かをえらべます。</li>
       <li>第三段階の数は3つで、どれも足すだけです。<b>文法</b>＝言えた文（正しい形の文は 1、まちがいがあっても伝わる文は 0.5。声は 0.5 ずつ）。<b>構造</b>＝主張・理由・具体例・しめ のうち入っていた数。<b>主張</b>＝数字・固有の名前・自分の体験・反対側への一言 が入るたびに 1。</li>
       <li>第三段階と実力診断モードの記録（日づけ・お題・主張の要約・3つの数・自分の文）は、この端末に残り、マイページに出ます。学年と番号が入っていれば、先生にも送られます（診断の回は、お題の頭に［診断］がつきます）。</li>
-      <li>開いた分岐と、メモ作文で積んだ本数、実践で組めた本数と見ないで打てた本数は、この端末の中にだけ残ります。どこにも送りません。</li>
+      <li>開いた分岐と、メモ作文で積んだ本数、実践で組めた本数と見ないで打てた本数は、この端末に残ります。先生に届くのは、えらんだ・組んだ・打った数だけです（学年と番号を入れた端末から）。</li>
     </ul>
   </details>
 </div>
@@ -727,6 +728,7 @@
 
 <script src="../assets/school.js?v=1224a"></script>
 <script src="../assets/site.js?v=1224a"></script>
+<script src="../assets/daylog.js?v=1230a"></script>
 <script src="core.js?v=1227m"></script>
 <script>
 (function(){
@@ -902,6 +904,8 @@
     movedAt=Date.now();
   }
 
+  /* この7日間の数（assets/daylog.js）：1回えらぶ・1文組む・1文打つ＝1問。書いた中身は入れない。 */
+  function day(app,q,ok){ if(!openAll && window.DayLog) window.DayLog.add(app,{q:q, ok:ok||0}); }   // ?open=all（先生のためし用）は数えない
   function choose(k){
     if(view!=="quiz"||!round||round.done) return;
     var res=C.pick(round,k), q=C.current(round), btns=pickBox.querySelectorAll("button");
@@ -915,6 +919,7 @@
       return;
     }
     if(res!=="ok") return;
+    day("bunki",1,pickBox.querySelector("button.dim")?0:1);   // 1回目でえらべたら正解に数える
     Array.prototype.forEach.call(btns,function(b,i){ b.className=q.opts[i].right?"right":"dim"; b.disabled=false; });
     pickBox.classList.add("lock");
     $("q_note").textContent="";
@@ -1053,6 +1058,7 @@
     var s=C.lessonStep(L), r=C.lessonTry(L,lIn.value);
     if(r.res==="skip"||r.res==="empty") return;
     if(r.res==="ok"){
+      day("bunki_bun",1);
       if(s.kind==="drill") return lNext();
       return lDone(s,r.kind,r.hit);
     }
@@ -1077,7 +1083,7 @@
   function lOwn(){
     if(view!=="les"||!L||L.phase!=="type") return;
     var s=C.lessonStep(L), text=lIn.value.replace(/^\s+|\s+$/g,"");
-    if(C.lessonOwn(L,text)) lDone(s,"own",text);
+    if(C.lessonOwn(L,text)){ day("bunki_bun",1); lDone(s,"own",text); }
   }
 
   function lDone(s,kind,text){
@@ -1275,6 +1281,7 @@
   function jDone(kind,text,rows){
     J.bars.push({kind:kind,text:text});
     prog.j[kind]=(prog.j[kind]||0)+1; save();
+    day("bunki_bun",1);
     J.phase="done";
     $("j_in").disabled=true; show($("j_hint"),false); show($("j_ok"),false);
     $("j_ansList").innerHTML=rows.map(function(r){
@@ -1435,6 +1442,7 @@
       return;
     }
     prog.t.one=(prog.t.one||0)+1; save();
+    day("bunki_bun",1);
     oBuilt([["メモ",q.item.jp,""],["組んだ文",r.text,"en"],[r.route==="eq"?"V のルートなら":"＝ のルートなら",r.other,"en"]],
       (r.route==="eq"?"＝":"V")+" のルートで組めました。下に積みます。");
   }
@@ -1471,7 +1479,7 @@
       try{ oIn.focus(); }catch(e){}
       return;
     }
-    if(!was){ prog.t.oneT=(prog.t.oneT||0)+1; save(); }
+    if(!was){ prog.t.oneT=(prog.t.oneT||0)+1; save(); day("bunki_bun",1); }
     show($("o_typeBox"),false);
     $("o_stackCard").classList.remove("mask");
     $("o_ansList").innerHTML=rowsHtml(oRows.concat([["見ないで打てた文",r.hit,"en"]]));
@@ -1553,7 +1561,7 @@
   /* ============ 実践 第二段階：メモ・表・グラフを見て、カードをならべて1段落を組む ============
      枠は 主張 → 理由 → 具体例 → しめ の4つ。山には、資料と合わないカードと、資料には合うが理由や例になっていないカードがまざっている。主張は ＝ の言い方でも V の言い方でも合う。
      合わないときは、カードが山にもどるだけ（点は引かない）。組めた段落は、見ないで打てると色が変わる（やらなくても進める）。
-     打った段落は、どこにも残さない・送らない。 */
+     打った段落は、どこにも残さない・送らない（打てた文の数だけ daylog に足す）。 */
   var pIn=$("p_in");
 
   function srcHtml(src){
@@ -1653,6 +1661,7 @@
       return;
     }
     prog.t.para=(prog.t.para||0)+1; save();
+    day("bunki_bun",1);
     pBuilt("組んだ段落",r.sens,otherLine(r.route,r.other),"主張を "+(r.route==="eq"?"＝":"V")+" の言い方にして、1段落が組めました。");
   }
   function pSee(){
@@ -1681,6 +1690,7 @@
     if(r.res==="skip") return;
     if(r.res==="empty"){ $("p_msg").textContent="英語で1文でも打つと、たしかめられます。"; try{ pIn.focus(); }catch(e){} return; }
     $("p_marks").innerHTML=marksHtml(r.hit); show($("p_marks"),true);
+    day("bunki_bun",r.best-(Number(was)||0));   // 新しく見ないで打てた文の数
     if(r.best<r.all){
       $("p_msg").textContent="見ないで打てた文 "+r.best+" / "+r.all+"。書き足して、もう一度たしかめられます。印がへることはありません。"+(jpNote(pIn.value)?" "+JP_NOTE:"");
       try{ pIn.focus(); }catch(e){}
@@ -1872,6 +1882,7 @@
       return;
     }
     var kept=ikStore(o);
+    day("bunki_bun",1);
     var c={first:false};
     if(ik.mode!=="d"){ c=C.setClear(prog,"t3"); save(); }     // 診断の回は、左の列のクリアにはしない
     msg.textContent="記録しました："+C.ikenBrief(e)+(kept?"":"（この端末では記録を残せない設定です。ページを閉じると消えます）")+(c.first?"　🔓 "+C.stage("t3").no+"クリア。":"")+
