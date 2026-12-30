@@ -527,7 +527,7 @@ console.log("— 単元テストまとめ（1人1行・名簿順・成績表用�
   sh.appendRow(blank("ウォーミングアップ","あいさつ","","","1. あいさつ（4）：Hello! / How are you? / Hello! / Good morning.\n2. 言葉につまったとき（0）：なし\n3. 賛成・反対（2）"));
   sh.appendRow(blank("ディベート例文音読","学校の制服は必要か",50,"1=5 2=5 3=5 4=5 5=5 6=5 7=5 8=5 9=5 10=5",""));
   sh.appendRow(blank("ディベート例文音読","学校の制服は必要か",25,"",""));
-  r=G.call({action:"race7", cls:"2"});
+  r=G.call({action:"race7", pin:"PIN", cls:"2"});
   const me=(r.list||[]).find(x=>x.num==="40"), other=(r.list||[]).find(x=>x.num==="41");
   const sum=a=>a.reduce((x,y)=>x+y,0);
   // 語数：送られた 5＋52、空の行は ウォーミングアップ 2+3+1+2(書き出しなし→ポイント)=8？ → Hello!/How are you?/Good morning.＝1+3+2=6 ＋2 ＝ 8、音読 満点＝64語、半分＝32語

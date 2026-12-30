@@ -16,7 +16,7 @@
     記録の無い段階は、空らん（「まだ」「未」とは書かない）。
   ・★承認のボタンは無い。GOサインは、先生が言葉・紙・印刷・クラスルームなど、やりやすい方法で生徒に出す。
     アプリもシートも、GOは記録しない。だから、このページにGOのことは出ない。
-  ・名前は出ない（受け側が持っていない）。学年と番号だけ。合言葉は要らない。生徒の画面からはリンクしていない。
+  ・名前は出ない（受け側が持っていない）。学年と番号だけ。合言葉が要る（受け側 jigaku-47〜）。生徒の画面からはリンクしていない。
   ・ならびは番号の順。順位や点は出さない。「同じキーワードの人数」は、いちばん新しい案のキーワードで数える。
   ・上の数は「いちばん先の記録が、その段階の人」の人数。おすと、その人だけになる。
   ・番号をおすと、第1案から最新までがひらく。前の案から変わった所に色がつく。
@@ -168,6 +168,7 @@
 <div id="sheet" aria-hidden="true"></div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="pin.js?v=1230p"></script>
 <script src="../tane/core.js?v=1228r"></script>
 <script>
 (function(){
@@ -401,7 +402,8 @@
     data = null; keyOn = ""; stageOn = ""; render();
     if (MIHON){ data = prep(sample()); note("見本のデータです（シートは読んでいません）。アドレスの ?mihon=1 を外すと、本物の記録を読みます。", true); render(); return; }
     note("シートから読んでいます…");
-    post({ action:"kikaku", kind:"admin", cls:$("cls").value }).then(function(res){
+    post(AdminPin.add({ action:"kikaku", kind:"admin", cls:$("cls").value })).then(function(res){
+      if (AdminPin.refused(res)){ note(AdminPin.ask($("note"), load), true); return; }
       if (res && res.result === "ok" && res.kikaku && res.list){
         data = prep(res.list);
         var vm = /^jigaku-(\d+)$/.exec(String(res.ver || ""));

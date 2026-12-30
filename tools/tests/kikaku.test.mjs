@@ -180,8 +180,8 @@ const LOG="STEAM探求の記録";
 console.log("— 先生ページ用の読み出し（action:\"kikaku\"）：読むだけ。学年ごと、番号ごと。記録にあるものだけ —");
 {
   const before=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG));
-  let r=G.call({action:"kikaku", kind:"admin", cls:"2"});
-  ok(r.result==="ok" && r.ver==="jigaku-46" && r.kikaku===1 && r.list.length===3 && r.list.map(x=>x.num).join()==="7,8,9", "2年の3人が番号順に返る "+JSON.stringify(r.list.map(x=>x.num)));
+  let r=G.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"2"});
+  ok(r.result==="ok" && r.ver==="jigaku-47" && r.kikaku===1 && r.list.length===3 && r.list.map(x=>x.num).join()==="7,8,9", "2年の3人が番号順に返る "+JSON.stringify(r.list.map(x=>x.num)));
   const s7=r.list[0];
   ok(s7.drafts.length===2 && s7.drafts[0].no===1 && s7.drafts[1].no===2 && s7.drafts[1].ts===T2, "7番：第1案・第2案");
   ok(s7.tane===T0 && s7.start===T3 && s7.startNo===2 && s7.mid===T4 && s7.fin===T5, "7番：種さがし・活動開始（第2案のとき）・中間発表案完成・最終発表案完成の日時");
@@ -191,13 +191,13 @@ console.log("— 先生ページ用の読み出し（action:\"kikaku\"）：読�
   ok(!JSON.stringify(r).match(/name|氏名|なまえ/) && !JSON.stringify(r).match(/"go"/), "名前は返さない。GOも返さない");
   ok(r.list[1].drafts[0].who==="=1+1" && r.list[1].drafts[0].keys[0]==="=HACK()", "' を付けた文字は、外して返す");
   ok(JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))===before && G.sheets().join("|")==="企画書|"+LOG, "読み出しは、どのタブにも書かない");
-  ok(G.call({action:"kikaku", kind:"admin", cls:"1"}).list.length===0 && G.call({action:"kikaku", kind:"admin", cls:""}).result==="error", "記録の無い学年は空・学年が無ければ断る");
+  ok(G.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"1"}).list.length===0 && G.call({action:"kikaku", pin:"PIN", kind:"admin", cls:""}).result==="error", "記録の無い学年は空・学年が無ければ断る");
   const G0=loadGas();
-  r=G0.call({action:"kikaku", kind:"admin", cls:"2"});
+  r=G0.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"2"});
   ok(r.result==="ok" && r.list.length===0 && G0.sheets().length===0, "タブがまだ無くても、空で返す（タブを作らない）");
   const src=readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
   const old=loadGas({src:src.replace(/\n\s*if \(data\.action === "kikaku"\)[^\n]*/,"").replace(/\n\s*if \(data\.kind === "kikaku"\)[^\n]*/,"")});
-  ok(/未知の kind/.test(old.call({action:"kikaku", kind:"admin", cls:"2"}).message||"") && /未知の kind/.test(old.call({kind:"kikaku", cls:"2", num:"7", drafts:[D(1,T1)]}).message||"") && old.sheets().length===0,
+  ok(/未知の kind/.test(old.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"2"}).message||"") && /未知の kind/.test(old.call({kind:"kikaku", cls:"2", num:"7", drafts:[D(1,T1)]}).message||"") && old.sheets().length===0,
      "前の版の受け側は「未知の kind」で止まる（どのタブにも入らない）");
   ok(!/kikaku_approve|承認を返|ねり直しボタン/.test(src.replace(/承認を返す口も無い|承認や差しもどしを書きこむ口は無い/g,"")), "承認を返す受け口は無い");
   ok(!/GOの日時|GOをもらった/.test(src) && src.indexOf('"GO')<0, "受け側に、GOを記録する列も言葉も無い");
@@ -228,14 +228,14 @@ console.log("— 受け口：タブ「発表案」（jigaku-46〜）に、1回�
   ok(r.result==="busy" && G.dump(HP).length===5, "混んでいるときは busy（入れない）");
   ok(G.sheets().join("|")==="企画書|"+LOG+"|"+HP, "作るタブは「企画書」「"+LOG+"」「"+HP+"」だけ（ほかのタブにさわらない） "+G.sheets().join("|"));
   const before=JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))+JSON.stringify(G.dump(HP));
-  r=G.call({action:"kikaku", kind:"admin", cls:"2"});
+  r=G.call({action:"kikaku", pin:"PIN", kind:"admin", cls:"2"});
   const s7=r.list[0], s8=r.list[1];
-  ok(r.ver==="jigaku-46" && s7.plans.length===3 && s7.plans.map(x=>x.kind+x.ver).join()==="mid1,mid2,fin1" && s7.plans[0].ts===P1 && s7.plans[0].goal==="make" && s7.plans[0].lang==="en" && s7.plans[0].did==="10人に聞いた"
+  ok(r.ver==="jigaku-47" && s7.plans.length===3 && s7.plans.map(x=>x.kind+x.ver).join()==="mid1,mid2,fin1" && s7.plans[0].ts===P1 && s7.plans[0].goal==="make" && s7.plans[0].lang==="en" && s7.plans[0].did==="10人に聞いた"
      && s7.plans[1].goal==="tell" && s7.plans[2].lang==="both" && s7.plans[2].place==="市のスピーチ大会", "先生ページ用の読み出しに、7番の発表案が送った順に返る");
   ok(s8.plans.length===1 && s8.plans[0].one==="=SUM(A1)" && s8.plans[0].result==="=1+1" && r.list[2].plans.length===0 && s7.mid===T4 && s7.fin===T5, "' は外して返す。発表案の無い人は空。段階の日付は、シートに入っている日のまま");
   ok(!JSON.stringify(r).match(/name|氏名|なまえ|"go"|score|点数/) && JSON.stringify(G.dump("企画書"))+JSON.stringify(G.dump(LOG))+JSON.stringify(G.dump(HP))===before, "名前・GO・点は返さない。読み出しは、どのタブにも書かない");
   const src=readFileSync(new URL("../score_gas.gs", import.meta.url), "utf8");
-  ok(/var GAS_VERSION = "jigaku-46";/.test(src), "受け側の版は jigaku-46");
+  ok(/var GAS_VERSION = "jigaku-47";/.test(src), "受け側の版は jigaku-46");
 }
 
 console.log("— tane/send.js：古い受け側には送らない・届いたものだけ送信ずみ —");
@@ -346,7 +346,7 @@ console.log("— tane/send.js：古い受け側には送らない・届いたも
     const g7=loadGas();
     let d7=device((b)=>g7.call(b),{ls:{tane_v1:JSON.stringify(withPlan(true)), mado_year:"2", mado_num:"7"}});
     ok(await d7.S.flush()==="ok" && d7.calls.length===2 && d7.calls[1].plans.length===2 && d7.calls[1].drafts.length===2 && g7.dump("発表案").length===3 && g7.dump("企画書").length===3, "はじめから 46 なら、企画書・日付・発表案を1回でまとめて送る");
-    d7=device((b)=> b.action==="policy" ? {result:"ok", ver:"jigaku-46"} : Object.assign(g7.call(Object.assign({},b,{plans:[]})),{gotPlans:[]}),{ls:{tane_v1:JSON.stringify(withPlan(false)), mado_year:"2", mado_num:"8"}});
+    d7=device((b)=> b.action==="policy" ? {result:"ok", ver:"jigaku-47"} : Object.assign(g7.call(Object.assign({},b,{plans:[]})),{gotPlans:[]}),{ls:{tane_v1:JSON.stringify(withPlan(false)), mado_year:"2", mado_num:"8"}});
     ok(await d7.S.flush()==="part" && d7.S.status()==="yet", "受け側が「入っている」と返さなかった発表案は、送信ずみにしない");
     d7=device((b)=>g7.call(b),{search:"?mihon=1", ls:{tane_v1:JSON.stringify(withPlan(true)), mado_year:"2", mado_num:"7"}});
     ok(await d7.S.flush()==="mihon" && d7.calls.length===0, "見本では、発表案も送らない");

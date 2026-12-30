@@ -8,7 +8,7 @@
 <!--
   先生用「生徒のようす」（先生の依頼 2026-12-23：どの生徒が、どれを、どれぐらいできているかが分かるページを1つ）。
   ・受け側（tools/score_gas.gs の action:"overview"・jigaku-35〜）から、学年ごとに番号でまとめた数を読むだけ。どこにも書かない。
-  ・名前は出ない（受け側が返さない）。合言葉は要らない。生徒の画面からはリンクしていない。
+  ・名前は出ない（受け側が返さない）。合言葉が要る（受け側 jigaku-47〜）。生徒の画面からはリンクしていない。
   ・ならびは番号の順。見出しをおすと、その列でならべかえられる（先生が「まだの子」をさがすため）。順位の数字は出さない。
   ・受け側が古い版（jigaku-34 まで）のときは、この7日間の数（action:"race7"）だけを出して、そのことを上に書く。
   ・英検の数字は、評価ページと同じ計算（hyoka/core.js）。タイピングの形の名前は typing/core.js と同じ。
@@ -90,6 +90,7 @@
 </div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="pin.js?v=1230p"></script>
 <script src="../typing/core.js?v=1223a"></script>
 <script src="../hyoka/core.js?v=1223a"></script>
 <script>
@@ -207,12 +208,13 @@
   function load(){
     data = null; old = false; render(); note("シートから読んでいます…");
     var cls = $("cls").value;
-    post({ action:"overview", kind:"admin", cls:cls }).then(function(res){
+    post(AdminPin.add({ action:"overview", kind:"admin", cls:cls })).then(function(res){
+      if (AdminPin.refused(res)){ note(AdminPin.ask($("note"), load), true); return; }
       if (res && res.result === "ok" && res.list){ data = prep(res.list, res.today); note(""); render(); return; }
       var m = String((res && res.message) || "");
       if (!/未知の kind/.test(m)){ note("読めませんでした。" + m, true); return; }
       /* 受け側が古い版：この7日間の数だけ出す */
-      return post({ action:"race7", kind:"admin", cls:cls }).then(function(r7){
+      return post(AdminPin.add({ action:"race7", kind:"admin", cls:cls })).then(function(r7){
         old = true;
         if (!r7 || r7.result !== "ok" || !r7.list){ note("受け側がまだ古い版です。score_gas.gs（jigaku-35）を貼り直して再デプロイすると、ここに一覧が出ます。", true); return; }
         var days = r7.days || [];

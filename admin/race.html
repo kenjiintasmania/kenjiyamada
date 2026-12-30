@@ -8,7 +8,7 @@
 <!--
   先生がスクリーンに映す「この7日間レース」（先生指示 2026-12-15）。
   ・受け側（tools/score_gas.gs の action:"race7"）から、学年ごとに 番号と7日ぶんの数 を読むだけ。どこにも書かない。
-  ・会話＝AI会話の「英語の語数」、学習＝日々の記録の「問題数」。合言葉は要らない。名前は出ない。
+  ・会話＝AI会話の「英語の語数」、学習＝日々の記録の「問題数」。合言葉が要る（受け側 jigaku-47〜）。名前は出ない。
   ・ほかのページからリンクしていない（場所は生徒に教えない）。
 -->
 <style>
@@ -68,6 +68,7 @@
 </div>
 <script src="../assets/school.js?v=1210s"></script>
 <script src="../assets/site.js?v=1210s"></script>
+<script src="pin.js?v=1230p"></script>
 <script>
 (function(){
   "use strict";
@@ -90,7 +91,8 @@
   function say(t){ $("say").textContent = t; }
   function load(){
     clearInterval(timer); say("シートから読んでいます…"); $("board").innerHTML = ""; $("days").innerHTML = "";
-    post({ action:"race7", kind:"admin", cls:$("cls").value }).then(function(res){
+    post(AdminPin.add({ action:"race7", kind:"admin", cls:$("cls").value })).then(function(res){
+      if (AdminPin.refused(res)){ got = null; say(AdminPin.ask($("days"), load)); return; }
       if (!res || res.result !== "ok" || !res.list){
         got = null;
         var m = String((res && res.message) || "");

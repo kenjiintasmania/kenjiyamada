@@ -51,7 +51,7 @@ function play(G){
   G.call({kind:"summary", cls:"1", num:"3",  name:"まとめ無し", w_all:5});
   G.rebuildMasteryTotals();
   G.rebuildJigakuUnits();
-  G.call({action:"overview", kind:"admin", cls:"3"});
+  G.call({action:"overview", pin:"PIN", kind:"admin", cls:"3"});
 }
 
 console.log("— ① 列を足していないとき：前の版と1マスもちがわない —");

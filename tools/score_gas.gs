@@ -560,7 +560,7 @@ var UNIT_EXAMS = {
 var MASTERY_EXAMS = { "m2000":1, "mgram":1, "mgram2":1, "midiom":1, "mkatsu":1 };   // 単元テストとは記録の作法が違う試験
 var MASTERY_LOG = "到達度テスト";
 // デプロイ確認用の版番号。/admin に表示され、新版が反映されたか一目で分かります。
-var GAS_VERSION = "jigaku-46";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
+var GAS_VERSION = "jigaku-47";   // ★"jigaku" を含むと自学ログ対応。アプリ側が送信可否の判定に使う
 var SETTINGS_SHEET = "設定";   // 学習方針などの保存（A2=項目, B2=値）
 /* いま有効な合言葉。「設定」タブの「合言葉」行（B列が空でない）が優先、無ければ TEACHER_PIN。 */
 function teacherPin_(){
@@ -610,6 +610,9 @@ function doPost(e){
     }
     if (data.action === "progress") return json(masteryProgress(data));
     if (data.action === "voteresult"){ var vr=voteResult_(data); vr.ver=GAS_VERSION; return json(vr); }   // ディベート投票の集計（vote/result.html）
+    /* 番号ごとの数や、生徒が書いた文を返す3つは、合言葉が要る（jigaku-47〜）。このアドレスは公開のコードに書いてあるので。 */
+    if ((data.action === "race7" || data.action === "overview" || data.action === "kikaku") && !pinOK_(data))
+      return json({result:"error", message:"合言葉(PIN)が違います", ver:GAS_VERSION});
     if (data.action === "race7"){ var rc=race7_(data); rc.ver=GAS_VERSION; return json(rc); }   // この7日間レース（admin/race.html）
     if (data.action === "overview"){ var ov=overview_(data); ov.ver=GAS_VERSION; return json(ov); }   // 生徒のようす（admin/seito.html・jigaku-35〜）
     if (data.action === "kikaku"){ var kl=kikakuList_(data); kl.ver=GAS_VERSION; return json(kl); }   // 企画書・発表案と段階の一覧（admin/kikaku.html・jigaku-45〜。発表案は jigaku-46〜。読むだけ）
@@ -1939,7 +1942,7 @@ function voteResult_(d){
  * 先生がスクリーンに映す、学年ごとの「この7日間に積んだ量」。読むだけで、どのタブにも書かない。
  * ・会話＝タブ「AI会話」の「英語の語数」（グアテマラ交流・ディベート実践に入る数。音読とウォーミングアップには語数が無い＝先生の判断「英語の語数のまま」）。
  * ・学習＝タブ「日々の記録」の「正解数」（アプリは終わった日の分を次に開いたときに送るので、きょうの分はまだ来ていない）。
- * ・返すのは番号と数だけ（名前は返さない）。合言葉は要らない（投票の集計と同じ扱い。ページの場所は生徒に教えない）。
+ * ・返すのは番号と数だけ（名前は返さない）。合言葉が要る（jigaku-47〜）。
  * ・7日より前にしか記録が無い番号も、0 として返す（全員を番号で出すため。名簿は見ていないので、一度も記録の無い番号は出ない）。 */
 /* AI会話の1行 → 英語の語数（生徒の画面のグラフ・「この7日間」と同じ数え方。kaiwa/kaiwa.js の recWords）。
    jigaku-31 までは、ウォーミングアップと例文音読の行に語数を入れていなかったので、空のときはここで数える。
@@ -2093,7 +2096,7 @@ function handleTyping(d){
 /* ===== 生徒のようす：admin/seito.html（jigaku-35〜） =====
  * 先生が「どの生徒が、どれを、どれぐらいやっているか」を1枚で見るための読み出し（2026-12-23 先生の依頼）。
  * ・読むだけ。どのタブにも書かない。
- * ・学年ごとに、番号でまとめて返す。名前は返さない（この7日間レース・投票の集計と同じ考え方。合言葉は要らない）。
+ * ・学年ごとに、番号でまとめて返す。名前は返さない（この7日間レースと同じ考え方）。合言葉が要る（jigaku-47〜）。
  * ・材料：成績まとめ（単語・模試・英検・到達度）／AI会話（回数・語数・場面で会話の段）／日々の記録（問題数・さいごの日）／タイピング。
  * ・AI会話と日々の記録は、新しいほうから5000行だけ見る（この7日間レースと同じ）。
  * ・順位や、ほかの人とのくらべは作らない。ならべ方は画面にまかせる。 */
@@ -2371,7 +2374,7 @@ function handleKikaku(d){
 
 /* ===== 企画書・発表案と段階の一覧：admin/kikaku.html（jigaku-45〜。発表案は jigaku-46〜） =====
  * 先生が、学年ごとに「記録にある段階とその日付・企画書と発表案の中身」を見るための読み出し。
- * ・読むだけ。どのタブにも書かない。合言葉は要らない（生徒のようす・この7日間レースと同じ入り方）。
+ * ・読むだけ。どのタブにも書かない。合言葉が要る（jigaku-47〜。生徒のようす・この7日間レースと同じ入り方）。
  * ・番号でまとめて返す。名前は返さない（タブに名前の列は無い）。返すのは、生徒が書いた企画書の文、発表案（plans）の文と、段階の日付。
  *   記録の無い段階は 0 で返す（画面では空らんにする）。GOは記録していないので、返さない。
  * ・新しいほうから5000行だけ見る。順位や、ほかの人とのくらべは作らない。ならべ方は画面にまかせる。
